@@ -25,6 +25,8 @@ export interface Scenario {
   numberName: string;
   steps: DialogueStep[];
   closing: string;
+  /** true = situace vytvořená rodičem, ne vestavěná (jako v Android aplikaci). */
+  custom?: boolean;
 }
 
 export interface Settings {
@@ -34,6 +36,8 @@ export interface Settings {
   city: string;
   /** Předčítání otázek dispečera (Web Speech API, cs-CZ). */
   tts: boolean;
+  /** Klidný režim: žádné animace a žádné automatické předčítání (výchozí zapnuto). */
+  calmMode: boolean;
 }
 
 export interface ScenarioProgress {
@@ -47,6 +51,8 @@ export type Screen =
   | { name: "home" }
   | { name: "settings" }
   | { name: "address" }
+  | { name: "custom" }
+  | { name: "customEditor"; existing: Scenario | null }
   | { name: "dial"; scenario: Scenario }
   | { name: "call"; scenario: Scenario }
   | { name: "score"; scenario: Scenario; results: StepResult[] };

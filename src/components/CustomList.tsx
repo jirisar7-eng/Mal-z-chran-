@@ -1,0 +1,60 @@
+import type { Scenario } from "../types";
+
+interface Props {
+  customScenarios: Scenario[];
+  onPlay: (scenario: Scenario) => void;
+  onCreate: () => void;
+  onEdit: (scenario: Scenario) => void;
+  onDelete: (scenario: Scenario) => void;
+  onBack: () => void;
+}
+
+/**
+ * Rodičovská sekce: vlastní situace (port z Android aplikace).
+ * Ukládá se jen do tohoto zařízení, nic se nikam neposílá.
+ */
+export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, onDelete, onBack }: Props) {
+  return (
+    <div className="card">
+      <h2>✏️ Vlastní situace</h2>
+      <p className="sub">
+        Tady můžeš jako rodič vytvořit vlastní tréninkovou situaci. Ukládá se jen
+        do tohoto zařízení.
+      </p>
+      {customScenarios.length === 0 && (
+        <div className="hint">
+          Zatím tu žádná vlastní situace není. Vytvoř první — třeba situaci, která
+          se týká přímo vašeho dítěte.
+        </div>
+      )}
+      {customScenarios.map((s) => (
+        <div key={s.id} className="card" style={{ background: "var(--surface-soft)", marginBottom: 10 }}>
+          <button className="scen" style={{ marginBottom: 4 }} onClick={() => onPlay(s)}>
+            <span className="ico">{s.icon}</span>
+            <span>
+              {s.title}
+              <small>{s.description}</small>
+            </span>
+          </button>
+          <p style={{ fontSize: 16, marginBottom: 10 }}>
+            Číslo: {s.number} ({s.numberName}) • {s.steps.length} otázky
+          </p>
+          <div className="row" style={{ marginTop: 0 }}>
+            <button className="btn ghost small" style={{ flex: 1 }} onClick={() => onEdit(s)}>
+              Upravit
+            </button>
+            <button className="btn ghost small" style={{ flex: 1 }} onClick={() => onDelete(s)}>
+              Smazat
+            </button>
+          </div>
+        </div>
+      ))}
+      <button className="btn" onClick={onCreate}>
+        ＋ Vytvořit novou situaci
+      </button>
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

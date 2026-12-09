@@ -13,9 +13,11 @@ interface Props {
   scenario: Scenario;
   settings: Settings;
   onFinish: (results: StepResult[]) => void;
+  /** Ukončení testu bez uložení pokroku a bez hodnocení. */
+  onQuit: () => void;
 }
 
-export default function CallScreen({ scenario, settings, onFinish }: Props) {
+export default function CallScreen({ scenario, settings, onFinish, onQuit }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
   const [results, setResults] = useState<StepResult[]>([]);
@@ -31,13 +33,15 @@ export default function CallScreen({ scenario, settings, onFinish }: Props) {
     askedRef.current = stepIndex;
     const q = fillAddress(step.question, settings);
     setMessages((m) => [...m, { who: "Dispečer 🎧", text: q, cls: "disp" }]);
-    speak(q, settings.tts);
+    speak(q, settings.tts && !settings.calmMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
 
+  /* Chat nemá vnitřní scroll — stránka sama roste, jen posuneme
+     poslední bublinu do záběru, aby byly odpovědi hned pod ní. */
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [messages]);
+    logRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
+  }, [messages, answering]);
 
   const answer = (optionIndex: number) => {
     if (!step || answering) return;
@@ -49,13 +53,13 @@ export default function CallScreen({ scenario, settings, onFinish }: Props) {
     setResults(nextResults);
     window.setTimeout(() => {
       setMessages((m) => [...m, { who: "Dispečer 🎧", text: option.reply, cls: "disp" }]);
-      speak(option.reply, settings.tts);
+      speak(option.reply, settings.tts && !settings.calmMode);
       window.setTimeout(() => {
         setAnswering(false);
         if (stepIndex + 1 >= scenario.steps.length) {
           const closing = fillAddress(scenario.closing, settings);
           setMessages((m) => [...m, { who: "Dispečer 🎧", text: closing, cls: "disp" }]);
-          speak(closing, settings.tts);
+          speak(closing, settings.tts && !settings.calmMode);
           setDone(true);
           setResults(nextResults);
         } else {
@@ -67,10 +71,10 @@ export default function CallScreen({ scenario, settings, onFinish }: Props) {
 
   return (
     <div className="card">
-      <div className="steps">
-        <div className="step">1. Vytoč číslo</div>
-        <div className="step on">2. Popiš situaci</div>
-        <div className="step">3. Hodnocení</div>
+      <div className="quit-row">
+        <button className="quit" onClick={onQuit}>
+          ✕ Ukončit test
+        </button>
       </div>
       <div className="call-head">
         <div className="avatar">🎧</div>
@@ -86,11 +90,22 @@ export default function CallScreen({ scenario, settings, onFinish }: Props) {
           <div key={i} className={`bubble ${m.cls}`}>
             <div className="who">{m.who}</div>
             {m.text}
+            {m.cls === "disp" && settings.calmMode && settings.tts && (
+              <button className="read-btn" onClick={() => speak(m.text, true)}>
+                🔊 Přečíst
+              </button>
+            )}
           </div>
         ))}
+        {answering && (
+          <div className="bubble disp typing">
+            <div className="who">Dispečer 🎧</div>
+            Dispečer píše…
+          </div>
+        )}
       </div>
       {!done && step && !answering && (
-        <div>
+        <div className="answers">
           {step.options.map((o, i) => (
             <button key={i} className="opt" onClick={() => answer(i)}>
               {fillAddress(o.text, settings)}

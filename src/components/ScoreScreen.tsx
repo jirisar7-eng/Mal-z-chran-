@@ -23,11 +23,6 @@ export default function ScoreScreen({ scenario, settings, results, stars, onRetr
 
   return (
     <div className="card">
-      <div className="steps">
-        <div className="step">1. Vytoč číslo</div>
-        <div className="step">2. Popiš situaci</div>
-        <div className="step on">3. Hodnocení</div>
-      </div>
       <h2>{title}</h2>
       <div className="check">⭐ Získal/a jsi {stars} ze 3 hvězdiček.</div>
       {checks.map((c, i) => (

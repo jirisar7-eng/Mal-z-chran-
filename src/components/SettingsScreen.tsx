@@ -13,6 +13,7 @@ export default function SettingsScreen({ settings, onSave, onBack }: Props) {
   const [houseNumber, setHouseNumber] = useState(settings.houseNumber);
   const [city, setCity] = useState(settings.city);
   const [tts, setTts] = useState(settings.tts);
+  const [calmMode, setCalmMode] = useState(settings.calmMode ?? true);
 
   return (
     <div className="card">
@@ -61,6 +62,17 @@ export default function SettingsScreen({ settings, onSave, onBack }: Props) {
         />
         <span>🔊 Předčítat otázky dispečera nahlas</span>
       </div>
+      <div className="row">
+        <button
+          className={`toggle${calmMode ? " on" : ""}`}
+          aria-label="Klidný režim"
+          onClick={() => setCalmMode((v) => !v)}
+        />
+        <span>🌿 Klidný režim</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Vypne animace, dispečer nemluví sám — přečte jen když si to dítě přeje.
+      </p>
       <button
         className="btn"
         onClick={() =>
@@ -70,6 +82,7 @@ export default function SettingsScreen({ settings, onSave, onBack }: Props) {
             houseNumber: houseNumber.trim(),
             city: city.trim(),
             tts,
+            calmMode,
           })
         }
       >

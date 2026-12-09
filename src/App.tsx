@@ -1,11 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
 import CallScreen from "./components/CallScreen";
+import CustomEditor from "./components/CustomEditor";
+import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
 import ScenarioList from "./components/ScenarioList";
 import ScoreScreen from "./components/ScoreScreen";
 import SettingsScreen from "./components/SettingsScreen";
-import { loadProgress, loadSettings, saveProgress, saveSettings } from "./lib/storage";
+import { SCENARIOS } from "./data/scenarios";
+import {
+  loadCustomScenarios,
+  loadProgress,
+  loadSettings,
+  saveCustomScenarios,
+  saveProgress,
+  saveSettings,
+} from "./lib/storage";
 import { stopSpeaking } from "./lib/tts";
 import type { Progress, Scenario, Screen, Settings, StepResult } from "./types";
 
@@ -13,7 +24,20 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [progress, setProgress] = useState<Progress>(loadProgress);
+  const [customScenarios, setCustomScenarios] = useState<Scenario[]>(loadCustomScenarios);
   const [lastStars, setLastStars] = useState(0);
+
+  /* Klidný režim: třída na body vypne všechny animace/přechody (viz styles.css). */
+  useEffect(() => {
+    document.body.classList.toggle("calm", settings.calmMode ?? true);
+  }, [settings.calmMode]);
+
+  /** Aktivní krok pro StepsBar: domov/nastavení/kvíz/vlastní = 0, číselník = 1, hovor = 2, hodnocení = 3. */
+  const activeStep: 0 | 1 | 2 | 3 =
+    screen.name === "dial" ? 1 : screen.name === "call" ? 2 : screen.name === "score" ? 3 : 0;
+
+  /** Vestavěné + vlastní situace, stejně jako v Android aplikaci. */
+  const allScenarios = [...SCENARIOS, ...customScenarios];
 
   const goHome = () => {
     stopSpeaking();
@@ -24,6 +48,21 @@ export default function App() {
     setSettings(next);
     saveSettings(next);
     goHome();
+  };
+
+  const handleSaveCustom = (scenario: Scenario) => {
+    const next = customScenarios.some((s) => s.id === scenario.id)
+      ? customScenarios.map((s) => (s.id === scenario.id ? scenario : s))
+      : [...customScenarios, scenario];
+    setCustomScenarios(next);
+    saveCustomScenarios(next);
+    setScreen({ name: "custom" });
+  };
+
+  const handleDeleteCustom = (scenario: Scenario) => {
+    const next = customScenarios.filter((s) => s.id !== scenario.id);
+    setCustomScenarios(next);
+    saveCustomScenarios(next);
   };
 
   /** Po ukončení hovoru spočítá hvězdičky, uloží pokrok a ukáže hodnocení. */
@@ -44,18 +83,44 @@ export default function App() {
 
   return (
     <div className="wrap">
+      <StepsBar active={activeStep} />
       {screen.name === "home" && (
         <ScenarioList
+          scenarios={allScenarios}
           progress={progress}
           onSelect={(scenario) => setScreen({ name: "dial", scenario })}
+          onRandom={() =>
+            setScreen({
+              name: "dial",
+              scenario: allScenarios[Math.floor(Math.random() * allScenarios.length)],
+            })
+          }
           onSettings={() => setScreen({ name: "settings" })}
           onAddress={() => setScreen({ name: "address" })}
+          onCustom={() => setScreen({ name: "custom" })}
         />
       )}
       {screen.name === "settings" && (
         <SettingsScreen settings={settings} onSave={handleSaveSettings} onBack={goHome} />
       )}
       {screen.name === "address" && <AddressQuiz settings={settings} onBack={goHome} />}
+      {screen.name === "custom" && (
+        <CustomList
+          customScenarios={customScenarios}
+          onPlay={(scenario) => setScreen({ name: "dial", scenario })}
+          onCreate={() => setScreen({ name: "customEditor", existing: null })}
+          onEdit={(scenario) => setScreen({ name: "customEditor", existing: scenario })}
+          onDelete={handleDeleteCustom}
+          onBack={goHome}
+        />
+      )}
+      {screen.name === "customEditor" && (
+        <CustomEditor
+          existing={screen.existing}
+          onSave={handleSaveCustom}
+          onBack={() => setScreen({ name: "custom" })}
+        />
+      )}
       {screen.name === "dial" && (
         <Dialer
           scenario={screen.scenario}
@@ -68,6 +133,7 @@ export default function App() {
           scenario={screen.scenario}
           settings={settings}
           onFinish={(results) => handleFinishCall(screen.scenario, results)}
+          onQuit={goHome}
         />
       )}
       {screen.name === "score" && (
@@ -91,7 +157,8 @@ export default function App() {
         <p style={{ marginTop: 8 }}>
           Nejdůležitější je, aby dítě znalo svou adresu — proto je tu i kvíz „Nauč
           se svou adresu" a nastavení, kde adresu vyplníte. Nácvik je klidný, bez
-          časového tlaku a bez známek.
+          časového tlaku a bez známek. Všechno zůstává jen v tomto prohlížeči na
+          tomto zařízení — nesynchronizuje se s Android aplikací.
         </p>
       </div>
     </div>

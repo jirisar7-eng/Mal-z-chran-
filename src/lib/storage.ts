@@ -1,7 +1,37 @@
-import type { Progress, Settings } from "../types";
+import type { Progress, Scenario, Settings } from "../types";
 
 const SETTINGS_KEY = "mz_settings";
 const PROGRESS_KEY = "mz_progress";
+const CUSTOM_KEY = "mz_custom_scenarios";
+
+/** Název složky podle čísla (stejně jako v Android aplikaci). */
+export function numberName(number: string): string {
+  switch (number) {
+    case "150":
+      return "hasiči";
+    case "155":
+      return "záchranka";
+    case "158":
+      return "policie";
+    default:
+      return "tísňová linka";
+  }
+}
+
+export function loadCustomScenarios(): Scenario[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Scenario[];
+    return Array.isArray(parsed) ? parsed.filter((s) => s && s.custom) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomScenarios(list: Scenario[]): void {
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+}
 
 export const DEFAULT_SETTINGS: Settings = {
   childName: "",
@@ -9,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   houseNumber: "",
   city: "",
   tts: false,
+  calmMode: true,
 };
 
 export function loadSettings(): Settings {

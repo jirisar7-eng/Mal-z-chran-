@@ -19,7 +19,28 @@ až po poslech dispečera — v klidu a bez stresu.
   předčítání otázek dispečera (Web Speech API, cs-CZ).
 - **Kvíz „Nauč se svou adresu".**
 - **Pokrok** (hvězdičky za situaci) uložený v `localStorage`.
-- Klidný design bez časového tlaku — vhodný i pro autistické děti.
+- **Náhodná situace** — náhodný výběr ze všech situací (včetně vlastních).
+- **Vlastní situace (pro rodiče):** vytvoření, úprava a smazání jednoduchého
+  scénáře (název, popis, číslo 112/150/155/158, závěr, 2–4 otázky se správnou
+  a špatnou odpovědí), uložené v `localStorage`, hratelné stejně jako
+  vestavěné.
+- Klidný design bez časového tlaku — vhodný i pro děti s PAS a ADHD:
+  světlý moderní vzhled (teal `#2E7D74`), předvídatelné rozložení,
+  jedna otázka najednou, max. 3 odpovědi, žádné blikání.
+- **„✕ Ukončit test"** — viditelné tlačítko v číselníku i v hovoru,
+  zastaví předčítání a vrátí domů bez uložení nedokončeného testu.
+- **Klidný režim** (v nastavení pro rodiče, výchozí zapnutý): žádné
+  animace, předčítání jen na přání tlačítkem „Přečíst". Design je
+  popsaný v `DESIGN.md`.
+
+## PWA
+
+Tato verze je instalovatelná progresivní webová aplikace (`vite-plugin-pwa`):
+manifest `manifest.webmanifest`, service worker `sw.js` (Workbox, precache
+celého app shellu — po první návštěvě funguje celá aplikace offline),
+ikony 192/512 px + maskable + apple-touch-icon. Pokrok, nastavení i vlastní
+situace zůstávají jen v prohlížeči na daném zařízení a nesynchronizují se
+s Android aplikací.
 
 ## Technologie
 
@@ -53,4 +74,10 @@ src/
     ScoreScreen.tsx   hodnocení
     SettingsScreen.tsx nastavení pro rodiče
     AddressQuiz.tsx   kvíz na adresu
+    StepsBar.tsx      kroky 1–2–3, vždy nahoře
+    CustomList.tsx    seznam vlastních situací
+    CustomEditor.tsx  editor vlastní situace
 ```
+
+Ikony PWA (`public/icons/*.png`) se negenerují do Gitu — jsou binární.
+Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).

@@ -42,10 +42,10 @@ export default function Dialer({ scenario, onCall, onBack }: Props) {
 
   return (
     <div className="card">
-      <div className="steps">
-        <div className="step on">1. Vytoč číslo</div>
-        <div className="step">2. Popiš situaci</div>
-        <div className="step">3. Hodnocení</div>
+      <div className="quit-row">
+        <button className="quit" onClick={onBack}>
+          ✕ Ukončit test
+        </button>
       </div>
       <h2>
         {scenario.icon} {scenario.title}
@@ -63,9 +63,6 @@ export default function Dialer({ scenario, onCall, onBack }: Props) {
       </div>
       <button className="btn red" disabled={dialed.length < 3} onClick={call}>
         📞 Zavolat
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět k výběru
       </button>
       {hint && (
         <div className={`hint${hint.bad ? " bad" : ""}`}>
