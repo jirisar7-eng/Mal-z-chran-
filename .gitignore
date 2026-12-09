@@ -1,0 +1,12 @@
+# Závislosti
+node_modules/
+
+# Build výstupy
+dist/
+*.tsbuildinfo
+
+# Prostředí a lokální soubory
+.env
+.env.*
+!.env.example
+.DS_Store
