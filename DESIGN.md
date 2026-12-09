@@ -6,26 +6,28 @@ Světlý, klidný design pro děti, především s PAS a ADHD. Stejné tokeny ja
 
 | Token | Hex | Použití |
 | --- | --- | --- |
-| `--bg` | #FAFBFC | pozadí stránky |
+| `--bg` | #F4F8FC | pozadí stránky |
 | `--surface` | #FFFFFF | karty, tlačítka |
-| `--surface-soft` | #F2F5F7 | moje bublina, jemné plochy |
-| `--ink` | #22333F | text (tmavá břidlicová, ne čistá černá) |
+| `--surface-soft` | #EDF3F8 | moje bublina, jemné plochy |
+| `--ink` | #1F2E3D | text (tmavá modrošedá, ne čistá černá) |
 | `--muted` | #5A6B7A | vedlejší text |
-| `--border` | #DCE6EC | ohraničení |
-| `--teal` | #2E7D74 | hlavní klidná barva (tlačítka, logo, aktivní krok) |
-| `--teal-dark` | #25665E | tmavší teal (aktivní stavy, hotové kroky) |
-| `--teal-soft` | #E4F0ED | bublina dispečera, nápovědy |
-| `--accent` | #E9A13B | jen hvězdičky a tlačítko Zavolat, s tmavým textem #22333F |
+| `--border` | #D8E4EF | ohraničení |
+| `--blue` | #2B6CB0 | hlavní klidná modrá barva (tlačítka, logo, aktivní krok) |
+| `--blue-dark` | #1E4E7E | tmavší modrá (aktivní stavy, hotové kroky) |
+| `--blue-soft` | #E3EEF9 | bublina dispečera, nápovědy |
+| `--accent` | #E9A13B | jen hvězdičky a tlačítko Zavolat, s tmavým textem #1F2E3D |
 | `--accent-soft` | #FDF3DC | jemné teplé plochy |
 | `--warn-bg` / `--warn-ink` | #FFF3C4 / #6B4E00 | upozornění „jen trénink", špatné číslo |
 | `--danger` | #B3261E | červená JEN varování a „Ukončit test", nikde jinde |
 
 Všechny barvy v kódu jen přes proměnné z `:root` — žádný hardcoded hex jinde. Žádné tmavé plochy, žádné syté křiklavé barvy na velkých plochách.
 
+Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradientem `#2B6CB0 → #3E8FD0`; karty radius 24 px a měkčí modrý stín; stránka s jemným horním gradientem `#EAF3FB → #F4F8FC`.
+
 ## Typografie
 
 - Základní text 17 px, nadpisy 22–28 px, krátké jednoduché věty.
-- Barva textu `--ink` (#22333F), ne čistá černá na čisté bílé — nižší kontrastní únava, pořád vysoká čitelnost.
+- Barva textu `--ink` (#1F2E3D), ne čistá černá na čisté bílé — nižší kontrastní únava, pořád vysoká čitelnost.
 - Ikona + text vždy spolu (např. „🔊 Přečíst", „📞 Zavolat").
 
 ## Mezery a dotykové cíle

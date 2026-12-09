@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
 import CallScreen from "./components/CallScreen";
+import ChangelogScreen from "./components/ChangelogScreen";
+import HelpScreen from "./components/HelpScreen";
 import CustomEditor from "./components/CustomEditor";
 import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
@@ -9,6 +11,7 @@ import ScenarioList from "./components/ScenarioList";
 import ScoreScreen from "./components/ScoreScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import { SCENARIOS } from "./data/scenarios";
+import { APP_VERSION } from "./data/changelog";
 import {
   loadCustomScenarios,
   loadProgress,
@@ -100,6 +103,10 @@ export default function App() {
           onCustom={() => setScreen({ name: "custom" })}
         />
       )}
+      {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
+      {screen.name === "help" && (
+        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} />
+      )}
       {screen.name === "settings" && (
         <SettingsScreen settings={settings} onSave={handleSaveSettings} onBack={goHome} />
       )}
@@ -161,6 +168,26 @@ export default function App() {
           tomto zařízení — nesynchronizuje se s Android aplikací.
         </p>
       </div>
+
+      {screen.name === "home" && (
+        <footer className="app-footer">
+          Malý záchranář • verze {APP_VERSION} •{" "}
+          <button
+            type="button"
+            className="footer-link"
+            onClick={() => setScreen({ name: "changelog" })}
+          >
+            Co je nového
+          </button> •{" "}
+          <button
+            type="button"
+            className="footer-link"
+            onClick={() => setScreen({ name: "help" })}
+          >
+            Nápověda
+          </button>
+        </footer>
+      )}
     </div>
   );
 }

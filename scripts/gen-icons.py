@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Generuje ikony PWA pro Malého záchranáře: teal pozadí (#2E7D74),
+"""Generuje ikony PWA pro Malého záchranáře: modré pozadí (#2B6CB0),
 bílý znak s červeným křížem a číslo 112. Maskable verze má obsah
 v bezpečné zóně (středových 80 %)."""
 from PIL import Image, ImageDraw, ImageFont
 import os
 
-OUT = os.path.expanduser("~/workspace/vibecoding/maly-zachranar-pwa/public/icons")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "icons")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-GREEN = (46, 125, 116, 255)
+BLUE = (43, 108, 176, 255)
 WHITE = (255, 255, 255, 255)
 RED = (192, 57, 43, 255)
 
 
 def draw_icon(size, maskable=False):
-    img = Image.new("RGBA", (size, size), GREEN)
+    img = Image.new("RGBA", (size, size), BLUE)
     d = ImageDraw.Draw(img)
     # obsah: bílý zaoblený čtverec uprostřed, v něm červený kříž, pod ním 112
     scale = size / 512.0
@@ -33,7 +33,7 @@ def draw_icon(size, maskable=False):
     text = "112"
     bbox = d.textbbox((0, 0), text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    d.text((cx - tw / 2 - bbox[0], box + side * 0.58), text, font=font, fill=GREEN)
+    d.text((cx - tw / 2 - bbox[0], box + side * 0.58), text, font=font, fill=BLUE)
     return img
 
 

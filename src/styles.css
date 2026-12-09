@@ -1,15 +1,15 @@
 /* Malý záchranář — světlý klidný design pro děti (PAS + ADHD).
    Všechny barvy jen přes proměnné z :root, žádné hardcoded hex jinde. */
 :root {
-  --bg: #FAFBFC;
+  --bg: #F4F8FC;
   --surface: #FFFFFF;
-  --surface-soft: #F2F5F7;
-  --ink: #22333F;
+  --surface-soft: #EDF3F8;
+  --ink: #1F2E3D;
   --muted: #5A6B7A;
-  --border: #DCE6EC;
-  --teal: #2E7D74;
-  --teal-dark: #25665E;
-  --teal-soft: #E4F0ED;
+  --border: #D8E4EF;
+  --blue: #2B6CB0;
+  --blue-dark: #1E4E7E;
+  --blue-soft: #E3EEF9;
   --accent: #E9A13B;
   --accent-soft: #FDF3DC;
   --warn-bg: #FFF3C4;
@@ -20,7 +20,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  background: var(--bg);
+  background: linear-gradient(180deg, #EAF3FB 0%, var(--bg) 220px, var(--bg) 100%);
   color: var(--ink);
   font-size: 17px;
   line-height: 1.5;
@@ -32,12 +32,12 @@ body.calm * { transition: none !important; animation: none !important; }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 24px;
   padding: 24px 20px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 10px rgba(34, 51, 63, 0.06);
+  box-shadow: 0 4px 16px rgba(43, 108, 176, 0.08);
 }
-h1 { font-size: 26px; margin-bottom: 2px; }
+h1 { font-size: 26px; margin-bottom: 2px; font-weight: 800; }
 h2 { font-size: 22px; margin-bottom: 10px; }
 h3 { font-size: 18px; margin-bottom: 8px; }
 /* Nadpis vždy vlevo + podtitul vlevo pod ním — stejný vzor na každé obrazovce. */
@@ -49,7 +49,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: var(--teal);
+  background: linear-gradient(135deg, #2B6CB0, #3E8FD0);
   color: var(--surface);
   font-size: 30px;
   display: flex;
@@ -99,10 +99,10 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   flex-shrink: 0;
 }
 .step .step-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.step.on { color: var(--teal-dark); font-weight: 700; }
-.step.on .step-dot { background: var(--teal); color: var(--surface); }
-.step.done { color: var(--teal-dark); }
-.step.done .step-dot { background: var(--teal-dark); color: var(--surface); }
+.step.on { color: var(--blue-dark); font-weight: 700; }
+.step.on .step-dot { background: var(--blue); color: var(--surface); }
+.step.done { color: var(--blue-dark); }
+.step.done .step-dot { background: var(--blue-dark); color: var(--surface); }
 
 /* --- Řádek s "Ukončit test": pod kroky, vpravo nahoře --- */
 .quit-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
@@ -132,7 +132,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--teal-soft);
+  background: var(--blue-soft);
   font-size: 26px;
   flex-shrink: 0;
   display: flex;
@@ -141,7 +141,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 }
 .scen:nth-of-type(4n+2) .ico { background: var(--accent-soft); }
 .scen:nth-of-type(4n+3) .ico { background: var(--surface-soft); }
-.scen:nth-of-type(4n+4) .ico { background: var(--teal-soft); }
+.scen:nth-of-type(4n+4) .ico { background: var(--blue-soft); }
 .scen .scen-text { flex: 1; min-width: 0; }
 .scen .scen-title { display: block; font-weight: 700; font-size: 17px; }
 .scen small { display: block; font-size: 14px; color: var(--muted); }
@@ -153,7 +153,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   display: block;
   width: 100%;
   min-height: 56px;
-  background: var(--teal);
+  background: var(--blue);
   color: var(--surface);
   border: none;
   border-radius: 16px;
@@ -165,12 +165,12 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   font-family: inherit;
   transition: background-color 0.15s;
 }
-.btn:active { background: var(--teal-dark); }
+.btn:active { background: var(--blue-dark); }
 /* Důležitá akce (Zavolat): tlumená teplá oranžová s tmavým textem. */
 .btn.red { background: var(--accent); color: var(--ink); }
 .btn.red:active { background: var(--accent); }
-.btn.blue { background: var(--teal-dark); }
-.btn.blue:active { background: var(--teal-dark); }
+.btn.blue { background: var(--blue-dark); }
+.btn.blue:active { background: var(--blue-dark); }
 .btn.ghost {
   background: var(--surface);
   color: var(--ink);
@@ -214,7 +214,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   font-family: inherit;
   transition: background-color 0.15s, border-color 0.15s;
 }
-.opt:active { background: var(--surface-soft); border-color: var(--teal); }
+.opt:active { background: var(--surface-soft); border-color: var(--blue); }
 .opt:last-child { margin-bottom: 0; }
 
 /* --- Chat: bubliny --- */
@@ -225,7 +225,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   font-size: 17px;
   max-width: 88%;
 }
-.bubble.disp { background: var(--teal-soft); margin-right: auto; }
+.bubble.disp { background: var(--blue-soft); margin-right: auto; }
 .bubble.me { background: var(--surface-soft); margin-left: auto; }
 .bubble .who { font-size: 13px; font-weight: bold; color: var(--muted); margin-bottom: 4px; }
 .bubble.typing { color: var(--muted); font-style: italic; }
@@ -236,7 +236,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--teal-dark);
+  color: var(--blue-dark);
   font-size: 15px;
   font-weight: 700;
   font-family: inherit;
@@ -274,7 +274,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 
 /* --- Nápovědy, čísla, kontroly --- */
 .hint {
-  background: var(--teal-soft);
+  background: var(--blue-soft);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 15px;
@@ -290,7 +290,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   font-size: 14px;
   color: var(--ink);
 }
-.numbers span.selected { background: var(--teal); color: var(--surface); }
+.numbers span.selected { background: var(--blue); color: var(--surface); }
 .check { font-size: 17px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .check:last-child { border-bottom: none; }
 .parents { font-size: 14px; color: var(--muted); }
@@ -302,7 +302,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--teal);
+  background: linear-gradient(135deg, #2B6CB0, #3E8FD0);
   color: var(--surface);
   font-size: 26px;
   display: flex;
@@ -311,7 +311,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   flex-shrink: 0;
 }
 .call-head .name { font-weight: bold; font-size: 18px; }
-.call-head .state { color: var(--teal-dark); font-size: 14px; }
+.call-head .state { color: var(--blue-dark); font-size: 14px; }
 
 /*
  * Chat (.log) nemá žádnou pevnou ani maximální výšku a žádný vnitřní
@@ -344,7 +344,7 @@ input[type="text"] {
   position: relative;
   flex-shrink: 0;
 }
-.toggle.on { background: var(--teal); }
+.toggle.on { background: var(--blue); }
 .toggle::after {
   content: "";
   position: absolute;
@@ -359,7 +359,7 @@ input[type="text"] {
 .toggle.on::after { left: 28px; }
 .quiz-q { font-size: 20px; font-weight: bold; margin-bottom: 12px; }
 .big-addr {
-  background: var(--teal-soft);
+  background: var(--blue-soft);
   border-radius: 14px;
   padding: 16px;
   text-align: center;
@@ -367,3 +367,36 @@ input[type="text"] {
   font-weight: bold;
   margin-bottom: 14px;
 }
+
+/* --- Patička s verzí (jen na domovské obrazovce) --- */
+.app-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 4px 20px;
+}
+.footer-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--blue-dark);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: underline;
+  padding: 8px 2px;
+  min-height: 32px;
+}
+
+/* --- Obrazovka „Co je nového" (seznam změn) --- */
+.changelog h3 { margin-top: 16px; }
+.changelog ul { padding-left: 20px; }
+.changelog li { margin-bottom: 4px; }
+
+/* --- Obrazovka „Nápověda" --- */
+.help h3 { margin-top: 20px; }
+.help p { margin-bottom: 8px; }
+.help ol, .help ul { padding-left: 20px; margin-bottom: 8px; }
+.help li { margin-bottom: 4px; }
+.help a { color: var(--blue-dark); }
+.help-version { margin-top: 20px; text-align: center; color: var(--muted); font-size: 14px; }

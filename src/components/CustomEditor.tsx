@@ -120,7 +120,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
             onClick={() => setNumber(n)}
             style={{
               cursor: "pointer",
-              background: n === number ? "var(--teal)" : "var(--surface)",
+              background: n === number ? "var(--blue)" : "var(--surface)",
               color: n === number ? "var(--surface)" : undefined,
             }}
           >
