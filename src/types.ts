@@ -207,6 +207,8 @@ export type Screen =
   | { name: "badges" }
   | { name: "downloadApk" }
   | { name: "support" }
+  | { name: "stats" }
+  | { name: "feedback" }
   | { name: "profileEditor"; existing: ChildProfile | null };
 
 export interface StepResult {

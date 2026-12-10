@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * jsdom kontrola nad skutečným buildem (1.14.0).
+ * jsdom kontrola nad skutečným buildem (1.15.0).
  *
  * Spustí se po `npm run build`: naservíruje `dist/` přes lokální HTTP
  * server, načte aplikaci do jsdom, prokliká landing → trénink →
- * tahák / profily / Více → nápověda → co je nového a ověří, že se
- * všechny obrazovky vykreslí a volba tří cest funguje.
+ * tahák / profily / Více → nápověda → co je nového, projde jeden
+ * trénink až na hodnocení s tipy a ověří statistiky a podněty
+ * bez backendu (fetch na /api tu vrací index.html, takže se musí
+ * ukázat lokální náhrada — a aplikace nesmí spadnout).
  *
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
@@ -174,8 +176,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.14.0 v patičce",
-    rootText(dom).includes("verze 1.14.0"),
+    "Více: verze 1.15.0 beta v patičce",
+    rootText(dom).includes("verze 1.15.0 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -194,7 +196,57 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.14.0"));
+  check("changelog se vykreslí", await waitForText(dom, "1.15.0 beta"));
+
+  // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
+  // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
+  check("nav: Více (statistiky)", clickButton(dom, "Více"));
+  await waitForText(dom, "Nastavení pro rodiče");
+  check("klik Statistiky", clickButton(dom, "Statistiky"));
+  check(
+    "statistiky se vykreslí bez backendu (lokální počítadla)",
+    await waitForText(dom, "Zatím jen z tohoto zařízení", 15000),
+  );
+  check(
+    "statistiky: lokální návštěva započítána",
+    rootText(dom).includes("Návštěv na tomto zařízení:"),
+  );
+  check("nav: Více (podněty)", clickButton(dom, "Více"));
+  await waitForText(dom, "Nastavení pro rodiče");
+  check("klik Podnět pro nás", clickButton(dom, "Podnět pro nás"));
+  check(
+    "podněty se vykreslí bez backendu",
+    await waitForText(dom, "Schválené podněty od rodičů", 15000),
+  );
+  check(
+    "podněty: bez backendu poctivá hláška u seznamu",
+    rootText(dom).includes("server není dostupný"),
+  );
+  // Validace: prázdný formulář odeslat nejde.
+  check("klik Odeslat podnět (prázdný)", clickButton(dom, "Odeslat podnět"));
+  await sleep(300);
+  check(
+    "podněty: validace odmítne prázdný text",
+    rootText(dom).includes("aspoň 10 znaků"),
+  );
+  // Bez souhlasu se podnět neodesílá.
+  const textarea = doc.querySelector("#feedback-text");
+  check("podněty: pole pro text existuje", textarea !== null);
+  if (textarea) {
+    const setter = Object.getOwnPropertyDescriptor(
+      dom.window.HTMLTextAreaElement.prototype,
+      "value",
+    ).set;
+    setter.call(textarea, "Přidejte prosím situaci v obchodě.");
+    textarea.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  }
+  await sleep(300);
+  check("klik Odeslat podnět (bez souhlasu)", clickButton(dom, "Odeslat podnět"));
+  await sleep(300);
+  check(
+    "podněty: bez souhlasu se neodesílá",
+    rootText(dom).includes("Bez souhlasu se zveřejněním"),
+  );
 
   // 5) Číselník: vybrat první situaci (Požár, 150) → bezpečnostní krok
   // → vytočit 150 → hovor s Hasičem Tomem.
@@ -228,8 +280,39 @@ try {
     "hovor se vykreslí (Hasič Tom, 150)",
     await waitForText(dom, "Hasič Tom", 15000),
   );
-  check("klik Ukončit test → domov", clickButton(dom, "Ukončit test"));
-  check("návrat domů po ukončení", await waitForText(dom, "Vyber, co se stalo:"));
+  // 5b) Projít celý trénink (Požár, 4 kroky) až na hodnocení s tipy.
+  // Každá odpověď má zpoždění dispečera (~600 ms) + přechod (~900 ms),
+  // proto se čeká v cyklu, dokud se neobjeví tlačítko pro ukončení hovoru.
+  let finished = false;
+  for (let i = 0; i < 12 && !finished; i++) {
+    const finishBtn = [...doc.querySelectorAll("button")].find((b) =>
+      b.textContent.includes("Ukončit hovor a zobrazit hodnocení"),
+    );
+    if (finishBtn) {
+      finishBtn.click();
+      finished = true;
+      break;
+    }
+    const opt = doc.querySelector("button.opt");
+    if (opt) opt.click();
+    await sleep(2000);
+  }
+  check("trénink se dohrál do konce", finished);
+  check(
+    "hodnocení se vykreslí",
+    await waitForText(dom, "Tipy k této situaci", 15000),
+  );
+  check(
+    "hodnocení: tipy k požáru (jdi ven, adresa)",
+    rootText(dom).includes("Nejdřív jdi ven") &&
+      rootText(dom).includes("celou adresu"),
+  );
+  check(
+    "hodnocení: u požáru žádné zdravotnické označení",
+    !rootText(dom).includes("Čeká na odborné schválení"),
+  );
+  check("klik Vybrat jinou situaci → domov", clickButton(dom, "Vybrat jinou situaci"));
+  check("návrat domů po hodnocení", await waitForText(dom, "Vyber, co se stalo:"));
 
   // 6) Uložená volba „web" → při další návštěvě rovnou trénink.
   const dom2 = await makeDom("web");

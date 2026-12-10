@@ -353,6 +353,40 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
 
+## Verze 1.15.0 beta (tipy, anonymní statistiky, podněty)
+
+- Nové malé moduly: `src/data/tips.ts` (tipy ke scénářům),
+  `src/lib/stats.ts` (lokální počítadlo + odesílání anonymních událostí
+  na backend + fronta), `src/lib/feedback.ts` (validace a odeslání
+  podnětů + schválené podněty), `src/components/StatsScreen.tsx`,
+  `src/components/FeedbackScreen.tsx`.
+- Tipy (2–4 na scénář) vycházejí jen z toho, co už je ve scénářích
+  (bezpečnostní kroky a protokol hovoru) — žádné nové lékařské postupy.
+  Zdravotnické scénáře (plyn, bezvědomí, krvácení, popálenina, úraz)
+  mají tipy označené `medical: true` a na ScoreScreen se u nich ukazuje
+  „Čeká na odborné schválení". Zdravotnický obsah zatím nebyl odborně
+  revidován — beta ho nesmí označovat za schválený.
+- Anonymní statistiky: lokální počítadlo `mz_local_stats` (návštěvy,
+  tréninky podle situace), události `visit` / `training_started` /
+  `training_completed` / `apk_download` na `POST /api/stats/event`
+  (timeout 5 s, AbortController). Bez backendu se událost uloží do
+  fronty `mz_stats_queue` (max. 50) a odešle při příští návštěvě.
+  Žádná jména, adresy ani sledování jednotlivce; aplikace funguje dál
+  bez chyby uživateli.
+- Statistiky v menu Více: souhrn ze všech zařízení z
+  `GET /api/stats/summary`, bez backendu lokální počítadla s poctivou
+  poznámkou „Zatím jen z tohoto zařízení".
+- Podněty v menu Více: formulář (text 10–1000 znaků, nepovinný kontakt
+  max. 120 znaků, povinný souhlas se zveřejněním — bez něj se podnět
+  neodesílá), `POST /api/feedback`; bez backendu koncept
+  `mz_feedback_draft` + „Zkusit odeslat znovu". Veřejný seznam
+  schválených podnětů z `GET /api/feedback`, text escapovaný Reactem.
+- Beta: verze 1.15.0 se ukazuje jako „1.15.0 beta" (patička, landing,
+  nápověda, Co je nového). První veřejná verze pro testery ve skupině
+  Jdeme autistům naproti.
+- Parita pro příští Android port: tipy, statistiky i podněty patří do
+  paritního seznamu web / PWA / APK (stejný obsah a funkce všude).
+
 ## Verze 1.14.0 (responzivní rozložení)
 
 - Nový malý modul `src/styles/responsive.css`, naimportovaný z `main.tsx`
@@ -458,7 +492,7 @@ v kódu, ne odhadem.
       sloupec.
 - [ ] Sjednotit umístění „Ukončit test": web vpravo nahoře, Android
       dole — rozhodnout jedno místo pro obě platformy.
-- [ ] Verze: po portu sjednotit `APP_VERSION` (Android 1.12.0 → 1.14.0)
+- [ ] Verze: po portu sjednotit `APP_VERSION` (Android 1.12.0 → 1.15.0)
       a changelog.
 - [ ] Drobnost (jen web, ne parita): třídy `.profile-chip` a
       `.badges-row` v `styles.css` se nikde nepoužívají — profily

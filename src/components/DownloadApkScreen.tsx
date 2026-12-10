@@ -9,6 +9,7 @@
  */
 
 import { APP_VERSION } from "../data/changelog";
+import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
 export const APK_VERSION = "1.12.0";
@@ -29,7 +30,12 @@ export default function DownloadApkScreen({ onBack }: Props) {
         aktuální postavená verze Android aplikace.
       </p>
 
-      <a className="btn blue" href={`/maly-zachranar-${APK_VERSION}.apk`} download>
+      <a
+        className="btn blue"
+        href={`/maly-zachranar-${APK_VERSION}.apk`}
+        download
+        onClick={() => void recordApkDownload()}
+      >
         ⬇️ Stáhnout APK (verze {APK_VERSION})
       </a>
       <p>

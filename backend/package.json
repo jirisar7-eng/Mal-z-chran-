@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.22.3"},"description":"Malý záchranář — backend pro anonymní statistiky a podněty rodičů (Node + Express + SQLite)","engines":{"node":">=22.5"},"main":"server.mjs","name":"maly-zachranar-backend","private":true,"scripts":{"start":"node server.mjs","test":"node --test test-api.mjs"},"type":"module","version":"1.15.0"}

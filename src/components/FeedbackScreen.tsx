@@ -1,0 +1,183 @@
+/**
+ * Podněty od rodičů (1.15.0) — formulář + veřejný seznam schválených
+ * podnětů.
+ *
+ * Odeslání jen se souhlasem se zveřejněním (checkbox je povinný);
+ * bez souhlasu se podnět neodesílá. Kontakt je nepovinný a nikdy se
+ * veřejně nezobrazuje. Když backend není dostupný, podnět se uloží
+ * jako koncept a rodič ho může zkusit odeslat znovu. Schválené
+ * podněty se vypisují Reactem (escapované), nikdy přes
+ * dangerouslySetInnerHTML.
+ */
+
+import { useEffect, useState } from "react";
+import {
+  FEEDBACK_CONTACT_MAX_LENGTH,
+  FEEDBACK_MAX_LENGTH,
+  FEEDBACK_MIN_LENGTH,
+  clearFeedbackDraft,
+  loadApprovedFeedback,
+  loadFeedbackDraft,
+  saveFeedbackDraft,
+  submitFeedback,
+  validateFeedback,
+} from "../lib/feedback";
+import type { FeedbackItem } from "../lib/feedback";
+
+interface Props {
+  onBack: () => void;
+}
+
+export default function FeedbackScreen({ onBack }: Props) {
+  const [draft] = useState(() => loadFeedbackDraft());
+  const [text, setText] = useState(draft?.text ?? "");
+  const [contact, setContact] = useState(draft?.contact ?? "");
+  const [publishConsent, setPublishConsent] = useState(draft?.publishConsent ?? false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [sent, setSent] = useState(false);
+  const [savedOffline, setSavedOffline] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [approved, setApproved] = useState<FeedbackItem[] | null>(null);
+  const [listLoaded, setListLoaded] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void loadApprovedFeedback().then((items) => {
+      if (!alive) return;
+      setApproved(items);
+      setListLoaded(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const send = async () => {
+    const validation = validateFeedback(text, contact, publishConsent);
+    if (!validation.ok) {
+      setErrors(validation.errors);
+      return;
+    }
+    setErrors([]);
+    setSending(true);
+    const result = await submitFeedback({ text, contact, publishConsent });
+    setSending(false);
+    if (result.ok) {
+      clearFeedbackDraft();
+      setSent(true);
+      setSavedOffline(false);
+      setText("");
+      setContact("");
+      setPublishConsent(false);
+    } else if (result.error === "backend") {
+      saveFeedbackDraft({ text, contact, publishConsent });
+      setSavedOffline(true);
+    } else {
+      setErrors(["Podnět se nepodařilo odeslat — zkontroluj vyplnění a zkus to znovu."]);
+    }
+  };
+
+  return (
+    <div className="card help">
+      <h2>💬 Podnět pro nás</h2>
+      <p className="sub">
+        Máš nápad, co zlepšit, nebo nám chceš něco říct? Napiš nám — podněty
+        od rodičů nám pomáhají Záchranáře vylepšovat.
+      </p>
+
+      {sent ? (
+        <div className="check" role="status">
+          Děkujeme! Podnět se veřejně ukáže až po schválení.
+        </div>
+      ) : (
+        <div>
+          <label htmlFor="feedback-text">
+            Tvůj podnět ({FEEDBACK_MIN_LENGTH}–{FEEDBACK_MAX_LENGTH} znaků, povinný)
+          </label>
+          <textarea
+            id="feedback-text"
+            value={text}
+            maxLength={FEEDBACK_MAX_LENGTH}
+            rows={5}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Například: Přidejte situaci, kdy se dítě ztratí v obchodě…"
+            style={{ width: "100%", marginTop: 6, marginBottom: 12 }}
+          />
+          <label htmlFor="feedback-contact">
+            Kontakt na tebe (nepovinný, max. {FEEDBACK_CONTACT_MAX_LENGTH} znaků)
+          </label>
+          <input
+            id="feedback-contact"
+            type="text"
+            value={contact}
+            maxLength={FEEDBACK_CONTACT_MAX_LENGTH}
+            onChange={(e) => setContact(e.target.value)}
+            placeholder="Třeba e-mail — jen pro nás, veřejně se neukáže"
+            style={{ width: "100%", marginTop: 6, marginBottom: 12 }}
+          />
+          <label style={{ display: "block", marginBottom: 12 }}>
+            <input
+              type="checkbox"
+              checked={publishConsent}
+              onChange={(e) => setPublishConsent(e.target.checked)}
+            />{" "}
+            Souhlasím se zveřejněním podnětu (povinné pro odeslání)
+          </label>
+          <p className="sub">
+            Bez souhlasu se zveřejněním podnět nejde odeslat: schválené
+            podněty se ukazují veřejně na této stránce, aby ostatní rodiče
+            viděli, co se chystá. Kontakt se veřejně nikdy neukáže.
+          </p>
+          {errors.length > 0 && (
+            <div role="alert" style={{ marginBottom: 12 }}>
+              {errors.map((err) => (
+                <div key={err}>⚠️ {err}</div>
+              ))}
+            </div>
+          )}
+          {savedOffline && (
+            <div role="status" style={{ marginBottom: 12 }}>
+              Odeslání se teď nepovedlo — server není dostupný. Podnět jsme
+              uložili do tohoto zařízení, nic se neztratilo.
+              <div style={{ marginTop: 8 }}>
+                <button type="button" className="btn blue small" onClick={() => void send()} disabled={sending}>
+                  Zkusit odeslat znovu
+                </button>
+              </div>
+            </div>
+          )}
+          <button type="button" className="btn blue" onClick={() => void send()} disabled={sending}>
+            {sending ? "Odesílám…" : "Odeslat podnět"}
+          </button>
+        </div>
+      )}
+
+      <h3>Schválené podněty od rodičů</h3>
+      {!listLoaded && <p>Načítám podněty…</p>}
+      {listLoaded && approved === null && (
+        <p>
+          Seznam schválených podnětů se teď nenačetl — server není dostupný.
+          Zkus to prosím později.
+        </p>
+      )}
+      {listLoaded && approved !== null && approved.length === 0 && (
+        <p>Zatím tu žádné schválené podněty nejsou — buď první, kdo nám napíše.</p>
+      )}
+      {listLoaded && approved !== null && approved.length > 0 && (
+        <ul>
+          {approved.map((item) => (
+            <li key={item.id}>
+              {item.text}
+              <br />
+              <small>{new Date(item.createdAt).toLocaleDateString("cs-CZ")}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

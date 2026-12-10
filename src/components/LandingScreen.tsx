@@ -1,3 +1,5 @@
+import { APP_VERSION_LABEL } from "../data/changelog";
+
 /**
  * Úvodní (landing) obrazovka (1.13.0) — informační část webu.
  * Co je Malý záchranář, pro koho je, jak trénink funguje, že je to
@@ -116,11 +118,12 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props)
           nesynchronizuje.
         </p>
         <p>
-          Jsou dvě výjimky, o kterých mají rodiče vědět: když rodič zapne
+          Jsou tři výjimky, o kterých mají rodiče vědět: když rodič zapne
           AI dispečera, posílá se zredigovaná historie hovoru — bez jména
           a adresy — na Google Gemini. Hlasový vstup používá Web Speech API
           prohlížeče, které může posílat audio externímu poskytovateli
-          podle prohlížeče.
+          podle prohlížeče. A aplikace anonymně počítá, kolikrát se
+          trénovalo — žádná jména ani adresy, jen souhrnná čísla.
         </p>
       </div>
 
@@ -139,6 +142,8 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props)
           Podpořit vývoj
         </button>
       </div>
+
+      <p className="menu-version">Malý záchranář • verze {APP_VERSION_LABEL}</p>
     </div>
   );
 }

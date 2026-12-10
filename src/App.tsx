@@ -17,6 +17,8 @@ import SupportScreen from "./components/SupportScreen";
 import BottomNav from "./components/BottomNav";
 import type { NavTab } from "./components/BottomNav";
 import MoreScreen from "./components/MoreScreen";
+import StatsScreen from "./components/StatsScreen";
+import FeedbackScreen from "./components/FeedbackScreen";
 import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
@@ -39,6 +41,7 @@ import {
   saveProgressByProfile,
 } from "./lib/profiles";
 import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
+import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -100,6 +103,12 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle("calm", settings.calmMode ?? true);
   }, [settings.calmMode]);
+
+  /* Anonymní statistiky (1.15.0): návštěva se započítá při startu
+     aplikace; odeslání na backend je best-effort a nikdy nehází. */
+  useEffect(() => {
+    void recordVisit();
+  }, []);
 
   /* Motiv (1.6.0): data-theme + data-text-size na <html>, vlastní barvy
      jako inline proměnné. Motiv patří aktivnímu profilu a přepne se s ním.
@@ -165,6 +174,8 @@ export default function App() {
             screen.name === "customEditor" ||
             screen.name === "downloadApk" ||
             screen.name === "support" ||
+            screen.name === "stats" ||
+            screen.name === "feedback" ||
             screen.name === "help" ||
             screen.name === "changelog"
           ? "more"
@@ -296,6 +307,7 @@ export default function App() {
       saveBadgesByProfile(nextBadges);
     }
     setNewlyUnlocked(newly);
+    void recordTrainingCompleted(scenario.id);
     setScreen({ name: "score", scenario, results, newlyUnlocked: newly });
   };
 
@@ -370,6 +382,8 @@ export default function App() {
           onBadges={() => setScreen({ name: "badges" })}
           onDownloadApk={() => setScreen({ name: "downloadApk" })}
           onSupport={() => setScreen({ name: "support" })}
+          onStats={() => setScreen({ name: "stats" })}
+          onFeedback={() => setScreen({ name: "feedback" })}
           onHelp={() => setScreen({ name: "help" })}
           onChangelog={() => setScreen({ name: "changelog" })}
           onLanding={() => setScreen({ name: "landing" })}
@@ -417,6 +431,8 @@ export default function App() {
       )}
       {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} />}
       {screen.name === "support" && <SupportScreen onBack={goHome} />}
+      {screen.name === "stats" && <StatsScreen onBack={goHome} />}
+      {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
         <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} />
@@ -453,7 +469,10 @@ export default function App() {
         <Dialer
           scenario={screen.scenario}
           audience={profile.audience}
-          onCall={() => setScreen({ name: "call", scenario: screen.scenario })}
+          onCall={() => {
+            void recordTrainingStarted(screen.scenario.id);
+            setScreen({ name: "call", scenario: screen.scenario });
+          }}
           onBack={goHome}
         />
       )}

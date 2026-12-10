@@ -1,4 +1,4 @@
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/changelog";
 
 interface Props {
   onBack: () => void;
@@ -38,6 +38,30 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         můžeš se k situaci vrátit a zkusit ji lépe.
       </p>
 
+      <h3>Tipy, statistiky a podněty (nové ve verzi 1.15.0 beta)</h3>
+      <p>
+        Po dokončení hovoru se na hodnocení ukážou tipy k dané situaci —
+        třeba co udělat nejdřív a na co nezapomenout. Tipy vycházejí jen
+        z toho, co už je ve scénářích, a nevymýšlejí žádné nové postupy.
+      </p>
+      <p>
+        <b>Upozornění: zdravotnický obsah zatím nebyl odborně revidován
+        a čeká na odborné schválení.</b> Týká se to tipů u situací plyn,
+        bezvědomí, krvácení, popálenina a úraz — u každého takového tipu
+        je to napsané („Čeká na odborné schválení"). Dokud revize
+        neproběhne, berte tyto tipy jako připomenutí nácviku, ne jako
+        lékařskou radu. V opravdové situaci vždy volejte 112 a řiďte se
+        pokyny dispečera.
+      </p>
+      <p>
+        V menu Více jsou Statistiky: kolik se trénuje, anonymně a bez
+        jmen a adres. Když je dostupný souhrn ze všech zařízení, ukáže
+        se ten; když ne, jen počítadla z tohoto zařízení. A Podnět pro
+        nás: rodiče nám můžou napsat nápad na zlepšení. Podnět se odešle
+        jen se souhlasem se zveřejněním a veřejně se ukáže až po
+        schválení.
+      </p>
+
       <h3>Menu dole</h3>
       <p>
         Dole na obrazovce je pořád stejné menu se čtyřmi záložkami:
@@ -54,7 +78,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         </li>
         <li>
           <b>Více</b> — nastavení, vlastní situace, kvíz na adresu, odznaky,
-          stažení aplikace, podpora a nápověda
+          statistiky, podnět pro nás, stažení aplikace, podpora a nápověda
         </li>
       </ul>
       <p>
@@ -306,8 +330,20 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         prohlížeči na tomto zařízení. Nejsou tu reklamy a nic se
         nesynchronizuje.
       </p>
-      <p>Jsou dvě výjimky, o kterých máte vědět:</p>
+      <p>Jsou tři výjimky, o kterých máte vědět:</p>
       <ul>
+        <li>
+          <b>Anonymní statistiky:</b> aplikace počítá, kolikrát se
+          trénovalo, a když je dostupný server, pošle mu jen anonymní
+          souhrn (typ události, situace, verze aplikace) — žádná jména,
+          adresy ani údaje o dětech.
+        </li>
+        <li>
+          <b>Podněty:</b> když nám rodič napíše podnět a souhlasí se
+          zveřejněním, odešle se jeho text a případný kontakt — jen proto,
+          abychom mohli odpovědět. Veřejně se ukáže jen text, až po
+          schválení.
+        </li>
         <li>
           <b>AI dispečer:</b> když ho rodič zapne, posílá se zredigovaná
           historie hovoru — bez jména a adresy — na Google Gemini.
@@ -417,7 +453,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
       </p>
 
       <p className="help-version">
-        Malý záchranář • verze {APP_VERSION} •{" "}
+        Malý záchranář • verze {APP_VERSION_LABEL} •{" "}
         <button type="button" className="footer-link" onClick={onChangelog}>
           Co je nového
         </button>

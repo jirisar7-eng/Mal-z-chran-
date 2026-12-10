@@ -1,4 +1,7 @@
-export const APP_VERSION = "1.14.0";
+export const APP_VERSION = "1.15.0";
+
+/** Verze, jak se ukazuje uživateli — 1.15.0 je první veřejná beta. */
+export const APP_VERSION_LABEL = "1.15.0 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +10,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.15.0 beta",
+    date: "2026-12-10",
+    changes: [
+      "Tipy k situaci po dokončení hovoru — 2–4 tipy pro každou z 10 situací, jen z toho, co už je ve scénářích (bezpečnostní kroky a protokol hovoru)",
+      "Zdravotnické tipy (plyn, bezvědomí, krvácení, popálenina, úraz) jsou označené „Čeká na odborné schválení\" — zdravotnický obsah zatím nebyl odborně revidován",
+      "Anonymní statistiky — lokální počítadlo na zařízení a odesílání anonymních událostí na backend (návštěva, trénink, stažení APK); bez backendu se události uloží do fronty a odešlou později, aplikace funguje dál",
+      "Veřejná stránka Statistik v menu Více — souhrn ze všech zařízení, nebo lokální počítadla, když backend není dostupný",
+      "Podněty od rodičů v menu Více — formulář (text 10–1000 znaků, nepovinný kontakt, povinný souhlas se zveřejněním) a veřejný seznam schválených podnětů; bez backendu se podnět uloží a jde odeslat znovu",
+      "První veřejná beta verze pro testery ve skupině Jdeme autistům naproti",
+    ],
+  },
   {
     version: "1.14.0",
     date: "2026-12-10",

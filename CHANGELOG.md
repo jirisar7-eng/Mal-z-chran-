@@ -1,5 +1,14 @@
 # Malý záchranář — seznam změn
 
+## 1.15.0 beta — 2026-12-10
+
+- Tipy k situaci po dokončení hovoru — 2–4 tipy pro každou z 10 situací, jen z toho, co už je ve scénářích (bezpečnostní kroky a protokol hovoru)
+- Zdravotnické tipy (plyn, bezvědomí, krvácení, popálenina, úraz) jsou označené „Čeká na odborné schválení" — zdravotnický obsah zatím nebyl odborně revidován
+- Anonymní statistiky — lokální počítadlo na zařízení a odesílání anonymních událostí na backend (návštěva, trénink, stažení APK); bez backendu se události uloží do fronty a odešlou později, aplikace funguje dál
+- Veřejná stránka Statistik v menu Více — souhrn ze všech zařízení, nebo lokální počítadla, když backend není dostupný
+- Podněty od rodičů v menu Více — formulář (text 10–1000 znaků, nepovinný kontakt, povinný souhlas se zveřejněním) a veřejný seznam schválených podnětů; bez backendu se podnět uloží a jde odeslat znovu
+- První veřejná beta verze pro testery ve skupině Jdeme autistům naproti
+
 ## 1.14.0 — 2026-12-10
 
 - Responzivní rozložení pro všechna zařízení — telefon na výšku i na šířku, tablet i počítač (nový modul src/styles/responsive.css)

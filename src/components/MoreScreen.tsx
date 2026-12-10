@@ -1,4 +1,4 @@
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/changelog";
 
 /**
  * Obrazovka „Více" (1.12.0) — všechno, co se nevešlo na zkrácený domov:
@@ -14,6 +14,8 @@ interface Props {
   onBadges: () => void;
   onDownloadApk: () => void;
   onSupport: () => void;
+  onStats: () => void;
+  onFeedback: () => void;
   onHelp: () => void;
   onChangelog: () => void;
   onLanding: () => void;
@@ -27,6 +29,8 @@ export default function MoreScreen({
   onBadges,
   onDownloadApk,
   onSupport,
+  onStats,
+  onFeedback,
   onHelp,
   onChangelog,
   onLanding,
@@ -97,6 +101,22 @@ export default function MoreScreen({
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
+      <button type="button" className="menu-row" onClick={onStats}>
+        <span className="menu-ico" aria-hidden="true">📊</span>
+        <span className="menu-text">
+          Statistiky
+          <small className="menu-sub">Kolik se trénuje — anonymně, bez jmen a adres</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onFeedback}>
+        <span className="menu-ico" aria-hidden="true">💬</span>
+        <span className="menu-text">
+          Podnět pro nás
+          <small className="menu-sub">Nápad, co zlepšit — ukáže se po schválení</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
       <button type="button" className="menu-row" onClick={onHelp}>
         <span className="menu-ico" aria-hidden="true">❓</span>
         <span className="menu-text">
@@ -138,7 +158,7 @@ export default function MoreScreen({
         </p>
       </div>
 
-      <p className="menu-version">Malý záchranář • verze {APP_VERSION}</p>
+      <p className="menu-version">Malý záchranář • verze {APP_VERSION_LABEL}</p>
       <p className="menu-version">
         Práce studia Synthesis, součást projektu Táta má právo.
       </p>

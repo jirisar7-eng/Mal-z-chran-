@@ -1,4 +1,5 @@
 import SkillsFeedback from "./SkillsFeedback";
+import { getTipsForScenario } from "../data/tips";
 import { resolveAudience } from "../lib/audience";
 import { badgeDef } from "../lib/badges";
 import type { BadgeId } from "../lib/badges";
@@ -34,6 +35,7 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
   }));
 
   const tips = [...new Set(results.filter((r) => r.tip).map((r) => r.tip as string))];
+  const scenarioTips = getTipsForScenario(scenario.id);
   const name = settings.childName ? `, ${settings.childName}` : "";
   const title = scoreTitle(audience, name, stars);
   const headline = scoreHeadline(audience, stars);
@@ -88,6 +90,19 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
       ) : (
         <div className="hint">
           💡 {scoreEncouragement(audience)}
+        </div>
+      )}
+      {scenarioTips.length > 0 && (
+        <div className="hint">
+          💡 <b>Tipy k této situaci</b>
+          {scenarioTips.map((t, i) => (
+            <div key={i}>
+              • {t.text}
+              {t.medical && (
+                <small> (Čeká na odborné schválení)</small>
+              )}
+            </div>
+          ))}
         </div>
       )}
       <button className="btn" onClick={onRetry}>
