@@ -84,6 +84,23 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         hovor přerušil. Údaje vyplní rodič v nastavení.
       </p>
 
+      <h3>Odznaky za odvahu</h3>
+      <p>
+        Za trénink se odemykají odznaky — ne za výkon, ale za odvahu
+        trénovat: první trénink, tři tréninky, všechny situace, hovor bez
+        chyby, klidná hlava (když v hovoru použiješ záchrannou brzdu a hovor
+        dokončíš) a znalost adresy (kvíz bez chyby). Odznaky jsou pro každé
+        dítě zvlášť a prohlédneš je na domově v „Moje odznaky". Žádné
+        odpočty, žádné tresty za chyby.
+      </p>
+
+      <h3>Tisk karty „Tahák"</h3>
+      <p>
+        Na obrazovce Tahák je tlačítko „Vytisknout tahák" — vytiskne se jen
+        karta, na jednu stránku A4, třeba na ledničku. Tiskne se jen to, co
+        rodič vyplnil; zdravotní poznámky jen když je rodič povolí.
+      </p>
+
       <h3>Záchranná brzda „Nevím, co říct"</h3>
       <p>
         Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru tlačítko

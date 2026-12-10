@@ -1,5 +1,7 @@
 import SkillsFeedback from "./SkillsFeedback";
 import { resolveAudience } from "../lib/audience";
+import { badgeDef } from "../lib/badges";
+import type { BadgeId } from "../lib/badges";
 import {
   scoreChecks,
   scoreEncouragement,
@@ -17,11 +19,13 @@ interface Props {
   profile: ChildProfile;
   results: StepResult[];
   stars: number;
+  /** Odznaky odemčené tímto hovorem (1.8.0) — ukážou se v hodnocení. */
+  newlyUnlocked?: BadgeId[];
   onRetry: () => void;
   onOther: () => void;
 }
 
-export default function ScoreScreen({ scenario, settings, profile, results, stars, onRetry, onOther }: Props) {
+export default function ScoreScreen({ scenario, settings, profile, results, stars, newlyUnlocked, onRetry, onOther }: Props) {
   const audience = resolveAudience(profile);
   const adult = audience === "adult";
   const checks = scoreChecks(audience, scenario.number).map((text, i) => ({
@@ -48,6 +52,23 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
         <div className="check">{starsText}</div>
       ) : (
         <div className="check">Souhrn dovedností z tréninku je níže.</div>
+      )}
+      {newlyUnlocked && newlyUnlocked.length > 0 && (
+        <div className="new-badge">
+          <b>🏅 Nový odznak!</b>
+          {newlyUnlocked.map((id) => {
+            const def = badgeDef(id);
+            return (
+              <div key={id} className="badge-item">
+                <img src={`/${def.icon}`} alt={def.title} width="56" height="56" />
+                <span className="badge-text">
+                  <b>{def.title}</b>
+                  <small>{def.description}</small>
+                </span>
+              </div>
+            );
+          })}
+        </div>
       )}
       {checks.map((c, i) => (
         <div key={i} className="check">

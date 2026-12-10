@@ -1,5 +1,13 @@
 # Malý záchranář — seznam změn
 
+## 1.8.0 — 2026-12-10
+
+- Odznaky za odvahu — první trénink, 3 tréninky, všechny situace, bez chyby, klidná hlava (použití záchranné brzdy a dokončení hovoru) a znalost adresy (kvíz bez chyby); bez časových limitů a trestů za chyby
+- Obrazovka „Moje odznaky" — odemčené barevné, zamčené šedé s návodem; odznaky per profil, řada odznaků i na domově
+- Tisknutelná krizová karta — tlačítko „Vytisknout tahák" na obrazovce Tahák, tiskové CSS vytiskne jen kartu na jednu stránku A4
+- Denní tip pro rodiče — 7 tipů, rotace podle dne, jen v přehledu pro rodiče
+- Nová kapitola „Odznaky a tisk karty" v nápovědě
+
 ## 1.7.0 — 2026-12-09
 
 - Varianty pro kluky, holky a dospělé — typ profilu (kluk / holka / dospělý / zatím neurčeno) se volí v editoru profilu při vytvoření

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
+import BadgesScreen from "./components/BadgesScreen";
 import CallScreen from "./components/CallScreen";
 import ChangelogScreen from "./components/ChangelogScreen";
 import CrisisCardScreen from "./components/CrisisCardScreen";
@@ -32,6 +33,13 @@ import {
 } from "./lib/profiles";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
+import {
+  evaluateBadges,
+  grantBadge,
+  loadBadgesByProfile,
+  saveBadgesByProfile,
+} from "./lib/badges";
+import type { BadgeId } from "./lib/badges";
 import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings, StepResult } from "./types";
 
 export default function App() {
@@ -47,6 +55,9 @@ export default function App() {
   const profile = activeProfile(profiles);
   const [customScenarios, setCustomScenarios] = useState<Scenario[]>(loadCustomScenarios);
   const [lastStars, setLastStars] = useState(0);
+  /* Odznaky za odvahu (1.8.0): per profil, jen za trénink, ne za výkon. */
+  const [badgesByProfile, setBadgesByProfile] = useState<Record<string, BadgeId[]>>(loadBadgesByProfile);
+  const [newlyUnlocked, setNewlyUnlocked] = useState<BadgeId[]>([]);
 
   /* Klidný režim: třída na body vypne všechny animace/přechody (viz styles.css). */
   useEffect(() => {
@@ -133,6 +144,11 @@ export default function App() {
     delete nextProgress[id];
     setProgressByProfile(nextProgress);
     saveProgressByProfile(nextProgress);
+    // S profilem se smažou i jeho odznaky.
+    const nextBadges = { ...badgesByProfile };
+    delete nextBadges[id];
+    setBadgesByProfile(nextBadges);
+    saveBadgesByProfile(nextBadges);
     setSettings(profileToSettings(nextActive, settings));
   };
 
@@ -151,8 +167,8 @@ export default function App() {
     saveCustomScenarios(next);
   };
 
-  /** Po ukončení hovoru spočítá hvězdičky a dovednosti, uloží pokrok a ukáže hodnocení. */
-  const handleFinishCall = (scenario: Scenario, results: StepResult[]) => {
+  /** Po ukončení hovoru spočítá hvězdičky a dovednosti, uloží pokrok, vyhodnotí odznaky a ukáže hodnocení. */
+  const handleFinishCall = (scenario: Scenario, results: StepResult[], usedRescue: boolean) => {
     stopSpeaking();
     const badCount = results.filter((r) => !r.ok).length;
     const stars = badCount === 0 ? 3 : badCount === 1 ? 2 : 1;
@@ -165,16 +181,37 @@ export default function App() {
     }
     nextSkills["nezavesil-prvni"] = (nextSkills["nezavesil-prvni"] ?? 0) + 1;
     // Pokrok se ukládá per profil (1.5.0) — každé dítě má svůj.
-    const nextByProfile = {
-      ...progressByProfile,
-      [profile.id]: {
-        ...progress,
-        [scenario.id]: { stars: Math.max(prev.stars, stars), count: prev.count + 1, skills: nextSkills },
-      },
+    const nextProfileProgress = {
+      ...progress,
+      [scenario.id]: { stars: Math.max(prev.stars, stars), count: prev.count + 1, skills: nextSkills },
     };
+    const nextByProfile = { ...progressByProfile, [profile.id]: nextProfileProgress };
     setProgressByProfile(nextByProfile);
     saveProgressByProfile(nextByProfile);
-    setScreen({ name: "score", scenario, results });
+    // Odznaky za odvahu (1.8.0): vyhodnotí se z pokroku PO tomto hovoru.
+    const currentBadges = badgesByProfile[profile.id] ?? [];
+    const newly = evaluateBadges(nextProfileProgress, currentBadges, {
+      badCount,
+      usedRescue,
+      builtInIds: SCENARIOS.map((s) => s.id),
+    });
+    if (newly.length > 0) {
+      const nextBadges = { ...badgesByProfile, [profile.id]: [...currentBadges, ...newly] };
+      setBadgesByProfile(nextBadges);
+      saveBadgesByProfile(nextBadges);
+    }
+    setNewlyUnlocked(newly);
+    setScreen({ name: "score", scenario, results, newlyUnlocked: newly });
+  };
+
+  /** Kvíz na adresu bez chyby = odznak „Zná svou adresu" (1.8.0). */
+  const handleQuizPerfect = () => {
+    const current = badgesByProfile[profile.id] ?? [];
+    const next = grantBadge(current, "knows-address");
+    if (!next) return;
+    const nextBadges = { ...badgesByProfile, [profile.id]: next };
+    setBadgesByProfile(nextBadges);
+    saveBadgesByProfile(nextBadges);
   };
 
   return (
@@ -185,6 +222,8 @@ export default function App() {
           scenarios={allScenarios}
           progress={progress}
           profile={profile}
+          badges={badgesByProfile[profiles.activeId] ?? []}
+          onBadges={() => setScreen({ name: "badges" })}
           onSelect={(scenario) => setScreen({ name: "dial", scenario })}
           onRandom={() =>
             setScreen({
@@ -217,6 +256,12 @@ export default function App() {
           onBack={() => setScreen({ name: "profiles" })}
         />
       )}
+      {screen.name === "badges" && (
+        <BadgesScreen
+          unlocked={badgesByProfile[profiles.activeId] ?? []}
+          onBack={goHome}
+        />
+      )}
       {screen.name === "crisisCard" && (
         <CrisisCardScreen
           settings={settings}
@@ -246,7 +291,9 @@ export default function App() {
           onHelp={() => setScreen({ name: "help" })}
         />
       )}
-      {screen.name === "address" && <AddressQuiz settings={settings} onBack={goHome} />}
+      {screen.name === "address" && (
+        <AddressQuiz settings={settings} onBack={goHome} onPerfect={handleQuizPerfect} />
+      )}
       {screen.name === "custom" && (
         <CustomList
           customScenarios={customScenarios}
@@ -277,7 +324,7 @@ export default function App() {
           scenario={screen.scenario}
           settings={settings}
           profile={profile}
-          onFinish={(results) => handleFinishCall(screen.scenario, results)}
+          onFinish={(results, usedRescue) => handleFinishCall(screen.scenario, results, usedRescue)}
           onQuit={goHome}
         />
       )}
@@ -288,6 +335,7 @@ export default function App() {
           profile={profile}
           results={screen.results}
           stars={lastStars}
+          newlyUnlocked={screen.newlyUnlocked ?? newlyUnlocked}
           onRetry={() => setScreen({ name: "dial", scenario: screen.scenario })}
           onOther={goHome}
         />

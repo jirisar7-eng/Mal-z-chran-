@@ -22,7 +22,8 @@ interface Props {
   settings: Settings;
   /** Aktivní dětský profil (1.5.0) — avatar a jméno v hovoru. */
   profile: ChildProfile;
-  onFinish: (results: StepResult[]) => void;
+  /** Dokončení hovoru — druhý parametr říká, zda dítě použilo záchrannou brzdu (odznak „Klidná hlava", 1.8.0). */
+  onFinish: (results: StepResult[], usedRescue: boolean) => void;
   /** Ukončení testu bez uložení pokroku a bez hodnocení. */
   onQuit: () => void;
 }
@@ -35,6 +36,8 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   const [done, setDone] = useState(false);
   /** Záchranná brzda: klidná karta místo odpovědí (hovor se nepřeruší). */
   const [showRescue, setShowRescue] = useState(false);
+  /** Zda dítě v tomto hovoru použilo záchrannou brzdu (odznak „Klidná hlava", 1.8.0). */
+  const rescueUsedRef = useRef(false);
   /** Tahák otevřený v hovoru (hovor se nepřeruší, vrátí se na stejný krok). */
   const [showCard, setShowCard] = useState(false);
   /** Hlasové odpovídání zaneprázdněné (poslech/potvrzení) — klikací odpovědi se skryjí. */
@@ -151,6 +154,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       neposouvá — dítě pak odpoví samo. */
   const sayRescueSentence = () => {
     if (answering) return;
+    rescueUsedRef.current = true;
     setAnswering(true);
     setMessages((m) => [...m, { who: "Ty", text: RESCUE_SENTENCE, cls: "me" }]);
     window.setTimeout(() => {
@@ -277,7 +281,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
             <RescueCard onSaySentence={sayRescueSentence} onBack={() => setShowRescue(false)} />
           )}
           {done && (
-            <button className="btn" onClick={() => onFinish(results)}>
+            <button className="btn" onClick={() => onFinish(results, rescueUsedRef.current)}>
               Ukončit hovor a zobrazit hodnocení
             </button>
           )}

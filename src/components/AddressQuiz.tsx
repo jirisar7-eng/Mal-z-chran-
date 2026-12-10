@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { homeAddress } from "../lib/storage";
 import { ACCESS_LABELS } from "../types";
 import type { Settings } from "../types";
@@ -6,6 +6,8 @@ import type { Settings } from "../types";
 interface Props {
   settings: Settings;
   onBack: () => void;
+  /** Kvíz bez chyby = odznak „Zná svou adresu" (1.8.0). Volá se jen jednou za dokončený kvíz. */
+  onPerfect?: () => void;
 }
 
 interface QuizPart {
@@ -68,29 +70,17 @@ function FindAndSayDrill({ settings, onBack }: { settings: Settings; onBack: () 
   );
 }
 
-export default function AddressQuiz({ settings, onBack }: Props) {
+export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
   const [phase, setPhase] = useState<"intro" | "quiz" | "done" | "drill">("intro");
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
+  /** Odznak za bezchybný kvíz se udělí jen jednou za dokončený kvíz. */
+  const perfectGivenRef = useRef(false);
 
-  const hasAddress = Boolean(settings.street && settings.houseNumber && settings.city);
-
-  if (!hasAddress) {
-    return (
-      <div className="card">
-        <h2>🏠 Nauč se svou adresu</h2>
-        <div className="hint bad">
-          Nejdřív vyplň adresu v <b>Nastavení pro rodiče</b> — pak si ji tu můžeš
-          procvičit.
-        </div>
-        <button className="btn ghost" onClick={onBack}>
-          ← Zpět
-        </button>
-      </div>
-    );
-  }
-
+  /* Všechny hooky MUSÍ být nad early returny — jinak se při přechodu
+     mezi fázemi změní počet hooků a React spadne (error #310).
+     Dřív tu byl useMemo až za returny, kvíz se při startu rozbil. */
   const parts: QuizPart[] = [
     {
       question: "Jak se jmenuje tvoje ulice?",
@@ -108,6 +98,38 @@ export default function AddressQuiz({ settings, onBack }: Props) {
       wrong: ["Praha", "Brno", "Olomouc"].filter((x) => x !== settings.city).slice(0, 2),
     },
   ];
+
+  const options = useMemo(() => {
+    const p = parts[index];
+    return [...p.wrong, p.correct].sort(() => Math.random() - 0.5);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, phase]);
+
+  /* Bezchybný kvíz = odznak „Zná svou adresu" (1.8.0). */
+  useEffect(() => {
+    if (phase === "done" && score === parts.length && !perfectGivenRef.current) {
+      perfectGivenRef.current = true;
+      onPerfect?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, score, onPerfect]);
+
+  const hasAddress = Boolean(settings.street && settings.houseNumber && settings.city);
+
+  if (!hasAddress) {
+    return (
+      <div className="card">
+        <h2>🏠 Nauč se svou adresu</h2>
+        <div className="hint bad">
+          Nejdřív vyplň adresu v <b>Nastavení pro rodiče</b> — pak si ji tu můžeš
+          procvičit.
+        </div>
+        <button className="btn ghost" onClick={onBack}>
+          ← Zpět
+        </button>
+      </div>
+    );
+  }
 
   if (phase === "drill") {
     return <FindAndSayDrill settings={settings} onBack={() => setPhase("intro")} />;
@@ -149,6 +171,7 @@ export default function AddressQuiz({ settings, onBack }: Props) {
             setIndex(0);
             setScore(0);
             setFeedback(null);
+            perfectGivenRef.current = false;
             setPhase("intro");
           }}
         >
@@ -162,11 +185,6 @@ export default function AddressQuiz({ settings, onBack }: Props) {
   }
 
   const part = parts[index];
-  const options = useMemo(() => {
-    const p = parts[index];
-    return [...p.wrong, p.correct].sort(() => Math.random() - 0.5);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, phase]);
 
   return (
     <div className="card">

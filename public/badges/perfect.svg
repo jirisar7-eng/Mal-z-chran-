@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Odznak Bez chyby">
+  <!-- Bez chyby — medaile s hvězdou. -->
+  <circle cx="32" cy="32" r="30" fill="#E3EEF9" stroke="#1E4E7E" stroke-width="3"/>
+  <circle cx="32" cy="34" r="15" fill="#E9A13B" stroke="#1E4E7E" stroke-width="2.5"/>
+  <path d="M32 24 L34.5 30.5 L41.5 31 L36.5 35.5 L38 42.5 L32 39 L26 42.5 L27.5 35.5 L22.5 31 L29.5 30.5 Z" fill="#FFFFFF" stroke="#1E4E7E" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M24 14 L28 20 M40 14 L36 20" fill="none" stroke="#2B6CB0" stroke-width="3" stroke-linecap="round"/>
+</svg>

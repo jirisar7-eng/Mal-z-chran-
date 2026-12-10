@@ -1,4 +1,5 @@
 import type { AiSettings } from "./lib/ai";
+import type { BadgeId } from "./lib/badges";
 import type { ThemeSettings } from "./lib/theme";
 
 /** Druh piktogramu u odpovědi (1.5.0) — doplněk k textu, ne náhrada. */
@@ -196,10 +197,11 @@ export type Screen =
   | { name: "customEditor"; existing: Scenario | null }
   | { name: "dial"; scenario: Scenario }
   | { name: "call"; scenario: Scenario }
-  | { name: "score"; scenario: Scenario; results: StepResult[] }
+  | { name: "score"; scenario: Scenario; results: StepResult[]; newlyUnlocked: BadgeId[] }
   | { name: "crisisCard"; returnTo: Screen }
   | { name: "parents" }
   | { name: "profiles" }
+  | { name: "badges" }
   | { name: "profileEditor"; existing: ChildProfile | null };
 
 export interface StepResult {

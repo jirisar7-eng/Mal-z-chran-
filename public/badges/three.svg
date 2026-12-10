@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Odznak Zvládl jsem 3 tréninky">
+  <!-- Tři tréninky — tři malé hvězdy. -->
+  <circle cx="32" cy="32" r="30" fill="#E3EEF9" stroke="#1E4E7E" stroke-width="3"/>
+  <g fill="#E9A13B" stroke="#1E4E7E" stroke-width="2" stroke-linejoin="round">
+    <path d="M32 10 L34.5 17 L42 17.5 L36.5 22.5 L38.5 30 L32 26 L25.5 30 L27.5 22.5 L22 17.5 L29.5 17 Z"/>
+    <path d="M17 32 L19.5 39 L27 39.5 L21.5 44.5 L23.5 52 L17 48 L10.5 52 L12.5 44.5 L7 39.5 L14.5 39 Z"/>
+    <path d="M47 32 L49.5 39 L57 39.5 L51.5 44.5 L53.5 52 L47 48 L40.5 52 L42.5 44.5 L37 39.5 L44.5 39 Z"/>
+  </g>
+</svg>

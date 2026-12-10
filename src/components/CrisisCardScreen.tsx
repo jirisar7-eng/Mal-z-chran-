@@ -10,7 +10,7 @@ interface Props {
 /** Krizová karta „Tahák" — samostatná obrazovka (specifikace 3.5). */
 export default function CrisisCardScreen({ settings, onBack, onPractice }: Props) {
   return (
-    <div className="card">
+    <div className="card print-card">
       <h2>📋 Můj tahák — co říct dispečerovi</h2>
       <p className="sub">
         Tohle si můžeš přečíst i při skutečném volání. Aplikace ale nikdy sama
@@ -20,6 +20,17 @@ export default function CrisisCardScreen({ settings, onBack, onPractice }: Props
       <button className="btn blue" onClick={onPractice}>
         🗣️ Procvičit, co řeknu dispečerovi
       </button>
+      <button
+        className="btn ghost"
+        onClick={() => window.print()}
+        aria-label="Vytisknout tahák na papír"
+      >
+        🖨️ Vytisknout tahák
+      </button>
+      <p className="hint-text">
+        Vytiskne se jen tahák na jednu stránku A4 — třeba na ledničku. Tiskne
+        se jen to, co rodič vyplnil.
+      </p>
       <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>

@@ -1,5 +1,7 @@
 import { AVATARS } from "../types";
 import { homeGreeting } from "../lib/addressing";
+import { badgeDef } from "../lib/badges";
+import type { BadgeId } from "../lib/badges";
 import type { ChildProfile, Progress, Scenario } from "../types";
 
 interface Props {
@@ -7,6 +9,9 @@ interface Props {
   progress: Progress;
   /** Aktivní dětský profil (1.5.0) — avatar a jméno na domově. */
   profile: ChildProfile;
+  /** Odemčené odznaky aktivního profilu (1.8.0). */
+  badges: BadgeId[];
+  onBadges: () => void;
   onSelect: (scenario: Scenario) => void;
   onRandom: () => void;
   onSettings: () => void;
@@ -17,7 +22,7 @@ interface Props {
   onProfiles: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, onSettings, onAddress, onCustom, onCrisisCard, onParents, onProfiles }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, badges, onBadges, onSelect, onRandom, onSettings, onAddress, onCustom, onCrisisCard, onParents, onProfiles }: Props) {
   const adult = profile.audience === "adult";
   return (
     <>
@@ -35,6 +40,18 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="chev">›</span>
       </button>
+      {badges.length > 0 && (
+        <button className="badges-row" onClick={onBadges} aria-label="Moje odznaky">
+          {badges.map((id) => {
+            const def = badgeDef(id);
+            return <img key={id} src={`/${def.icon}`} alt={def.title} width="36" height="36" />;
+          })}
+          <span>
+            Moje odznaky: <b>{badges.length} / 6</b>
+          </span>
+          <span className="chev">›</span>
+        </button>
+      )}
       <div className="notice">
         ⚠️ Tohle je jen trénink a hra. Nikdy se odsud doopravdy nikam
         nedovoláš. Když se něco stane doopravdy, volej <b>112</b>.
@@ -76,6 +93,9 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <span><b>150</b> — hasiči</span>
         <span><b>158</b> — policie</span>
       </div>
+      <button className="btn ghost small" onClick={onBadges}>
+        🏅 Moje odznaky
+      </button>
       <button className="btn ghost small" onClick={onCrisisCard}>
         📋 Můj tahák
       </button>

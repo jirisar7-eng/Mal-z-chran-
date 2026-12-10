@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { clearAllData } from "../lib/storage";
 import { clearProfilesData } from "../lib/profiles";
+import { clearBadgesData } from "../lib/badges";
 
 /**
  * Smazání všech dat aplikace (nastavení, pokrok, vlastní situace).
@@ -14,8 +15,8 @@ export default function DeleteAllData() {
     <>
       <h3 style={{ marginTop: 24 }}>🗑️ Smazat všechna data</h3>
       <p className="sub">
-        Smaže nastavení, pokrok, profily dětí i vlastní situace. Aplikace pak bude jako po
-        první instalaci. Smazání je nevratné.
+        Smaže nastavení, pokrok, profily dětí, odznaky i vlastní situace.
+        Aplikace pak bude jako po první instalaci. Smazání je nevratné.
       </p>
       {confirmDelete ? (
         <div className="hint bad">
@@ -28,6 +29,7 @@ export default function DeleteAllData() {
               onClick={() => {
                 clearAllData();
                 clearProfilesData();
+                clearBadgesData();
                 window.location.reload();
               }}
             >

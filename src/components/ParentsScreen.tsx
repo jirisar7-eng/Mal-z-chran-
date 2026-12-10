@@ -1,3 +1,4 @@
+import ParentTip from "./ParentTip";
 import { SKILL_LABELS } from "../types";
 import type { Progress, Scenario, SkillId } from "../types";
 
@@ -57,6 +58,8 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
         Tohle je pro společné povídání po tréninku, ne pro známkování.
         Aplikace není náhrada nácviku s dospělým — trénujte společně.
       </p>
+
+      <ParentTip />
 
       {!anyProgress && (
         <div className="hint">

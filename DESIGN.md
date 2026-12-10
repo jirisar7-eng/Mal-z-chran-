@@ -135,3 +135,19 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
   profily beze změny.
 - Modulární: dva nové malé moduly (audience, addressing), žádné velké
   soubory; `src/lib/ai.ts` nedotčeno.
+
+## Verze 1.8.0 (odznaky, tisk karty, denní tip)
+
+- Odznaky za odvahu (`src/lib/badges.ts`, `BadgesScreen.tsx`, ikony
+  `public/badges/*.svg`): 6 odznaků — první trénink, 3 tréninky,
+  všechny situace, bez chyby, klidná hlava (záchranná brzda + dokončení
+  hovoru), znalost adresy (kvíz bez chyby). Jen za trénink, ne za výkon:
+  žádné časové limity, žádné tresty. Ukládají se per profil
+  (`mz_badges_profiles`), nově odemčené se ukážou i v hodnocení.
+- Tisknutelná krizová karta: tlačítko „Vytisknout tahák" na obrazovce
+  Tahák volá `window.print()`; `@media print` v styles.css skryje
+  kroky, tlačítka, patičku a rodičovskou kartu — na papír jde jen karta
+  na jednu stránku A4. Tiskne se jen to, co rodič vyplnil.
+- Denní tip pro rodiče (`src/data/parentTips.ts`, `ParentTip.tsx`):
+  7 tipů, rotace podle dne v roce, jen v přehledu pro rodiče.
+- Smazání všech dat maže i odznaky (`clearBadgesData`).

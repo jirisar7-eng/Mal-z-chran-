@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.7.0";
+export const APP_VERSION = "1.8.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.8.0",
+    date: "2026-12-10",
+    changes: [
+      "Odznaky za odvahu — první trénink, 3 tréninky, všechny situace, bez chyby, klidná hlava a znalost adresy; bez časových limitů a trestů",
+      "Obrazovka „Moje odznaky“ — odemčené barevné, zamčené s návodem, jak je získat; odznaky jsou pro každé dítě zvlášť",
+      "Tisknutelná krizová karta — tlačítko „Vytisknout tahák“ vytiskne jen kartu na jednu stránku A4",
+      "Denní tip pro rodiče — každý den jiný krátký nápad na společný trénink, jen v přehledu pro rodiče",
+    ],
+  },
   {
     version: "1.7.0",
     date: "2026-12-09",
