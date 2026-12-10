@@ -43,7 +43,7 @@ export const TIPS: Record<string, ScenarioTip[]> = {
   ],
   uraz: [
     { text: "Nejdřív se podívej, jestli je kolem tebe bezpečno.", medical: true },
-    { text: "Zůstaň u kamaráda a nech telefon zapnutý.", medical: true },
+    { text: "Zůstaň u něj a nech telefon zapnutý.", medical: true },
     { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
   ],
   bezvedomi: [
@@ -54,7 +54,7 @@ export const TIPS: Record<string, ScenarioTip[]> = {
   ],
   ztraceny: [
     { text: "Zůstaň, kde jsi. Nikam nechoď.", medical: false },
-    { text: "Zavolej 158 a řekni, kde jsi a že nemůžeš najít mamku.", medical: false },
+    { text: "Zavolej 158 a řekni, kde jsi a že nemůžeš najít nikoho známého.", medical: false },
     { text: "Zůstaň na místě a nech telefon zapnutý.", medical: false },
   ],
   nehoda: [
@@ -75,7 +75,7 @@ export const TIPS: Record<string, ScenarioTip[]> = {
   krvaceni: [
     { text: "Nesahej do rány. Přitlač na ni čistý kapesník nebo ručník.", medical: true },
     { text: "Nepouštěj kapesník z rány a nech telefon zapnutý.", medical: true },
-    { text: "Dispečerovi řekni, kde jste a že kamarád hodně krvácí.", medical: true },
+    { text: "Dispečerovi řekni, kde jste a že ten člověk hodně krvácí.", medical: true },
   ],
   plyn: [
     { text: "Otevři okno, jdi ven a nic nezapínej ani nevypínej — ani světlo. Pak volej zvenku.", medical: true },
@@ -85,7 +85,7 @@ export const TIPS: Record<string, ScenarioTip[]> = {
   "rodic-nedoma": [
     { text: "Zůstaň, kde jsi. Nesahej na rozbité věci ani na vodu, když teče.", medical: false },
     { text: "Když nevíš, co dělat, zavolej 112 a zeptej se dispečera.", medical: false },
-    { text: "Nech telefon u sebe. Když ti dispečer řekne, zavolej mamce nebo taťkovi.", medical: false },
+    { text: "Nech telefon u sebe. Když ti dispečer řekne, zavolej někomu dospělému.", medical: false },
   ],
 };
 

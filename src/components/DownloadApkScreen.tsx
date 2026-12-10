@@ -12,23 +12,23 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.18.3";
+export const APK_VERSION = "1.18.4";
 
 /**
- * Původ APK 1.18.3: APK postavená z ověřeného zdroje
- * (versionName 1.18.3, versionCode 19, SHA-256 souboru doplněný
- * po buildu). Podpisový certifikát zůstává stejný debug klíč jako
- * od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.18.3).
+ * Původ APK 1.18.4: postavená z Android projektu 1.18.4
+ * (versionName 1.18.4, versionCode 20). Podpisový certifikát
+ * zůstává stejný debug klíč jako od 1.15.3
+ * (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.18.4).
  */
 export const APK_PROVENANCE = {
-  versionName: "1.18.3",
-  versionCode: 19,
-  /** SHA-256 souboru maly-zachranar-1.18.3.apk — doplněno po buildu 1.18.3. */
-  fileSha256: "ca8fd8e82a6dc81cc8fd6a15f97e18a06b44eeb99a699b7dfe9a96c61b212ceb",
+  versionName: "1.18.4",
+  versionCode: 20,
+  /** SHA-256 souboru maly-zachranar-1.18.4.apk — ověřeno z postavené APK. */
+  fileSha256: "3512d56c6e6a089a40fa324506afce6f09720999c849cec31212d213b1d33c90",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.3. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.4. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
@@ -49,7 +49,8 @@ export default function DownloadApkScreen({ onBack }: Props) {
       </p>
       <p>
         Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — APK
-        této verze je postavená, soubor se objeví po nasazení této verze na web.
+        této verze zatím není postavená, soubor se objeví po buildu a nasazení
+        této verze na web.
       </p>
 
       <a

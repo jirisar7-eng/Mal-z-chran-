@@ -9,7 +9,7 @@ export const RODIC_NEDOMA: Scenario = {
   numberName: "tísňová linka",
   illustration: "illustrations/alone.svg",
   safetyBefore: "Zůstaň, kde jsi. Nesahej na rozbité věci ani na vodu, když teče.",
-  safetyAfter: "Nech telefon u sebe. Když ti dispečer řekne, zavolej mamce nebo taťkovi.",
+  safetyAfter: "Nech telefon u sebe. Když ti dispečer řekne, zavolej někomu dospělému.",
   category: "jine",
   steps: [
     {
@@ -40,11 +40,11 @@ export const RODIC_NEDOMA: Scenario = {
       ],
     },
     {
-      question: "Máš telefon na mamku nebo taťku?",
+      question: "Máš telefon na někoho dospělého?",
       options: [
         { text: "Ano.", ok: true, reply: "Výborně. Po tréninku to řekni rodičům sám/sama — ukaž jim, co ses naučil/a." },
         { text: "Ne, nevím číslo.", ok: true, reply: "To nevadí. Po tréninku jim to řekni sám/sama." },
-        { text: "Mám číslo jen na babičku.", ok: true, reply: "To stačí. Po tréninku to řekni rodičům sám/sama — ukaž jim, co ses naučil/a." },
+        { text: "Mám číslo jen na někoho dospělého.", ok: true, reply: "To stačí. Po tréninku to řekni rodičům sám/sama — ukaž jim, co ses naučil/a." },
       ],
     },
   ],

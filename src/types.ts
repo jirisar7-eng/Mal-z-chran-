@@ -228,6 +228,7 @@ export type Screen =
   | { name: "support" }
   | { name: "stats" }
   | { name: "feedback" }
+  | { name: "contact" }
   | { name: "terms" }
   | { name: "profileEditor"; existing: ChildProfile | null };
 

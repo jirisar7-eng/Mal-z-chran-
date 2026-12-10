@@ -315,18 +315,19 @@ test("1.18.2: výchozí nastavení — předčítání zapnuté, klidný režim 
   assert.equal(DEFAULT_SETTINGS.ttsMigrated182, true);
 });
 
-test("1.18.3: verze 1.18.3 beta všude, 1.18.2 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.3");
-  assert.equal(APP_VERSION_LABEL, "1.18.3 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.3"), "první záznam changelogu není 1.18.3");
+test("1.18.4: verze 1.18.4 beta všude, 1.18.3 zůstává v historii", () => {
+  assert.equal(APP_VERSION, "1.18.4");
+  assert.equal(APP_VERSION_LABEL, "1.18.4 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.4"), "první záznam changelogu není 1.18.4");
   assert.ok(
-    CHANGELOG[0].changes.some((c) => c.includes("Průvodce pro rodiče")),
-    "changelog 1.18.3 nepopisuje průvodce pro rodiče",
+    CHANGELOG[0].changes.some((c) => c.includes("Kontakt")),
+    "changelog 1.18.4 nepopisuje kontaktní formulář",
   );
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.2")), "changelog nemá záznam 1.18.2");
+  assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.3")), "changelog nemá záznam 1.18.3");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.3");
-  assert.ok(read("CHANGELOG.md").includes("## 1.18.3 beta"), "CHANGELOG.md nemá 1.18.3 beta");
+  assert.equal(pkg.version, "1.18.4");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.4 beta"), "CHANGELOG.md nemá 1.18.4 beta");
 });
 
 test("1.18.1: žádná zastaralá zmínka o Gemini jako výchozím zdarma", () => {

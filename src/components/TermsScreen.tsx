@@ -33,7 +33,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.3 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.4 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>
@@ -73,7 +73,7 @@ export default function TermsScreen({ onBack }: Props) {
       <p>
         2.2. Poskytovatel uvádí tyto údaje podle § 5 zákona č. 480/2004 Sb.,
         o některých službách informační společnosti. Kontaktní údaje:
-        prostřednictvím Aplikace (menu Více → Podnět pro nás) a Webu.
+        prostřednictvím Aplikace (menu Více → Kontakt nebo Podnět pro nás) a Webu.
         Korespondenční adresa poskytovatele bude na tomto místě doplněna
         před zveřejněním finální verze Podmínek.
       </p>
@@ -372,6 +372,18 @@ export default function TermsScreen({ onBack }: Props) {
         v zařízení. Souhlas lze kdykoli odvolat; po odvolání poskytovatel
         údaje ze serveru vymaže. Právním základem je souhlas uživatele
         (čl. 6 odst. 1 písm. a) GDPR).
+      </p>
+      <p>
+        9.9. <strong>Kontaktní formulář:</strong> přes obrazovku „Kontakt“
+        v menu Více může rodič poslat poskytovateli soukromou zprávu —
+        nahlášení chyby, dotaz nebo nápad na zlepšení. Ukládá se jméno
+        (nepovinné), e-mailová adresa (povinná, jinak nejde odpovědět),
+        kategorie a text zprávy, a to jen za účelem vyřízení zprávy
+        a odpovědi na ni. Zpráva se nikde nezveřejňuje. E-mailová adresa
+        se po vyřízení zprávy ze serveru smaže, text zprávy zůstává
+        u poskytovatele pro evidenci. Právním základem je souhlas
+        uživatele (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli
+        odvolat.
       </p>
 
       <h3>10. Podněty od uživatelů a jejich moderování</h3>

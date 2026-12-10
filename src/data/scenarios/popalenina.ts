@@ -4,7 +4,7 @@ export const POPALENINA: Scenario = {
   id: "popalenina",
   icon: "🔥",
   title: "Popálenina",
-  description: "Bráška se opařil horkou vodou z konvice.",
+  description: "Někdo se opařil horkou vodou z konvice.",
   number: "155",
   numberName: "záchranka",
   illustration: "illustrations/burn.svg",
@@ -16,9 +16,9 @@ export const POPALENINA: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Bráška se opařil horkou vodou z konvice.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
-        { text: "Bráška je nemocný.", ok: false, reply: "Dobře. A co se mu stalo? Opařil se? Bolí ho něco?", tip: "Řekni rovnou, co se stalo: „Bráška se opařil horkou vodou." },
-        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na brášku a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je bráška a co ho bolí." },
+        { text: "Někdo se opařil horkou vodou z konvice.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo je nemocný.", ok: false, reply: "Dobře. A co se mu stalo? Opařil se? Bolí ho něco?", tip: "Řekni rovnou, co se stalo: „Někdo se opařil horkou vodou." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],
     },
     {
@@ -36,7 +36,7 @@ export const POPALENINA: Scenario = {
       options: [
         { text: "Na ruce.", ok: true, reply: "Dobře. Chlaď mu ruku studenou vodou a drž ji pod ní." },
         { text: "Na noze.", ok: true, reply: "Dobře. Chlaď mu nohu studenou vodou." },
-        { text: "Nevím.", ok: false, reply: "Podívej se, kde má červenou kůži. Kde ho to pálí?", tip: "Podívej se, kde má bráška červenou kůži — tam ho to pálí." },
+        { text: "Nevím.", ok: false, reply: "Podívej se, kde má červenou kůži. Kde ho to pálí?", tip: "Podívej se, kde má ten člověk červenou kůži — tam ho to pálí." },
       ],
     },
     {

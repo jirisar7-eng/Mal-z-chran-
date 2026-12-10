@@ -101,6 +101,11 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         co říct. Dispečer se ptá: co se stalo — kde — jak je na tom člověk —
         kdo volá. Zkuste otázky pokrýt v tomto pořadí.
       </p>
+      <p className="sub">
+        Osoby pište obecně — „někdo“, „někdo dospělý“ — ne konkrétní členy
+        rodiny. Nevíme, kolik sourozenců kdo má, a konkrétní člen rodiny
+        může být pro dítě bolestivý.
+      </p>
 
       <label htmlFor="ce-safety-before">Bezpečnostní krok před voláním (nepovinné)</label>
       <input

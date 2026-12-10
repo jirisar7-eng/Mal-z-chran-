@@ -5,10 +5,10 @@ export const URAZ: Scenario = {
   icon: "🤕",
   illustration: "illustrations/injury.svg",
   safetyBefore: "Nejdřív se podívej, jestli je kolem tebe bezpečno.",
-  safetyAfter: "Zůstaň u kamaráda a nech telefon zapnutý.",
+  safetyAfter: "Zůstaň u něj a nech telefon zapnutý.",
   category: "zdravi",
-  title: "Úraz kamaráda",
-  description: "Kamarád spadl z kola a krvácí.",
+  title: "Někdo se zranil",
+  description: "Někdo spadl z kola a krvácí.",
   number: "155",
   numberName: "záchranka",
   steps: [
@@ -16,9 +16,9 @@ export const URAZ: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Kamarád spadl z kola a teče mu krev z kolena.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
-        { text: "Kamarád spadl.", ok: false, reply: "Dobře. A co se mu stalo? Krvácí? Bolí ho něco?", tip: "Řekni rovnou i co se stalo: „Spadl z kola a teče mu krev." },
-        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na kamaráda a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je kamarád a co ho bolí." },
+        { text: "Někdo spadl z kola a teče mu krev z kolena.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo spadl.", ok: false, reply: "Dobře. A co se mu stalo? Krvácí? Bolí ho něco?", tip: "Řekni rovnou i co se stalo: „Spadl z kola a teče mu krev." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],
     },
     {
@@ -40,15 +40,15 @@ export const URAZ: Scenario = {
       ],
     },
     {
-      question: "Je kamarád při vědomí? Mluví s tebou?",
+      question: "Je ten člověk při vědomí? Mluví s tebou?",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Ano, mluví.", ok: true, reply: "Výborně. Zůstaň u něj a mluv na něj, ať neusne." },
         { text: "Ne, nereaguje.", ok: true, reply: "Dobře, že jsi to řekl. Zůstaň u něj a poslouchej, co ti budu říkat." },
-        { text: "Nevím, jestli mluví.", ok: false, reply: "To nevadí. Zkus na něj promluvit a říct mu, ať se na tebe podívá.", tip: "Zkus na kamaráda promluvit — když odpoví, je při vědomí." },
+        { text: "Nevím, jestli mluví.", ok: false, reply: "To nevadí. Zkus na něj promluvit a říct mu, ať se na tebe podívá.", tip: "Zkus na něj promluvit — když odpoví, je při vědomí." },
       ],
     },
   ],
   closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň u kamaráda, mluv na něj a nech telefon zapnutý. Tohle byl trénink.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň u něj, mluv na něj a nech telefon zapnutý. Tohle byl trénink.",
 };

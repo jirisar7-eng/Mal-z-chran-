@@ -27,14 +27,14 @@ export const POZAR: Scenario = {
       options: [
         { text: "{ADDR}", ok: true, reply: "Děkuji, adresu mám zapsanou." },
         { text: "Nevím, kde bydlím.", ok: false, reply: "To nevadí, zkus si vzpomenout. Jak se jmenuje tvoje ulice?", tip: "Adresa je to nejdůležitější. Nauč se ji nazpaměť: ulice, číslo domu a město." },
-        { text: "U babičky.", ok: false, reply: "Dobře. A víš, jak se ta ulice jmenuje?", tip: "I u babičky je potřeba celá adresa — ulice, číslo a město." },
+        { text: "U někoho známého.", ok: false, reply: "Dobře. A víš, jak se ta ulice jmenuje?", tip: "I u někoho známého je potřeba celá adresa — ulice, číslo a město." },
       ],
     },
     {
       question: "Je v domě ještě někdo?",
       options: [
         { text: "Ne, všichni jsou venku.", ok: true, reply: "Výborně, to je správně." },
-        { text: "Ano, bráška je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Kdyby to bylo doopravdy, hasiči by ho našli. Ty už dovnitř nechoď." },
+        { text: "Ano, někdo je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Kdyby to bylo doopravdy, hasiči by ho našli. Ty už dovnitř nechoď." },
         { text: "Nevím.", ok: false, reply: "Zkus se podívat, jestli je někdo venku s tebou.", tip: "Zkus zjistit, jestli je někdo ještě uvnitř — hasiči to potřebují vědět." },
       ],
     },

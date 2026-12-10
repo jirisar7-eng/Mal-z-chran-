@@ -2,7 +2,7 @@ import { APP_VERSION_LABEL } from "../data/changelog";
 
 /**
  * Obrazovka „Více" (1.12.0) — všechno, co se nevešlo na zkrácený domov:
- * nastavení, vlastní situace, přehled pro rodiče, kvíz, odznaky,
+ * nastavení, vlastní situace, přehled pro rodiče, kontakt,
  * stažení APK, podpora a nápověda. Každá položka má vlastní obrazovku,
  * nic se tu nerozbaluje na místě. Zpět vede na Trénink.
  */
@@ -12,12 +12,11 @@ interface Props {
   onAiSettings: () => void;
   onCustom: () => void;
   onParents: () => void;
-  onAddress: () => void;
-  onBadges: () => void;
   onDownloadApk: () => void;
   onSupport: () => void;
   onStats: () => void;
   onFeedback: () => void;
+  onContact: () => void;
   onHelp: () => void;
   onChangelog: () => void;
   onLanding: () => void;
@@ -30,12 +29,11 @@ export default function MoreScreen({
   onAiSettings,
   onCustom,
   onParents,
-  onAddress,
-  onBadges,
   onDownloadApk,
   onSupport,
   onStats,
   onFeedback,
+  onContact,
   onHelp,
   onChangelog,
   onLanding,
@@ -82,24 +80,6 @@ export default function MoreScreen({
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="menu-title">Trénink</h3>
-      <button type="button" className="menu-row" onClick={onAddress}>
-        <span className="menu-ico" aria-hidden="true">🏠</span>
-        <span className="menu-text">
-          Nauč se svou adresu
-          <small className="menu-sub">Kvíz na adresu a nácvik „Najdi a řekni“</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onBadges}>
-        <span className="menu-ico" aria-hidden="true">🏅</span>
-        <span className="menu-text">
-          Moje odznaky
-          <small className="menu-sub">Co už dítě zvládlo, a co ještě čeká</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-
       <h3 className="menu-title">Aplikace</h3>
       <button type="button" className="menu-row" onClick={onDownloadApk}>
         <span className="menu-ico" aria-hidden="true">📱</span>
@@ -130,6 +110,14 @@ export default function MoreScreen({
         <span className="menu-text">
           Podnět pro nás
           <small className="menu-sub">Nápad, co zlepšit — ukáže se po schválení</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onContact}>
+        <span className="menu-ico" aria-hidden="true">✉️</span>
+        <span className="menu-text">
+          Kontakt
+          <small className="menu-sub">Nahlásit chybu, zeptat se nebo poslat nápad</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

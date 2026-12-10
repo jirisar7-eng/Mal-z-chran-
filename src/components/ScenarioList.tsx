@@ -1,6 +1,7 @@
 import { homeGreeting } from "../lib/addressing";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
+import { IconHome, IconStar } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
@@ -30,9 +31,12 @@ interface Props {
   aiReady: boolean;
   onFreeCall: () => void;
   onAiSettings: () => void;
+  /** Kvíz na adresu a odznaky — v Tréninku, bez rodičovského PINu (1.18.4). */
+  onAddress: () => void;
+  onBadges: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges }: Props) {
   const adult = profile.audience === "adult";
   return (
     <>
@@ -81,6 +85,27 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       </div>
       <button className="btn blue" onClick={onRandom}>
         <DiceIcon size={24} /> Náhodná situace
+      </button>
+      <h2 className="section-title">Další trénink:</h2>
+      <button type="button" className="menu-row" onClick={onAddress}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconHome size={22} />
+        </span>
+        <span className="menu-text">
+          Nauč se svou adresu
+          <small className="menu-sub">Kvíz na adresu a nácvik „Najdi a řekni“</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onBadges}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconStar size={22} />
+        </span>
+        <span className="menu-text">
+          Moje odznaky
+          <small className="menu-sub">Co už dítě zvládlo, a co ještě čeká</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
       <h2 className="section-title">Nebo si povídej volně:</h2>
       {aiReady ? (

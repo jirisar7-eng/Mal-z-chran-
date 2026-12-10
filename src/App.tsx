@@ -26,6 +26,7 @@ import type { NavTab } from "./components/BottomNav";
 import MoreScreen from "./components/MoreScreen";
 import StatsScreen from "./components/StatsScreen";
 import FeedbackScreen from "./components/FeedbackScreen";
+import ContactScreen from "./components/ContactScreen";
 import TermsScreen from "./components/TermsScreen";
 import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
@@ -216,20 +217,18 @@ export default function App() {
    * Spodní navigace (1.12.0): která záložka je aktivní podle obrazovky.
    * Trénink = domov (landing z návrhu) + seznam situací + číselník +
    * hovor + hodnocení; Profily = profily,
-   * editor profilu, odznaky a přehled pro rodiče; Více = všechno ostatní.
+   * editor profilu a přehled pro rodiče; Více = všechno ostatní.
    */
   const navTab: NavTab =
     screen.name === "crisisCard"
       ? "crisisCard"
       : screen.name === "profiles" ||
           screen.name === "profileEditor" ||
-          screen.name === "badges" ||
           screen.name === "parents"
         ? "profiles"
         : screen.name === "more" ||
             screen.name === "settings" ||
-            screen.name === "address" ||
-            screen.name === "custom" ||
+                        screen.name === "custom" ||
             screen.name === "customEditor" ||
             screen.name === "downloadApk" ||
             screen.name === "support" ||
@@ -271,7 +270,7 @@ export default function App() {
     screen.name !== "installPwa";
   /**
    * Vstup do rodičovské části (1.18.0): „Více" a všechno pod ním
-   * (nastavení, AI, adresa, profily, účet, data) je za PINem.
+   * (nastavení, AI, profily, účet, data) je za PINem.
    * Bez PINu = nastavení při prvním vstupu; s PINem = odemčení
    * na tuhle relaci. Trénink, tahák ani profily v dětském režimu
    * se nezamykají — tudy se sem nikdy nejde.
@@ -574,6 +573,8 @@ export default function App() {
           aiReady={isAiReady(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
+          onAddress={() => setScreen({ name: "address" })}
+          onBadges={() => setScreen({ name: "badges" })}
         />
       )}
       {screen.name === "more" && (
@@ -582,12 +583,11 @@ export default function App() {
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onCustom={() => goParent({ name: "custom" })}
           onParents={() => goParent({ name: "parents" })}
-          onAddress={() => goParent({ name: "address" })}
-          onBadges={() => goParent({ name: "badges" })}
           onDownloadApk={() => goParent({ name: "downloadApk" })}
           onSupport={() => goParent({ name: "support" })}
           onStats={() => goParent({ name: "stats" })}
           onFeedback={() => goParent({ name: "feedback" })}
+          onContact={() => goParent({ name: "contact" })}
           onHelp={() => goParent({ name: "help" })}
           onChangelog={() => goParent({ name: "changelog" })}
           onLanding={() => setScreen({ name: "landing" })}
@@ -641,6 +641,7 @@ export default function App() {
       {screen.name === "support" && <SupportScreen onBack={goHome} />}
       {screen.name === "stats" && <StatsScreen onBack={goHome} />}
       {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
+      {screen.name === "contact" && <ContactScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
         <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} onShowGuide={() => setGuideOpen(true)} />

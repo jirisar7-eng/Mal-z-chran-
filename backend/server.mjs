@@ -20,7 +20,7 @@
  *   PORT        port, na kterém backend poslouchá (výchozí 3001)
  *   HOST        adresa (výchozí 127.0.0.1 — jen lokálně, ven ho pouští důvěryhodná proxy)
  *   DATA_DIR    adresář pro SQLite soubor (výchozí ./data)
- *   ADMIN_TOKEN token pro schvalování podnětů (hlavička x-admin-token);
+ *   ADMIN_TOKEN token pro schvalování podnětů a správu ticketů (hlavička x-admin-token);
  *               když není nastavený, jsou admin endpointy vypnuté (503)
  *   APK_URL     adresa aktuální APK pro kontrolu aktualizací v Androidu
  *               (výchozí https://zachranar.tatovacesta.cz/maly-zachranar-<verze>.apk)
@@ -142,9 +142,19 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     decided_at TEXT
   );
+  CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT,
+    email TEXT,
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'new',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
   CREATE INDEX IF NOT EXISTS idx_events_type ON events(type);
   CREATE INDEX IF NOT EXISTS idx_events_scenario ON events(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback(status);
+  CREATE INDEX IF NOT EXISTS idx_tickets_status ON tickets(status);
 `);
 // Migrace pro starší databáze (před 1.15.4 neměla feedback.decided_at).
 try {
@@ -232,6 +242,34 @@ function isValidFeedback(body) {
   }
   if (body.publishConsent !== true) {
     return "Odeslání podnětu vyžaduje souhlas se zveřejněním po schválení.";
+  }
+  return null;
+}
+
+/** Stavy ticketu (1.18.4): nový → vyřizuje se → vyřízeno. */
+export const TICKET_STATUSES = ["new", "in_progress", "resolved"];
+export const TICKET_CATEGORIES = ["bug", "question", "idea", "other"];
+
+/**
+ * Validace kontaktního ticketu (1.18.4): e-mail povinný (jinak nejde
+ * odpovědět), kategorie z povolených, zpráva 10–1000 znaků,
+ * jméno nepovinné, max. 100 znaků.
+ */
+function isValidTicket(body) {
+  if (!body || typeof body !== "object") return "Tělo požadavku musí být JSON objekt.";
+  if (body.name !== undefined && body.name !== null && body.name !== "") {
+    if (typeof body.name !== "string" || body.name.length > 100) {
+      return "Jméno může mít nejvýš 100 znaků.";
+    }
+  }
+  if (typeof body.email !== "string" || !isValidEmail(body.email.trim())) {
+    return "Neplatná e-mailová adresa.";
+  }
+  if (typeof body.category !== "string" || !TICKET_CATEGORIES.includes(body.category)) {
+    return "Neplatná kategorie zprávy.";
+  }
+  if (typeof body.message !== "string" || body.message.trim().length < 10 || body.message.trim().length > 1000) {
+    return "Zpráva musí mít 10–1000 znaků.";
   }
   return null;
 }
@@ -475,6 +513,73 @@ export function createApp() {
       .prepare("SELECT id, text, contact, created_at AS createdAt FROM feedback WHERE status = 'pending' ORDER BY id ASC")
       .all();
     res.json({ feedback: rows });
+  });
+
+  // ── Kontaktní tickety (1.18.4) ──────────────────────────────────
+  // Soukromá pošta od rodičů (chyba / dotaz / nápad): na rozdíl od
+  // podnětů se nikdy nezveřejňuje. E-mail je povinný (jinak nejde
+  // odpovědět) a po vyřízení ticketu se z databáze smaže, text
+  // zůstává pro evidenci. Žádná e-mailová upozornění — není SMTP.
+
+  /** Veřejné odeslání ticketu — stejný rate limit jako podněty (30/min z IP). */
+  app.post("/api/tickets", rateLimit, (req, res) => {
+    const error = isValidTicket(req.body);
+    if (error) return res.status(400).json({ ok: false, error });
+    const name =
+      typeof req.body.name === "string" && req.body.name.trim() !== ""
+        ? req.body.name.trim()
+        : null;
+    const result = db
+      .prepare("INSERT INTO tickets (name, email, category, message) VALUES (?, ?, ?, ?)")
+      .run(name, req.body.email.trim(), req.body.category, req.body.message.trim());
+    res.status(201).json({ ok: true, id: Number(result.lastInsertRowid) });
+  });
+
+  /** Všechny tickety — jen pro Jiřího (e-mail je vidět jen adminovi, nikdy veřejně). */
+  app.get("/api/tickets", requireAdmin, (_req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT id, name, email, category, message, status, created_at AS createdAt FROM tickets ORDER BY id DESC",
+      )
+      .all();
+    res.json({ tickets: rows });
+  });
+
+  /** Čekající tickety (nové + vyřizující se) — jen pro Jiřího. */
+  app.get("/api/tickets/pending", requireAdmin, (_req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT id, name, email, category, message, status, created_at AS createdAt FROM tickets WHERE status IN ('new', 'in_progress') ORDER BY id ASC",
+      )
+      .all();
+    res.json({ tickets: rows });
+  });
+
+  /**
+   * Změna stavu ticketu — jen pro Jiřího. Při přechodu na „vyřízeno"
+   * se e-mail z databáze smaže (podmínky užití, bod 9.4), text
+   * ticketu zůstává pro evidenci.
+   */
+  app.post("/api/tickets/:id/status", requireAdmin, (req, res) => {
+    const status = req.body?.status;
+    if (typeof status !== "string" || !TICKET_STATUSES.includes(status)) {
+      return res.status(400).json({ ok: false, error: "Neplatný stav ticketu." });
+    }
+    const result =
+      status === "resolved"
+        ? db
+            .prepare("UPDATE tickets SET status = 'resolved', email = NULL WHERE id = ?")
+            .run(req.params.id)
+        : db.prepare("UPDATE tickets SET status = ? WHERE id = ?").run(status, req.params.id);
+    if (result.changes === 0) return res.status(404).json({ ok: false, error: "Ticket nenalezen." });
+    res.json({ ok: true });
+  });
+
+  /** Smazání ticketu — jen pro Jiřího (výmaž na žádost, GDPR čl. 17). */
+  app.delete("/api/tickets/:id", requireAdmin, (req, res) => {
+    const result = db.prepare("DELETE FROM tickets WHERE id = ?").run(req.params.id);
+    if (result.changes === 0) return res.status(404).json({ ok: false, error: "Ticket nenalezen." });
+    res.json({ ok: true });
   });
 
   // ── Účty rodičů a souhlas (1.16.0) ──────────────────────────────

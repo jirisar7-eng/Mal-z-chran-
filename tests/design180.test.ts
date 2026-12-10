@@ -174,7 +174,7 @@ test("1.18.0: v přepracovaných obrazovkách nejsou emoji jako ikony", () => {
   }
 });
 
-test("1.18.3: verze 1.18.3 beta (design 1.18.0 beze změny)", () => {
-  assert.equal(APP_VERSION, "1.18.3");
-  assert.equal(APP_VERSION_LABEL, "1.18.3 beta");
+test("1.18.4: verze 1.18.4 beta (design 1.18.0 beze změny)", () => {
+  assert.equal(APP_VERSION, "1.18.4");
+  assert.equal(APP_VERSION_LABEL, "1.18.4 beta");
 });

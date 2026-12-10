@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.3";
+export const APP_VERSION = "1.18.4";
 
-/** Verze, jak se ukazuje uživateli — 1.18.3 je průvodce pro rodiče: 7 kroků nastavením, nabídne se po úvodní obrazovce při prvním spuštění a jde přeskočit. */
-export const APP_VERSION_LABEL = "1.18.3 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.4 je kontaktní formulář, kvíz a odznaky v Tréninku bez PINu a obecné osoby ve scénářích. */
+export const APP_VERSION_LABEL = "1.18.4 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.4 beta",
+    date: "2026-12-10",
+    changes: [
+      "Kontaktní formulář „Kontakt“ ve Více (pro rodiče, za PINem) i na prezentačním webu: nahlášení chyby, dotaz nebo nápad na zlepšení — jméno nepovinné, e-mail povinný, zpráva 10–1000 znaků; zpráva se nikdy nezveřejňuje a e-mail se po vyřízení smaže (podmínky užití, bod 9.9)",
+      "Kvíz „Nauč se svou adresu“ a „Moje odznaky“ se přesunuly z rodičovské sekce „Více“ do „Tréninku“ — dítě je otevře bez rodičovského PINu",
+      "Osoby ve scénářích jsou teď obecné („někdo“, „někdo dospělý“) místo konkrétních členů rodiny; scénáře ani jejich zdravotnická podstata se nemění, editor vlastních situací rodiče nově vede k obecným osobám",
+      "APK 1.18.4 (versionCode 20, SHA-256 3512d56c…1d33c90, podpis shodný s 1.18.3)",
+    ],
+  },
   {
     version: "1.18.3 beta",
     date: "2026-12-10",

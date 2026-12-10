@@ -5,10 +5,10 @@ export const BEZVEDOMI: Scenario = {
   icon: "😴",
   illustration: "illustrations/unresponsive.svg",
   safetyBefore: "Zůstaň u člověka, ale nic mu nedávej jíst ani pít.",
-  safetyAfter: "Zůstaň u babičky a nech telefon zapnutý — dispečer může volat zpátky.",
+  safetyAfter: "Zůstaň u toho člověka a nech telefon zapnutý — dispečer může volat zpátky.",
   category: "zdravi",
   title: "Někdo nereaguje",
-  description: "Babička leží na zemi a nereaguje.",
+  description: "Někdo leží na zemi a nereaguje.",
   number: "155",
   numberName: "záchranka",
   steps: [
@@ -16,9 +16,9 @@ export const BEZVEDOMI: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Babička leží na zemi a nereaguje.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
-        { text: "Babička je nemocná.", ok: false, reply: "Dobře. A co se s ní děje? Leží? Mluví?", tip: "Řekni rovnou, co vidíš: „Babička leží na zemi a nereaguje." },
-        { text: "Nevím.", ok: false, reply: "To nevadí. Jdi k babičce a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde babička je a jestli se hýbe." },
+        { text: "Někdo leží na zemi a nereaguje.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo je nemocný.", ok: false, reply: "Dobře. A co se s ní děje? Leží? Mluví?", tip: "Řekni rovnou, co vidíš: „Někdo leží na zemi a nereaguje." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Jdi k tomu člověku a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde ten člověk je a jestli se hýbe." },
       ],
     },
     {
@@ -31,11 +31,11 @@ export const BEZVEDOMI: Scenario = {
       ],
     },
     {
-      question: "Dýchá babička? Polož ucho k jejím ústům a poslouchej.",
+      question: "Dýchá? Polož ucho k ústům a poslouchej.",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Ano, dýchá.", ok: true, reply: "Dobře. Polož ji na bok a zůstaň u ní." },
-        { text: "Nevím, jak to poznám.", ok: false, reply: "Polož ucho k jejím ústům. Cítíš vzduch? Hýbe se jí hrudník?", tip: "Dýchání poznáš tak, že ucho dáš k ústům a sleduješ, jestli se hýbe hrudník." },
+        { text: "Nevím, jak to poznám.", ok: false, reply: "Polož ucho k ústům. Cítíš vzduch? Hýbe se hrudník?", tip: "Dýchání poznáš tak, že ucho dáš k ústům a sleduješ, jestli se hýbe hrudník." },
         { text: "Ne, nedýchá.", ok: true, reply: "Dobře, že jsi to řekl. Teď poslouchej přesně, co ti budu říkat." },
       ],
     },
@@ -43,11 +43,11 @@ export const BEZVEDOMI: Scenario = {
       question: "Jsi u ní sám/sama?",
       options: [
         { text: "Ano, jsem tu sám/sama.", ok: true, reply: "Jsi statečný/á. Zůstaň u ní a nech telefon zapnutý." },
-        { text: "Ne, je tu mamka.", ok: true, reply: "Výborně. Dej telefon mamce, nebo jí řekni, co ti říkám." },
-        { text: "Nevím, kde je mamka.", ok: false, reply: "To nevadí. Zůstaň u ní a zkus zavolat na někoho dospělého v domě.", tip: "Když jsi sám, zůstaň u ní a zavolej na dospělého." },
+        { text: "Ne, je tu někdo dospělý.", ok: true, reply: "Výborně. Dej telefon tomu dospělému, nebo mu řekni, co ti říkám." },
+        { text: "Nevím, kde je někdo dospělý.", ok: false, reply: "To nevadí. Zůstaň u toho člověka a zkus zavolat na někoho dospělého v domě.", tip: "Když jsi sám, zůstaň u toho člověka a zavolej na dospělého." },
       ],
     },
   ],
   closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň u babičky, mluv na ni a nech telefon zapnutý. Tohle byl trénink.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň u toho člověka, mluv na něj a nech telefon zapnutý. Tohle byl trénink.",
 };

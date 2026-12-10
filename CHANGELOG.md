@@ -1,5 +1,12 @@
 # Malý záchranář — seznam změn
 
+## 1.18.4 beta — 2026-12-10
+
+- Kontaktní formulář „Kontakt“ ve Více (pro rodiče, za PINem) i na prezentačním webu: nahlášení chyby, dotaz nebo nápad na zlepšení — jméno nepovinné, e-mail povinný, zpráva 10–1000 znaků; zpráva se nikdy nezveřejňuje a e-mail se po vyřízení smaže (podmínky užití, bod 9.9)
+- Kvíz „Nauč se svou adresu“ a „Moje odznaky“ se přesunuly z rodičovské sekce „Více“ do „Tréninku“ — dítě je otevře bez rodičovského PINu
+- Osoby ve scénářích jsou teď obecné („někdo“, „někdo dospělý“) místo konkrétních členů rodiny; scénáře ani jejich zdravotnická podstata se nemění, editor vlastních situací rodiče nově vede k obecným osobám
+- APK 1.18.4 (versionCode 20, SHA-256 3512d56c…1d33c90, podpis shodný s 1.18.3)
+
 ## 1.18.3 beta — 2026-12-10
 
 - Průvodce pro rodiče v 7 krocích (profily dětí, adresa a tahák, AI dispečer, zvuk a hovor, vzhled, rodičovský PIN, soukromí a data) — nabídne se po úvodní obrazovce při prvním spuštění, na každém kroku je viditelné „Přeskočit", postup se ukládá lokálně a po dokončení se už sám nenabízí; znovu k nalezení v nápovědě (Začínáme → Průvodce pro rodiče)

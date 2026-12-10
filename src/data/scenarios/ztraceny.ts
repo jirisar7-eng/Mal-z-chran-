@@ -8,7 +8,7 @@ export const ZTRACENY: Scenario = {
   safetyAfter: "Zůstaň na místě a nech telefon zapnutý.",
   category: "bezpecnost",
   title: "Ztratil jsem se",
-  description: "Ztratil jsem se a nemůžu najít mamku.",
+  description: "Ztratil jsem se a nemůžu najít nikoho známého.",
   number: "158",
   numberName: "policie",
   steps: [
@@ -16,8 +16,8 @@ export const ZTRACENY: Scenario = {
       question: "Dobrý den, tísňová linka 158, policie. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Ztratil jsem se a nemůžu najít mamku.", ok: true, reply: "Dobře, rozumím. Pomůžeme ti ji najít." },
-        { text: "Nemůžu najít mamku.", ok: false, reply: "Dobře. A kde jsi? Co vidíš kolem sebe?", tip: "Řekni rovnou i to, že ses ztratil/a — dispečer hned ví, co se děje." },
+        { text: "Ztratil jsem se a nemůžu najít nikoho známého.", ok: true, reply: "Dobře, rozumím. Pomůžeme ti najít někoho známého." },
+        { text: "Nemůžu najít nikoho známého.", ok: false, reply: "Dobře. A kde jsi? Co vidíš kolem sebe?", tip: "Řekni rovnou i to, že ses ztratil/a — dispečer hned ví, co se děje." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe.", tip: "Zkus popsat, co vidíš kolem sebe — hřiště, obchod, ulici." },
       ],
     },

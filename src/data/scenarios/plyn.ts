@@ -44,7 +44,7 @@ export const PLYN: Scenario = {
       skill: "popsal-situaci",
       options: [
         { text: "Ne, všichni jsou venku.", ok: true, reply: "Výborně, to je správně." },
-        { text: "Ano, mamka je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Zavolej na ni zvenku, ale nechoď dovnitř." },
+        { text: "Ano, někdo je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Zavolej na něj zvenku, ale nechoď dovnitř." },
         { text: "Nevím.", ok: false, reply: "Zkus se podívat, jestli je někdo venku s tebou.", tip: "Zkus zjistit, jestli je někdo ještě uvnitř — hasiči to potřebují vědět." },
       ],
     },

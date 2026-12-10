@@ -119,20 +119,20 @@ test("1.15.5: ilustrace situací jsou větší a s rámečkem", () => {
   assert.ok(list.includes("size={56}"), "ScenarioList: náhradní ikona kategorie nemá 56 px");
 });
 
-test("1.18.3: version.json v kořeni repa je aktuální vydání 1.18.3, APK je 1.18.3", () => {
+test("1.18.4: version.json v kořeni repa je aktuální vydání 1.18.4, APK je 1.18.4", () => {
   // Soubor pro kontrolu aktualizací v Androidu z Gitu (raw.githubusercontent.com):
   // dist/version.json se do Gitu nedostane (dist/ je ignorovaný), proto je
   // zdrojový version.json tady v kořeni — pushne se s repozitářem.
-  // Verze tu sleduje aktuální vydání (1.18.3, versionCode 19).
-  // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.3 — postavená
-  // z ověřeného zdroje, SHA-256 doplněný po buildu.
+  // Verze tu sleduje aktuální vydání (1.18.4, versionCode 20).
+  // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.4 — zatím
+  // nepostavená, SHA-256 souboru se doplní po buildu.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.18.3", "version.json: verze není 1.18.3");
-  assert.equal(v.versionCode, 19, "version.json: versionCode není 19");
+  assert.equal(v.version, "1.18.4", "version.json: verze není 1.18.4");
+  assert.equal(v.versionCode, 20, "version.json: versionCode není 20");
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.3"'), "APK_VERSION není 1.18.3");
-  assert.ok(screen.includes("versionCode: 19"), "versionCode APK 1.18.3 není 19");
-  assert.ok(screen.includes('fileSha256: "ca8fd8e82a6dc81cc8fd6a15f97e18a06b44eeb99a699b7dfe9a96c61b212ceb"'), "SHA-256 APK 1.18.3 není doplněný");
+  assert.ok(screen.includes('APK_VERSION = "1.18.4"'), "APK_VERSION není 1.18.4");
+  assert.ok(screen.includes("versionCode: 20"), "versionCode APK 1.18.4 není 20");
+  assert.ok(screen.includes('fileSha256: "3512d56c6e6a089a40fa324506afce6f09720999c849cec31212d213b1d33c90"'), "SHA-256 APK 1.18.4 je doplněný");
   assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
 });

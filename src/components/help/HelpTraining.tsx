@@ -16,7 +16,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <p>Na výběr je 10 situací:</p>
       <ul>
         <li>Požár — 150 hasiči</li>
-        <li>Úraz kamaráda — 155 záchranka</li>
+        <li>Někdo se zranil — 155 záchranka</li>
         <li>Někdo nereaguje — 155 záchranka</li>
         <li>Ztratil jsem se — 158 policie</li>
         <li>Dopravní nehoda — 155 záchranka</li>
@@ -57,7 +57,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         trénovat: první trénink, tři tréninky, všechny situace, hovor bez
         chyby, klidná hlava (když v hovoru použiješ záchrannou brzdu a hovor
         dokončíš) a znalost adresy (kvíz bez chyby). Odznaky jsou pro každé
-        dítě zvlášť a prohlédneš je na domově v „Moje odznaky". Žádné
+        dítě zvlášť a prohlédneš je v Tréninku v „Moje odznaky". Žádné
         odpočty, žádné tresty za chyby.
       </p>
 
