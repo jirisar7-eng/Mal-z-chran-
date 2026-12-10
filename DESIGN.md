@@ -278,3 +278,24 @@ co slibujeme, co kam teče a jak se aktualizuje.
   v `DownloadApkScreen.tsx`), aby po stažení nevznikalo „(1)". Postup
   nasazení v `public/maly-zachranar.apk.README.txt` kopíruje
   `maly-zachranar-1.9.0.apk` do `dist/`.
+
+## Verze 1.12.0 (menu a rozdělení domova)
+
+- Spodní navigace (`src/components/BottomNav.tsx`): 4 záložky — Trénink,
+  Můj tahák, Profily, Více. Pevná dole, aktivní záložka modrá s proužkem.
+  Ikony jsou inline SVG, ne emoji. Navigace je schovaná jen během
+  číselníku a hovoru, aby nic neodvádělo pozornost od tréninku.
+- Zkrácený domov (`ScenarioList.tsx`): jen pozdrav maskota, upozornění
+  „jen trénink", výběr situace, náhodná situace a kompaktní řádek
+  s tísňovými čísly. Profilový chip, odznaky a všechna ostatní tlačítka
+  z domova zmizela — jsou v menu.
+- Obrazovka „Více" (`src/components/MoreScreen.tsx`): sekce Pro rodiče
+  (nastavení, vlastní situace, přehled pokroku), Trénink (kvíz na adresu,
+  odznaky) a Aplikace (stažení APK, podpora, nápověda, co je nového).
+  Dole je karta „Pro rodiče" (přesunutá z App.tsx) a řádek s verzí.
+- Mapování obrazovek na záložky je v `App.tsx` (`navTab`): Profily =
+  profily, editor profilu, odznaky a přehled pro rodiče; Více = nastavení,
+  kvíz, vlastní situace, stažení APK, podpora, nápověda a changelog.
+  Zpět z podstránky vede na Trénink.
+- Patička s verzí z domova zmizela — verze je dole na obrazovce Více.
+- Nová kapitola „Menu dole" v nápovědě.

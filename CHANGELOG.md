@@ -1,5 +1,13 @@
 # Malý záchranář — seznam změn
 
+## 1.12.0 — 2026-12-10
+
+- Spodní menu — Trénink, Můj tahák, Profily a Více, pořád dole na obrazovce
+- Krátká domovská obrazovka — jen pozdrav, upozornění, výběr situace, náhodná situace a tísňová čísla
+- Všechno ostatní má vlastní obrazovku: tahák, profily, přehled pro rodiče, kvíz na adresu, odznaky, nastavení, vlastní situace, stažení APK, podpora a nápověda
+- Během číselníku a hovoru menu zmizí, aby nic neodvádělo pozornost
+- Nová kapitola o menu v nápovědě
+
 ## 1.11.0 — 2026-12-10
 
 - Nová stránka „Podpora" — jak rodiče můžou podpořit další vývoj Záchranáře a dalších aplikací pro děti, bankovním převodem i jinak

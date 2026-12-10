@@ -12,6 +12,9 @@ import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
 import DownloadApkScreen from "./components/DownloadApkScreen";
 import SupportScreen from "./components/SupportScreen";
+import BottomNav from "./components/BottomNav";
+import type { NavTab } from "./components/BottomNav";
+import MoreScreen from "./components/MoreScreen";
 import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
@@ -19,7 +22,6 @@ import ScenarioList from "./components/ScenarioList";
 import ScoreScreen from "./components/ScoreScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import { SCENARIOS } from "./data/scenarios";
-import { APP_VERSION } from "./data/changelog";
 import {
   loadCustomScenarios,
   saveCustomScenarios,
@@ -116,6 +118,41 @@ export default function App() {
   const goHome = () => {
     stopSpeaking();
     setScreen({ name: "home" });
+  };
+
+  /**
+   * Spodní navigace (1.12.0): která záložka je aktivní podle obrazovky.
+   * Trénink = domov + číselník + hovor + hodnocení; Profily = profily,
+   * editor profilu, odznaky a přehled pro rodiče; Více = všechno ostatní.
+   */
+  const navTab: NavTab =
+    screen.name === "crisisCard"
+      ? "crisisCard"
+      : screen.name === "profiles" ||
+          screen.name === "profileEditor" ||
+          screen.name === "badges" ||
+          screen.name === "parents"
+        ? "profiles"
+        : screen.name === "more" ||
+            screen.name === "settings" ||
+            screen.name === "address" ||
+            screen.name === "custom" ||
+            screen.name === "customEditor" ||
+            screen.name === "downloadApk" ||
+            screen.name === "support" ||
+            screen.name === "help" ||
+            screen.name === "changelog"
+          ? "more"
+          : "training";
+  /* Navigace je schovaná jen během číselníku a hovoru — tam by odvedla
+     pozornost od tréninku; z hovoru se odchází přes „Ukončit test". */
+  const showNav = screen.name !== "dial" && screen.name !== "call";
+  const handleTab = (tab: NavTab) => {
+    stopSpeaking();
+    if (tab === "training") setScreen({ name: "home" });
+    else if (tab === "crisisCard") setScreen({ name: "crisisCard", returnTo: { name: "home" } });
+    else if (tab === "profiles") setScreen({ name: "profiles" });
+    else setScreen({ name: "more" });
   };
 
   const handleSaveSettings = (next: Settings) => {
@@ -270,8 +307,6 @@ export default function App() {
           scenarios={allScenarios}
           progress={progress}
           profile={profile}
-          badges={badgesByProfile[profiles.activeId] ?? []}
-          onBadges={() => setScreen({ name: "badges" })}
           onSelect={(scenario) => setScreen({ name: "dial", scenario })}
           onRandom={() =>
             setScreen({
@@ -279,14 +314,19 @@ export default function App() {
               scenario: allScenarios[Math.floor(Math.random() * allScenarios.length)],
             })
           }
+        />
+      )}
+      {screen.name === "more" && (
+        <MoreScreen
           onSettings={() => setScreen({ name: "settings" })}
-          onAddress={() => setScreen({ name: "address" })}
           onCustom={() => setScreen({ name: "custom" })}
-          onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
           onParents={() => setScreen({ name: "parents" })}
-          onProfiles={() => setScreen({ name: "profiles" })}
+          onAddress={() => setScreen({ name: "address" })}
+          onBadges={() => setScreen({ name: "badges" })}
           onDownloadApk={() => setScreen({ name: "downloadApk" })}
           onSupport={() => setScreen({ name: "support" })}
+          onHelp={() => setScreen({ name: "help" })}
+          onChangelog={() => setScreen({ name: "changelog" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -393,48 +433,7 @@ export default function App() {
         />
       )}
 
-      <div className="card parents">
-        <h3>Pro rodiče</h3>
-        <p>
-          Aplikace učí děti celý postup volání na tísňovou linku: vytočit správné
-          číslo, říct co se stalo, říct kde jsou a poslouchat dispečera. Všechno je
-          to jen simulace — hovor nikam nevede.
-        </p>
-        <p style={{ marginTop: 8 }}>
-          Nejdůležitější je, aby dítě znalo svou adresu — proto je tu i kvíz „Nauč
-          se svou adresu" a nastavení, kde adresu vyplníte. Nácvik je klidný, bez
-          časového tlaku a bez známek. Všechno zůstává jen v tomto prohlížeči na
-          tomto zařízení — nesynchronizuje se s Android aplikací. Aplikace není
-          náhrada nácviku s dospělým — trénujte společně.
-        </p>
-      </div>
-
-      {screen.name === "home" && (
-        <footer className="app-footer">
-          Malý záchranář • verze {APP_VERSION} •{" "}
-          <button
-            type="button"
-            className="footer-link"
-            onClick={() => setScreen({ name: "changelog" })}
-          >
-            Co je nového
-          </button> •{" "}
-          <button
-            type="button"
-            className="footer-link"
-            onClick={() => setScreen({ name: "help" })}
-          >
-            Nápověda
-          </button> •{" "}
-          <button
-            type="button"
-            className="footer-link"
-            onClick={() => setScreen({ name: "support" })}
-          >
-            Podpora
-          </button>
-        </footer>
-      )}
+      {showNav && <BottomNav tab={navTab} onTab={handleTab} />}
     </div>
   );
 }

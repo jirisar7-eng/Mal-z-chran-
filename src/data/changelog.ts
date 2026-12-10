@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.11.0";
+export const APP_VERSION = "1.12.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.12.0",
+    date: "2026-12-10",
+    changes: [
+      "Spodní menu — Trénink, Můj tahák, Profily a Více, pořád dole na obrazovce",
+      "Krátká domovská obrazovka — jen pozdrav, upozornění, výběr situace, náhodná situace a tísňová čísla",
+      "Všechno ostatní má vlastní obrazovku: tahák, profily, přehled pro rodiče, kvíz na adresu, odznaky, nastavení, vlastní situace, stažení APK, podpora a nápověda",
+      "Během číselníku a hovoru menu zmizí, aby nic neodvádělo pozornost",
+      "Nová kapitola o menu v nápovědě",
+    ],
+  },
   {
     version: "1.11.0",
     date: "2026-12-10",

@@ -189,6 +189,7 @@ export type Progress = Record<string, ScenarioProgress>;
 
 export type Screen =
   | { name: "home" }
+  | { name: "more" }
   | { name: "changelog" }
   | { name: "help" }
   | { name: "settings" }

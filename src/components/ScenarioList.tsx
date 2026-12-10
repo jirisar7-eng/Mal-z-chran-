@@ -1,30 +1,22 @@
-import { AVATARS } from "../types";
 import { homeGreeting } from "../lib/addressing";
-import { badgeDef } from "../lib/badges";
-import type { BadgeId } from "../lib/badges";
 import type { ChildProfile, Progress, Scenario } from "../types";
 
+/**
+ * Domovská obrazovka — záložka Trénink (1.12.0): jen pozdrav maskota,
+ * upozornění, výběr situace, náhodná situace a kompaktní řádek
+ * s tísňovými čísly. Všechno ostatní je ve spodním menu
+ * (Můj tahák, Profily, Více).
+ */
 interface Props {
   scenarios: Scenario[];
   progress: Progress;
-  /** Aktivní dětský profil (1.5.0) — avatar a jméno na domově. */
+  /** Aktivní dětský profil — jen pro pozdrav a oslovení (1.5.0/1.7.0). */
   profile: ChildProfile;
-  /** Odemčené odznaky aktivního profilu (1.8.0). */
-  badges: BadgeId[];
-  onBadges: () => void;
   onSelect: (scenario: Scenario) => void;
   onRandom: () => void;
-  onSettings: () => void;
-  onAddress: () => void;
-  onCustom: () => void;
-  onCrisisCard: () => void;
-  onParents: () => void;
-  onProfiles: () => void;
-  onDownloadApk: () => void;
-  onSupport: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, badges, onBadges, onSelect, onRandom, onSettings, onAddress, onCustom, onCrisisCard, onParents, onProfiles, onDownloadApk, onSupport }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom }: Props) {
   const adult = profile.audience === "adult";
   return (
     <>
@@ -35,25 +27,6 @@ export default function ScenarioList({ scenarios, progress, profile, badges, onB
           <p className="home-sub">{homeGreeting(profile.audience)}</p>
         </div>
       </header>
-      <button className="profile-chip" onClick={onProfiles} aria-label="Profily — přepnout, kdo hraje">
-        <img src={`/${AVATARS[profile.avatar].file}`} alt={AVATARS[profile.avatar].label} width="40" height="40" />
-        <span>
-          {adult ? "Profil: " : "Hraje: "}<b>{profile.name}</b>
-        </span>
-        <span className="chev">›</span>
-      </button>
-      {badges.length > 0 && (
-        <button className="badges-row" onClick={onBadges} aria-label="Moje odznaky">
-          {badges.map((id) => {
-            const def = badgeDef(id);
-            return <img key={id} src={`/${def.icon}`} alt={def.title} width="36" height="36" />;
-          })}
-          <span>
-            Moje odznaky: <b>{badges.length} / 6</b>
-          </span>
-          <span className="chev">›</span>
-        </button>
-      )}
       <div className="notice">
         ⚠️ Tohle je jen trénink a hra. Nikdy se odsud doopravdy nikam
         nedovoláš. Když se něco stane doopravdy, volej <b>112</b>.
@@ -95,33 +68,6 @@ export default function ScenarioList({ scenarios, progress, profile, badges, onB
         <span><b>150</b> — hasiči</span>
         <span><b>158</b> — policie</span>
       </div>
-      <button className="btn ghost small" onClick={onBadges}>
-        🏅 Moje odznaky
-      </button>
-      <button className="btn ghost small" onClick={onCrisisCard}>
-        📋 Můj tahák
-      </button>
-      <button className="btn ghost small" onClick={onDownloadApk}>
-        📱 Stáhnout aplikaci (APK)
-      </button>
-      <button className="btn ghost small" onClick={onSupport}>
-        ❤️ Podpořit vývoj
-      </button>
-      <button className="btn ghost small" onClick={onAddress}>
-        🏠 Nauč se svou adresu
-      </button>
-      <button className="btn ghost small" onClick={onSettings}>
-        ⚙️ Nastavení pro rodiče
-      </button>
-      <button className="btn ghost small" onClick={onProfiles}>
-        {adult ? "👤 Profily" : "👧👦 Profily dětí"}
-      </button>
-      <button className="btn ghost small" onClick={onParents}>
-        👨‍👩‍👧 Pro rodiče — přehled pokroku
-      </button>
-      <button className="btn ghost small" onClick={onCustom}>
-        ✏️ Vlastní situace (pro rodiče)
-      </button>
     </>
   );
 }

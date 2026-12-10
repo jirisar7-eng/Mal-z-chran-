@@ -38,6 +38,31 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         můžeš se k situaci vrátit a zkusit ji lépe.
       </p>
 
+      <h3>Menu dole</h3>
+      <p>
+        Dole na obrazovce je pořád stejné menu se čtyřmi záložkami:
+      </p>
+      <ul>
+        <li>
+          <b>Trénink</b> — výběr situace a náhodná situace
+        </li>
+        <li>
+          <b>Můj tahák</b> — krizová karta s adresou a čísly
+        </li>
+        <li>
+          <b>Profily</b> — profily dětí a přehled pokroku pro rodiče
+        </li>
+        <li>
+          <b>Více</b> — nastavení, vlastní situace, kvíz na adresu, odznaky,
+          stažení aplikace, podpora a nápověda
+        </li>
+      </ul>
+      <p>
+        Během číselníku a hovoru menu zmizí, aby nic neodvádělo pozornost —
+        z hovoru se odchází přes „Ukončit test". Zpět z podstránky vede
+        vždy na Trénink.
+      </p>
+
       <h3>Tísňová čísla</h3>
       <ul>
         <li>
