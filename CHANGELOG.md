@@ -1,5 +1,13 @@
 # Malý záchranář — seznam změn
 
+## 1.15.2 beta — 2026-12-10
+
+- Karty situací mají barevný proužek podle kategorie (Požár oranžová, Zdraví zelená, Bezpečnost modrá, Jiné fialová) a větší ilustraci situace; číslo je malé vedle názvu
+- Kategorie mají vlastní malé SVG ikony (plamen, stetoskop, štít, krabice) místo emoji a chip s názvem kategorie na každé kartě
+- Spodní menu má výraznější ikony (silnější tah, větší) a aktivní položka má plnou výplň s jasným kontrastem
+- Domov je teplejší: větší Sam u pozdravu, víc vzduchu mezi sekcemi a jemný teplý nádech pozadí
+- Tlačítko „Náhodná situace" má vlastní SVG kostku místo emoji; žádné emoji jako ikony v UI
+
 ## 1.15.1 beta — 2026-12-10
 
 - AI dispečer (Gemini) je teď vidět: přímá položka v menu Více, odkaz na landingu, návod v nápovědě hned nahoře

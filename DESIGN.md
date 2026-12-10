@@ -4,6 +4,8 @@ Světlý, klidný design pro děti, především s PAS a ADHD. Stejné tokeny ja
 
 Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
 
+Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini; Jiří každou verzi sám kontroluje, zkouší a rozhoduje, co se vydá.
+
 ## Trvalé pravidlo (Jiří, 10. 12. 2026)
 
 **Web, PWA i APK musí být totožné — stejný obsah a funkce všude.**
@@ -353,6 +355,58 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
 
+## Verze 1.15.2 beta (designový průchod podle screenshotů z telefonu)
+
+- Problém (Jiří 10. 12. 2026, screenshoty domova/tréninku): vzhled
+  působil ploše a nudně — bílé obdélníky s malým šedým číslem
+  v kroužku, emoji místo ilustrací kategorií, tenké drobné ikony
+  v menu, hodně světle modro-šedé, Sam na domově skoro nevidět.
+- Nové malé moduly: `src/components/CategoryIcon.tsx` (SVG ikony
+  kategorií + paleta + `categoryKey`), `src/components/UiIcons.tsx`
+  (kostka, výstražný trojúhelník), `src/styles/scenarios.css`
+  (všechny styly 1.15.2; načítá se z `main.tsx` mezi `styles.css`
+  a `responsive.css`, aby pravidla pro šířku/orientaci pořád platila).
+- `ScenarioList.tsx`: karta má barevný proužek vlevo podle kategorie
+  (Požár `#C2410C`, Zdraví `#2E7D4F`, Bezpečnost `#2B6CB0`,
+  Jiné `#6B5B95` — klidné syté tóny), větší ilustraci 84×64
+  (bylo 64×48) s podkladem v barvě kategorie, chip s ikonou
+  a názvem kategorie, číslo malé vedle názvu (`1.`). Šedý kroužek
+  `.path-dot` a obal `.path-step` jsou pryč. Vlastní situace bez
+  obrázku má velkou ikonu kategorie místo emoji (`s.icon` se
+  už nevykresluje). Kostka u „Náhodné situace" a trojúhelník
+  v upozornění jsou SVG. Texty a pořadí beze změny; emoji v textu
+  dispečera a v obsahu scénářů zůstávají.
+- `BottomNav.tsx`: ikony 26 → 28 px, tah 2 → 2.5, popisky 13 → 14 px,
+  výška tlačítka 64 → 68 px; aktivní položka má plnou výplň
+  (`--blue-soft`) a proužek nahoře.
+- Domov teplejší: Sam 72 → 96 px u pozdravu s teplým podkladem
+  (`--accent-soft`), víc vzduchu (hlavička, upozornění, karty),
+  jemný teplý nádech pozadí — `--gradient-top` světlé palety
+  `#EAF3FB` → `#FBEEDC` (synchronně `styles.css` i `LIGHT_COLORS`
+  v `src/lib/theme.ts`; vlastní motivy si odvozují přechod samy).
+- `SafetyCard.tsx`: štít v nadpisu „Nejdřív bezpečí" je SVG
+  (ikona kategorie Bezpečnost) místo 🛡️. `CustomList.tsx` (jen PWA):
+  nadpis bez ✏️ a vlastní situace s ilustrací nebo ikonou kategorie.
+- Kontrast (WCAG, ověřeno výpočtem v `tests/design1152.test.ts`):
+  text chipu na jeho podkladu 6,94–8,60 (světlý motiv) a 10,7–12,2
+  (tmavý), akcent na bílé kartě ≥ 5,05 — vše nad 4,5:1.
+- Pravidla PAS/ADHD beze změny: žádné nové animace, přechody
+  max. 0,15 s, klidný režim je vypne úplně, jedna otázka najednou,
+  max. 3 odpovědi, text min. 17 px, tlačítka min. 56 px.
+  Responzivita z 1.14.0 zůstává (dvousloupcové seznamy, telefon
+  na šířku). Nic z 1.10.1–1.15.1 se neměnilo.
+- Verze 1.15.2 beta: `package.json`, `src/data/changelog.ts`
+  (`APP_VERSION` + `APP_VERSION_LABEL = "1.15.2 beta"`),
+  `CHANGELOG.md`, patička a landing (verze s „beta").
+- **Otevřené (na vizuální kontrolu Jiřím na reálném zařízení):**
+  jak karty s proužkem a větší ilustrací, menu a teplejší domov
+  vypadají na jeho telefonu — jsdom neumí skutečný layout, barvy
+  a proporce se dají posoudit jen naživo. Vizuální kontrola
+  na reálném zařízení dosud neproběhla.
+- Parita pro příští Android port: design 1.15.2 (akcenty kategorií,
+  větší ilustrace, výraznější menu, teplejší domov, SVG místo emoji)
+  patří do paritního seznamu web / PWA / APK.
+
 ## Verze 1.15.1 beta (AI dispečer je vidět)
 
 - Problém: napojení na Gemini v kódu bylo, ale schované — Nastavení pro
@@ -516,7 +570,7 @@ v kódu, ne odhadem.
 - STT/TTS: web Web Speech API, Android SpeechRecognizer / TTS —
   chování stejné (opt-in, potvrzení, nic se neukládá).
 
-### K dodělání při příštím Android portu (1.13.0–1.14.0)
+### K dodělání při příštím Android portu (1.13.0–1.15.2)
 
 - [ ] Zmínka „Práce studia Synthesis, součást projektu Táta má
       právo." do patičky (MoreScreen) a nápovědy (kapitola O aplikaci)
@@ -532,3 +586,7 @@ v kódu, ne odhadem.
 - [ ] Drobnost (jen web, ne parita): třídy `.profile-chip` a
       `.badges-row` v `styles.css` se nikde nepoužívají — profily
       a odznaky se otevírají ze spodního menu. Při úklidu smazat.
+- [ ] Design 1.15.2: barevné akcenty karet podle kategorie, větší
+      ilustrace situací, výraznější ikony spodního menu s plnou
+      výplní aktivní položky, teplejší domov s větším Samem,
+      SVG ikony kategorií místo emoji.

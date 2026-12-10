@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * jsdom kontrola nad skutečným buildem (1.15.1).
+ * jsdom kontrola nad skutečným buildem (1.15.2).
  *
  * Spustí se po `npm run build`: naservíruje `dist/` přes lokální HTTP
  * server, načte aplikaci do jsdom, prokliká landing → trénink →
@@ -11,7 +11,9 @@
  * zviditelnění AI dispečera (1.15.1): přímá položka ve Více, odkaz
  * na landingu, box v nápovědě, pole na klíč a test připojení
  * v nastavení.
- *
+ * Nakonec ověří designový průchod 1.15.2: karty situací s proužkem
+ * podle kategorie, chipy kategorií s vlastními SVG ikonami, větší
+ * ilustrace, žádné emoji jako ikony, větší Sam, výraznější menu.
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
  * v reálném zařízení. Tohle ověřuje, že se aplikace vykreslí
@@ -176,6 +178,23 @@ try {
   check("domov se vykreslí", await waitForText(dom, "Vyber, co se stalo:"));
   const scenButtons = doc.querySelectorAll("button.scen");
   check("10 situací na domově", scenButtons.length === 10, `nalezeno ${scenButtons.length}`);
+  // 2b) Design 1.15.2: karty s akcentem kategorie, chipy s SVG ikonami,
+  // větší ilustrace, žádné emoji jako ikony, větší Sam, výraznější menu.
+  const catCount = (cat) => doc.querySelectorAll(`button.scen.cat-${cat}`).length;
+  check("karty: 2× Požár, 4× Zdraví, 3× Bezpečnost, 1× Jiné", catCount("pozar") === 2 && catCount("zdravi") === 4 && catCount("bezpecnost") === 3 && catCount("jine") === 1, `pozar ${catCount("pozar")}, zdravi ${catCount("zdravi")}, bezpecnost ${catCount("bezpecnost")}, jine ${catCount("jine")}`);
+  check("karty: chip kategorie na každé kartě", doc.querySelectorAll("button.scen .scen-cat").length === 10, `nalezeno ${doc.querySelectorAll("button.scen .scen-cat").length}`);
+  check("karty: SVG ikona kategorie na každé kartě", doc.querySelectorAll("button.scen .scen-cat svg").length === 10, `nalezeno ${doc.querySelectorAll("button.scen .scen-cat svg").length}`);
+  check("karty: ilustrace na každé kartě", doc.querySelectorAll("button.scen img.scen-illustration").length === 10, `nalezeno ${doc.querySelectorAll("button.scen img.scen-illustration").length}`);
+  check("karty: malé číslo vedle názvu", [...scenButtons].every((b) => b.querySelector(".scen-num") !== null));
+  check("karty: žádný šedý kroužek s číslem", doc.querySelectorAll(".path-dot").length === 0);
+  check("domov: žádná emoji jako ikony (🎲, ⚠️)", !rootText(dom).includes("🎲") && !rootText(dom).includes("⚠️"));
+  const randomBtn = [...doc.querySelectorAll("button")].find((b) => b.textContent.includes("Náhodná situace"));
+  check("náhodná situace: tlačítko má SVG kostku", randomBtn?.querySelector("svg") !== null && randomBtn?.querySelector("svg") !== undefined);
+  const mascot = doc.querySelector("img.mascot");
+  check("domov: Sam je vidět (96 px)", mascot !== null && mascot.getAttribute("width") === "96", mascot ? `width=${mascot.getAttribute("width")}` : "chybí");
+  const navSvgs = [...doc.querySelectorAll("nav.bottom-nav svg")];
+  check("menu: 4 ikony 28 px", navSvgs.length === 4 && navSvgs.every((s) => s.getAttribute("width") === "28"), `nalezeno ${navSvgs.length}`);
+  check("menu: aktivní položka Trénink", doc.querySelector("nav.bottom-nav button.on")?.textContent.includes("Trénink") ?? false);
   check(
     "volba se uložila (mz_entry_choice=web)",
     dom.window.localStorage.getItem("mz_entry_choice") === "web",
@@ -189,8 +208,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.15.1 beta v patičce",
-    rootText(dom).includes("verze 1.15.1 beta"),
+    "Více: verze 1.15.2 beta v patičce",
+    rootText(dom).includes("verze 1.15.2 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -209,7 +228,7 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.15.1 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.15.2 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).

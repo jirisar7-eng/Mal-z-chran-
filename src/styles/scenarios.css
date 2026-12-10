@@ -1,0 +1,90 @@
+/* Malý záchranář — designový průchod 1.15.2.
+ *
+ * Načítá se z main.tsx mezi styles.css a responsive.css, takže
+ * přepisuje jen mobilní základ a pravidla pro šířku/orientaci
+ * z responsive.css pořád platí (kompaktní hlavička a karty
+ * na telefonu na šířku, dvousloupcové seznamy na tabletu).
+ *
+ * Co se tu mění: barevný akcent karet situací podle kategorie,
+ * větší ilustrace, číslo malé vedle názvu (žádný šedý kroužek),
+ * výraznější spodní menu, teplejší domov s větším Samem.
+ * Nic jiného: žádné nové animace, přechody pořád max. 0,15 s
+ * (klidný režim je vypne úplně — body.calm ve styles.css),
+ * dotykové cíle min. 56 px, text min. 17 px.
+ *
+ * Hex hodnoty kategorií musí souhlasit s `CATEGORY_STYLE` /
+ * `CATEGORY_STYLE_DARK` v src/components/CategoryIcon.tsx
+ * (hlídá tests/design1152.test.ts).
+ */
+
+/* --- Barevný akcent podle kategorie --- */
+.cat-pozar { --cat-accent: #C2410C; --cat-soft: #FDEADB; --cat-ink: #7C2D12; }
+.cat-zdravi { --cat-accent: #2E7D4F; --cat-soft: #E2F2E8; --cat-ink: #1E5B37; }
+.cat-bezpecnost { --cat-accent: #2B6CB0; --cat-soft: #E3EEF9; --cat-ink: #1E4E7E; }
+.cat-jine { --cat-accent: #6B5B95; --cat-soft: #EFEBF5; --cat-ink: #463A6B; }
+:root[data-theme="dark"] .cat-pozar { --cat-accent: #F08A4B; --cat-soft: #2E1D12; --cat-ink: #FFD9B3; }
+:root[data-theme="dark"] .cat-zdravi { --cat-accent: #6FBF8F; --cat-soft: #12241A; --cat-ink: #BFE8CF; }
+:root[data-theme="dark"] .cat-bezpecnost { --cat-accent: #7FB3D9; --cat-soft: #16222E; --cat-ink: #BFD9EF; }
+:root[data-theme="dark"] .cat-jine { --cat-accent: #A99BD1; --cat-soft: #211D33; --cat-ink: #D5CDEF; }
+
+/* Karta situace: barevný proužek vlevo v barvě kategorie. */
+.scen[class*="cat-"] { border-left: 6px solid var(--cat-accent); }
+
+/* Větší ilustrace situace (bylo 64×48) s podkladem v barvě kategorie. */
+.scen-illustration {
+  width: 84px;
+  height: 64px;
+  border-radius: 12px;
+  background: var(--cat-soft, var(--blue-soft));
+}
+/* Náhrada ilustrace u vlastní situace bez obrázku: velká ikona kategorie. */
+.scen-cat-ico {
+  width: 84px;
+  height: 64px;
+  border-radius: 12px;
+  background: var(--cat-soft, var(--blue-soft));
+  color: var(--cat-accent, var(--blue));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* Malé číslo vedle názvu (byl šedý kroužek .path-dot). */
+.scen-num { color: var(--muted); font-weight: 700; font-size: 14px; margin-right: 6px; }
+/* Chip s kategorií pod popisem — malá SVG ikona + název. */
+.scen-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 2px 9px 2px 6px;
+  border-radius: 999px;
+  background: var(--cat-soft);
+  color: var(--cat-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.scen-cat svg { flex-shrink: 0; }
+
+/* --- Teplejší domov: víc vzduchu, větší Sam --- */
+.home-head { margin: 10px 0 24px; }
+.home-head .mascot {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+}
+.section-title { margin: 8px 0 14px; }
+.notice { margin-bottom: 24px; }
+.notice svg { vertical-align: -3px; margin-right: 6px; }
+.scen { margin-bottom: 14px; }
+/* Kostka u „Náhodné situace" — vlastní SVG místo emoji. */
+.btn .dice-ico { vertical-align: -5px; margin-right: 8px; }
+
+/* --- Spodní menu: výraznější ikony, aktivní položka s plnou výplní --- */
+.bottom-nav button { font-size: 14px; min-height: 68px; }
+.bottom-nav button.on { background: var(--blue-soft); }
+
+/* --- Bezpečnostní karta: štít jako SVG místo emoji --- */
+.safety-card h3 svg { vertical-align: -4px; margin-right: 6px; }

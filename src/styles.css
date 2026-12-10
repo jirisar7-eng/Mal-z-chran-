@@ -19,7 +19,7 @@
   --warn-bg: #FFF3C4;
   --warn-ink: #6B4E00;
   --danger: #B3261E;
-  --gradient-top: #EAF3FB;
+  --gradient-top: #FBEEDC; /* 1.15.2: jemný teplý nádech místo studené modré */
   --shadow: 0 4px 16px rgba(43, 108, 176, 0.08);
   --shadow-sm: 0 1px 4px rgba(34, 51, 63, 0.05);
   --font-base: 17px;
@@ -169,20 +169,6 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   transition: background-color 0.15s;
 }
 .scen:active { background: var(--surface-soft); }
-.scen .ico {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--blue-soft);
-  font-size: 26px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.scen:nth-of-type(4n+2) .ico { background: var(--accent-soft); }
-.scen:nth-of-type(4n+3) .ico { background: var(--surface-soft); }
-.scen:nth-of-type(4n+4) .ico { background: var(--blue-soft); }
 .scen .scen-text { flex: 1; min-width: 0; }
 .scen .scen-title { display: block; font-weight: 700; font-size: var(--font-base); }
 .scen small { display: block; font-size: 14px; color: var(--muted); }
@@ -453,26 +439,8 @@ input[type="password"] {
 .home-head .mascot { width: 72px; height: 72px; flex-shrink: 0; border-radius: 16px; background: var(--blue-soft); }
 .scen-illustration { width: 64px; height: 48px; flex-shrink: 0; border-radius: 10px; object-fit: cover; background: var(--blue-soft); }
 .scen-illustration.small { width: 48px; height: 36px; vertical-align: middle; margin-right: 6px; }
-/* Cesta pokroku: situace jako uzly na svislé čáře (jen vizuální, nic není zamčené). */
+/* Seznam situací na domově (1.15.2: karty samy, bez číslovaných uzlů). */
 .path { position: relative; }
-.path-step { display: flex; align-items: stretch; gap: 10px; }
-.path-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--surface-soft);
-  border: 2px solid var(--border);
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  flex-shrink: 0;
-  margin-top: 18px;
-}
-.path-dot.done { background: var(--blue); border-color: var(--blue-dark); color: var(--surface); }
-.path-step .scen { flex: 1; }
 
 /* --- 1.4.0: hovor — avatar maskota, nástroje, záchranná brzda --- */
 .call-head .avatar-img { width: 52px; height: 52px; border-radius: 50%; background: var(--blue-soft); flex-shrink: 0; }

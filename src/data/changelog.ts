@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.15.1";
+export const APP_VERSION = "1.15.2";
 
-/** Verze, jak se ukazuje uživateli — 1.15.1 je další beta po 1.15.0. */
-export const APP_VERSION_LABEL = "1.15.1 beta";
+/** Verze, jak se ukazuje uživateli — 1.15.2 je další beta po 1.15.1. */
+export const APP_VERSION_LABEL = "1.15.2 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.15.2 beta",
+    date: "2026-12-10",
+    changes: [
+      "Karty situací mají barevný proužek podle kategorie (Požár oranžová, Zdraví zelená, Bezpečnost modrá, Jiné fialová) a větší ilustraci situace; číslo je malé vedle názvu",
+      "Kategorie mají vlastní malé SVG ikony (plamen, stetoskop, štít, krabice) místo emoji a chip s názvem kategorie na každé kartě",
+      "Spodní menu má výraznější ikony (silnější tah, větší) a aktivní položka má plnou výplň s jasným kontrastem",
+      "Domov je teplejší: větší Sam u pozdravu, víc vzduchu mezi sekcemi a jemný teplý nádech pozadí",
+      "Tlačítko „Náhodná situace\" má vlastní SVG kostku místo emoji; žádné emoji jako ikony v UI",
+    ],
+  },
   {
     version: "1.15.1 beta",
     date: "2026-12-10",

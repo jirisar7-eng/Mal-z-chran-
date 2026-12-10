@@ -9,6 +9,8 @@ až po poslech dispečera — v klidu a bez stresu.
 
 Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
 
+Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini; Jiří každou verzi sám kontroluje, zkouší a rozhoduje, co se vydá.
+
 ## Funkce
 
 - **10 situací:** požár (150), úraz kamaráda (155), někdo nereaguje (155),

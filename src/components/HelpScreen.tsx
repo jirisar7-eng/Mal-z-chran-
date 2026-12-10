@@ -486,6 +486,10 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         tablet nebo počítač, na výšku nebo na šířku.
       </p>
       <p>
+        Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini. AI pomáhá s programováním, texty a testováním;
+        Jiří každou verzi sám kontroluje, zkouší a rozhoduje, co se vydá.
+      </p>
+      <p>
         Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze v Safari (případně přes „Sdílet → Přidat na plochu" jako
         zástupce na ploše).
       </p>

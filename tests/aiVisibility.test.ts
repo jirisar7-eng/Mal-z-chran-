@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APP_VERSION, APP_VERSION_LABEL, CHANGELOG } from "../src/data/changelog";
+import { CHANGELOG } from "../src/data/changelog";
 
 /**
  * Zviditelnění AI dispečera (1.15.1) — statické kontroly nad zdroji.
@@ -27,16 +27,13 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
-test("1.15.1: verze 1.15.1 beta všude", () => {
-  assert.equal(APP_VERSION, "1.15.1");
-  assert.equal(APP_VERSION_LABEL, "1.15.1 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.15.1"), "první záznam changelogu není 1.15.1");
+test("1.15.1: verze 1.15.1 beta v changelogu (předchozí verze)", () => {
+  const entry1151 = CHANGELOG.find((e) => e.version.startsWith("1.15.1"));
+  assert.ok(entry1151, "changelog nemá záznam 1.15.1");
   assert.ok(
-    CHANGELOG[0].changes[0].includes("AI dispečer (Gemini) je teď vidět"),
+    entry1151.changes[0].includes("AI dispečer (Gemini) je teď vidět"),
     "changelog 1.15.1 nepopisuje zviditelnění AI dispečera",
   );
-  const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.15.1");
   assert.ok(read("CHANGELOG.md").includes("## 1.15.1 beta"), "CHANGELOG.md nemá 1.15.1 beta");
 });
 

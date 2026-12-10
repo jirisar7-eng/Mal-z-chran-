@@ -1,11 +1,19 @@
 import { homeGreeting } from "../lib/addressing";
 import type { ChildProfile, Progress, Scenario } from "../types";
+import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
+import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
  * Domovská obrazovka — záložka Trénink (1.12.0): jen pozdrav maskota,
  * upozornění, výběr situace, náhodná situace a kompaktní řádek
  * s tísňovými čísly. Všechno ostatní je ve spodním menu
  * (Můj tahák, Profily, Více).
+ *
+ * Design 1.15.2: karta má barevný proužek podle kategorie, velkou
+ * ilustraci situace (nebo velkou ikonu kategorie u vlastní situace
+ * bez obrázku), chip s kategorií a malé číslo vedle názvu — šedý
+ * kroužek s číslem je pryč. Žádné emoji jako ikony:
+ * kostka u náhodné situace a trojúhelník v upozornění jsou SVG.
  */
 interface Props {
   scenarios: Scenario[];
@@ -21,14 +29,14 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
   return (
     <>
       <header className="home-head">
-        {!adult && <img className="mascot" src="/mascot.svg" alt="Sam Záchranář" width="72" height="72" />}
+        {!adult && <img className="mascot" src="/mascot.svg" alt="Sam Záchranář" width="96" height="96" />}
         <div>
           <h1>Malý záchranář</h1>
           <p className="home-sub">{homeGreeting(profile.audience)}</p>
         </div>
       </header>
       <div className="notice">
-        ⚠️ Tohle je jen trénink a hra. Nikdy se odsud doopravdy nikam
+        <WarningIcon size={20} /> Tohle je jen trénink a hra. Nikdy se odsud doopravdy nikam
         nedovoláš. Když se něco stane doopravdy, volej <b>112</b>.
       </div>
       <h2 className="section-title">Vyber, co se stalo:</h2>
@@ -36,31 +44,35 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         {scenarios.map((s, idx) => {
           const p = progress[s.id];
           const stars = p?.stars ? "★".repeat(p.stars) + "☆".repeat(3 - p.stars) : "";
-          const done = (p?.stars ?? 0) > 0;
+          const cat = categoryKey(s.category);
           return (
-            <div key={s.id} className="path-step">
-              <span className={`path-dot${done ? " done" : ""}`} aria-hidden="true">
-                {done ? "✓" : idx + 1}
-              </span>
-              <button className="scen" onClick={() => onSelect(s)}>
-                {s.illustration ? (
-                  <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
-                ) : (
-                  <span className="ico">{s.icon}</span>
-                )}
-                <span className="scen-text">
-                  <span className="scen-title">{s.title}</span>
-                  <small>{s.description}</small>
+            <button key={s.id} className={`scen cat-${cat}`} onClick={() => onSelect(s)}>
+              {s.illustration ? (
+                <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
+              ) : (
+                <span className="scen-cat-ico" aria-hidden="true">
+                  <CategoryIcon category={cat} size={40} />
                 </span>
-                {stars && <span className="stars">{stars}</span>}
-                <span className="chev">›</span>
-              </button>
-            </div>
+              )}
+              <span className="scen-text">
+                <span className="scen-title">
+                  <span className="scen-num">{idx + 1}.</span>
+                  {s.title}
+                </span>
+                <small>{s.description}</small>
+                <span className="scen-cat">
+                  <CategoryIcon category={cat} size={16} />
+                  {CATEGORY_LABELS[cat]}
+                </span>
+              </span>
+              {stars && <span className="stars">{stars}</span>}
+              <span className="chev">›</span>
+            </button>
           );
         })}
       </div>
       <button className="btn blue" onClick={onRandom}>
-        🎲 Náhodná situace
+        <DiceIcon size={24} /> Náhodná situace
       </button>
       <div className="numbers">
         <span><b>112</b> — tísňová linka</span>

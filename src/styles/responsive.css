@@ -32,13 +32,12 @@ img, svg { max-width: 100%; }
 @media (min-width: 600px) {
   .wrap { max-width: 680px; }
   .bottom-nav { max-width: 680px; }
-  /* Cesta pokroku: situace vedle sebe, tečka + karta v každém sloupci. */
+  /* Cesta pokroku: situace vedle sebe v každém sloupci. */
   .path {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 16px;
   }
-  .path-step .scen { flex: 1; }
   /* Výběr avatara: 4 vedle sebe místo 3. */
   .avatar-picker { grid-template-columns: repeat(4, 1fr); }
 }

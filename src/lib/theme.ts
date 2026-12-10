@@ -57,7 +57,7 @@ export const LIGHT_COLORS: Record<string, string> = {
   warnBg: "#FFF3C4",
   warnInk: "#6B4E00",
   danger: "#B3261E",
-  gradientTop: "#EAF3FB",
+  gradientTop: "#FBEEDC", /* 1.15.2: jemný teplý nádech, stejně jako styles.css :root */
 };
 
 /** Vestavěná tmavá paleta — úplně černé pozadí (OLED). */

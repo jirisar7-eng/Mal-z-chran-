@@ -1,4 +1,5 @@
 import type { Scenario } from "../types";
+import CategoryIcon, { categoryKey } from "./CategoryIcon";
 
 interface Props {
   customScenarios: Scenario[];
@@ -16,7 +17,7 @@ interface Props {
 export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, onDelete, onBack }: Props) {
   return (
     <div className="card">
-      <h2>✏️ Vlastní situace</h2>
+      <h2>Vlastní situace</h2>
       <p className="sub">
         Tady můžeš jako rodič vytvořit vlastní tréninkovou situaci. Ukládá se jen
         do tohoto zařízení.
@@ -29,8 +30,14 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
       )}
       {customScenarios.map((s) => (
         <div key={s.id} className="card" style={{ background: "var(--surface-soft)", marginBottom: 10 }}>
-          <button className="scen" style={{ marginBottom: 4 }} onClick={() => onPlay(s)}>
-            <span className="ico">{s.icon}</span>
+          <button className={`scen cat-${categoryKey(s.category)}`} style={{ marginBottom: 4 }} onClick={() => onPlay(s)}>
+            {s.illustration ? (
+              <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
+            ) : (
+              <span className="scen-cat-ico" aria-hidden="true">
+                <CategoryIcon category={s.category} size={40} />
+              </span>
+            )}
             <span>
               {s.title}
               <small>{s.description}</small>

@@ -1,3 +1,5 @@
+import CategoryIcon from "./CategoryIcon";
+
 interface Props {
   /** Bezpečnostní krok před voláním (např. „Jdi ven a zavři dveře."). */
   text: string;
@@ -9,7 +11,10 @@ interface Props {
 export default function SafetyCard({ text, onConfirm }: Props) {
   return (
     <div className="safety-card">
-      <h3>🛡️ Nejdřív bezpečí</h3>
+      <h3>
+        <CategoryIcon category="bezpecnost" size={22} />
+        Nejdřív bezpečí
+      </h3>
       <p>{text}</p>
       <button className="btn" onClick={onConfirm}>
         Jsem v bezpečí, chci volat
