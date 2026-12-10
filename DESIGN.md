@@ -784,6 +784,55 @@ v kódu, ne odhadem.
       výplní aktivní položky, teplejší domov s větším Samem,
       SVG ikony kategorií místo emoji.
 
+## Verze 1.17.0 beta (BYOAI endpoint, všichni free poskytovatelé, tabulka modelů)
+
+- Kanonický katalog `src/lib/aiProviderCatalog.ts` — jediný zdroj pravdy
+  pro nastavení, nápovědu i podmínky: poskytovatel, modely, base URL,
+  trénuje (ano / ne / záleží na modelu / neověřeno), vhodnost pro běžné
+  používání, limity zdarma, karta. „Neověřeno" se nikdy netváří jako
+  „netrénuje". Stejná data vykresluje komponenta `AiProviderTable`
+  v nastavení AI (pod volbou poskytovatele), v nápovědě (kategorie AI
+  dispečer) i v podmínkách (bod 8.7).
+- `AiProvider` rozšířen: gemini / groq / cloudflare / openrouter / zai /
+  sambanova / nvidia / cohere / ovh / custom / off. Výchozí zdarma jen
+  Groq a Cloudflare (oba netrénují). `AiSettings`: klíče a modely pro
+  každého poskytovatele, `cloudflareAccountId`, `customBaseUrl` /
+  `customApiKey` / `customModel`, `trainingAckProviders` (potvrzení
+  rodiče u poskytovatele, který může trénovat). `validateAi`
+  v `storageValidator.ts` nová pole propouští, neznámého poskytovatele
+  vrátí na gemini.
+- Dispatcher `askAi()` v `aiProviders.ts`: Groq a OpenRouter beze změny;
+  nově Cloudflare (base URL s ID účtu, náhradní model při 404),
+  předvolby Z.ai / SambaNova / NVIDIA / Cohere / OVHcloud přes obecnou
+  OpenAI-kompatibilní cestu a `askCustom()` pro libovolný endpoint
+  (base_url + klíč + model, klíč jen v zařízení, nikdy na server).
+  OVHcloud jde i bez klíče (anonymně, hlavička Authorization se pak
+  neposílá). Redakce, validace odpovědi i tichý fallback beze změny.
+- `SettingsAi.tsx`: poskytovatelé ve dvou skupinách (výchozí zdarma /
+  volitelné), tabulka modelů přímo pod volbou, karta vybraného
+  poskytovatele s trénováním / použitím / limity a potvrzením rodiče
+  (bez něj nejde test ani zapnutí), pole ID účtu Cloudflare, adresa
+  + klíč + model vlastního endpointu, model jde přepsat u každého
+  poskytovatele. Serverová volba: nově cloudflare a nvidia; u gemini /
+  nvidia / openrouter varování, že můžou trénovat a běží jen se souhlasem.
+- Nápověda (`HelpAi`): tabulka modelů, návody Cloudflare (ID účtu +
+  token) a vlastní endpoint, ostatní volitelní poskytovatelé shrnutí
+  s odkazem na tabulku. Podmínky (`TermsScreen` 8.1–8.2, 8.6–8.8):
+  výchozí Groq/Cloudflare, tabulka modelů, text o čtení dat a zvážení
+  rodiče, bez free tieru OpenAI/Claude/Grok/DeepSeek/Mistral.
+- Backend 1.17.0: `server/aiServer.mjs` — nově Cloudflare (model
+  `@cf/openai/gpt-oss-20b`, náhradní `@cf/meta/llama-3.1-8b-instruct-fp8`,
+  klíč `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) a NVIDIA
+  (model `nvidia/nemotron-3.5-lightning-30b-a3b`, klíč `NVIDIA_API_KEY`,
+  jen prototypování, trénuje — serverová cesta jen se souhlasem).
+  `server.mjs`: `AI_PROVIDERS` rozšířeno o cloudflare a nvidia.
+  `DEPLOY-1.16.0.md` přejmenován na `DEPLOY-1.17.0.md` (nové env názvy,
+  bez hodnot). Nasazení na VPS se nedělá — čeká na Jiřího.
+- Verze 1.17.0 beta: `package.json`, `src/data/changelog.ts`,
+  `CHANGELOG.md`, `DESIGN.md`, `version.json` (APK 1.17.0, versionCode 15).
+  APK 1.17.0 zatím není postavená — `APK_PROVENANCE.fileSha256` je prázdný
+  a doplní se po buildu; stránka APK to říká na rovinu.
+
 ## Verze 1.16.0 beta (Groq, OpenRouter, serverová cesta AI)
 
 - Přímá cesta: nový modul `src/lib/aiProviders.ts` — `askAi()` dispatcher

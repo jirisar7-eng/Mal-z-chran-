@@ -1,18 +1,34 @@
 import { useEffect, useState } from "react";
 import {
   AI_PROVIDER_LABELS,
+  CLOUDFLARE_MODEL,
+  COHERE_MODEL,
   GEMINI_MODEL,
   GROQ_MODEL,
+  NVIDIA_MODEL,
   OPENROUTER_MODEL,
+  OVH_MODEL,
+  SAMBANOVA_MODEL,
+  ZAI_MODEL,
   modelForProvider,
 } from "../../lib/ai";
 import type { AiProvider, AiSettings } from "../../lib/ai";
+import {
+  needsTrainingAck,
+  providerInfo,
+  trainingLabel,
+  productionLabel,
+} from "../../lib/aiProviderCatalog";
+import AiProviderTable from "../AiProviderTable";
 import { hasProviderKey, testAiConnection } from "../../lib/aiProviders";
 import {
   formatVerifiedTime,
+  CLOUDFLARE_TEST_ADVICE,
+  CUSTOM_TEST_ADVICE,
   GEMINI_TEST_ADVICE,
   GROQ_TEST_ADVICE,
   OPENROUTER_TEST_ADVICE,
+  PRESET_TEST_ADVICE,
 } from "../../lib/aiConnection";
 import type { AiTestResult } from "../../lib/aiConnection";
 import {
@@ -36,26 +52,72 @@ interface Props {
   onSave: (settings: Settings) => void;
   onBack: () => void;
   /** Otevře nápovědu (sekce AI dispečer — návod na klíč daného poskytovatele). */
-  onHelp: (section?: "gemini-key" | "groq-key" | "openrouter-key" | "server-ai") => void;
+  onHelp: (
+    section?:
+      | "gemini-key"
+      | "groq-key"
+      | "cloudflare-key"
+      | "openrouter-key"
+      | "custom-endpoint"
+      | "providers-table"
+      | "server-ai",
+  ) => void;
 }
 
 const TEST_ADVICE: Record<Exclude<AiProvider, "off">, Record<Exclude<AiTestResult, "ok">, string>> = {
   gemini: GEMINI_TEST_ADVICE,
   groq: GROQ_TEST_ADVICE,
+  cloudflare: CLOUDFLARE_TEST_ADVICE,
   openrouter: OPENROUTER_TEST_ADVICE,
+  zai: PRESET_TEST_ADVICE,
+  sambanova: PRESET_TEST_ADVICE,
+  nvidia: PRESET_TEST_ADVICE,
+  cohere: PRESET_TEST_ADVICE,
+  ovh: PRESET_TEST_ADVICE,
+  custom: CUSTOM_TEST_ADVICE,
 };
 
 const KEY_PLACEHOLDER: Record<Exclude<AiProvider, "off">, string> = {
   gemini: "Vložte klíč z Google AI Studia",
   groq: "Vložte klíč z console.groq.com/keys (gsk_…)",
+  cloudflare: "Vložte API token z Cloudflare dashboardu",
   openrouter: "Vložte klíč z openrouter.ai/keys (sk-or-…)",
+  zai: "Vložte klíč ze z.ai",
+  sambanova: "Vložte klíč ze SambaNova Cloud",
+  nvidia: "Vložte klíč z build.nvidia.com (nvapi-…)",
+  cohere: "Vložte trial klíč z Cohere",
+  ovh: "Klíč není potřeba — anonymně (volitelně vložte klíč Public Cloud)",
+  custom: "Vložte klíč svého poskytovatele (může být prázdný)",
 };
 
-const HELP_SECTION: Record<Exclude<AiProvider, "off">, "gemini-key" | "groq-key" | "openrouter-key"> = {
+const HELP_SECTION: Record<
+  Exclude<AiProvider, "off">,
+  "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table"
+> = {
   gemini: "gemini-key",
   groq: "groq-key",
+  cloudflare: "cloudflare-key",
   openrouter: "openrouter-key",
+  zai: "providers-table",
+  sambanova: "providers-table",
+  nvidia: "providers-table",
+  cohere: "providers-table",
+  ovh: "providers-table",
+  custom: "custom-endpoint",
 };
+
+/** Poskytovatelé v pořadí, jak se ukazují v nastavení (1.17.0). */
+const DEFAULT_PROVIDERS: Array<Exclude<AiProvider, "off">> = ["groq", "cloudflare"];
+const OPTIONAL_PROVIDERS: Array<Exclude<AiProvider, "off">> = [
+  "gemini",
+  "openrouter",
+  "zai",
+  "sambanova",
+  "nvidia",
+  "cohere",
+  "ovh",
+  "custom",
+];
 
 /**
  * Nastavení pro rodiče — AI dispečer (1.16.0, dřív jen Gemini).
@@ -71,8 +133,35 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   const [keys, setKeys] = useState({
     gemini: ai?.apiKey ?? "",
     groq: ai?.groqApiKey ?? "",
+    cloudflare: ai?.cloudflareApiKey ?? "",
     openrouter: ai?.openRouterApiKey ?? "",
+    zai: ai?.zaiApiKey ?? "",
+    sambanova: ai?.sambanovaApiKey ?? "",
+    nvidia: ai?.nvidiaApiKey ?? "",
+    cohere: ai?.cohereApiKey ?? "",
+    ovh: ai?.ovhApiKey ?? "",
+    custom: ai?.customApiKey ?? "",
   });
+  const [models, setModels] = useState({
+    gemini: ai?.model ?? GEMINI_MODEL,
+    groq: ai?.groqModel ?? GROQ_MODEL,
+    cloudflare: ai?.cloudflareModel ?? CLOUDFLARE_MODEL,
+    openrouter: ai?.openRouterModel ?? OPENROUTER_MODEL,
+    zai: ai?.zaiModel ?? ZAI_MODEL,
+    sambanova: ai?.sambanovaModel ?? SAMBANOVA_MODEL,
+    nvidia: ai?.nvidiaModel ?? NVIDIA_MODEL,
+    cohere: ai?.cohereModel ?? COHERE_MODEL,
+    ovh: ai?.ovhModel ?? OVH_MODEL,
+    custom: ai?.customModel ?? "",
+  });
+  const [cloudflareAccountId, setCloudflareAccountId] = useState(ai?.cloudflareAccountId ?? "");
+  const [customBaseUrl, setCustomBaseUrl] = useState(ai?.customBaseUrl ?? "");
+  // Potvrzení o trénování (1.17.0): u poskytovatele, který může
+  // trénovat (nebo to není ověřené), musí rodič před prvním
+  // voláním potvrdit, že tomu rozumí.
+  const [trainingAck, setTrainingAck] = useState<AiProvider[]>(
+    (ai?.trainingAckProviders ?? []).filter((p) => p !== "off"),
+  );
   const [showKey, setShowKey] = useState(false);
   const [testResult, setTestResult] = useState<AiTestResult | null>(null);
   const [testedProvider, setTestedProvider] = useState<AiProvider | null>(null);
@@ -94,9 +183,9 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   // Serverová cesta (1.16.0).
   const [apiBase, setApiBase] = useState(ai?.apiBase ?? "");
   const [serverMode, setServerMode] = useState(ai?.serverMode ?? false);
-  const [serverProvider, setServerProvider] = useState<"gemini" | "groq" | "openrouter" | "chatgpt">(
-    ai?.serverProvider ?? "groq",
-  );
+  const [serverProvider, setServerProvider] = useState<
+    "gemini" | "groq" | "cloudflare" | "nvidia" | "openrouter" | "chatgpt"
+  >(ai?.serverProvider ?? "groq");
   const [serverConsent, setServerConsentState] = useState(ai?.serverConsent ?? false);
   const [accountEmail, setAccountEmail] = useState("");
   const [accountPassword, setAccountPassword] = useState("");
@@ -125,6 +214,20 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
 
   const activeProvider: AiProvider = provider;
   const activeKey = activeProvider === "off" ? "" : keys[activeProvider];
+  const activeModel = activeProvider === "off" ? "" : models[activeProvider];
+  const activeInfo = providerInfo(activeProvider);
+  const activeNeedsAck = needsTrainingAck(activeProvider);
+  const activeAcked = activeProvider === "off" || !activeNeedsAck || trainingAck.includes(activeProvider);
+  // OVHcloud jde anonymně i bez klíče; vlastní endpoint potřebuje
+  // adresu a model (klíč může být prázdný).
+  const activeCredentialReady =
+    activeProvider === "off"
+      ? false
+      : activeProvider === "ovh"
+        ? true
+        : activeProvider === "custom"
+          ? customBaseUrl.trim().length > 0 && activeModel.trim().length > 0
+          : activeKey.trim().length > 0;
 
   /**
    * Poctivý stav AI (1.15.3): jen ověřená skutečnost. „Odpovídá
@@ -133,11 +236,15 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   const aiStatus = (): string => {
     if (!aiEnabled) return "Vypnuto";
     if (activeProvider === "off") return "Zapnuto, poskytovatel není vybraný";
-    const key = activeKey.trim();
-    if (!key) return "Zapnuto, klíč není vložený";
+    if (activeNeedsAck && !activeAcked)
+      return "Zapnuto, ale nejdřív potvrďte níže, že rozumíte trénování";
+    if (!activeCredentialReady)
+      return activeProvider === "custom"
+        ? "Zapnuto, adresa nebo model vlastního endpointu není vyplněný"
+        : "Zapnuto, klíč není vložený";
     if (testResult !== null && testedProvider === activeProvider && testResult !== "ok")
       return "Připojení se nezdařilo — viz důvod níže";
-    if (verifiedKey !== null && verifiedProvider === activeProvider && verifiedKey === key && verifiedAt !== null) {
+    if (verifiedKey !== null && verifiedProvider === activeProvider && verifiedKey === activeKey && verifiedAt !== null) {
       return `Připojení ověřeno (naposledy ${formatVerifiedTime(verifiedAt)})`;
     }
     return "Klíč vložený, připojení zatím neověřeno";
@@ -147,7 +254,26 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
     const trimmed = {
       gemini: keys.gemini.trim(),
       groq: keys.groq.trim(),
+      cloudflare: keys.cloudflare.trim(),
       openrouter: keys.openrouter.trim(),
+      zai: keys.zai.trim(),
+      sambanova: keys.sambanova.trim(),
+      nvidia: keys.nvidia.trim(),
+      cohere: keys.cohere.trim(),
+      ovh: keys.ovh.trim(),
+      custom: keys.custom.trim(),
+    };
+    const trimmedModels = {
+      gemini: models.gemini.trim() || GEMINI_MODEL,
+      groq: models.groq.trim() || GROQ_MODEL,
+      cloudflare: models.cloudflare.trim() || CLOUDFLARE_MODEL,
+      openrouter: models.openrouter.trim() || OPENROUTER_MODEL,
+      zai: models.zai.trim() || ZAI_MODEL,
+      sambanova: models.sambanova.trim() || SAMBANOVA_MODEL,
+      nvidia: models.nvidia.trim() || NVIDIA_MODEL,
+      cohere: models.cohere.trim() || COHERE_MODEL,
+      ovh: models.ovh.trim() || OVH_MODEL,
+      custom: models.custom.trim(),
     };
     // Čas ověření jen pro klíč, který testem prošel (1.15.3); po
     // změně klíče nebo jeho smazání se vynuluje, aby staré
@@ -158,17 +284,41 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
       activeProvider !== "off" &&
       verifiedKey === trimmed[activeProvider] &&
       verifiedAt !== null;
+    // Bez potvrzení o trénování se poskytovatel, který může
+    // trénovat, neuloží jako zapnutý (1.17.0) — rodič ho musí
+    // nejdřív vědomě potvrdit.
+    const enabledToSave =
+      aiEnabled && activeProvider !== "off" && activeNeedsAck && !trainingAck.includes(activeProvider)
+        ? false
+        : aiEnabled;
     onSave({
       ...settings,
       ai: {
         provider,
         apiKey: trimmed.gemini,
         groqApiKey: trimmed.groq,
+        cloudflareAccountId: cloudflareAccountId.trim(),
+        cloudflareApiKey: trimmed.cloudflare,
         openRouterApiKey: trimmed.openrouter,
-        enabled: aiEnabled,
-        model: ai?.model ?? GEMINI_MODEL,
-        groqModel: ai?.groqModel ?? GROQ_MODEL,
-        openRouterModel: ai?.openRouterModel ?? OPENROUTER_MODEL,
+        zaiApiKey: trimmed.zai,
+        sambanovaApiKey: trimmed.sambanova,
+        nvidiaApiKey: trimmed.nvidia,
+        cohereApiKey: trimmed.cohere,
+        ovhApiKey: trimmed.ovh,
+        customBaseUrl: customBaseUrl.trim(),
+        customApiKey: trimmed.custom,
+        enabled: enabledToSave,
+        model: trimmedModels.gemini,
+        groqModel: trimmedModels.groq,
+        cloudflareModel: trimmedModels.cloudflare,
+        openRouterModel: trimmedModels.openrouter,
+        zaiModel: trimmedModels.zai,
+        sambanovaModel: trimmedModels.sambanova,
+        nvidiaModel: trimmedModels.nvidia,
+        cohereModel: trimmedModels.cohere,
+        ovhModel: trimmedModels.ovh,
+        customModel: trimmedModels.custom,
+        trainingAckProviders: trainingAck,
         lastVerifiedAt: verified ? verifiedAt : null,
         lastVerifiedProvider: verified ? verifiedProvider : null,
         serverMode,
@@ -181,11 +331,16 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   };
 
   const testConnection = async () => {
-    if (activeProvider === "off" || !activeKey.trim() || testing) return;
+    if (activeProvider === "off" || !activeCredentialReady || testing) return;
+    if (activeNeedsAck && !activeAcked) return;
     setTesting(true);
     setTestResult(null);
     setTestedProvider(activeProvider);
-    const result = await testAiConnection(activeProvider, activeKey.trim());
+    const result = await testAiConnection(activeProvider, activeKey.trim(), {
+      accountId: cloudflareAccountId,
+      baseUrl: customBaseUrl,
+      model: activeModel,
+    });
     setTesting(false);
     setTestResult(result);
     if (result === "ok") {
@@ -253,8 +408,18 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
       </div>
 
       <label htmlFor="set-provider">Poskytovatel AI</label>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Výchozí zdarma jsou jen Groq a Cloudflare — oba netrénují na
+        datech z hovoru. Ostatní poskytovatele zapínáte sami, svým
+        klíčem — a u každého je v tabulce níže vidět, jestli může
+        trénovat, jestli je vhodný pro běžné používání a jaké má
+        limity zdarma.
+      </p>
+      <p className="hint-text" style={{ marginTop: 0 }}>
+        <b>Výchozí zdarma (netrénují):</b>
+      </p>
       <div className="row" style={{ flexWrap: "wrap" }}>
-        {(["gemini", "groq", "openrouter"] as const).map((p) => (
+        {DEFAULT_PROVIDERS.map((p) => (
           <button
             key={p}
             type="button"
@@ -268,7 +433,31 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
             aria-pressed={provider === p}
           >
             {AI_PROVIDER_LABELS[p]}
-            {hasProviderKey({ ...ai, groqApiKey: keys.groq, openRouterApiKey: keys.openrouter, apiKey: keys.gemini }, p)
+            {hasProviderKey({ ...ai, groqApiKey: keys.groq, cloudflareApiKey: keys.cloudflare, openRouterApiKey: keys.openrouter, apiKey: keys.gemini }, p)
+              ? " ✓"
+              : ""}
+          </button>
+        ))}
+      </div>
+      <p className="hint-text" style={{ marginTop: 12 }}>
+        <b>Volitelné — zapínáte sami:</b>
+      </p>
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        {OPTIONAL_PROVIDERS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            className={`btn ghost small${provider === p ? " blue" : ""}`}
+            style={{ flex: 1, marginTop: 0, minWidth: 100 }}
+            onClick={() => {
+              setProvider(p);
+              setTestResult(null);
+              setTestedProvider(null);
+            }}
+            aria-pressed={provider === p}
+          >
+            {AI_PROVIDER_LABELS[p]}
+            {hasProviderKey({ ...ai, groqApiKey: keys.groq, cloudflareApiKey: keys.cloudflare, openRouterApiKey: keys.openrouter, apiKey: keys.gemini, zaiApiKey: keys.zai, sambanovaApiKey: keys.sambanova, nvidiaApiKey: keys.nvidia, cohereApiKey: keys.cohere, ovhApiKey: keys.ovh, customBaseUrl, customApiKey: keys.custom, customModel: models.custom }, p)
               ? " ✓"
               : ""}
           </button>
@@ -276,12 +465,109 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
       </div>
       <p className="hint-text">
         Každý poskytovatel má svůj vlastní klíč (BYOAI) — klíč zůstává jen
-        v tomto zařízení. Gemini, Groq i OpenRouter mají free tier.
-        Vypnout AI jde přepínačem výše.
+        v tomto zařízení. Vypnout AI jde přepínačem výše.
       </p>
 
-      {activeProvider !== "off" && (
+      <h3 style={{ marginTop: 20 }}>Přehled poskytovatelů a modelů</h3>
+      <p className="hint-text">
+        Stejná tabulka je i v nápovědě a v podmínkách užití. Některé
+        modely můžou číst data z hovoru — jejich užití je na zvážení
+        rodiče. Výchozí Groq a Cloudflare netrénují.
+      </p>
+      <AiProviderTable />
+      <p style={{ marginTop: 8 }}>
+        <button type="button" className="footer-link" onClick={() => onHelp("providers-table")}>
+          Podrobnosti a návody na klíče v nápovědě →
+        </button>
+      </p>
+
+      {activeProvider !== "off" && activeInfo && (
         <>
+          <div
+            className="card"
+            style={{ background: "var(--blue-soft)", marginTop: 12 }}
+          >
+            <h3 style={{ marginTop: 0 }}>{activeInfo.label}</h3>
+            <p>
+              <b>Trénuje na datech?</b> {trainingLabel(activeInfo.training)}
+            </p>
+            <p>
+              <b>Použití:</b> {productionLabel(activeInfo.production)}
+            </p>
+            <p>
+              <b>Limity zdarma:</b> {activeInfo.limits}
+              {activeInfo.cardRequired ? " Karta je potřeba." : " Karta není potřeba."}
+            </p>
+            <p>{activeInfo.parentNote}</p>
+            {activeNeedsAck && (
+              <div className="row" style={{ marginTop: 8 }}>
+                <button
+                  className={`toggle${activeAcked ? " on" : ""}`}
+                  aria-label="Rozumím trénování"
+                  onClick={() =>
+                    setTrainingAck((prev) =>
+                      prev.includes(activeProvider)
+                        ? prev.filter((p) => p !== activeProvider)
+                        : [...prev, activeProvider],
+                    )
+                  }
+                />
+                <span>
+                  Rozumím, že tento poskytovatel může použít texty hovoru
+                  ke zlepšování svých modelů (nebo to není ověřené), a
+                  zapínám ho vědomě.
+                </span>
+              </div>
+            )}
+            {!activeAcked && (
+              <p className="hint bad" style={{ marginTop: 8 }}>
+                ⚠️ Bez tohoto potvrzení se poskytovatel nedá otestovat
+                ani zapnout — nejdřív si přečtěte řádky výše.
+              </p>
+            )}
+          </div>
+
+          {activeProvider === "cloudflare" && (
+            <>
+              <label htmlFor="set-cloudflare-account">ID účtu Cloudflare</label>
+              <input
+                type="text"
+                id="set-cloudflare-account"
+                value={cloudflareAccountId}
+                onChange={(e) => {
+                  setCloudflareAccountId(e.target.value);
+                  setTestResult(null);
+                }}
+                placeholder="ID účtu z Cloudflare dashboardu"
+                autoComplete="off"
+              />
+              <p className="hint-text">
+                ID účtu najdete v Cloudflare dashboardu vpravo dole (Account
+                ID). Bez něj Cloudflare nefunguje — adresa API ho obsahuje.
+              </p>
+            </>
+          )}
+          {activeProvider === "custom" && (
+            <>
+              <label htmlFor="set-custom-base">Adresa vlastního endpointu (base URL)</label>
+              <input
+                type="text"
+                id="set-custom-base"
+                value={customBaseUrl}
+                onChange={(e) => {
+                  setCustomBaseUrl(e.target.value);
+                  setTestResult(null);
+                }}
+                placeholder="https://api.vas-poskytovatel.cz/v1"
+                autoComplete="off"
+              />
+              <p className="hint-text">
+                Libovolný OpenAI-kompatibilní endpoint — aplikace k adrese
+                přidá /chat/completions. Klíč se posílá jen na tuto adresu,
+                nikdy na server. Zda poskytovatel trénuje, si ověřte u něj.
+              </p>
+            </>
+          )}
           <label htmlFor="set-apikey">API klíč {AI_PROVIDER_LABELS[activeProvider]}</label>
           <div className="row" style={{ marginTop: 0 }}>
             <input
@@ -305,13 +591,30 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
               {showKey ? "🙈 Skrýt" : "👁️ Ukázat"}
             </button>
           </div>
+          <label htmlFor="set-aimodel">Model {AI_PROVIDER_LABELS[activeProvider]}</label>
+          <input
+            type="text"
+            id="set-aimodel"
+            value={activeModel}
+            onChange={(e) => {
+              setModels((m) => ({ ...m, [activeProvider]: e.target.value }));
+              setTestResult(null);
+            }}
+            placeholder={activeInfo.defaultModel || "např. openai/gpt-oss-20b"}
+            autoComplete="off"
+          />
+          <p className="hint-text">
+            Model jde přepsat — katalogy poskytovatelů se mění. Když model
+            neexistuje, aplikace to pozná testem připojení.{" "}
+            {activeProvider === "ovh" && "U OVHcloud klíč není potřeba vůbec — hovor jede anonymně."}
+          </p>
           <div className="row">
             <button
               type="button"
               className="btn ghost small"
               style={{ flex: 1, marginTop: 0 }}
               onClick={testConnection}
-              disabled={!activeKey.trim() || testing}
+              disabled={!activeCredentialReady || testing || !activeAcked}
             >
               {testing ? "Testuji…" : "🔌 Otestovat připojení"}
             </button>
@@ -320,7 +623,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
               className="btn ghost small"
               style={{ flex: 1, marginTop: 0 }}
               onClick={clearKey}
-              disabled={!activeKey}
+              disabled={!activeKey && activeProvider !== "custom"}
             >
               🗑️ Smazat klíč
             </button>
@@ -376,8 +679,10 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
             {(
               [
                 ["groq", "Groq (serverový klíč)"],
+                ["cloudflare", "Cloudflare (serverový klíč)"],
                 ["openrouter", "OpenRouter (serverový klíč)"],
                 ["gemini", "Gemini (serverový klíč)"],
+                ["nvidia", "NVIDIA (serverový klíč)"],
                 ["chatgpt", "ChatGPT účet (Plus/Pro)"],
               ] as const
             ).map(([value, label]) => (
@@ -396,7 +701,9 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
           <p className="hint-text">
             {serverProvider === "chatgpt"
               ? "ChatGPT účet: jen Plus/Pro, jen Responses API. Hostovaná cesta je zatím v limited trial u OpenAI — připojení může vyžadovat schválení OpenAI (viz nápověda)."
-              : "Serverový klíč nastavuje správce serveru — rodič žádný klíč nevkládá."}
+              : serverProvider === "groq" || serverProvider === "cloudflare"
+                ? "Serverový klíč nastavuje správce serveru — rodič žádný klíč nevkládá. Groq ani Cloudflare netrénují na datech z hovoru."
+                : "Pozor: tento poskytovatel na serveru může trénovat na datech z hovoru (nebo to není ověřené) — serverová cesta běží jen s vaším souhlasem výše a její užití je na vašem zvážení. Serverový klíč nastavuje správce serveru — rodič žádný klíč nevkládá."}
           </p>
         </>
       )}

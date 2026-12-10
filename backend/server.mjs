@@ -301,7 +301,7 @@ function hasServerConsent(userId) {
   return row?.v === 1;
 }
 
-const AI_PROVIDERS = ["gemini", "groq", "openrouter", "chatgpt"];
+const AI_PROVIDERS = ["gemini", "groq", "cloudflare", "nvidia", "openrouter", "chatgpt"];
 
 function isValidAiChat(body) {
   if (!body || typeof body !== "object") return "Tělo požadavku musí být JSON objekt.";
@@ -675,7 +675,7 @@ export function createApp() {
    * Vrátí jednoduchou HTML stránku (okno se otevřelo z nastavení).
    * ODCHYLKA: oficiální open-source postup počítá s loopback
    * callbackem na 127.0.0.1; hostovaný callback vyžaduje schválení
-   * OpenAI (limited trial) — viz DEPLOY-1.16.0.md.
+   * OpenAI (limited trial) — viz DEPLOY-1.17.0.md.
    */
   app.get("/api/oauth/chatgpt/callback", async (req, res) => {
     const { code, state, client_id: callbackClientId, error } = req.query;

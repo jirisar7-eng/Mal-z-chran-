@@ -20,16 +20,16 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
-test("verze je 1.16.0 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.16.0");
-  assert.equal(APP_VERSION_LABEL, "1.16.0 beta");
-  assert.ok(read("package.json").includes('"version": "1.16.0"'));
+test("verze je 1.17.0 beta všude, kde se ukazuje", () => {
+  assert.equal(APP_VERSION, "1.17.0");
+  assert.equal(APP_VERSION_LABEL, "1.17.0 beta");
+  assert.ok(read("package.json").includes('"version": "1.17.0"'));
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('version: "1.16.0 beta"'));
+  assert.ok(changelog.includes('version: "1.17.0 beta"'));
   assert.ok(changelog.includes("Groq"));
   assert.ok(changelog.includes("1.15.6 beta"), "historie 1.15.6 zůstává v changelogu");
-  assert.ok(read("CHANGELOG.md").includes("## 1.16.0 beta"));
-  assert.ok(read("src/components/TermsScreen.tsx").includes("1.16.0 beta"), "podmínky: verze");
+  assert.ok(read("CHANGELOG.md").includes("## 1.17.0 beta"));
+  assert.ok(read("src/components/TermsScreen.tsx").includes("1.17.0 beta"), "podmínky: verze");
 });
 
 test("1.15.6: volný hovor má vlastní modul, obrazovku a validaci", () => {
@@ -104,14 +104,10 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.16.0: APK je 1.16.0 — postavená, SHA-256 souboru je doplněný a ověřený", () => {
+test("1.17.0: APK je 1.17.0 — postavená a ověřená, SHA-256 vyplněný", () => {
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.16.0"'), "APK_VERSION není 1.16.0");
-  assert.ok(screen.includes("versionCode: 14"), "versionCode APK 1.16.0 není 14");
-  assert.ok(
-    screen.includes(
-      'fileSha256: "44fc8600bcc0e986143072581845ba17dc219b9b7772c8aec2f142eaf9e5173f"',
-    ),
-    "SHA-256 APK 1.16.0 musí být doplněný a shodovat se s ověřeným buildem",
-  );
+  assert.ok(screen.includes('APK_VERSION = "1.17.0"'), "APK_VERSION není 1.17.0");
+  assert.ok(screen.includes("versionCode: 15"), "versionCode APK 1.17.0 není 15");
+  assert.ok(screen.includes('fileSha256: "1a1f2a586ed47442664b8746a11f640de09ef39bb2277b8c7746d18b893cc621"'), "SHA-256 APK 1.17.0 musí být vyplněný (postavená a ověřená)");
+  assert.ok(!screen.includes("zatím NENÍ postavená"), "stránka APK už nesmí tvrdit, že APK není postavená");
 });

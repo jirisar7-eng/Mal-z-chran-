@@ -14,6 +14,14 @@ import { DEFAULT_THEME, hexToRgb, LIGHT_COLORS, normalizeTheme } from "./theme";
 import type { ThemeSettings } from "./theme";
 import { DEFAULT_AI_SETTINGS, GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL } from "./ai";
 import type { AiSettings } from "./ai";
+import {
+  CLOUDFLARE_MODEL,
+  COHERE_MODEL,
+  NVIDIA_MODEL,
+  OVH_MODEL,
+  SAMBANOVA_MODEL,
+  ZAI_MODEL,
+} from "./ai";
 
 /**
  * Validace lokálních dat při načtení (1.10.1, nález 8 z auditu).
@@ -174,31 +182,75 @@ function validateAi(value: unknown): AiSettings {
     a.lastVerifiedAt > 0
       ? a.lastVerifiedAt
       : null;
-  // Poskytovatel (1.16.0): gemini / groq / openrouter / off; stará
+  // Poskytovatel (1.17.0): gemini / groq / cloudflare / openrouter /
+  // zai / sambanova / nvidia / cohere / ovh / custom / off; stará
   // hodnota bez providera = gemini (zpětná kompatibilita s 1.15.6).
   const provider =
-    a.provider === "groq" || a.provider === "openrouter" || a.provider === "off"
+    a.provider === "groq" ||
+    a.provider === "cloudflare" ||
+    a.provider === "openrouter" ||
+    a.provider === "zai" ||
+    a.provider === "sambanova" ||
+    a.provider === "nvidia" ||
+    a.provider === "cohere" ||
+    a.provider === "ovh" ||
+    a.provider === "custom" ||
+    a.provider === "off"
       ? a.provider
       : "gemini";
   const lastVerifiedProvider =
     a.lastVerifiedProvider === "groq" ||
+    a.lastVerifiedProvider === "cloudflare" ||
     a.lastVerifiedProvider === "openrouter" ||
+    a.lastVerifiedProvider === "zai" ||
+    a.lastVerifiedProvider === "sambanova" ||
+    a.lastVerifiedProvider === "nvidia" ||
+    a.lastVerifiedProvider === "cohere" ||
+    a.lastVerifiedProvider === "ovh" ||
+    a.lastVerifiedProvider === "custom" ||
     a.lastVerifiedProvider === "gemini" ||
     a.lastVerifiedProvider === "off"
       ? a.lastVerifiedProvider
       : null;
   const serverProvider =
     a.serverProvider === "groq" ||
+    a.serverProvider === "cloudflare" ||
+    a.serverProvider === "nvidia" ||
     a.serverProvider === "openrouter" ||
     a.serverProvider === "gemini" ||
     a.serverProvider === "chatgpt"
       ? a.serverProvider
       : "groq";
+  // Potvrzení o trénování (1.17.0): jen známí poskytovatelé, jinak se zahodí.
+  const trainingAckProviders = Array.isArray(a.trainingAckProviders)
+    ? (a.trainingAckProviders as unknown[]).filter(
+        (p): p is NonNullable<typeof a.provider> =>
+          p === "gemini" ||
+          p === "groq" ||
+          p === "cloudflare" ||
+          p === "openrouter" ||
+          p === "zai" ||
+          p === "sambanova" ||
+          p === "nvidia" ||
+          p === "cohere" ||
+          p === "ovh" ||
+          p === "custom",
+      )
+    : [];
   return {
     provider,
     apiKey: asString(a.apiKey, ""),
     groqApiKey: asString(a.groqApiKey, ""),
     openRouterApiKey: asString(a.openRouterApiKey, ""),
+    cloudflareAccountId: asString(a.cloudflareAccountId, ""),
+    cloudflareApiKey: asString(a.cloudflareApiKey, ""),
+    zaiApiKey: asString(a.zaiApiKey, ""),
+    sambanovaApiKey: asString(a.sambanovaApiKey, ""),
+    nvidiaApiKey: asString(a.nvidiaApiKey, ""),
+    cohereApiKey: asString(a.cohereApiKey, ""),
+    ovhApiKey: asString(a.ovhApiKey, ""),
+    customBaseUrl: asString(a.customBaseUrl, ""),
+    customApiKey: asString(a.customApiKey, ""),
     enabled: asBoolean(a.enabled, false),
     model: typeof a.model === "string" && a.model.trim() ? a.model : GEMINI_MODEL,
     groqModel: typeof a.groqModel === "string" && a.groqModel.trim() ? a.groqModel : GROQ_MODEL,
@@ -206,6 +258,22 @@ function validateAi(value: unknown): AiSettings {
       typeof a.openRouterModel === "string" && a.openRouterModel.trim()
         ? a.openRouterModel
         : OPENROUTER_MODEL,
+    cloudflareModel:
+      typeof a.cloudflareModel === "string" && a.cloudflareModel.trim()
+        ? a.cloudflareModel
+        : CLOUDFLARE_MODEL,
+    zaiModel: typeof a.zaiModel === "string" && a.zaiModel.trim() ? a.zaiModel : ZAI_MODEL,
+    sambanovaModel:
+      typeof a.sambanovaModel === "string" && a.sambanovaModel.trim()
+        ? a.sambanovaModel
+        : SAMBANOVA_MODEL,
+    nvidiaModel:
+      typeof a.nvidiaModel === "string" && a.nvidiaModel.trim() ? a.nvidiaModel : NVIDIA_MODEL,
+    cohereModel:
+      typeof a.cohereModel === "string" && a.cohereModel.trim() ? a.cohereModel : COHERE_MODEL,
+    ovhModel: typeof a.ovhModel === "string" && a.ovhModel.trim() ? a.ovhModel : OVH_MODEL,
+    customModel: asString(a.customModel, ""),
+    trainingAckProviders,
     lastVerifiedAt,
     lastVerifiedProvider,
     serverMode: asBoolean(a.serverMode, false),

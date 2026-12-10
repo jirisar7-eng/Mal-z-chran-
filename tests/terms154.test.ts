@@ -19,13 +19,13 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
-test("verze je 1.16.0 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.16.0");
-  assert.equal(APP_VERSION_LABEL, "1.16.0 beta");
-  assert.ok(read("package.json").includes('"version": "1.16.0"'));
+test("verze je 1.17.0 beta všude, kde se ukazuje", () => {
+  assert.equal(APP_VERSION, "1.17.0");
+  assert.equal(APP_VERSION_LABEL, "1.17.0 beta");
+  assert.ok(read("package.json").includes('"version": "1.17.0"'));
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('version: "1.16.0 beta"'));
-  assert.ok(read("CHANGELOG.md").includes("## 1.16.0 beta"));
+  assert.ok(changelog.includes('version: "1.17.0 beta"'));
+  assert.ok(read("CHANGELOG.md").includes("## 1.17.0 beta"));
 });
 
 test("podmínky užití v aplikaci obsahují klíčové body", () => {
@@ -38,7 +38,7 @@ test("podmínky užití v aplikaci obsahují klíčové body", () => {
   );
   assert.ok(terms.includes("9.8"), "oddíl 9.8 o ukládání na server se souhlasem");
   assert.ok(terms.includes("Ukládání na server se souhlasem"), "9.8 nadpis");
-  assert.ok(terms.includes("1.16.0 beta"), "verze podmínek");
+  assert.ok(terms.includes("1.17.0 beta"), "verze podmínek");
   assert.ok(!terms.includes("tel:"), "žádné tel: odkazy");
 });
 
@@ -71,13 +71,13 @@ test("žádné absolutní tvrzení o datech v textech aplikace", () => {
   }
 });
 
-test("APK_VERSION je 1.16.0 a původ APK je uvedený (SHA-256 souboru je doplněný z ověřeného buildu)", () => {
+test("APK_VERSION je 1.17.0 a původ APK je uvedený (APK zatím není postavená, SHA-256 je prázdný)", () => {
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.16.0"'));
+  assert.ok(screen.includes('APK_VERSION = "1.17.0"'));
   assert.ok(screen.includes("APK_PROVENANCE"), "původ APK je v kódu");
   assert.ok(screen.includes("5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef"), "SHA-256 certifikátu");
-  assert.ok(screen.includes("versionCode: 14"), "versionCode");
-  assert.ok(screen.includes('fileSha256: "44fc8600bcc0e986143072581845ba17dc219b9b7772c8aec2f142eaf9e5173f"'), "SHA-256 souboru APK 1.16.0 je doplněný a shoduje se s ověřeným buildem");
+  assert.ok(screen.includes("versionCode: 15"), "versionCode");
+  assert.ok(screen.includes('fileSha256: "1a1f2a586ed47442664b8746a11f640de09ef39bb2277b8c7746d18b893cc621"'), "SHA-256 souboru APK 1.17.0 musí být vyplněný (postavená a ověřená)");
 });
 
 test("přístupnost: aria-live v hovoru, fokus po změně obrazovky, reduced-motion", () => {

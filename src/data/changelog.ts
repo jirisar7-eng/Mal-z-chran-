@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.16.0";
+export const APP_VERSION = "1.17.0";
 
-/** Verze, jak se ukazuje uživateli — 1.16.0 je Groq/OpenRouter a serverová cesta AI. */
-export const APP_VERSION_LABEL = "1.16.0 beta";
+/** Verze, jak se ukazuje uživateli — 1.17.0 je BYOAI endpoint, všichni free poskytovatelé a tabulka modelů. */
+export const APP_VERSION_LABEL = "1.17.0 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.17.0 beta",
+    date: "2026-12-10",
+    changes: [
+      "Obecný vlastní endpoint BYOAI: libovolný OpenAI-kompatibilní poskytovatel — adresa (base URL) + klíč + model; klíč zůstává jen v zařízení, nikdy se neposílá na server",
+      "Všichni free poskytovatelé z průzkumu 10. 12. 2026 jako předvolby: Groq a Cloudflare (výchozí zdarma, oba netrénují), Gemini, OpenRouter, Z.ai, SambaNova, NVIDIA, Cohere a OVHcloud (anonymně i bez klíče) — každý svůj klíč, svůj test připojení a svůj model",
+      "Tabulka poskytovatelů a modelů přímo v nastavení AI pod volbou poskytovatele — u každého viditelně: trénuje / netrénuje / neověřeno, vhodnost pro běžné používání a limity zdarma; stejná tabulka je i v nápovědě a v podmínkách užití (bod 8.7)",
+      "Poskytovatel, který může trénovat na datech (nebo to není ověřené), se nedá otestovat ani zapnout bez výslovného potvrzení rodiče v nastavení; výchozí Groq a Cloudflare potvrzení nepotřebují",
+      "Podmínky užití (body 8.7–8.8): všechny použité modely veřejně přiznané s trénováním a limity; některé modely můžou číst data z hovoru a jejich užití je na zvážení rodiče; OpenAI, Claude, Grok, DeepSeek a Mistral nemají free tier a aplikace je nikdy neoznačuje za zdarma",
+      "Serverová cesta: nově Cloudflare a NVIDIA (serverový klíč z env); Gemini, NVIDIA a OpenRouter na serveru jen se souhlasem rodiče a s varováním v nastavení; Groq a Cloudflare zůstávají primární (netrénují)",
+      "Cloudflare potřebuje v nastavení ID účtu + API token (dvě pole); OVHcloud jde anonymně bez klíče; Cohere je jen trial (1 000 volání/měsíc) a jeho OpenAI-kompatibilita je částečná — funkčnost není ověřená",
+    ],
+  },
   {
     version: "1.16.0 beta",
     date: "2026-12-10",

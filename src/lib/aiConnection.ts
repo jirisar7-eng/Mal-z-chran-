@@ -67,7 +67,47 @@ export const OPENROUTER_TEST_ADVICE: Record<Exclude<AiTestResult, "ok">, string>
     "Připojení se nezdařilo z neznámého důvodu — zkuste to znovu, případně zkontrolujte klíč.",
 };
 
-/** Čas ověření jako HH:MM v Europe/Prague. */
+/** Rada podle důvodu selhání testu připojení ke Cloudflare (1.17.0). */
+export const CLOUDFLARE_TEST_ADVICE: Record<Exclude<AiTestResult, "ok">, string> = {
+  "invalid-key":
+    "Token nebo ID účtu není platné. Zkontrolujte, že jste vložili celé ID účtu a celý API token z Cloudflare dashboardu.",
+  forbidden:
+    "Token nemá oprávnění pro Workers AI — zkontrolujte oprávnění tokenu v Cloudflare dashboardu.",
+  quota: "Vyčerpali jste limit Cloudflare (10 000 Neuronů za den) — zkuste to zítra.",
+  network: "Zkontrolujte připojení k internetu a zkuste to znovu.",
+  timeout: "Zkontrolujte připojení k internetu a zkuste to znovu.",
+  empty: "Nejdřív vložte ID účtu a API token.",
+  unknown:
+    "Připojení se nezdařilo z neznámého důvodu — zkuste to znovu, případně zkontrolujte ID účtu a token.",
+};
+
+/** Obecná rada pro ostatní předvolby (1.17.0): Z.ai, SambaNova, NVIDIA, Cohere, OVHcloud. */
+export const PRESET_TEST_ADVICE: Record<Exclude<AiTestResult, "ok">, string> = {
+  "invalid-key":
+    "Klíč není platný. Zkontrolujte, že jste vložili celý klíč od daného poskytovatele.",
+  forbidden:
+    "Klíč je omezený — zkontrolujte klíč a účet u daného poskytovatele.",
+  quota: "Vyčerpali jste limit daného poskytovatele — zkuste to později.",
+  network: "Zkontrolujte připojení k internetu a zkuste to znovu.",
+  timeout: "Zkontrolujte připojení k internetu a zkuste to znovu.",
+  empty: "Nejdřív vložte klíč (u OVHcloud klíč není potřeba).",
+  unknown:
+    "Připojení se nezdařilo z neznámého důvodu — zkuste to znovu, případně zkontrolujte klíč a model.",
+};
+
+/** Rada podle důvodu selhání testu připojení k vlastnímu endpointu (1.17.0). */
+export const CUSTOM_TEST_ADVICE: Record<Exclude<AiTestResult, "ok">, string> = {
+  "invalid-key":
+    "Klíč není platný, nebo endpoint klíč odmítl. Zkontrolujte adresu, klíč i model.",
+  forbidden:
+    "Endpoint přístup odmítl — zkontrolujte adresu, klíč a oprávnění u svého poskytovatele.",
+  quota: "Vyčerpali jste limit svého poskytovatele — zkuste to později.",
+  network: "Zkontrolujte připojení k internetu a adresu endpointu a zkuste to znovu.",
+  timeout: "Zkontrolujte připojení k internetu a adresu endpointu a zkuste to znovu.",
+  empty: "Nejdřív vyplňte adresu endpointu a model.",
+  unknown:
+    "Připojení se nezdařilo z neznámého důvodu — zkontrolujte, že adresa končí platným API (např. …/v1) a model existuje.",
+};
 export function formatVerifiedTime(epochMs: number): string {
   return new Date(epochMs).toLocaleTimeString("cs-CZ", {
     hour: "2-digit",

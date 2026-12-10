@@ -25,30 +25,86 @@
  * — dítě nic nepozná.
  */
 
-export type AiProvider = "gemini" | "groq" | "openrouter" | "off";
+export type AiProvider =
+  | "gemini"
+  | "groq"
+  | "cloudflare"
+  | "openrouter"
+  | "zai"
+  | "sambanova"
+  | "nvidia"
+  | "cohere"
+  | "ovh"
+  | "custom"
+  | "off";
 
-/** Popisky poskytovatelů pro UI (1.16.0). */
+/** Popisky poskytovatelů pro UI (1.16.0, rozšířeno 1.17.0). */
 export const AI_PROVIDER_LABELS: Record<AiProvider, string> = {
   gemini: "Gemini (Google)",
   groq: "Groq",
+  cloudflare: "Cloudflare",
   openrouter: "OpenRouter",
+  zai: "Z.ai (GLM)",
+  sambanova: "SambaNova",
+  nvidia: "NVIDIA NIM",
+  cohere: "Cohere (trial)",
+  ovh: "OVHcloud",
+  custom: "Vlastní endpoint",
   off: "Vypnuto",
 };
 
-/** Model daného poskytovatele z nastavení (1.16.0). */
+/** Model daného poskytovatele z nastavení (1.16.0, rozšířeno 1.17.0). */
 export function modelForProvider(ai: AiSettings | undefined): string {
   if (!ai) return GEMINI_MODEL;
-  if (ai.provider === "groq") return ai.groqModel?.trim() ? ai.groqModel : GROQ_MODEL;
-  if (ai.provider === "openrouter") return ai.openRouterModel?.trim() ? ai.openRouterModel : OPENROUTER_MODEL;
-  return ai.model?.trim() ? ai.model : GEMINI_MODEL;
+  switch (ai.provider) {
+    case "groq":
+      return ai.groqModel?.trim() ? ai.groqModel : GROQ_MODEL;
+    case "cloudflare":
+      return ai.cloudflareModel?.trim() ? ai.cloudflareModel : CLOUDFLARE_MODEL;
+    case "openrouter":
+      return ai.openRouterModel?.trim() ? ai.openRouterModel : OPENROUTER_MODEL;
+    case "zai":
+      return ai.zaiModel?.trim() ? ai.zaiModel : ZAI_MODEL;
+    case "sambanova":
+      return ai.sambanovaModel?.trim() ? ai.sambanovaModel : SAMBANOVA_MODEL;
+    case "nvidia":
+      return ai.nvidiaModel?.trim() ? ai.nvidiaModel : NVIDIA_MODEL;
+    case "cohere":
+      return ai.cohereModel?.trim() ? ai.cohereModel : COHERE_MODEL;
+    case "ovh":
+      return ai.ovhModel?.trim() ? ai.ovhModel : OVH_MODEL;
+    case "custom":
+      return ai.customModel?.trim() ? ai.customModel : "";
+    default:
+      return ai.model?.trim() ? ai.model : GEMINI_MODEL;
+  }
 }
 
-/** API klíč daného poskytovatele z nastavení (1.16.0). */
+/** API klíč daného poskytovatele z nastavení (1.16.0, rozšířeno 1.17.0). */
 export function keyForProvider(ai: AiSettings | undefined): string {
   if (!ai) return "";
-  if (ai.provider === "groq") return ai.groqApiKey ?? "";
-  if (ai.provider === "openrouter") return ai.openRouterApiKey ?? "";
-  return ai.apiKey ?? "";
+  switch (ai.provider) {
+    case "groq":
+      return ai.groqApiKey ?? "";
+    case "cloudflare":
+      return ai.cloudflareApiKey ?? "";
+    case "openrouter":
+      return ai.openRouterApiKey ?? "";
+    case "zai":
+      return ai.zaiApiKey ?? "";
+    case "sambanova":
+      return ai.sambanovaApiKey ?? "";
+    case "nvidia":
+      return ai.nvidiaApiKey ?? "";
+    case "cohere":
+      return ai.cohereApiKey ?? "";
+    case "ovh":
+      return ai.ovhApiKey ?? "";
+    case "custom":
+      return ai.customApiKey ?? "";
+    default:
+      return ai.apiKey ?? "";
+  }
 }
 
 export interface AiSettings {
@@ -58,12 +114,50 @@ export interface AiSettings {
   groqApiKey?: string;
   /** Klíč OpenRouter (BYOAI, jen v zařízení) — 1.16.0. */
   openRouterApiKey?: string;
+  /** ID účtu Cloudflare (Workers AI) — 1.17.0. */
+  cloudflareAccountId?: string;
+  /** API token Cloudflare (BYOAI, jen v zařízení) — 1.17.0. */
+  cloudflareApiKey?: string;
+  /** Klíč Z.ai (BYOAI, jen v zařízení) — 1.17.0. */
+  zaiApiKey?: string;
+  /** Klíč SambaNova (BYOAI, jen v zařízení) — 1.17.0. */
+  sambanovaApiKey?: string;
+  /** Klíč NVIDIA NIM (BYOAI, jen v zařízení) — 1.17.0. */
+  nvidiaApiKey?: string;
+  /** Klíč Cohere trial (BYOAI, jen v zařízení) — 1.17.0. */
+  cohereApiKey?: string;
+  /** Klíč OVHcloud (nepovinný — anonymně i bez klíče) — 1.17.0. */
+  ovhApiKey?: string;
+  /** Vlastní endpoint BYOAI: adresa OpenAI-kompatibilního API — 1.17.0. */
+  customBaseUrl?: string;
+  /** Vlastní endpoint BYOAI: klíč (jen v zařízení, může být prázdný) — 1.17.0. */
+  customApiKey?: string;
   enabled: boolean;
   model: string;
   /** Model Groq — 1.16.0. */
   groqModel?: string;
   /** Model OpenRouter — 1.16.0. */
   openRouterModel?: string;
+  /** Model Cloudflare — 1.17.0. */
+  cloudflareModel?: string;
+  /** Model Z.ai — 1.17.0. */
+  zaiModel?: string;
+  /** Model SambaNova — 1.17.0. */
+  sambanovaModel?: string;
+  /** Model NVIDIA NIM — 1.17.0. */
+  nvidiaModel?: string;
+  /** Model Cohere — 1.17.0. */
+  cohereModel?: string;
+  /** Model OVHcloud — 1.17.0. */
+  ovhModel?: string;
+  /** Model vlastního endpointu — 1.17.0. */
+  customModel?: string;
+  /**
+   * Poskytovatelé, u kterých rodič výslovně potvrdil, že rozumí
+   * trénování (1.17.0): trénuje / záleží na modelu / neověřeno.
+   * Bez potvrzení se takový poskytovatel nedá otestovat ani zapnout.
+   */
+  trainingAckProviders?: AiProvider[];
   /**
    * Kdy byl vložený klíč naposledy úspěšně ověřen testem připojení
    * (1.15.3, epoch ms). null / chybí = připojení nebylo ověřeno.
@@ -74,15 +168,15 @@ export interface AiSettings {
   /** Poskytovatel, pro kterého platí lastVerifiedAt (1.16.0). */
   lastVerifiedProvider?: AiProvider | null;
   /**
-   * Serverová cesta (1.16.0): hovor jde přes backend na VPS místo
+   * Serverová cesta (1.16.0, rozšířeno 1.17.0): hovor jde přes backend na VPS místo
    * přímého volání poskytovatele z telefonu. Vyžaduje přihlášení
    * rodiče a souhlas se serverovým ukládáním — bez nich se
    * serverová cesta nepoužije a jede přímá cesta (nebo předpřipravený
    * dispečer).
    */
   serverMode?: boolean;
-  /** Poskytovatel serverové cesty (1.16.0). */
-  serverProvider?: "gemini" | "groq" | "openrouter" | "chatgpt";
+  /** Poskytovatel serverové cesty (1.16.0, rozšířeno 1.17.0 o Cloudflare a NVIDIA). */
+  serverProvider?: "gemini" | "groq" | "cloudflare" | "nvidia" | "openrouter" | "chatgpt";
   /** Base URL backendu (1.16.0); prázdné = stejný origin jako web. */
   apiBase?: string;
   /** Souhlas zákonného zástupce se serverovým hovorem/ukládáním (1.16.0). */
@@ -101,16 +195,47 @@ export const GROQ_MODEL = "openai/gpt-oss-20b";
 export const GROQ_FALLBACK_MODEL = "openai/gpt-oss-120b";
 /** Model OpenRouter: router automaticky vybere free model (doporučeno místo pevného ID, katalog :free rotuje). */
 export const OPENROUTER_MODEL = "openrouter/free";
+/** Primární model Cloudflare Workers AI (1.17.0, ověřeno z oficiálního katalogu 10. 12. 2026). */
+export const CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b";
+/** Náhradní model Cloudflare při 404. */
+export const CLOUDFLARE_FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+/** Primární model Z.ai (1.17.0, $0 model z oficiálního ceníku 10. 12. 2026). */
+export const ZAI_MODEL = "GLM-4.7-Flash";
+/** Primární model SambaNova (1.17.0, free model z rate-limit tabulky). */
+export const SAMBANOVA_MODEL = "gpt-oss-120b";
+/** Primární model NVIDIA NIM (1.17.0; katalog rotuje, model jde v nastavení přepsat). */
+export const NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
+/** Primární model Cohere trial (1.17.0). */
+export const COHERE_MODEL = "command-a";
+/** Primární model OVHcloud (1.17.0, anonymně bez klíče; ID ověřeno z katalogu). */
+export const OVH_MODEL = "gpt-oss-120b";
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   provider: "gemini",
   apiKey: "",
   groqApiKey: "",
   openRouterApiKey: "",
+  cloudflareAccountId: "",
+  cloudflareApiKey: "",
+  cloudflareModel: CLOUDFLARE_MODEL,
+  zaiApiKey: "",
+  zaiModel: ZAI_MODEL,
+  sambanovaApiKey: "",
+  sambanovaModel: SAMBANOVA_MODEL,
+  nvidiaApiKey: "",
+  nvidiaModel: NVIDIA_MODEL,
+  cohereApiKey: "",
+  cohereModel: COHERE_MODEL,
+  ovhApiKey: "",
+  ovhModel: OVH_MODEL,
+  customBaseUrl: "",
+  customApiKey: "",
+  customModel: "",
   enabled: false,
   model: GEMINI_MODEL,
   groqModel: GROQ_MODEL,
   openRouterModel: OPENROUTER_MODEL,
+  trainingAckProviders: [],
   lastVerifiedAt: null,
   lastVerifiedProvider: null,
   serverMode: false,
@@ -120,9 +245,21 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   chatgptConnected: false,
 };
 
-/** AI je použitelné jen když je zapnuté a je vyplněný klíč daného poskytovatele. */
+/**
+ * AI je použitelné jen když je zapnuté a je vyplněný klíč daného
+ * poskytovatele. OVHcloud jde anonymně i bez klíče; vlastní
+ * endpoint potřebuje adresu a model (klíč může být prázdný).
+ * Potvrzení o trénování (1.17.0) je brána v nastavení AI —
+ * dispatcher ho nekontroluje, aby nastavení z 1.16.0 po upgradu
+ * nepřestalo fungovat; novou volbu poskytovatele, který může
+ * trénovat, bez potvrzení neuloží nastavení jako zapnutou.
+ */
 export function isAiReady(ai: AiSettings | undefined): boolean {
   if (!ai || !ai.enabled || ai.provider === "off") return false;
+  if (ai.provider === "ovh") return true;
+  if (ai.provider === "custom") {
+    return (ai.customBaseUrl ?? "").trim().length > 0 && modelForProvider(ai).length > 0;
+  }
   return keyForProvider(ai).trim().length > 0;
 }
 

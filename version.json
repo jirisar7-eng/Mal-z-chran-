@@ -1,6 +1,6 @@
 {
-  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.16.0.apk",
-  "changelog": "Groq a OpenRouter zdarma, serverový AI dispečer s účtem rodiče a ChatGPT účtem.",
-  "version": "1.16.0",
-  "versionCode": 14
+  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.17.0.apk",
+  "changelog": "Vlastní BYOAI endpoint, všichni free poskytovatelé AI a tabulka modelů s trénováním.",
+  "version": "1.17.0",
+  "versionCode": 15
 }

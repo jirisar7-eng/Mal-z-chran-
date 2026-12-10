@@ -1,23 +1,33 @@
 /**
- * Serverové volání AI poskytovatelů (1.16.0) — obrana do hloubky.
+ * Serverové volání AI poskytovatelů (1.17.0, dřív 1.16.0) — obrana do hloubky.
  *
  * Server rediguje payload znovu (i když ho klient už zredigoval)
  * a odpověď validuje znovu, než ji vrátí. Klíče jsou jen v env
- * (GROQ_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY), nikdy
+ * (GROQ_API_KEY / CLOUDFLARE_API_TOKEN / NVIDIA_API_KEY /
+ * OPENROUTER_API_KEY / GEMINI_API_KEY), nikdy
  * v kódu, v Gitu ani v logu. Obsah hovorů se neloguje.
  *
  * Poskytovatelé:
  * - Groq: OpenAI-kompatibilní chat completions, model
  *   openai/gpt-oss-20b, při 404 náhradní openai/gpt-oss-120b.
+ * - Cloudflare Workers AI (1.17.0): OpenAI-kompatibilní chat
+ *   completions, model @cf/openai/gpt-oss-20b, při 404 náhradní
+ *   @cf/meta/llama-3.1-8b-instruct-fp8. Potřebuje ID účtu
+ *   (CLOUDFLARE_ACCOUNT_ID) + API token (CLOUDFLARE_API_TOKEN).
+ *   Netrénuje.
  * - OpenRouter: chat completions, model openrouter/free.
  * - Gemini: nativní generateContent, gemini-2.5-flash, při 404
  *   náhradní gemini-2.0-flash.
+ * - NVIDIA NIM (1.17.0): OpenAI-kompatibilní chat completions,
+ *   model nvidia/nemotron-3.5-lightning-30b-a3b. Jen prototypování,
+ *   trénuje — serverová cesta jen se souhlasem rodiče.
  * - ChatGPT (SIWC, jen Plus/Pro): Responses API, store:false,
  *   stream:true, model z katalogu účtu (GET /v1/models) nebo
  *   z env CHATGPT_MODEL. Token dodá volající (z DB).
  *
  * Pro testy jdou base URL přepsat přes env GROQ_API_BASE,
- * OPENROUTER_API_BASE a GEMINI_API_BASE.
+ * CLOUDFLARE_API_BASE, NVIDIA_API_BASE, OPENROUTER_API_BASE
+ * a GEMINI_API_BASE.
  */
 
 const AI_TIMEOUT_MS = 10000;
@@ -26,11 +36,24 @@ const PHONE_GLOBAL = /(?<!\d)(?:\+?420[\s-]*)?(?:\d[\s-]*){9}(?!\d)/g;
 
 export const GROQ_MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
 export const GROQ_FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL ?? "openai/gpt-oss-120b";
+export const CLOUDFLARE_MODEL = process.env.CLOUDFLARE_MODEL ?? "@cf/openai/gpt-oss-20b";
+export const CLOUDFLARE_FALLBACK_MODEL =
+  process.env.CLOUDFLARE_FALLBACK_MODEL ?? "@cf/meta/llama-3.1-8b-instruct-fp8";
+export const NVIDIA_MODEL = process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
 export const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
 export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
 export const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-2.0-flash";
 
 const GROQ_API_BASE = (process.env.GROQ_API_BASE ?? "https://api.groq.com/openai/v1").replace(/\/+$/, "");
+/** Cloudflare base URL: z env (testy), jinak z ID účtu (1.17.0). */
+const CLOUDFLARE_API_BASE = (
+  process.env.CLOUDFLARE_API_BASE ??
+  `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID ?? ""}/ai/v1`
+).replace(/\/+$/, "");
+const NVIDIA_API_BASE = (process.env.NVIDIA_API_BASE ?? "https://integrate.api.nvidia.com/v1").replace(
+  /\/+$/,
+  "",
+);
 const OPENROUTER_API_BASE = (process.env.OPENROUTER_API_BASE ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
 const GEMINI_API_BASE = (process.env.GEMINI_API_BASE ?? "https://generativelanguage.googleapis.com/v1beta/models").replace(/\/+$/, "");
 
@@ -245,6 +268,32 @@ export async function callProvider(provider, systemPrompt, history, options = {}
     if (text === null) {
       text = await openAiChatGenerate(GROQ_API_BASE, key, GROQ_FALLBACK_MODEL, safeSystemPrompt, safeHistory);
     }
+  } else if (provider === "cloudflare") {
+    const key = process.env.CLOUDFLARE_API_TOKEN ?? "";
+    if (!key) throw providerError(502, "Serverový klíč Cloudflare není nastavený");
+    if (!process.env.CLOUDFLARE_API_BASE && !process.env.CLOUDFLARE_ACCOUNT_ID) {
+      throw providerError(502, "Serverové ID účtu Cloudflare není nastavené");
+    }
+    text = await openAiChatGenerate(
+      CLOUDFLARE_API_BASE,
+      key,
+      CLOUDFLARE_MODEL,
+      safeSystemPrompt,
+      safeHistory,
+    );
+    if (text === null) {
+      text = await openAiChatGenerate(
+        CLOUDFLARE_API_BASE,
+        key,
+        CLOUDFLARE_FALLBACK_MODEL,
+        safeSystemPrompt,
+        safeHistory,
+      );
+    }
+  } else if (provider === "nvidia") {
+    const key = process.env.NVIDIA_API_KEY ?? "";
+    if (!key) throw providerError(502, "Serverový klíč NVIDIA není nastavený");
+    text = await openAiChatGenerate(NVIDIA_API_BASE, key, NVIDIA_MODEL, safeSystemPrompt, safeHistory);
   } else if (provider === "openrouter") {
     const key = process.env.OPENROUTER_API_KEY ?? "";
     if (!key) throw providerError(502, "Serverový klíč OpenRouter není nastavený");

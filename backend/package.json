@@ -11,10 +11,10 @@
   "private": true,
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test-api.mjs test-retention.mjs test-ai160.mjs",
+    "test": "node --test test-api.mjs test-retention.mjs test-ai160.mjs test-ai170.mjs",
     "backup": "node scripts/backup.mjs"
   },
   "type": "module",
-  "version": "1.16.0",
-  "versionCode": 14
+  "version": "1.17.0",
+  "versionCode": 15
 }

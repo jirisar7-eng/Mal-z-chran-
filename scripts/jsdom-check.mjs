@@ -27,9 +27,11 @@
  * jen s AI a klíčem (jinak nabídka zapnutí), odeslání zprávy
  * s mocknutým Gemini, fallback při injection a konec hovoru
  * se souhrnem bez hvězdiček; version.json má verzi 1.15.6.
- * A průchod 1.16.0: verze 1.16.0 beta všude (patička, changelog,
- * version.json), nastavení AI má výběr poskytovatele (Gemini/Groq/
- * OpenRouter) a serverovou sekci; nadpis „AI dispečer (Gemini,
+ * A průchod 1.17.0: verze 1.17.0 beta všude (patička, changelog,
+ * version.json), nastavení AI má výběr poskytovatele (Groq/
+ * Cloudflare výchozí zdarma, Gemini/OpenRouter/Z.ai/SambaNova/
+ * NVIDIA/Cohere/OVHcloud/vlastní endpoint volitelně) a tabulku
+ * modelů s trénováním a serverovou sekci; nadpis „AI dispečer (Gemini,
  * zdarma)" už neexistuje — kontroluje se „Poskytovatel AI".
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
@@ -289,8 +291,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.16.0 beta v patičce",
-    rootText(dom).includes("verze 1.16.0 beta"),
+    "Více: verze 1.17.0 beta v patičce",
+    rootText(dom).includes("verze 1.17.0 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -318,7 +320,7 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.16.0 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.17.0 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
@@ -731,7 +733,7 @@ try {
   const versionRes = await fetch(`${base}version.json`);
   check("version.json se načte (200)", versionRes.status === 200, `status=${versionRes.status}`);
   const versionInfo = versionRes.status === 200 ? await versionRes.json() : {};
-  check("version.json má verzi 1.16.0", versionInfo.version === "1.16.0", `version=${versionInfo.version}`);
+  check("version.json má verzi 1.17.0", versionInfo.version === "1.17.0", `version=${versionInfo.version}`);
   check("version.json má označení buildu", typeof versionInfo.build === "string" && versionInfo.build.length > 0);
   // Ilustrace situací: všech 10 SVG se z buildu opravdu načte.
   check("nav: Trénink (ilustrace)", clickButton(dom, "Trénink"));

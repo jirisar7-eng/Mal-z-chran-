@@ -18,11 +18,19 @@ interface Props {
   /** Podmínky užití (1.15.4) — obrazovka jen ke čtení. */
   onTerms: () => void;
   /**
-   * Přímý vstup do kategorie (1.15.1, 1.15.5): "gemini-key" otevře
-   * kategorii AI dispečer rovnou na návodu na klíč; "privacy"
-   * otevře kategorii Soukromí.
+   * Přímý vstup do kategorie (1.15.1, 1.15.5, rozšířeno 1.17.0):
+   * "gemini-key" otevře kategorii AI dispečer rovnou na návodu na
+   * klíč; "privacy" otevře kategorii Soukromí.
    */
-  initialSection?: "gemini-key" | "groq-key" | "openrouter-key" | "server-ai" | "privacy";
+  initialSection?:
+    | "gemini-key"
+    | "groq-key"
+    | "cloudflare-key"
+    | "openrouter-key"
+    | "custom-endpoint"
+    | "providers-table"
+    | "server-ai"
+    | "privacy";
 }
 
 /** Kategorie nápovědy — každá vlastní krátká stránka (1.15.5). */
@@ -38,19 +46,25 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
     if (
       initialSection === "gemini-key" ||
       initialSection === "groq-key" ||
+      initialSection === "cloudflare-key" ||
       initialSection === "openrouter-key" ||
+      initialSection === "custom-endpoint" ||
+      initialSection === "providers-table" ||
       initialSection === "server-ai"
     )
       return "ai";
     if (initialSection === "privacy") return "privacy";
     return null;
   });
-  /* Přímý vstup do návodu na klíč (1.15.1, 1.16.0): z Nastavení se
-     nápověda otevře rovnou na návodu pro daného poskytovatele. */
+  /* Přímý vstup do návodu na klíč (1.15.1, 1.16.0, rozšířeno 1.17.0):
+     z Nastavení se nápověda otevře rovnou na návodu pro daného poskytovatele. */
   useEffect(() => {
     if (initialSection === "gemini-key") scrollToId("gemini-key-guide");
     if (initialSection === "groq-key") scrollToId("groq-key-guide");
+    if (initialSection === "cloudflare-key") scrollToId("cloudflare-key-guide");
     if (initialSection === "openrouter-key") scrollToId("openrouter-key-guide");
+    if (initialSection === "custom-endpoint") scrollToId("custom-endpoint-guide");
+    if (initialSection === "providers-table") scrollToId("providers-table");
     if (initialSection === "server-ai") scrollToId("server-ai-guide");
   }, [initialSection]);
   const backToHub = () => setPage(null);

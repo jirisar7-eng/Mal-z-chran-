@@ -1,17 +1,20 @@
 /**
- * Podmínky užití (1.15.4, upraveno 1.16.0) — jen ke čtení.
+ * Podmínky užití (1.17.0, upraveno z 1.16.0) — jen ke čtení.
  *
  * Textově podle prezentačního webu (podminky.html): poskytovatel
  * Jiří Šár, fyzická osoba, nepodnikatel, bez IČO; jen trénink,
  * nikdy skutečné volání; zdravotnický obsah bez odborné revize;
  * AI dispečer (8.3 — adresa smí k AI jen při zapnutém AI,
- * 8.6 — serverová cesta s účtem a souhlasem), GDPR (9.2 —
+ * 8.6 — serverová cesta s účtem a souhlasem, 8.7 — tabulka
+ * všech použitých modelů s trénováním), GDPR (9.2 —
  * registrace dobrovolná, reset hesla e-mailem zatím neběží,
  * 9.8 — ukládání na server jen se souhlasem).
  * Před zveřejněním finální verze zbývá doplnit korespondenční
  * adresu poskytovatele a nechat znění zkontrolovat advokátem —
  * text nenahrazuje právní poradenství.
  */
+
+import AiProviderTable from "./AiProviderTable";
 
 interface Props {
   onBack: () => void;
@@ -30,7 +33,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.16.0 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.17.0 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>
@@ -199,19 +202,26 @@ export default function TermsScreen({ onBack }: Props) {
         karty) nebo že se spolehl na zastaralou verzi Aplikace.
       </p>
 
-      <h3>8. AI dispečer (Gemini, Groq, OpenRouter, serverová cesta)</h3>
+      <h3>8. AI dispečer (Groq, Cloudflare a další, serverová cesta)</h3>
       <p>
-        8.1. Volitelná funkce AI dispečera využívá službu Google Gemini,
-        Groq nebo OpenRouter (free tier). Zapnutí AI dispečera je
-        dobrovolné a ve výchozím stavu vypnuté. Poskytovatele si vybírá
-        rodič v nastavení.
+        8.1. Volitelná funkce AI dispečera využívá službu některého
+        z poskytovatelů z tabulky v bodě 8.7 (free tier). Zapnutí AI
+        dispečera je dobrovolné a ve výchozím stavu vypnuté. Výchozí
+        poskytovatelé zdarma jsou jen Groq a Cloudflare — oba
+        netrénují na datech z hovoru. Ostatní poskytovatele zapíná
+        rodič sám, svým klíčem. Poskytovatele si vybírá rodič
+        v nastavení.
       </p>
       <p>
         8.2. Klíč pro přístup ke službě (API klíč) získává a vkládá
         rodič sám, klíč zůstává pouze v jeho zařízení a poskytovateli se
         neodesílá. Rodič odpovídá za to, že klíč získal a používá v souladu
         s podmínkami daného poskytovatele. U Groq ani OpenRouter neexistuje
-        přihlášení přes účet (OAuth) — jen API klíč.
+        přihlášení přes účet (OAuth) — jen API klíč. Cloudflare místo
+        jednoho klíče potřebuje ID účtu a API token. U OVHcloud klíč
+        není potřeba vůbec (anonymní přístup). Vlastní endpoint
+        (libovolný OpenAI-kompatibilní) zadává rodič sám: adresu,
+        klíč a model.
       </p>
       <p>
         8.3. Před odesláním do služby se z hovoru automaticky
@@ -250,14 +260,39 @@ export default function TermsScreen({ onBack }: Props) {
       <p>
         8.6. <strong>Serverová cesta:</strong> hovor může jít přes server
         poskytovatele na VPS místo přímo z telefonu. Server pak volá
-        poskytovatele (Gemini, Groq nebo OpenRouter) svým serverovým klíčem,
-        nebo přes připojený ChatGPT účet rodiče (jen Plus/Pro, jen
-        Responses API). Serverová cesta vyžaduje účet rodiče a souhlas
-        zákonného zástupce; bez nich neběží. Server hovor znovu zrediguje
+        poskytovatele (primárně Groq nebo Cloudflare — netrénují;
+        Gemini, NVIDIA nebo OpenRouter jen se souhlasem rodiče a
+        s varováním, protože můžou trénovat na datech z hovoru, nebo
+        to není ověřené) svým serverovým klíčem, nebo přes připojený
+        ChatGPT účet rodiče (jen Plus/Pro, jen Responses API).
+        Serverová cesta vyžaduje účet rodiče a souhlas zákonného
+        zástupce; bez nich neběží. Server hovor znovu zrediguje
         a zkontroluje odpověď, než ji vrátí. Připojení ChatGPT účtu je
         hostovaná cesta v limited trial u OpenAI a může vyžadovat schválení
         OpenAI. Claude přes účet nejde — jen přes API klíč, který tato
         verze nepřidává.
+      </p>
+      <p>
+        8.7. <strong>Tabulka všech použitých modelů:</strong> Aplikace
+        veřejně přiznává všechny poskytovatele a modely, které AI
+        dispečer může použít, a u každého uvádí, zda trénuje na
+        datech z hovoru, k čemu slouží a jaké má limity zdarma.
+        Údaje platí k 10. prosinci 2026; poskytovatelé je můžou měnit.
+        Stejná tabulka je i v nastavení AI a v nápovědě.
+      </p>
+      <AiProviderTable />
+      <p>
+        8.8. <strong>Některé modely můžou číst data z hovoru</strong> —
+        tedy texty, které dítě při tréninku řekne nebo napíše
+        (po redakci podle bodu 8.3), může poskytovatel použít
+        ke zlepšování svých modelů. Jejich užití je na zvážení
+        rodiče: výchozí Groq a Cloudflare netrénují, ostatní
+        poskytovatele zapínejte jen když s jejich zacházením
+        s daty souhlasíte. Tam, kde trénování není ověřené,
+        berte to, jako by trénovat mohli. OpenAI, Claude, Grok,
+        DeepSeek a Mistral nemají free tier — přes vlastní endpoint
+        je můžete použít jen s vlastním placeným klíčem; Aplikace
+        je nikdy neoznačuje za zdarma.
       </p>
 
       <h3>9. Ochrana osobních údajů (GDPR)</h3>

@@ -1,9 +1,15 @@
 /**
- * Serverová cesta AI dispečera (1.16.0) — klient.
+ * Serverová cesta AI dispečera (1.17.0, dřív 1.16.0) — klient.
  *
  * Telefon → backend na VPS → poskytovatel. Backend volá poskytovatele
- * svým serverovým klíčem z env (GROQ_API_KEY / OPENROUTER_API_KEY /
- * GEMINI_API_KEY) nebo přes připojený ChatGPT účet rodiče (SIWC).
+ * svým serverovým klíčem z env (GROQ_API_KEY / CLOUDFLARE_API_TOKEN /
+ * NVIDIA_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY) nebo přes
+ * připojený ChatGPT účet rodiče (SIWC).
+ *
+ * Serveroví poskytovatelé (1.17.0): Groq a Cloudflare primárně
+ * (netrénují); Gemini, NVIDIA a OpenRouter jen se souhlasem rodiče
+ * a s varováním v nastavení — můžou trénovat na datech, nebo to
+ * není ověřené.
  *
  * Podmínky použití (vynucuje je i server, tady jen UI brána):
  * - přihlášený účet rodiče (e-mail + heslo, session token),
@@ -287,7 +293,7 @@ export async function askAiSmart(
 }
 
 /**
- * Hovor přes server (1.16.0): POST /api/ai/chat s Bearer session.
+ * Hovor přes server (1.17.0): POST /api/ai/chat s Bearer session.
  * Payload se rediguje i na klientu (obrana do hloubky — server
  * rediguje i validuje znovu). Při jakékoli chybě vyhodí výjimku
  * s httpStatus — volající pak tiše použije předpřipraveného
@@ -295,7 +301,7 @@ export async function askAiSmart(
  */
 export async function askServerAi(
   apiBase: string,
-  provider: "gemini" | "groq" | "openrouter" | "chatgpt",
+  provider: "gemini" | "groq" | "cloudflare" | "nvidia" | "openrouter" | "chatgpt",
   systemPrompt: string,
   history: ChatMessage[],
   privacy?: PrivacySettings,

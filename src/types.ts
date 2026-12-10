@@ -201,7 +201,7 @@ export type Screen =
   | { name: "home" }
   | { name: "more" }
   | { name: "changelog" }
-  | { name: "help"; section?: "gemini-key" | "groq-key" | "openrouter-key" | "server-ai" | "privacy" }
+  | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
   | { name: "settings"; section?: "ai" }
   | { name: "address" }
   | { name: "custom" }
