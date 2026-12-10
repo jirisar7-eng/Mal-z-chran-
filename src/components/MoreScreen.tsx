@@ -60,7 +60,7 @@ export default function MoreScreen({
       <button type="button" className="menu-row" onClick={onAiSettings}>
         <span className="menu-ico" aria-hidden="true">🤖</span>
         <span className="menu-text">
-          AI dispečer (Gemini)
+          AI dispečer
           <small className="menu-sub">Živé odpovědi místo předpřipravených — klíč zdarma</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>

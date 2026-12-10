@@ -39,7 +39,8 @@ test("1.15.1: verze 1.15.1 beta v changelogu (předchozí verze)", () => {
 
 test("1.15.1: menu Více má přímou položku AI dispečer", () => {
   const more = read("src/components/MoreScreen.tsx");
-  assert.ok(more.includes("AI dispečer (Gemini)"), "Více: chybí položka AI dispečer");
+  assert.ok(more.includes("AI dispečer"), "Více: chybí položka AI dispečer");
+  assert.ok(!more.includes("AI dispečer (Gemini)"), "Více: AI dispečer se nesmí tvářit jako Gemini");
   assert.ok(
     more.includes("Živé odpovědi místo předpřipravených — klíč zdarma"),
     "Více: chybí podtext AI položky",
@@ -50,7 +51,7 @@ test("1.15.1: menu Více má přímou položku AI dispečer", () => {
 test("1.15.1: landing odkazuje na AI nastavení (1.15.5: na stránce Pro rodiče)", () => {
   const info = read("src/components/LandingInfo.tsx");
   assert.ok(
-    info.includes("AI dispečer — živé odpovědi dispečera (Gemini zdarma)"),
+    info.includes("AI dispečer — živé odpovědi dispečera (Groq a Cloudflare zdarma)"),
     "landing: chybí zmínka o AI dispečerovi",
   );
   assert.ok(info.includes("Jak získat klíč"), "landing: chybí odkaz Jak získat klíč");

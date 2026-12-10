@@ -112,7 +112,7 @@ export default function HelpAi({ onAiSettings }: Props) {
       </p>
       <h3 id="gemini-key-guide">Jak získat Gemini API klíč zdarma</h3>
       <p>
-        Prvním podporovaným AI je Google Gemini. Klíč je zdarma a karta není
+        Google Gemini je jeden z volitelných poskytovatelů. Klíč je zdarma a karta není
         potřeba:
       </p>
       <ol>

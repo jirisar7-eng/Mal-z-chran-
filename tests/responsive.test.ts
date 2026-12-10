@@ -88,13 +88,15 @@ test("responsive: šířky kontejneru podle breakpointu", () => {
   );
 });
 
-test("1.18.0: verze všude 1.18.0 (beta), 1.17.0 zůstává v historii", () => {
+test("1.18.1: verze všude 1.18.1 (beta), 1.18.0 zůstává v historii", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.0");
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.18.0"'));
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.18.0 beta"'));
-  assert.ok(read("src/data/changelog.ts").includes('version: "1.18.0 beta"'));
+  assert.equal(pkg.version, "1.18.1");
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.18.1"'));
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.18.1 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.18.1 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.18.0 beta"'), "1.18.0 zůstává v changelogu");
   assert.ok(read("src/data/changelog.ts").includes('version: "1.15.6 beta"'), "1.15.6 zůstává v changelogu");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.1 beta"));
   assert.ok(read("CHANGELOG.md").includes("## 1.18.0 beta"));
 });
 

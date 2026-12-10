@@ -4,10 +4,10 @@
  * ("pwa"), nebo stáhnout APK ("apk").
  *
  * Volba se ukládá lokálně do localStorage pod klíčem `mz_entry_choice`.
- * Při první návštěvě (nic uloženo) se ukáže landing s volbou. Uložená
- * volba "web" otevře při další návštěvě trénink rovnou; "pwa" a "apk"
- * vedou zase na landing, protože instalace/stahování je jednorázová
- * věc a trénink je pak v menu. Nic se nikam neodesílá.
+ * Při první návštěvě (nic uloženo) se ukáže vstupní stránka s volbou.
+ * Jakmile je volba uložená (libovolná ze tří), domovem je vždycky
+ * landing z návrhu (HomeScreen) — volba platforem se už nikdy neplete
+ * do domovské obrazovky (1.18.1). Nic se nikam neodesílá.
  */
 
 export type EntryChoice = "web" | "pwa" | "apk";

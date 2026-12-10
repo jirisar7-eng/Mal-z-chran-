@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.0";
+export const APP_VERSION = "1.18.1";
 
-/** Verze, jak se ukazuje uživateli — 1.18.0 je nový vzhled, úvodní obrazovka a rodičovský PIN. */
-export const APP_VERSION_LABEL = "1.18.0 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.1 opravuje slíbené pípnutí po vytočení a hlásí nedostupnost předčítání. */
+export const APP_VERSION_LABEL = "1.18.1 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.1 beta",
+    date: "2026-12-10",
+    changes: [
+      "Pípnutí po vytočení čísla opravdu hraje (Web Audio, 880 Hz, 150 ms) — číselník ho sliboval, ale v kódu vůbec nebylo; hraje vždy, klidný režim ho nevypíná a nezávisí na předčítání",
+      "Nastavení „Zvuk a hovor“ ukáže rodiči hlášku, když v zařízení není český hlas pro předčítání — předtím předčítání tiše nefungovalo bez vysvětlení",
+      "Dispečer mluví sám jen při zapnutém předčítání a vypnutém klidném režimu; tlačítko „Přečíst“ u bubliny mluví i při vypnutém předčítání a zapnutém klidném režimu — logika je vyčleněná a otestovaná",
+      "Když v zařízení není žádný český hlas, aplikace nespadne — předčítání se prostě neprovede",
+      "Opravené zastaralé zmínky o klíči Gemini zdarma — výchozí zdarma jsou Groq a Cloudflare (oba netrénují), Gemini je jen volitelný poskytovatel",
+      "Domovská obrazovka je teď landing přesně podle schváleného návrhu 1.18.0 — hero se Samem a tři karty dovnitř aplikace (Trénovat volání, Můj tahák, Moje hvězdičky); volba platforem (web/PWA/APK) patří jen na veřejnou vstupní stránku pro nové návštěvníky, domovem je landing i při uložené volbě vstupu",
+      "Výchozí nastavení se nemění (předčítání vypnuté, klidný režim zapnutý); design 1.18.0, texty ani pojistky AI se nemění",
+    ],
+  },
   {
     version: "1.18.0 beta",
     date: "2026-12-10",

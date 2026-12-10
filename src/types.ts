@@ -199,6 +199,7 @@ export type Screen =
   | { name: "landing" }
   | { name: "installPwa" }
   | { name: "home" }
+  | { name: "train" }
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }

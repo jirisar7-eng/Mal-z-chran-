@@ -166,7 +166,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="menu-ico" aria-hidden="true"><IconRobot size={22} /></span>
         <span className="menu-text">
           AI dispečer
-          <small className="menu-sub">Živé odpovědi a klíč Gemini zdarma</small>
+          <small className="menu-sub">Živé odpovědi zdarma (Groq a Cloudflare)</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

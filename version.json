@@ -1,6 +1,1 @@
-{
-  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.18.0.apk",
-  "changelog": "Nový vzhled 1.18.0, úvodní obrazovka a rodičovský PIN na sekci Více.",
-  "version": "1.18.0",
-  "versionCode": 16
-}
+{"apkUrl":"https://zachranar.tatovacesta.cz/maly-zachranar-1.18.1.apk","changelog":"Pípnutí po vytočení, landing podle návrhu, oprava textů o AI klíči.","version":"1.18.1","versionCode":17}

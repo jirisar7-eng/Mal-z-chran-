@@ -4,7 +4,8 @@ import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
- * Domovská obrazovka — záložka Trénink (1.12.0): jen pozdrav maskota,
+ * Seznam situací — obrazovka pod kartou „Trénovat volání" z domova
+ * (1.18.1, dřív domovská obrazovka): jen pozdrav maskota,
  * upozornění, výběr situace, náhodná situace a kompaktní řádek
  * s tísňovými čísly. Všechno ostatní je ve spodním menu
  * (Můj tahák, Profily, Více).

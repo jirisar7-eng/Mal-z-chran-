@@ -33,7 +33,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.0 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.1 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>

@@ -4,11 +4,12 @@ import SamMascot from "./SamMascot";
 import { LandingAbout, LandingHow, LandingParents, LandingWho } from "./LandingInfo";
 
 /**
- * Úvodní (landing) obrazovka (1.13.0, redesign 1.15.5) — informační
- * část webu. Místo zdi textu: hero se Samem a jednou jasnou výzvou
- * k akci, tři velké vizuální karty tří cest, krátké upoutávky
- * s odkazem na detail a soukromí na jeden řádek. Spodní menu se
- * tu nezobrazuje — je to vstup, ne trénink.
+ * Vstupní stránka (1.13.0, redesign 1.15.5) — VEŘEJNÝ vstup pro nové
+ * návštěvníky bez uložené volby: hero se Samem, volba tří cest
+ * (web/PWA/APK), krátké upoutávky s odkazem na detail a soukromí
+ * na jeden řádek. NENÍ to domovská obrazovka aplikace — tou je od
+ * 1.18.1 HomeScreen (landing podle návrhu). Ukáže se jen při první
+ * návštěvě (bez mz_entry_choice); spodní menu se tu nezobrazuje.
  */
 
 interface Props {

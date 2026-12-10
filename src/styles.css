@@ -928,3 +928,18 @@ input[type="number"] {
 }
 .pin-key:active { background: var(--surface-soft); border-color: var(--blue); }
 .pin-key:disabled { opacity: 0.45; cursor: default; }
+
+/* --- Domovská obrazovka podle návrhu 1.18.0 (postaveno v 1.18.1):
+   hero se Samem a tři karty cest dovnitř aplikace. Text min. 17 px
+   (var(--font-base)), tlačítka min. 56 px (karty 72 px), radius 22 px. */
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; }
+.home-logo { display: inline-flex; align-items: center; gap: 8px; font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-weight: 800; font-size: var(--font-base); }
+.path-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.path-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 14px; min-height: 72px; text-align: left; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; font: inherit; }
+.path-card:active { background: var(--surface-soft); }
+.path-card .path-ico { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: var(--ink); }
+.path-card .path-ico svg { display: block; }
+.path-card .path-text { flex: 1; min-width: 0; font-weight: 700; font-size: var(--font-base); }
+.path-card .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
+.path-card .chev { font-size: 26px; color: var(--muted); line-height: 1; }
+.home-note { text-align: center; color: var(--muted); font-size: var(--font-base); margin: 4px 0 16px; }

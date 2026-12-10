@@ -7,7 +7,7 @@ import { personaForScenario } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
-import { speak } from "../lib/tts";
+import { shouldAutoSpeak, speak } from "../lib/tts";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
 import { PictogramIcon, pictogramForOption } from "./Pictograms";
@@ -93,7 +93,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         : fillAddress(step.question, settings);
     setMessages((m) => [...m, { who: persona.name, text: q, cls: "disp" }]);
     historyRef.current.push({ role: "model", text: redactForAI(q, aiPrivacy) });
-    speak(q, settings.tts && !settings.calmMode);
+    speak(q, shouldAutoSpeak(settings.tts, settings.calmMode));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
 
@@ -106,14 +106,14 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   const postReplyAndAdvance = (replyText: string, nextResults: StepResult[]) => {
     if (!aliveRef.current) return;
     setMessages((m) => [...m, { who: persona.name, text: replyText, cls: "disp" }]);
-    speak(replyText, settings.tts && !settings.calmMode);
+    speak(replyText, shouldAutoSpeak(settings.tts, settings.calmMode));
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setAnswering(false);
       if (stepIndex + 1 >= scenario.steps.length) {
         const closing = fillAddress(scenario.closing, settings);
         setMessages((m) => [...m, { who: persona.name, text: closing, cls: "disp" }]);
-        speak(closing, settings.tts && !settings.calmMode);
+        speak(closing, shouldAutoSpeak(settings.tts, settings.calmMode));
         if (scenario.safetyAfter) {
           const after = `Po hovoru: ${scenario.safetyAfter}`;
           setMessages((m) => [...m, { who: persona.name, text: after, cls: "disp" }]);
@@ -197,7 +197,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setMessages((m) => [...m, { who: persona.name, text: RESCUE_REPLY, cls: "disp" }]);
-      speak(RESCUE_REPLY, settings.tts && !settings.calmMode);
+      speak(RESCUE_REPLY, shouldAutoSpeak(settings.tts, settings.calmMode));
       setAnswering(false);
       setShowRescue(false);
     }, 600);

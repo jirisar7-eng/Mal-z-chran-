@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sttSupported } from "../../lib/stt";
+import { watchCzechVoiceAvailability } from "../../lib/tts";
 import type { Settings } from "../../types";
 
 interface Props {
@@ -19,6 +20,14 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
   const [calmMode, setCalmMode] = useState(settings.calmMode ?? true);
   const [sttEnabled, setSttEnabled] = useState(settings.sttEnabled ?? false);
   const [pictograms, setPictograms] = useState(settings.pictograms ?? true);
+  /** Dostupnost českého hlasu pro předčítání (1.18.1): null = zatím
+      se neví (hlasy se načítají), true/false = je známo. */
+  const [czechVoiceAvailable, setCzechVoiceAvailable] = useState<boolean | null>(null);
+
+  useEffect(
+    () => watchCzechVoiceAvailability(setCzechVoiceAvailable),
+    [],
+  );
 
   const save = () => {
     onSave({ ...settings, rescueButton, tts, calmMode, sttEnabled, pictograms });
@@ -50,6 +59,12 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         />
         <span>🔊 Předčítat otázky dispečera nahlas</span>
       </div>
+      {czechVoiceAvailable === false && (
+        <p className="hint-text" style={{ marginTop: 4 }}>
+          V tomto zařízení není český hlas pro předčítání k dispozici, takže
+          dispečer mluvit nebude — text zůstane vidět a trénink funguje dál.
+        </p>
+      )}
       <div className="row">
         <button
           className={`toggle${calmMode ? " on" : ""}`}

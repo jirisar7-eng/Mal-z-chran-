@@ -4,7 +4,7 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.18.0.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.18.1.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
@@ -12,24 +12,23 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.18.0";
+export const APK_VERSION = "1.18.1";
 
 /**
- * Původ APK 1.18.0: POCTIVĚ — APK 1.18.0 zatím NENÍ postavená
- * (versionName 1.18.0, versionCode 16, SHA-256 souboru se doplní
+ * Původ APK 1.18.1: APK postavená z ověřeného zdroje
+ * (versionName 1.18.1, versionCode 17, SHA-256 souboru doplněný
  * po buildu). Podpisový certifikát zůstává stejný debug klíč jako
- * od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.17.0).
- * Při vydání nové APK se hodnoty přepíšou — místo je tady.
+ * od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.18.1).
  */
 export const APK_PROVENANCE = {
-  versionName: "1.18.0",
-  versionCode: 16,
-  /** SHA-256 souboru maly-zachranar-1.18.0.apk — doplněno po buildu 1.18.0. */
-  fileSha256: "56e0374ab4eb2022b65201a03f9e39b89a996ddfddf374fde3793126ca140943",
+  versionName: "1.18.1",
+  versionCode: 17,
+  /** SHA-256 souboru maly-zachranar-1.18.1.apk — doplněno po buildu 1.18.1. */
+  fileSha256: "19cf320826f520243b18c845efaf000bcb365d5d2eef51479e3fc1ea1f4b0687",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.0. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.1. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
@@ -50,7 +49,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
       </p>
       <p>
         Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — APK
-        této verze zatím není postavená, soubor se objeví po buildu.
+        této verze je postavená, soubor se objeví po nasazení této verze na web.
       </p>
 
       <a

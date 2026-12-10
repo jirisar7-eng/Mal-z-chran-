@@ -1,6 +1,7 @@
 import { useState } from "react";
 import SafetyCard from "./SafetyCard";
 import { dialedWrongNumber } from "../lib/addressing";
+import { playDialBeep } from "../lib/beep";
 import type { Audience, Scenario } from "../types";
 
 interface Props {
@@ -29,6 +30,9 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
   const call = () => {
     const okNumbers = ["112", scenario.number];
     if (okNumbers.includes(dialed)) {
+      // Pípnutí po vytočení (1.18.1) — hraje vždy, je to součást
+      // simulace hovoru, ne předčítání; klidný režim ho nevypíná.
+      playDialBeep();
       onCall();
       return;
     }

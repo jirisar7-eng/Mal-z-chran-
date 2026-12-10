@@ -14,6 +14,7 @@ import Dialer from "./components/Dialer";
 import DownloadApkScreen from "./components/DownloadApkScreen";
 import InstallPwaScreen from "./components/InstallPwaScreen";
 import LandingScreen from "./components/LandingScreen";
+import HomeScreen from "./components/HomeScreen";
 import IntroScreen from "./components/IntroScreen";
 import ParentPinScreen from "./components/ParentPinScreen";
 import type { PinMode } from "./components/ParentPinScreen";
@@ -68,11 +69,13 @@ import type { BadgeId } from "./lib/badges";
 import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings, StepResult } from "./types";
 
 export default function App() {
-  /* Vstupní cesta (1.13.0): při první návštěvě landing s volbou;
-     uložená volba "web" otevře trénink rovnou, "pwa"/"apk" zase
-     landing (instalace/stahování je jednorázová věc). */
+  /* Vstup (1.13.0, domov podle návrhu 1.18.0 v 1.18.1): vstupní
+     stránka s volbou platforem (web/PWA/APK) se ukáže JEN při první
+     návštěvě bez uložené volby. Jakmile je volba uložená, domovem je
+     vždycky landing z návrhu (HomeScreen) — volba platforem se už
+     nikdy neplete do domovské obrazovky. */
   const [screen, setScreen] = useState<Screen>(() =>
-    loadEntryChoice() === "web" ? { name: "home" } : { name: "landing" },
+    loadEntryChoice() === null ? { name: "landing" } : { name: "home" },
   );
   /* Úvodní obrazovka (1.18.0): jen při prvním spuštění; bez potvrzení
      se dál nejde. Znovu k nalezení v nápovědě (revisit = jen ke čtení). */
@@ -204,7 +207,8 @@ export default function App() {
 
   /**
    * Spodní navigace (1.12.0): která záložka je aktivní podle obrazovky.
-   * Trénink = domov + číselník + hovor + hodnocení; Profily = profily,
+   * Trénink = domov (landing z návrhu) + seznam situací + číselník +
+   * hovor + hodnocení; Profily = profily,
    * editor profilu, odznaky a přehled pro rodiče; Více = všechno ostatní.
    */
   const navTab: NavTab =
@@ -478,6 +482,13 @@ export default function App() {
         />
       )}
       {screen.name === "home" && (
+        <HomeScreen
+          onTrain={() => setScreen({ name: "train" })}
+          onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
+          onProfiles={() => setScreen({ name: "profiles", mode: "child" })}
+        />
+      )}
+      {screen.name === "train" && (
         <ScenarioList
           scenarios={allScenarios}
           progress={progress}

@@ -1,30 +1,123 @@
 /**
  * Předčítání textu přes Web Speech API (cs-CZ).
  * Když prohlížeč řeč nepodporuje, nedělá nic.
+ * Když v zařízení není žádný český hlas, aplikace nespadne —
+ * předčítání prostě neproběhne a nastavení o tom rodiče informuje
+ * (1.18.1: pickCzechVoice / isCzechVoiceAvailable /
+ * watchCzechVoiceAvailability).
  */
-export function speak(text: string, enabled: boolean): void {
-  if (!enabled || !("speechSynthesis" in window)) return;
+
+/** Má dispečer mluvit sám od sebe? Jen když je předčítání zapnuté a klidný režim vypnutý. */
+export function shouldAutoSpeak(ttsEnabled: boolean, calmMode: boolean | undefined): boolean {
+  return ttsEnabled && calmMode !== true;
+}
+
+export interface VoiceLike {
+  lang?: string;
+  name?: string;
+}
+
+/**
+ * Čistá testovatelná funkce: vybere český hlas ze seznamu.
+ * Přednost má hlas s jazykem cs (cs-CZ), pak hlas s češtinou ve jménu.
+ * Bez českého hlasu vrací null — nikdy nevyhazuje.
+ */
+export function pickCzechVoice<T extends VoiceLike>(voices: readonly T[]): T | null {
+  if (!voices || voices.length === 0) return null;
+  const byLang = voices.find((v) => (v.lang ?? "").toLowerCase().startsWith("cs"));
+  if (byLang) return byLang;
+  const byName = voices.find((v) =>
+    /czech|čeština|česky/i.test(v.name ?? ""),
+  );
+  return byName ?? null;
+}
+
+function getVoicesSafe(): SpeechSynthesisVoice[] {
   try {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
+    const voices = window.speechSynthesis.getVoices();
+    return Array.isArray(voices) ? voices : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Český hlas, pokud je právě k dispozici; jinak null. */
+export function getCzechVoice(): SpeechSynthesisVoice | null {
+  return pickCzechVoice(getVoicesSafe());
+}
+
+/**
+ * Je český hlas právě k dispozici? Hlasy se načítají asynchronně —
+ * prázdný seznam znamená „zatím nevím", ne „není". Proto vrací false
+ * i když se hlasy ještě nenačetly; na změnu je tu
+ * watchCzechVoiceAvailability.
+ */
+export function isCzechVoiceAvailable(): boolean {
+  return getCzechVoice() !== null;
+}
+
+export function ttsSupported(): boolean {
+  try {
+    return typeof window !== "undefined" && "speechSynthesis" in window;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sleduje dostupnost českého hlasu. `onChange` se zavolá hned, jakmile
+ * je dostupnost známá (hlasy načtené, nebo řeč vůbec není), a znovu
+ * při každé změně (onvoiceschanged). Když jsou hlasy zatím prázdné,
+ * nehlásí nic — čeká na načtení. Vrací odhlášení.
+ */
+export function watchCzechVoiceAvailability(onChange: (available: boolean) => void): () => void {
+  if (!ttsSupported()) {
+    onChange(false);
+    return () => undefined;
+  }
+  const report = (): boolean => {
+    const voices = getVoicesSafe();
+    if (voices.length === 0) return false; // ještě nenačteno — nehlásit
+    onChange(pickCzechVoice(voices) !== null);
+    return true;
+  };
+  if (report()) {
+    // Hlasy už načtené — stačí poslouchat další změny.
+  }
+  const synth = window.speechSynthesis;
+  const prev = synth.onvoiceschanged;
+  const handler = () => {
+    report();
+    if (typeof prev === "function") prev.call(synth, new Event("voiceschanged"));
+  };
+  synth.onvoiceschanged = handler;
+  return () => {
+    if (synth.onvoiceschanged === handler) synth.onvoiceschanged = prev;
+  };
+}
+
+export function speak(text: string, enabled: boolean): void {
+  if (!enabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    if (typeof SpeechSynthesisUtterance === "undefined") return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "cs-CZ";
     utterance.rate = 0.9;
+    const czech = getCzechVoice();
+    if (czech) utterance.voice = czech;
     window.speechSynthesis.speak(utterance);
   } catch {
-    // TTS není k dispozici — tichý fallback.
+    // TTS není k dispozici — tichý fallback, aplikace nespadne.
   }
 }
 
 export function stopSpeaking(): void {
-  if ("speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // ignore
-    }
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // ignore
   }
-}
-
-export function ttsSupported(): boolean {
-  return "speechSynthesis" in window;
 }

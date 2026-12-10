@@ -1,5 +1,15 @@
 # Malý záchranář — seznam změn
 
+## 1.18.1 beta — 2026-12-10
+
+- Pípnutí po vytočení čísla opravdu hraje (Web Audio, 880 Hz, 150 ms) — číselník ho sliboval, ale v kódu vůbec nebylo; hraje vždy, klidný režim ho nevypíná a nezávisí na předčítání
+- Nastavení „Zvuk a hovor“ ukáže rodiči hlášku, když v zařízení není český hlas pro předčítání — předtím předčítání tiše nefungovalo bez vysvětlení
+- Dispečer mluví sám jen při zapnutém předčítání a vypnutém klidném režimu; tlačítko „Přečíst“ u bubliny mluví i při vypnutém předčítání a zapnutém klidném režimu — logika je vyčleněná a otestovaná
+- Když v zařízení není žádný český hlas, aplikace nespadne — předčítání se prostě neprovede
+- Opravené zastaralé zmínky o klíči Gemini zdarma — výchozí zdarma jsou Groq a Cloudflare (oba netrénují), Gemini je jen volitelný poskytovatel
+- Domovská obrazovka je teď landing přesně podle schváleného návrhu 1.18.0 — hero se Samem a tři karty dovnitř aplikace (Trénovat volání, Můj tahák, Moje hvězdičky); volba platforem (web/PWA/APK) patří jen na veřejnou vstupní stránku pro nové návštěvníky, domovem je landing i při uložené volbě vstupu
+- Výchozí nastavení se nemění (předčítání vypnuté, klidný režim zapnutý); design 1.18.0, texty ani pojistky AI se nemění
+
 ## 1.18.0 beta — 2026-12-10
 
 - Nový vzhled celé aplikace podle schváleného návrhu: klidná paleta (lesní zelená, klidná modrá, korálová, sluneční žlutá, lila), písmo Nunito + Nunito Sans, zaoblení 22 px, Sam jako SVG symbol z návrhu

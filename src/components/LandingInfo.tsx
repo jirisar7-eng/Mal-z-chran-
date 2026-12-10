@@ -92,9 +92,9 @@ export function LandingParents({ onBack, onAiSettings, onParents, onSupport }: P
         nácviku s dospělým — trénujte společně.
       </p>
       <p>
-        <b>🤖 AI dispečer — živé odpovědi dispečera (Gemini zdarma).</b>{" "}
+        <b>🤖 AI dispečer — živé odpovědi dispečera (Groq a Cloudflare zdarma).</b>{" "}
         Dispečer reaguje na to, co dítě opravdu řekne, místo
-        předpřipravených textů. Stačí klíč zdarma z Google AI Studia.{" "}
+        předpřipravených textů. Výchozí Groq a Cloudflare jsou zdarma a netrénují.{" "}
         <button type="button" className="footer-link" onClick={onAiSettings}>
           Jak získat klíč →
         </button>

@@ -12,7 +12,7 @@ import {
 import { PERSONAS } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
 import { sttSupported } from "../lib/stt";
-import { speak } from "../lib/tts";
+import { shouldAutoSpeak, speak } from "../lib/tts";
 import { AVATARS } from "../types";
 import VoiceAnswer from "./VoiceAnswer";
 import { IconSound } from "./MenuIcons";
@@ -95,7 +95,7 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
     const greeting = `${persona.intro} ${persona.greeting}`;
     setMessages([{ who: persona.name, text: greeting, cls: "disp" }]);
     historyRef.current.push({ role: "model", text: redactForAI(greeting, aiPrivacy) });
-    speak(greeting, settings.tts && !settings.calmMode);
+    speak(greeting, shouldAutoSpeak(settings.tts, settings.calmMode));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -126,7 +126,7 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
       if (seq !== callSeqRef.current || !aliveRef.current) return;
       historyRef.current.push({ role: "model", text: redactForAI(replyText, aiPrivacy) });
       setMessages((m) => [...m, { who: persona.name, text: replyText, cls: "disp" }]);
-      speak(replyText, settings.tts && !settings.calmMode);
+      speak(replyText, shouldAutoSpeak(settings.tts, settings.calmMode));
       setAnswering(false);
     };
 
