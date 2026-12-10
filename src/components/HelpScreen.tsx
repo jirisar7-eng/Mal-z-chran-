@@ -227,6 +227,39 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         v tomto prohlížeči na tomto zařízení.
       </p>
 
+      <h3>Cvičné osobnosti</h3>
+      <p>
+        Dispečer v hovoru není pokaždé stejný — hraje roli podle toho, co
+        se právě nacvičuje. Každá osobnost má své jméno, uvítání a otázky,
+        na které se ptá, stejně jako skutečný dispečer na dané lince:
+      </p>
+      <ul>
+        <li>
+          <b>Hasič Tom</b> (150) — „Hasičský záchranný sbor, co se stalo?"
+          Ptá se, kde hoří, jestli je někdo uvnitř a jestli jste v bezpečí
+          venku.
+        </li>
+        <li>
+          <b>Zdravotnice Lucka</b> (155) — „Zdravotnická záchranná služba,
+          co se stalo?" Ptá se, co se stalo, jestli člověk dýchá a je při
+          vědomí, jestli krvácí, a kde jste.
+        </li>
+        <li>
+          <b>Policistka Ema</b> (158) — „Policie, co se stalo?" Ptá se, kde
+          jste, co se děje a jestli je někdo v nebezpečí.
+        </li>
+        <li>
+          <b>Operátor Sam</b> (112) — „Tísňová linka 112, co se stalo?"
+          Univerzální operátor pro situace, kdy si dítě není jisté linkou.
+        </li>
+      </ul>
+      <p>
+        Osobnost se volí podle čísla linky scénáře — i u vlastních situací
+        od rodičů. Funguje i bez zapnuté AI: předpřipravený dispečer mluví
+        ve stejném tónu a ptá se na stejné věci. Když je AI zapnutá, hraje
+        roli i živý AI dispečer.
+      </p>
+
       <h3>AI dispečer (Gemini)</h3>
       <p>
         V nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá dítěti

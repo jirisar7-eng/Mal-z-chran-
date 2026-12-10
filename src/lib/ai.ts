@@ -44,22 +44,31 @@ export interface ChatMessage {
   text: string;
 }
 
+import type { Persona } from "./personas";
+
 /**
  * System prompt pro cvičného dispečera. {scenario} se nahradí popisem
  * aktuální situace (název, popis, číslo). Žádné osobní údaje se sem
  * nikdy nedostanou — volající předává jen tyto parametry.
+ * Volitelná `persona` (1.9.0) říká AI, jakou roli dispečera hraje.
  */
 export function buildSystemPrompt(
   scenarioTitle: string,
   scenarioDescription: string,
   numberName: string,
   number: string,
+  persona?: Persona,
 ): string {
   const scenario = `${scenarioTitle} — ${scenarioDescription} (správné číslo: ${number} ${numberName}; 112 funguje vždy)`;
+  const personaText = persona
+    ? `Hraješ roli: ${persona.name}, ${persona.title} (linka ${persona.number}). ${persona.systemPrompt} ` +
+      `Tvoje uvítací hláška je: „${persona.greeting}" `
+    : "";
   return (
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
     `Situace: ${scenario}. ` +
+    personaText +
     "Nikdy neříkej, že voláš doopravdy. " +
     "Neptej se na jméno, adresu ani nic osobního. " +
     "Když dítě neví, uklidni ho a naveď ho. " +

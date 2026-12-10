@@ -151,3 +151,24 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 - Denní tip pro rodiče (`src/data/parentTips.ts`, `ParentTip.tsx`):
   7 tipů, rotace podle dne v roce, jen v přehledu pro rodiče.
 - Smazání všech dat maže i odznaky (`clearBadgesData`).
+
+## Verze 1.9.0 (cvičné osobnosti dispečera)
+
+- Osobnosti (`src/lib/personas.ts`): 4 cvičné osobnosti — Hasič Tom
+  (150, avatar hasik), Zdravotnice Lucka (155, avatar zdravotnice),
+  Policistka Ema (158, avatar ema), Operátor Sam (112, avatar sam).
+  Každá má jméno, titul, uvítací hlášku, tón, protokolární otázky
+  v pořadí, část systémového promptu pro AI a vlastní tvar věty
+  „Nerozuměl/Nerozuměla jsem ti".
+- Mapování scénář → osobnost podle čísla linky
+  (`personaForScenario` / `personaForNumber`); vlastní situace od
+  rodičů dostanou osobnost podle zvoleného čísla. Neznámé číslo =
+  univerzální operátor 112.
+- Hovor (`CallScreen.tsx`): dispečer se na začátku představí jménem
+  a uvítací hláškou osobnosti (uvítání nahrazuje pozdrav první otázky
+  scénáře, jinak by se pozdrav opakoval dvakrát); v záhlaví je avatar
+  a jméno osobnosti, všechny bubliny dispečera nesou její jméno.
+  AI volání předává osobnost do `buildSystemPrompt` (volitelný 5.
+  parametr) — do promptu nikdy jméno ani adresa dítěte.
+  Předpřipravený dispečer mluví ve stejném tónu i bez AI klíče.
+- Nová kapitola „Cvičné osobnosti" v nápovědě.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { askGemini, buildSystemPrompt, isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
+import { personaForScenario } from "../lib/personas";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
 import { speak } from "../lib/tts";
@@ -29,6 +30,8 @@ interface Props {
 }
 
 export default function CallScreen({ scenario, settings, profile, onFinish, onQuit }: Props) {
+  /** Cvičná osobnost dispečera podle čísla linky scénáře (1.9.0). */
+  const persona = personaForScenario(scenario);
   const [messages, setMessages] = useState<Message[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
   const [results, setResults] = useState<StepResult[]>([]);
@@ -65,8 +68,15 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   useEffect(() => {
     if (!step || askedRef.current === stepIndex) return;
     askedRef.current = stepIndex;
-    const q = fillAddress(step.question, settings);
-    setMessages((m) => [...m, { who: "Dispečer 🎧", text: q, cls: "disp" }]);
+    /* První krok: dispečer se představí svou osobností — jméno
+       a uvítací hláška (1.9.0). Uvítání nahrazuje pozdrav první otázky
+       scénáře, jinak by se pozdrav opakoval dvakrát. Odpovědi prvního
+       kroku odpovídají na „co se stalo?", takže sedí i na uvítání. */
+    const q =
+      stepIndex === 0
+        ? `${persona.intro} ${persona.greeting}`
+        : fillAddress(step.question, settings);
+    setMessages((m) => [...m, { who: persona.name, text: q, cls: "disp" }]);
     historyRef.current.push({ role: "model", text: q });
     speak(q, settings.tts && !settings.calmMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,18 +90,18 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
 
   const postReplyAndAdvance = (replyText: string, nextResults: StepResult[]) => {
     if (!aliveRef.current) return;
-    setMessages((m) => [...m, { who: "Dispečer 🎧", text: replyText, cls: "disp" }]);
+    setMessages((m) => [...m, { who: persona.name, text: replyText, cls: "disp" }]);
     speak(replyText, settings.tts && !settings.calmMode);
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setAnswering(false);
       if (stepIndex + 1 >= scenario.steps.length) {
         const closing = fillAddress(scenario.closing, settings);
-        setMessages((m) => [...m, { who: "Dispečer 🎧", text: closing, cls: "disp" }]);
+        setMessages((m) => [...m, { who: persona.name, text: closing, cls: "disp" }]);
         speak(closing, settings.tts && !settings.calmMode);
         if (scenario.safetyAfter) {
           const after = `Po hovoru: ${scenario.safetyAfter}`;
-          setMessages((m) => [...m, { who: "Dispečer 🎧", text: after, cls: "disp" }]);
+          setMessages((m) => [...m, { who: persona.name, text: after, cls: "disp" }]);
         }
         setDone(true);
         setResults(nextResults);
@@ -123,6 +133,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         scenario.description,
         scenario.numberName,
         scenario.number,
+        persona,
       );
       const history = [...historyRef.current];
       askGemini(ai.apiKey, ai.model, systemPrompt, history)
@@ -159,7 +170,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     setMessages((m) => [...m, { who: "Ty", text: RESCUE_SENTENCE, cls: "me" }]);
     window.setTimeout(() => {
       if (!aliveRef.current) return;
-      setMessages((m) => [...m, { who: "Dispečer 🎧", text: RESCUE_REPLY, cls: "disp" }]);
+      setMessages((m) => [...m, { who: persona.name, text: RESCUE_REPLY, cls: "disp" }]);
       speak(RESCUE_REPLY, settings.tts && !settings.calmMode);
       setAnswering(false);
       setShowRescue(false);
@@ -182,8 +193,8 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     setMessages((m) => [
       ...m,
       {
-        who: "Dispečer 🎧",
-        text: "Nerozuměl jsem ti, zkus to říct jinak, nebo klikni na odpověď.",
+        who: persona.name,
+        text: persona.notUnderstood,
         cls: "disp",
       },
     ]);
@@ -197,10 +208,10 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         </button>
       </div>
       <div className="call-head">
-        <img className="avatar-img" src="/mascot.svg" alt="Sam Záchranář, dispečer" width="52" height="52" />
+        <img className="avatar-img" src={`/${AVATARS[persona.avatar].file}`} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
         <div>
           <div className="name">
-            Dispečer — {scenario.numberName} ({scenario.number})
+            {persona.name} — {persona.title} ({scenario.number})
           </div>
           <div className="state">● Tréninkový hovor — nic se doopravdy nevolá</div>
           <div className="call-child">
@@ -236,8 +247,8 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
             ))}
             {answering && (
               <div className="bubble disp typing">
-                <div className="who">Dispečer 🎧</div>
-                Dispečer píše…
+                <div className="who">{persona.name}</div>
+                {persona.name} píše…
               </div>
             )}
           </div>

@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.9.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.9.0",
+    date: "2026-12-10",
+    changes: [
+      "Cvičné osobnosti dispečera — Hasič Tom (150), Zdravotnice Lucka (155), Policistka Ema (158) a Operátor Sam (112), každá se svým uvítáním, tónem a otázkami",
+      "Dispečer se v hovoru představí jménem a svým avatarem; osobnost se volí podle čísla linky scénáře, i u vlastních situací od rodičů",
+      "AI dispečer hraje roli osobnosti — systémový prompt obsahuje jméno, roli a protokol otázek",
+      "Nová kapitola „Cvičné osobnosti“ v nápovědě",
+    ],
+  },
   {
     version: "1.8.0",
     date: "2026-12-10",

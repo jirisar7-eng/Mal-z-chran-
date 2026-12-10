@@ -1,5 +1,12 @@
 # Malý záchranář — seznam změn
 
+## 1.9.0 — 2026-12-10
+
+- Cvičné osobnosti dispečera — Hasič Tom (150), Zdravotnice Lucka (155), Policistka Ema (158) a Operátor Sam (112); každá osobnost má jméno, uvítání, tón a protokolární otázky
+- Dispečer se v hovoru představí jménem a svým avatarem; osobnost se volí podle čísla linky scénáře, i u vlastních situací od rodičů (podle zvoleného čísla)
+- AI dispečer hraje roli osobnosti — systémový prompt pro Gemini obsahuje jméno, roli a protokol otázek; funguje i bez AI, předpřipravený dispečer mluví ve stejném tónu
+- Nová kapitola „Cvičné osobnosti" v nápovědě
+
 ## 1.8.0 — 2026-12-10
 
 - Odznaky za odvahu — první trénink, 3 tréninky, všechny situace, bez chyby, klidná hlava (použití záchranné brzdy a dokončení hovoru) a znalost adresy (kvíz bez chyby); bez časových limitů a trestů za chyby
