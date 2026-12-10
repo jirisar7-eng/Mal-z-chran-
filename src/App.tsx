@@ -9,6 +9,7 @@ import HelpScreen from "./components/HelpScreen";
 import CustomEditor from "./components/CustomEditor";
 import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
+import DownloadApkScreen from "./components/DownloadApkScreen";
 import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
@@ -237,6 +238,7 @@ export default function App() {
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
           onParents={() => setScreen({ name: "parents" })}
           onProfiles={() => setScreen({ name: "profiles" })}
+          onDownloadApk={() => setScreen({ name: "downloadApk" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -279,9 +281,10 @@ export default function App() {
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "parents" } })}
         />
       )}
+      {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} />
+        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} />
       )}
       {screen.name === "settings" && (
         <SettingsScreen

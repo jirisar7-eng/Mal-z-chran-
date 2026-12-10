@@ -1,5 +1,11 @@
 # Malý záchranář — seznam změn
 
+## 1.10.0 — 2026-12-10
+
+- Stránka „Stáhnout aplikaci pro Android" — odkaz na APK (verze 1.9.0, asi 10 MB), návod na instalaci krok za krokem a vysvětlení, proč je aplikace bezpečná i mimo Google Play
+- Tlačítko „Stáhnout aplikaci (APK)" na domovské obrazovce a odkaz na stránku v nápovědě
+- APK se do webu dostane při nasazení na VPS — do Gitu binární soubor nepatří, v public/ je jen vysvětlující README
+
 ## 1.9.0 — 2026-12-10
 
 - Cvičné osobnosti dispečera — Hasič Tom (150), Zdravotnice Lucka (155), Policistka Ema (158) a Operátor Sam (112); každá osobnost má jméno, uvítání, tón a protokolární otázky

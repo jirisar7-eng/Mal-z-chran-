@@ -20,9 +20,10 @@ interface Props {
   onCrisisCard: () => void;
   onParents: () => void;
   onProfiles: () => void;
+  onDownloadApk: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, badges, onBadges, onSelect, onRandom, onSettings, onAddress, onCustom, onCrisisCard, onParents, onProfiles }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, badges, onBadges, onSelect, onRandom, onSettings, onAddress, onCustom, onCrisisCard, onParents, onProfiles, onDownloadApk }: Props) {
   const adult = profile.audience === "adult";
   return (
     <>
@@ -98,6 +99,9 @@ export default function ScenarioList({ scenarios, progress, profile, badges, onB
       </button>
       <button className="btn ghost small" onClick={onCrisisCard}>
         📋 Můj tahák
+      </button>
+      <button className="btn ghost small" onClick={onDownloadApk}>
+        📱 Stáhnout aplikaci (APK)
       </button>
       <button className="btn ghost small" onClick={onAddress}>
         🏠 Nauč se svou adresu

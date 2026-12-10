@@ -152,6 +152,24 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
   7 tipů, rotace podle dne v roce, jen v přehledu pro rodiče.
 - Smazání všech dat maže i odznaky (`clearBadgesData`).
 
+## Verze 1.10.0 (stránka ke stažení APK)
+
+- Stránka ke stažení (`src/components/DownloadApkScreen.tsx`): odkaz
+  na `/maly-zachranar.apk` (APK verze 1.9.0, asi 10 MB), co je APK a proč
+  zatím není v Google Play, proč je bezpečná (veřejný zdrojový kód na
+  GitHubu, žádné reklamy, žádná data, nic neodesílá, jen internet pro
+  AI a mikrofon pro hlasový vstup — obojí jen když to rodič zapne),
+  návod na instalaci krok za krokem (včetně povolení instalace
+  z neznámých zdrojů) a co dělat, když telefon varuje. Klidný tón,
+  bez strašení, stejný design jako zbytek aplikace.
+- Tlačítko „Stáhnout aplikaci (APK)" na domově (`ScenarioList.tsx`,
+  prop `onDownloadApk`) a nová kapitola „Aplikace pro Android (APK)"
+  v nápovědě; nová obrazovka `downloadApk` v `Screen` (`types.ts`).
+- APK se do `dist/` dostane až při nasazení na VPS — binární soubor
+  do Gitu nepatří (snapshot push ho neumí). V `public/` je jen
+  textový `maly-zachranar.apk.README.txt` s postupem pro nasazení.
+  Odkaz na stránce začne fungovat po nasazení s APK v `dist/`.
+
 ## Verze 1.9.0 (cvičné osobnosti dispečera)
 
 - Osobnosti (`src/lib/personas.ts`): 4 cvičné osobnosti — Hasič Tom

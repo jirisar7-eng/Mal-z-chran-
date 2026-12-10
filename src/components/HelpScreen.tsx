@@ -3,9 +3,10 @@ import { APP_VERSION } from "../data/changelog";
 interface Props {
   onBack: () => void;
   onChangelog: () => void;
+  onDownloadApk: () => void;
 }
 
-export default function HelpScreen({ onBack, onChangelog }: Props) {
+export default function HelpScreen({ onBack, onChangelog, onDownloadApk }: Props) {
   return (
     <div className="card help">
       <h2>❓ Nápověda</h2>
@@ -218,6 +219,19 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         prohlížeče zvolte „Přidat na plochu" nebo „Instalovat aplikaci".
         Nainstalovaná aplikace funguje i offline a otevře se jako běžná
         aplikace bez adresního řádku.
+      </p>
+
+      <h3>Aplikace pro Android (APK)</h3>
+      <p>
+        Malý záchranář jde stáhnout i jako aplikace do telefonu. Na domově
+        je tlačítko „Stáhnout aplikaci (APK)" — otevře stránku s odkazem
+        ke stažení, návodem na instalaci a vysvětlením, proč je aplikace
+        bezpečná, i když není z Google Play.
+      </p>
+      <p>
+        <button type="button" className="footer-link" onClick={onDownloadApk}>
+          Stáhnout aplikaci pro Android
+        </button>
       </p>
 
       <h3>Soukromí</h3>

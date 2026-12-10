@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.9.0";
+export const APP_VERSION = "1.10.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.10.0",
+    date: "2026-12-10",
+    changes: [
+      "Stránka „Stáhnout aplikaci pro Android“ — odkaz na APK (verze 1.9.0, asi 10 MB), návod na instalaci krok za krokem a vysvětlení, proč je aplikace bezpečná i mimo Google Play",
+      "Tlačítko „Stáhnout aplikaci (APK)“ na domovské obrazovce a odkaz na stránku v nápovědě",
+      "APK se do webu dostane při nasazení na VPS — do Gitu binární soubor nepatří, v public/ je jen vysvětlující README",
+    ],
+  },
   {
     version: "1.9.0",
     date: "2026-12-10",
