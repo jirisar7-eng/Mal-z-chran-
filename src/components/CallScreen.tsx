@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { askGemini, buildSystemPrompt, isAiReady } from "../lib/ai";
+import { buildSystemPrompt, isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
+import { askAiSmart, isServerAiReady } from "../lib/serverAi";
 import { validateAiReply } from "../lib/aiSafety";
 import { personaForScenario } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
@@ -58,9 +59,10 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       `aiPrivacy` s allowAddress. Zobrazení (messages) dál používá
       plný text. */
   const historyRef = useRef<ChatMessage[]>([]);
-  /** Redakce pro AI cestu: adresa smí k Gemini jen když je AI
-      prokazatelně zapnuté; jinak se rediguje jako dřív. */
-  const aiPrivacy = isAiReady(settings.ai)
+  /** Redakce pro AI cestu: adresa smí k AI jen když je AI
+      prokazatelně zapnuté (přímá cesta s klíčem, nebo serverová
+      cesta s účtem a souhlasem); jinak se rediguje jako dřív. */
+  const aiPrivacy = isAiReady(settings.ai) || isServerAiReady(settings.ai)
     ? { ...settings, allowAddress: true }
     : settings;
   /** Pořadové číslo odpovědi — zastaralé asynchronní AI odpovědi se zahodí. */
@@ -136,9 +138,11 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     setResults(nextResults);
 
     const ai = settings.ai;
-    if (isAiReady(ai)) {
-      /* AI dispečer: odpověď generuje Gemini. AI smí jen přeformulovat
-         schválenou předpřipravenou odpověď (approvedReply v system promptu)
+    if (isAiReady(ai) || isServerAiReady(ai)) {
+      /* AI dispečer: odpověď generuje AI (1.16.0: serverová cesta,
+         jinak přímá cesta podle poskytovatele — Gemini/Groq/
+         OpenRouter). AI smí jen přeformulovat schválenou
+         předpřipravenou odpověď (approvedReply v system promptu)
          a její odpověď se před zobrazením zvaliduje. Při jakékoli chybě
          (síť, timeout, limit 429, neplatný klíč) i při neplatné odpovědi
          AI TIŠE spadneme na předpřipravený text — dítě nic nepozná,
@@ -155,7 +159,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         aiPrivacy,
       );
       const history = [...historyRef.current];
-      askGemini(ai.apiKey, ai.model, systemPrompt, history, aiPrivacy)
+      askAiSmart(ai, systemPrompt, history, aiPrivacy)
         .then((replyText) => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;
           const check = validateAiReply(replyText, option.reply);

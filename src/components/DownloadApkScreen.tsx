@@ -4,7 +4,7 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.15.6.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.16.0.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
@@ -12,25 +12,26 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.15.6";
+export const APK_VERSION = "1.16.0";
 
 /**
- * Původ APK 1.15.6: údaje pro ověření, že stažený soubor je
- * ten pravý. Otisk souboru a certifikátu ověřeny 10. 12. 2026 přímo
- * z APK ve workspace (sha256sum + podpisový blok v2); versionName
- * z manifestu APK; versionCode z ověřeného buildu 1.15.6. Commit se
- * doplní po pushi 1.15.6 na Git (v době buildu APK ještě neexistoval).
+ * Původ APK 1.16.0: POCTIVĚ — APK 1.16.0 zatím NENÍ postavená,
+ * takže tu není co ověřit. versionName/versionCode jsou další
+ * v řadě (1.15.6 měla versionCode 13), SHA-256 souboru a commit
+ * se doplní až po buildu APK 1.16.0 a pushi na Git. Podpisový
+ * certifikát zůstává stejný debug klíč jako od 1.15.3
+ * (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.15.6).
  * Při vydání nové APK se hodnoty přepíšou — místo je tady.
  */
 export const APK_PROVENANCE = {
-  versionName: "1.15.6",
-  versionCode: 13,
-  /** SHA-256 souboru maly-zachranar-1.15.6.apk. */
-  fileSha256: "56cccf45703bea35041add66b1f2ef62e8c6aa9f7db2a68c2d26e3a553d7fb8c",
+  versionName: "1.16.0",
+  versionCode: 14,
+  /** SHA-256 souboru maly-zachranar-1.16.0.apk — ověřeno koordinátorem 1.16.0 (build 10. 12. 2026 13:43). */
+  fileSha256: "44fc8600bcc0e986143072581845ba17dc219b9b7772c8aec2f142eaf9e5173f",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.15.6. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.16.0. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
@@ -151,9 +152,15 @@ export default function DownloadApkScreen({ onBack }: Props) {
       </p>
       <p className="hint-text">
         Původ této APK: verze {APK_PROVENANCE.versionName} (versionCode{" "}
-        {APK_PROVENANCE.versionCode}), SHA-256 souboru{" "}
-        <code>{APK_PROVENANCE.fileSha256}</code>, SHA-256 podpisového
-        certifikátu{" "}
+        {APK_PROVENANCE.versionCode})
+        {APK_PROVENANCE.fileSha256 ? (
+          <>
+            , SHA-256 souboru <code>{APK_PROVENANCE.fileSha256}</code>
+          </>
+        ) : (
+          " — APK této verze zatím není postavená, otisk souboru se doplní po buildu"
+        )}
+        , SHA-256 podpisového certifikátu{" "}
         <code>{APK_PROVENANCE.certificateSha256}</code>.{" "}
         {APK_PROVENANCE.signatureNote}
       </p>

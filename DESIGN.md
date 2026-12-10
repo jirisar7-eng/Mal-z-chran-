@@ -783,3 +783,60 @@ v kódu, ne odhadem.
       ilustrace situací, výraznější ikony spodního menu s plnou
       výplní aktivní položky, teplejší domov s větším Samem,
       SVG ikony kategorií místo emoji.
+
+## Verze 1.16.0 beta (Groq, OpenRouter, serverová cesta AI)
+
+- Přímá cesta: nový modul `src/lib/aiProviders.ts` — `askAi()` dispatcher
+  nad Gemini (`askGemini` v `ai.ts` beze změny), Groq a OpenRouter
+  (OpenAI-kompatibilní chat completions, klíč v `Authorization: Bearer`,
+  nikdy v URL). Groq: primární `openai/gpt-oss-20b`, při 404 náhradní
+  `openai/gpt-oss-120b` (oba Production, ověřeno z oficiálního katalogu
+  10. 12. 2026; `qwen/qwen3-32b` v katalogu není a nepoužívá se).
+  OpenRouter: `openrouter/free` (router vybere free model) + hlavičky
+  `HTTP-Referer` a `X-Title`. Timeout 10 s jako u Gemini; mapování chyb
+  400/403/429 stejné (`aiTestResultFromError` v `aiConnection.ts`).
+- `AiSettings` rozšířeno: `provider` gemini/groq/openrouter/off,
+  `groqApiKey`/`openRouterApiKey`, `groqModel`/`openRouterModel`,
+  `lastVerifiedProvider`, serverová pole `serverMode`/`serverProvider`/
+  `apiBase`/`serverConsent`/`chatgptConnected`. `validateAi`
+  v `storageValidator.ts` nová pole propouští, neznámého poskytovatele
+  vrátí na gemini (zpětná kompatibilita s 1.15.6).
+- `SettingsAi.tsx`: výběr poskytovatele (tlačítka se stavem klíče),
+  klíč + test připojení s důvodem pro aktivního poskytovatele, stav
+  ukazuje aktivního poskytovatele a model. Serverová sekce: adresa
+  backendu, přepínač serverového dispečera, volba serverového
+  poskytovatele (groq/openrouter/gemini/chatgpt), účet rodiče
+  (registrace/přihlášení/odhlášení/reset — poctivě: e-mail zatím neběží),
+  souhlas zákonného zástupce, výmaz účtu a dat ze serveru, připojení/
+  odpojení ChatGPT účtu.
+- Hovory (`CallScreen`, `FreeCallScreen`) jdou přes `askAiSmart`
+  (`src/lib/serverAi.ts`): když je serverová cesta použitelná (zapnutá
+  + souhlas + session), zkusí nejdřív server, jinak přímou cestu;
+  při selhání čehokoli tichý fallback na předpřipraveného dispečera.
+  `canStartFreeCall` pouští i serverovou cestu.
+- Nápověda (`HelpAi`): návody na klíč Groq i OpenRouter s poctivými
+  limity, serverová cesta, ChatGPT (jen Plus/Pro, limited trial)
+  a Claude (přes účet nejde). Podmínky (`TermsScreen` 8.1–8.6, 9.2):
+  tři poskytovatelé, serverová cesta, registrace dobrovolná, reset
+  hesla e-mailem zatím neběží.
+- Backend 1.16.0: `server/auth.mjs` (scrypt hash, session token —
+  v DB jen SHA-256, reset token 1 h), `server/aiServer.mjs` (serverová
+  redakce + validace, volání Groq/OpenRouter/Gemini/ChatGPT Responses
+  API s `store:false, stream:true`), `server/chatgpt.mjs` (SIWC:
+  authorize `auth.openai.com/api/accounts/authorize`, token
+  `…/api/accounts/oauth/token`, scope včetně
+  `chatgpt.tokens.use.direct`, `dynamic_agent_client` + vydané
+  `client_id`, JWKS ověření ID tokenu, tokeny šifrované AES-256-GCM
+  když je `CHATGPT_TOKEN_KEY`). Endpointy: `/api/auth/*`, `/api/consent`,
+  `/api/account/delete`, `/api/ai/chat` (401/403/429), `/api/oauth/chatgpt/*`.
+- SIWC odchylka (ověřeno živě z oficiálních docs 10. 12. 2026):
+  open-source postup počítá s loopback callbackem na 127.0.0.1, ne
+  s hostovaným callbackem — hostovaná cesta je limited trial a vyžaduje
+  schválení OpenAI. Kód hostovaný callback implementuje, ale dokud
+  OpenAI hostovaný redirect nepotvrdí, připojení ChatGPT účtu nemusí
+  fungovat. Živý test SIWC s reálným účtem neproběhl (není účet
+  ani schválení).
+- Verze 1.16.0 beta: `package.json`, `src/data/changelog.ts`,
+  `CHANGELOG.md`, `DESIGN.md`, `version.json` (APK 1.16.0, versionCode 14).
+  APK 1.16.0 zatím není postavená — `APK_PROVENANCE.fileSha256` je prázdný
+  a doplní se po buildu; stránka APK to říká na rovinu.

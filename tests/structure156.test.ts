@@ -20,15 +20,16 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
-test("verze je 1.15.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.15.6");
-  assert.equal(APP_VERSION_LABEL, "1.15.6 beta");
-  assert.ok(read("package.json").includes('"version": "1.15.6"'));
+test("verze je 1.16.0 beta všude, kde se ukazuje", () => {
+  assert.equal(APP_VERSION, "1.16.0");
+  assert.equal(APP_VERSION_LABEL, "1.16.0 beta");
+  assert.ok(read("package.json").includes('"version": "1.16.0"'));
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('version: "1.15.6 beta"'));
-  assert.ok(changelog.includes("Volný hovor s AI dispečerem"));
-  assert.ok(read("CHANGELOG.md").includes("## 1.15.6 beta"));
-  assert.ok(read("src/components/TermsScreen.tsx").includes("1.15.6 beta"), "podmínky: verze");
+  assert.ok(changelog.includes('version: "1.16.0 beta"'));
+  assert.ok(changelog.includes("Groq"));
+  assert.ok(changelog.includes("1.15.6 beta"), "historie 1.15.6 zůstává v changelogu");
+  assert.ok(read("CHANGELOG.md").includes("## 1.16.0 beta"));
+  assert.ok(read("src/components/TermsScreen.tsx").includes("1.16.0 beta"), "podmínky: verze");
 });
 
 test("1.15.6: volný hovor má vlastní modul, obrazovku a validaci", () => {
@@ -94,8 +95,8 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
   assert.ok(settings.includes("AI může chybovat"), "SettingsAi: chybí varování, že AI může chybovat");
   assert.ok(settings.includes("Model:"), "SettingsAi: chybí název aktivního modelu u stavu");
   assert.ok(
-    settings.includes("settings.ai?.model ?? GEMINI_MODEL"),
-    "SettingsAi: model se nebere z nastavení",
+    settings.includes("modelForProvider("),
+    "SettingsAi: model se nebere z nastavení (modelForProvider)",
   );
   const terms = read("src/components/TermsScreen.tsx");
   assert.ok(terms.includes("8.5"), "TermsScreen: chybí bod 8.5 o volném hovoru");
@@ -103,12 +104,14 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.15.6: APK je 1.15.6 — postavená a ověřená (SHA-256 + versionCode)", () => {
+test("1.16.0: APK je 1.16.0 — postavená, SHA-256 souboru je doplněný a ověřený", () => {
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.15.6"'), "APK_VERSION není 1.15.6");
-  assert.ok(screen.includes("versionCode: 13"), "versionCode APK 1.15.6 není 13");
+  assert.ok(screen.includes('APK_VERSION = "1.16.0"'), "APK_VERSION není 1.16.0");
+  assert.ok(screen.includes("versionCode: 14"), "versionCode APK 1.16.0 není 14");
   assert.ok(
-    screen.includes("56cccf45703bea35041add66b1f2ef62e8c6aa9f7db2a68c2d26e3a553d7fb8c"),
-    "SHA-256 souboru APK 1.15.6",
+    screen.includes(
+      'fileSha256: "44fc8600bcc0e986143072581845ba17dc219b9b7772c8aec2f142eaf9e5173f"',
+    ),
+    "SHA-256 APK 1.16.0 musí být doplněný a shodovat se s ověřeným buildem",
   );
 });

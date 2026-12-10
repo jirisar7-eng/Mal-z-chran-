@@ -1,12 +1,13 @@
 /**
- * Podmínky užití (1.15.4) — jen ke čtení, žádná interaktivní
- * souhlasová obrazovka (ta přijde až s účty a synchronizací).
+ * Podmínky užití (1.15.4, upraveno 1.16.0) — jen ke čtení.
  *
  * Textově podle prezentačního webu (podminky.html): poskytovatel
  * Jiří Šár, fyzická osoba, nepodnikatel, bez IČO; jen trénink,
  * nikdy skutečné volání; zdravotnický obsah bez odborné revize;
- * AI dispečer (8.3 — adresa smí k Gemini jen při zapnutém AI),
- * GDPR (9.8 — ukládání na server jen se souhlasem).
+ * AI dispečer (8.3 — adresa smí k AI jen při zapnutém AI,
+ * 8.6 — serverová cesta s účtem a souhlasem), GDPR (9.2 —
+ * registrace dobrovolná, reset hesla e-mailem zatím neběží,
+ * 9.8 — ukládání na server jen se souhlasem).
  * Před zveřejněním finální verze zbývá doplnit korespondenční
  * adresu poskytovatele a nechat znění zkontrolovat advokátem —
  * text nenahrazuje právní poradenství.
@@ -29,7 +30,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.15.6 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.16.0 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>
@@ -198,39 +199,41 @@ export default function TermsScreen({ onBack }: Props) {
         karty) nebo že se spolehl na zastaralou verzi Aplikace.
       </p>
 
-      <h3>8. AI dispečer (Google Gemini)</h3>
+      <h3>8. AI dispečer (Gemini, Groq, OpenRouter, serverová cesta)</h3>
       <p>
-        8.1. Volitelná funkce AI dispečera využívá službu Google Gemini
-        (free tier). Zapnutí AI dispečera je dobrovolné a ve výchozím stavu
-        vypnuté.
+        8.1. Volitelná funkce AI dispečera využívá službu Google Gemini,
+        Groq nebo OpenRouter (free tier). Zapnutí AI dispečera je
+        dobrovolné a ve výchozím stavu vypnuté. Poskytovatele si vybírá
+        rodič v nastavení.
       </p>
       <p>
-        8.2. Klíč pro přístup ke službě Gemini (API klíč) získává a vkládá
+        8.2. Klíč pro přístup ke službě (API klíč) získává a vkládá
         rodič sám, klíč zůstává pouze v jeho zařízení a poskytovateli se
         neodesílá. Rodič odpovídá za to, že klíč získal a používá v souladu
-        s podmínkami společnosti Google.
+        s podmínkami daného poskytovatele. U Groq ani OpenRouter neexistuje
+        přihlášení přes účet (OAuth) — jen API klíč.
       </p>
       <p>
-        8.3. Před odesláním do služby Gemini se z hovoru automaticky
+        8.3. Před odesláním do služby se z hovoru automaticky
         odstraňují osobní údaje dítěte (jméno, telefon, e-mail) a nahrazují
         se zástupnými značkami. Tísňová čísla se neodstraňují.{" "}
         <strong>
-          Adresa dítěte z krizové karty může být službě Gemini předána
+          Adresa dítěte z krizové karty může být službě předána
         </strong>
         , a to pouze pokud rodič AI dispečera zapne — aby dispečer mohl
         trénink vést věrněji a kvalitněji (například aby dokázal navést
         dítě, jak adresu správně říct). Rodič může AI dispečera kdykoli
         vypnout nebo adresu z krizové karty smazat; bez zapnutého AI
         dispečera se adresa nikam neodesílá. Část hovoru včetně případně
-        předané adresy může být zpracována společností Google podle jejích
-        vlastních podmínek a zásad ochrany soukromí — poskytovatel za
-        zpracování společností Google neodpovídá.
+        předané adresy může být zpracována poskytovatelem AI služby podle
+        jeho vlastních podmínek a zásad ochrany soukromí — poskytovatel za
+        zpracování poskytovatelem AI služby neodpovídá.
       </p>
       <p>
         8.4. Výstupy AI dispečera jsou generované strojově, mohou být
         nepřesné nebo neúplné a <strong>nejsou odborným doporučením</strong>.
         Rozhodující je vždy protokol Aplikace a pokyny skutečného
-        dispečera. Při selhání, chybě nebo limitu služby Gemini Aplikace
+        dispečera. Při selhání, chybě nebo limitu služby Aplikace
         tiše přepne na předpřipraveného dispečera.
       </p>
       <p>
@@ -238,10 +241,23 @@ export default function TermsScreen({ onBack }: Props) {
         scénářového tréninku Aplikace nabízí i volný hovor, ve kterém si
         dítě s AI dispečerem povídá volně, bez scénáře a bez hodnocení
         hvězdičkami. Volný hovor je dostupný jen když rodič AI dispečera
-        zapne a vloží klíč. Platí pro něj totéž co pro AI dispečera
+        zapne a vloží klíč (nebo zapne serverovou cestu s účtem a souhlasem).
+        Platí pro něj totéž co pro AI dispečera
         podle bodů 8.1–8.4: jde jen o trénink, AI může chybovat, její
         výstupy nejsou odborným doporučením a nikdy netvrdí, že pomoc
         je na cestě.
+      </p>
+      <p>
+        8.6. <strong>Serverová cesta:</strong> hovor může jít přes server
+        poskytovatele na VPS místo přímo z telefonu. Server pak volá
+        poskytovatele (Gemini, Groq nebo OpenRouter) svým serverovým klíčem,
+        nebo přes připojený ChatGPT účet rodiče (jen Plus/Pro, jen
+        Responses API). Serverová cesta vyžaduje účet rodiče a souhlas
+        zákonného zástupce; bez nich neběží. Server hovor znovu zrediguje
+        a zkontroluje odpověď, než ji vrátí. Připojení ChatGPT účtu je
+        hostovaná cesta v limited trial u OpenAI a může vyžadovat schválení
+        OpenAI. Claude přes účet nejde — jen přes API klíč, který tato
+        verze nepřidává.
       </p>
 
       <h3>9. Ochrana osobních údajů (GDPR)</h3>
@@ -252,12 +268,21 @@ export default function TermsScreen({ onBack }: Props) {
         GDPR) a zákonem č. 110/2019 Sb., o zpracování osobních údajů.
       </p>
       <p>
-        9.2. Aplikace <strong>nevyžaduje registraci ani účet</strong>. Pokrok,
+        9.2. Aplikace <strong>nevyžaduje registraci ani účet</strong> —
+        registrace je dobrovolná. Pokrok,
         nastavení, profily dětí, krizová karta a adresa zůstávají{" "}
         <strong>pouze v zařízení uživatele</strong> a na server poskytovatele
-        se neodesílají — s výjimkami podle bodu 8.3 (adresa službě Google
-        Gemini při zapnutém AI dispečerovi) a bodu 9.8 (ukládání na server
-        se souhlasem uživatele).
+        se neodesílají — s výjimkami podle bodu 8.3 (adresa službě AI
+        při zapnutém AI dispečerovi), bodu 8.6 (serverová cesta s účtem
+        a souhlasem) a bodu 9.8 (ukládání na server
+        se souhlasem uživatele). Účet zakládá jen rodič (dospělý),
+        e-mail + heslo; děti zůstávají profily pod rodičovským účtem,
+        žádný dětský login neexistuje. Heslo se ukládá jen jako otisk
+        (hash), nikdy jako text. <strong>Reset hesla e-mailem zatím
+        neběží</strong> — není nastavené odesílání e-mailů; požadavek
+        na reset se jen uloží a odkaz přijde, až bude odesílání
+        nastavené. Účet včetně všech dat lze kdykoli smazat ze serveru
+        v nastavení AI dispečera.
       </p>
       <p>
         9.3. <strong>Anonymní statistiky:</strong> Aplikace může odesílat na

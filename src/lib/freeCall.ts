@@ -23,6 +23,7 @@
  */
 
 import { isAiReady } from "./ai";
+import { isServerAiReady } from "./serverAi";
 import type { AiSettings } from "./ai";
 import { redactForAI } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
@@ -41,11 +42,12 @@ export const FREE_CALL_TRAINING_NOTE = "Jen trénink — nikomu se doopravdy nev
 export const FREE_CALL_FALLBACK_REPLY = "Zůstaň na lince, řekni mi, co se stalo.";
 
 /**
- * Volný hovor jde spustit jen když je AI zapnutá a klíč vložený.
+ * Volný hovor jde spustit jen když je AI zapnutá a klíč vložený
+ * (přímá cesta), nebo když běží serverová cesta s účtem a souhlasem.
  * Jinak domov nabídne zapnutí v nastavení AI.
  */
 export function canStartFreeCall(ai: AiSettings | undefined): boolean {
-  return isAiReady(ai);
+  return isAiReady(ai) || isServerAiReady(ai ?? {});
 }
 
 /**

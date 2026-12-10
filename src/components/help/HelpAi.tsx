@@ -13,20 +13,35 @@ export default function HelpAi({ onAiSettings }: Props) {
   return (
     <div className="card help">
       <h2>🤖 AI dispečer</h2>
-      <p className="sub">Živé odpovědi dispečera a klíč Gemini zdarma.</p>
+      <p className="sub">Živé odpovědi dispečera — Gemini, Groq nebo OpenRouter, vše zdarma.</p>
 
       <div className="card" style={{ background: "var(--blue-soft)", marginTop: 12 }}>
-        <h3 style={{ marginTop: 0 }}>🤖 AI dispečer (Gemini): zapnutí a klíč zdarma</h3>
+        <h3 style={{ marginTop: 0 }}>🤖 AI dispečer: zapnutí a klíč zdarma</h3>
         <p>
           V Nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá
-          dítěti volněji než předpřipravené texty. Potřebuje jen váš
-          vlastní klíč Google Gemini zdarma, který zůstává jen v tomto
-          zařízení. Návod na klíč je níže v kapitole „Jak získat Gemini
-          API klíč zdarma".
+          dítěti volněji než předpřipravené texty. Vyberete poskytovatele
+          (Gemini, Groq nebo OpenRouter) a vložíte svůj vlastní klíč
+          zdarma, který zůstává jen v tomto zařízení. Návody na klíč
+          jsou níže — pro každého poskytovatele zvlášť.
         </p>
         <p>
           <button type="button" className="footer-link" onClick={() => scrollToId("gemini-key-guide")}>
             Jak získat Gemini API klíč zdarma ↓
+          </button>
+        </p>
+        <p>
+          <button type="button" className="footer-link" onClick={() => scrollToId("groq-key-guide")}>
+            Jak získat Groq API klíč zdarma ↓
+          </button>
+        </p>
+        <p>
+          <button type="button" className="footer-link" onClick={() => scrollToId("openrouter-key-guide")}>
+            Jak získat OpenRouter API klíč zdarma ↓
+          </button>
+        </p>
+        <p>
+          <button type="button" className="footer-link" onClick={() => scrollToId("server-ai-guide")}>
+            Serverový AI dispečer ↓
           </button>
         </p>
         <p>
@@ -36,13 +51,19 @@ export default function HelpAi({ onAiSettings }: Props) {
         </p>
       </div>
 
-      <h3 id="ai-dispecer-help">AI dispečer (Gemini)</h3>
+      <h3 id="ai-dispecer-help">AI dispečer (Gemini, Groq, OpenRouter)</h3>
       <p>
         V nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá dítěti
         volněji a reaguje na to, co opravdu řekne. Používá váš vlastní klíč
-        Google Gemini (free tier), který zůstává jen v tomto zařízení. Bez
-        zapnuté AI jede pořád předpřipravený dispečer podle scénáře, a když
-        AI neodpoví, hovor se k němu tiše vrátí.
+        (free tier) vybraného poskytovatele, který zůstává jen v tomto
+        zařízení. Bez zapnuté AI jede pořád předpřipravený dispečer podle
+        scénáře, a když AI neodpoví, hovor se k němu tiše vrátí.
+      </p>
+      <p>
+        Všichni tři poskytovatelé mají stejné pojistky: do AI se nikdy
+        neposílá jméno, telefon ani e-mail dítěte, adresa jen když je AI
+        zapnuté, odpověď se před zobrazením kontroluje a při nejistotě
+        jede předpřipravený dispečer.
       </p>
       <h3 id="volny-hovor">Volný hovor s AI dispečerem</h3>
       <p>
@@ -97,6 +118,106 @@ export default function HelpAi({ onAiSettings }: Props) {
         telefon ani e-mail. Adresa z krizové karty se Gemini předat může,
         ale jen když je AI zapnuté. Když klíč unikne, smaž ho v AI
         Studio a vytvoř nový.
+      </p>
+      <h3 id="groq-key-guide">Jak získat Groq API klíč zdarma</h3>
+      <p>
+        Groq je druhý podporovaný poskytovatel. Klíč je zdarma, platební
+        metoda není potřeba:
+      </p>
+      <ol>
+        <li>
+          Otevři Groq konzoli na{" "}
+          <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">
+            console.groq.com/keys
+          </a>{" "}
+          a přihlas se (nebo si založ účet — stačí e-mail).
+        </li>
+        <li>Klikni na „Create API Key" a klíč si pojmenuj, třeba „Malý záchranář".</li>
+        <li>
+          Klíč zkopíruj — začíná na „gsk_", chovej se k němu jako k heslu,
+          nikomu ho neposílej a nedávej ho do screenshotu.
+        </li>
+        <li>
+          V Malém záchranáři jdi do Nastavení pro rodiče → AI dispečer,
+          vyber poskytovatele Groq, vlož klíč a dej „Otestovat připojení".
+        </li>
+        <li>
+          Když test projde, zapni AI dispečera. Když ne, jede dál
+          předpřipravený dispečer.
+        </li>
+      </ol>
+      <p>
+        Aplikace používá model openai/gpt-oss-20b, při nedostupnosti
+        openai/gpt-oss-120b. Free limity podle dokumentace Groq dnes:
+        30 dotazů za minutu a 1 000 za den na model — pro cvičné hovory
+        to stačí. Podle zpráv se od 14. 12. 2026 limity mění; tohle
+        číslo není z oficiálního zdroje potvrzené, ověřte aktuální
+        limity na groq.com. Když klíč unikne, smaž ho v konzoli
+        a vytvoř nový.
+      </p>
+      <h3 id="openrouter-key-guide">Jak získat OpenRouter API klíč zdarma</h3>
+      <p>
+        OpenRouter je třetí podporovaný poskytovatel — přes jeden klíč
+        zpřístupní free modely různých tvůrců:
+      </p>
+      <ol>
+        <li>
+          Otevři OpenRouter na{" "}
+          <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">
+            openrouter.ai/keys
+          </a>{" "}
+          a přihlas se (nebo si založ účet).
+        </li>
+        <li>Klikni na „Create API Key" a klíč si pojmenuj.</li>
+        <li>
+          Klíč zkopíruj — začíná na „sk-or-", chovej se k němu jako
+          k heslu, nikomu ho neposílej a nedávej ho do screenshotu.
+        </li>
+        <li>
+          V Malém záchranáři jdi do Nastavení pro rodiče → AI dispečer,
+          vyber poskytovatele OpenRouter, vlož klíč a dej „Otestovat
+          připojení".
+        </li>
+        <li>
+          Když test projde, zapni AI dispečera. Když ne, jede dál
+          předpřipravený dispečer.
+        </li>
+      </ol>
+      <p>
+        Aplikace používá model openrouter/free — router automaticky
+        vybere free model, protože katalog free modelů se mění. Free
+        limity podle dokumentace OpenRouter: bez dobití 20 dotazů za
+        minutu a 50 za den; po dobití alespoň 10 $ pak 20 za minutu
+        a 1 000 za den. Počítá se na dotazy, den je podle UTC
+        a neúspěšné dotazy se počítají taky. Když klíč unikne, smaž
+        ho na openrouter.ai/keys a vytvoř nový.
+      </p>
+      <h3 id="server-ai-guide">Serverový AI dispečer</h3>
+      <p>
+        Místo přímého volání z telefonu může hovor jít přes server na
+        VPS — server pak volá poskytovatele svým klíčem, nebo přes váš
+        připojený ChatGPT účet (Plus/Pro). Potřebujete účet rodiče
+        (e-mail + heslo, zakládá ho jen dospělý) a souhlas zákonného
+        zástupce se serverovým hovorem. Bez účtu a souhlasu serverová
+        cesta neběží a nic se na server neukládá. Aplikace funguje
+        plně i bez účtu, jen lokálně.
+      </p>
+      <p>
+        <strong>ChatGPT účet:</strong> připojení funguje jen pro Plus/Pro
+        a jen přes Responses API. Hostovaná cesta je zatím u OpenAI
+        v limited trial — připojení může vyžadovat schválení OpenAI.
+        <strong> Claude přes účet nejde</strong> (předplatné Claude Pro
+        nezahrnuje API a OAuth pro třetí strany je podmínkami zakázaný)
+        — jen přes API klíč z Claude Console, který v této verzi
+        nepřidáváme. <strong>Gemini přes účet taky nejde</strong> bez
+        vlastního Cloud projektu vývojáře — Gemini zůstává jen přes
+        API klíč.
+      </p>
+      <p>
+        <strong>Reset hesla e-mailem zatím neběží</strong> — není
+        nastavené odesílání e-mailů. Požadavek na reset se jen uloží
+        na server a odkaz přijde, až bude SMTP. Mezitím jde účet
+        smazat (i s daty) a založit znovu.
       </p>
     </div>
   );

@@ -25,11 +25,45 @@
  * — dítě nic nepozná.
  */
 
+export type AiProvider = "gemini" | "groq" | "openrouter" | "off";
+
+/** Popisky poskytovatelů pro UI (1.16.0). */
+export const AI_PROVIDER_LABELS: Record<AiProvider, string> = {
+  gemini: "Gemini (Google)",
+  groq: "Groq",
+  openrouter: "OpenRouter",
+  off: "Vypnuto",
+};
+
+/** Model daného poskytovatele z nastavení (1.16.0). */
+export function modelForProvider(ai: AiSettings | undefined): string {
+  if (!ai) return GEMINI_MODEL;
+  if (ai.provider === "groq") return ai.groqModel?.trim() ? ai.groqModel : GROQ_MODEL;
+  if (ai.provider === "openrouter") return ai.openRouterModel?.trim() ? ai.openRouterModel : OPENROUTER_MODEL;
+  return ai.model?.trim() ? ai.model : GEMINI_MODEL;
+}
+
+/** API klíč daného poskytovatele z nastavení (1.16.0). */
+export function keyForProvider(ai: AiSettings | undefined): string {
+  if (!ai) return "";
+  if (ai.provider === "groq") return ai.groqApiKey ?? "";
+  if (ai.provider === "openrouter") return ai.openRouterApiKey ?? "";
+  return ai.apiKey ?? "";
+}
+
 export interface AiSettings {
-  provider: "gemini" | "off";
+  provider: AiProvider;
   apiKey: string;
+  /** Klíč Groq (BYOAI, jen v zařízení) — 1.16.0. */
+  groqApiKey?: string;
+  /** Klíč OpenRouter (BYOAI, jen v zařízení) — 1.16.0. */
+  openRouterApiKey?: string;
   enabled: boolean;
   model: string;
+  /** Model Groq — 1.16.0. */
+  groqModel?: string;
+  /** Model OpenRouter — 1.16.0. */
+  openRouterModel?: string;
   /**
    * Kdy byl vložený klíč naposledy úspěšně ověřen testem připojení
    * (1.15.3, epoch ms). null / chybí = připojení nebylo ověřeno.
@@ -37,24 +71,59 @@ export interface AiSettings {
    * neplatilo pro jiný klíč.
    */
   lastVerifiedAt?: number | null;
+  /** Poskytovatel, pro kterého platí lastVerifiedAt (1.16.0). */
+  lastVerifiedProvider?: AiProvider | null;
+  /**
+   * Serverová cesta (1.16.0): hovor jde přes backend na VPS místo
+   * přímého volání poskytovatele z telefonu. Vyžaduje přihlášení
+   * rodiče a souhlas se serverovým ukládáním — bez nich se
+   * serverová cesta nepoužije a jede přímá cesta (nebo předpřipravený
+   * dispečer).
+   */
+  serverMode?: boolean;
+  /** Poskytovatel serverové cesty (1.16.0). */
+  serverProvider?: "gemini" | "groq" | "openrouter" | "chatgpt";
+  /** Base URL backendu (1.16.0); prázdné = stejný origin jako web. */
+  apiBase?: string;
+  /** Souhlas zákonného zástupce se serverovým hovorem/ukládáním (1.16.0). */
+  serverConsent?: boolean;
+  /** Server hlásí připojený ChatGPT účet (1.16.0). */
+  chatgptConnected?: boolean;
 }
 
 /** Primární model — Gemini 2.5 Flash (free tier). */
 export const GEMINI_MODEL = "gemini-2.5-flash";
 /** Náhradní model, když 2.5 není dostupný. */
 export const GEMINI_FALLBACK_MODEL = "gemini-2.0-flash";
+/** Primární model Groq (Production, ověřeno z oficiálního katalogu 10. 12. 2026). */
+export const GROQ_MODEL = "openai/gpt-oss-20b";
+/** Náhradní model Groq při 404 (Production). */
+export const GROQ_FALLBACK_MODEL = "openai/gpt-oss-120b";
+/** Model OpenRouter: router automaticky vybere free model (doporučeno místo pevného ID, katalog :free rotuje). */
+export const OPENROUTER_MODEL = "openrouter/free";
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   provider: "gemini",
   apiKey: "",
+  groqApiKey: "",
+  openRouterApiKey: "",
   enabled: false,
   model: GEMINI_MODEL,
+  groqModel: GROQ_MODEL,
+  openRouterModel: OPENROUTER_MODEL,
   lastVerifiedAt: null,
+  lastVerifiedProvider: null,
+  serverMode: false,
+  serverProvider: "groq",
+  apiBase: "",
+  serverConsent: false,
+  chatgptConnected: false,
 };
 
-/** AI je použitelné jen když je zapnuté a je vyplněný klíč. */
+/** AI je použitelné jen když je zapnuté a je vyplněný klíč daného poskytovatele. */
 export function isAiReady(ai: AiSettings | undefined): boolean {
-  return !!ai && ai.enabled && ai.provider === "gemini" && ai.apiKey.trim().length > 0;
+  if (!ai || !ai.enabled || ai.provider === "off") return false;
+  return keyForProvider(ai).trim().length > 0;
 }
 
 export interface ChatMessage {

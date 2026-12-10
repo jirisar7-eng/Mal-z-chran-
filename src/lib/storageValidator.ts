@@ -12,7 +12,7 @@ import { ACCESS_LABELS, AVATAR_IDS, SKILL_LABELS } from "../types";
 import { isValidAudience } from "./audience";
 import { DEFAULT_THEME, hexToRgb, LIGHT_COLORS, normalizeTheme } from "./theme";
 import type { ThemeSettings } from "./theme";
-import { DEFAULT_AI_SETTINGS, GEMINI_MODEL } from "./ai";
+import { DEFAULT_AI_SETTINGS, GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL } from "./ai";
 import type { AiSettings } from "./ai";
 
 /**
@@ -174,12 +174,45 @@ function validateAi(value: unknown): AiSettings {
     a.lastVerifiedAt > 0
       ? a.lastVerifiedAt
       : null;
+  // Poskytovatel (1.16.0): gemini / groq / openrouter / off; stará
+  // hodnota bez providera = gemini (zpětná kompatibilita s 1.15.6).
+  const provider =
+    a.provider === "groq" || a.provider === "openrouter" || a.provider === "off"
+      ? a.provider
+      : "gemini";
+  const lastVerifiedProvider =
+    a.lastVerifiedProvider === "groq" ||
+    a.lastVerifiedProvider === "openrouter" ||
+    a.lastVerifiedProvider === "gemini" ||
+    a.lastVerifiedProvider === "off"
+      ? a.lastVerifiedProvider
+      : null;
+  const serverProvider =
+    a.serverProvider === "groq" ||
+    a.serverProvider === "openrouter" ||
+    a.serverProvider === "gemini" ||
+    a.serverProvider === "chatgpt"
+      ? a.serverProvider
+      : "groq";
   return {
-    provider: a.provider === "off" ? "off" : "gemini",
+    provider,
     apiKey: asString(a.apiKey, ""),
+    groqApiKey: asString(a.groqApiKey, ""),
+    openRouterApiKey: asString(a.openRouterApiKey, ""),
     enabled: asBoolean(a.enabled, false),
     model: typeof a.model === "string" && a.model.trim() ? a.model : GEMINI_MODEL,
+    groqModel: typeof a.groqModel === "string" && a.groqModel.trim() ? a.groqModel : GROQ_MODEL,
+    openRouterModel:
+      typeof a.openRouterModel === "string" && a.openRouterModel.trim()
+        ? a.openRouterModel
+        : OPENROUTER_MODEL,
     lastVerifiedAt,
+    lastVerifiedProvider,
+    serverMode: asBoolean(a.serverMode, false),
+    serverProvider,
+    apiBase: asString(a.apiBase, ""),
+    serverConsent: asBoolean(a.serverConsent, false),
+    chatgptConnected: asBoolean(a.chatgptConnected, false),
   };
 }
 

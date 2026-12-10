@@ -11,7 +11,7 @@ interface Props {
   onSave: (settings: Settings) => void;
   onBack: () => void;
   /** Otevře nápovědu (sekce AI dispečer — návod na Gemini klíč). */
-  onHelp: (section?: "gemini-key") => void;
+  onHelp: (section?: "gemini-key" | "groq-key" | "openrouter-key" | "server-ai") => void;
   /** Otevře obrazovku Profily dětí (1.15.5). */
   onProfiles: () => void;
   /**

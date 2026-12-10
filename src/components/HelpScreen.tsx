@@ -22,7 +22,7 @@ interface Props {
    * kategorii AI dispečer rovnou na návodu na klíč; "privacy"
    * otevře kategorii Soukromí.
    */
-  initialSection?: "gemini-key" | "privacy";
+  initialSection?: "gemini-key" | "groq-key" | "openrouter-key" | "server-ai" | "privacy";
 }
 
 /** Kategorie nápovědy — každá vlastní krátká stránka (1.15.5). */
@@ -35,14 +35,23 @@ type HelpPage = "start" | "training" | "parents" | "ai" | "privacy" | "app";
  */
 export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, onTerms, initialSection }: Props) {
   const [page, setPage] = useState<HelpPage | null>(() => {
-    if (initialSection === "gemini-key") return "ai";
+    if (
+      initialSection === "gemini-key" ||
+      initialSection === "groq-key" ||
+      initialSection === "openrouter-key" ||
+      initialSection === "server-ai"
+    )
+      return "ai";
     if (initialSection === "privacy") return "privacy";
     return null;
   });
-  /* Přímý vstup do návodu na klíč (1.15.1): z Nastavení se nápověda
-     otevře rovnou na sekci „Jak získat Gemini API klíč zdarma". */
+  /* Přímý vstup do návodu na klíč (1.15.1, 1.16.0): z Nastavení se
+     nápověda otevře rovnou na návodu pro daného poskytovatele. */
   useEffect(() => {
     if (initialSection === "gemini-key") scrollToId("gemini-key-guide");
+    if (initialSection === "groq-key") scrollToId("groq-key-guide");
+    if (initialSection === "openrouter-key") scrollToId("openrouter-key-guide");
+    if (initialSection === "server-ai") scrollToId("server-ai-guide");
   }, [initialSection]);
   const backToHub = () => setPage(null);
 

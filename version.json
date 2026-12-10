@@ -1,6 +1,6 @@
 {
-  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.15.6.apk",
-  "changelog": "Volný hovor s AI dispečerem, přejmenování nastavení Gemini, model ve stavovém řádku nastavení AI.",
-  "version": "1.15.6",
-  "versionCode": 13
+  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.16.0.apk",
+  "changelog": "Groq a OpenRouter zdarma, serverový AI dispečer s účtem rodiče a ChatGPT účtem.",
+  "version": "1.16.0",
+  "versionCode": 14
 }

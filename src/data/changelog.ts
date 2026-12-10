@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.15.6";
+export const APP_VERSION = "1.16.0";
 
-/** Verze, jak se ukazuje uživateli — 1.15.6 je volný hovor s AI dispečerem. */
-export const APP_VERSION_LABEL = "1.15.6 beta";
+/** Verze, jak se ukazuje uživateli — 1.16.0 je Groq/OpenRouter a serverová cesta AI. */
+export const APP_VERSION_LABEL = "1.16.0 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.16.0 beta",
+    date: "2026-12-10",
+    changes: [
+      "Přímá cesta AI: kromě Gemini nově Groq (openai/gpt-oss-20b, náhradní 120b) a OpenRouter (openrouter/free) — každý poskytovatel svůj vlastní klíč, vlastní test připojení s důvodem a vlastní návod na klíč zdarma v nápovědě",
+      "Společný dispatcher askAi() nad Gemini/Groq/OpenRouter; scénářový i volný hovor jdou přes něj; všechny pojistky zůstávají — redakce celého payloadu, validace odpovědi, tichý fallback na předpřipraveného dispečera",
+      "Serverová cesta AI: hovor může jít přes backend na VPS — účet rodiče (e-mail + heslo, hash scrypt), session, souhlas zákonného zástupce, odvolání souhlasu a výmaz dat ze serveru; bez účtu a souhlasu serverová cesta neběží",
+      "ChatGPT účet (Sign in with ChatGPT, jen Plus/Pro, jen Responses API) — připojení/odpojení v nastavení AI; hostovaná cesta je u OpenAI v limited trial, připojení může vyžadovat schválení OpenAI; Claude přes účet nejde, jen přes API klíč (ten tato verze nepřidává)",
+      "Podmínky užití v aplikaci (body 8 a 9) podle skutečného chování: registrace dobrovolná, reset hesla e-mailem zatím neběží (není SMTP) — požadavek se jen uloží",
+      "Nápověda AI: poctivé limity — Groq podle dokumentace dnes 30/min a 1 000/den, změna od 14. 12. 2026 není z oficiálního zdroje potvrzená; OpenRouter bez dobití 20/min a 50/den, po dobití 10 $ 20/min a 1 000/den",
+    ],
+  },
   {
     version: "1.15.6 beta",
     date: "2026-12-10",

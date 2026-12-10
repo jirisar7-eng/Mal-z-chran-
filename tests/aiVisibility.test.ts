@@ -63,7 +63,7 @@ test("1.15.1: landing odkazuje na AI nastavení (1.15.5: na stránce Pro rodiče
 test("1.15.1: nápověda má box a kotvy na AI sekce (1.15.5: kategorie AI dispečer)", () => {
   const ai = read("src/components/help/HelpAi.tsx");
   assert.ok(
-    ai.includes("AI dispečer (Gemini): zapnutí a klíč zdarma"),
+    ai.includes("AI dispečer: zapnutí a klíč zdarma"),
     "nápověda: chybí box o AI dispečerovi",
   );
   assert.ok(ai.includes('id="gemini-key-guide"'), "nápověda: chybí id návodu na klíč");
@@ -76,7 +76,7 @@ test("1.15.1: nápověda má box a kotvy na AI sekce (1.15.5: kategorie AI dispe
 
 test("1.15.1: nastavení má AI podstránku se stavem (1.15.5: první položka rozcestníku)", () => {
   const ai = read("src/components/settings/SettingsAi.tsx");
-  assert.ok(ai.includes('onHelp("gemini-key")'), "nastavení: odkaz na klíč nevede na návod");
+  assert.ok(ai.includes("onHelp(HELP_SECTION[activeProvider])"), "nastavení: odkaz na klíč nevede na návod");
   assert.ok(ai.includes("Stav:"), "nastavení: chybí řádek se stavem AI");
   assert.ok(ai.includes("vložen"), "nastavení: stav neukazuje, zda je klíč vložen");
   // AI je první položka rozcestníku nastavení — hned na očích.

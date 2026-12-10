@@ -1,6 +1,6 @@
 /**
  * Malý záchranář — backend pro anonymní statistiky a podněty rodičů (1.15.0,
- * bezpečnostní hotfix 1.15.4).
+ * bezpečnostní hotfix 1.15.4) + účty rodičů a serverová cesta AI (1.16.0).
  *
  * Malý projekt: Node + Express + SQLite (vestavěný node:sqlite, žádná
  * nativní závislost). Žádná placená služba, žádná data třetích stran.
@@ -25,6 +25,17 @@
  *   APK_URL     adresa aktuální APK pro kontrolu aktualizací v Androidu
  *               (výchozí https://zachranar.tatovacesta.cz/maly-zachranar-<verze>.apk)
  *   APP_CHANGELOG krátké shrnutí aktuální verze pro kontrolu aktualizací
+ *   GROQ_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY
+ *               serverové klíče pro serverovou cestu AI (1.16.0); bez
+ *               klíče daný poskytovatel na serveru neběží
+ *   CHATGPT_REDIRECT_URI callback pro Sign in with ChatGPT (1.16.0),
+ *               např. https://zachranar.tatovacesta.cz/api/oauth/chatgpt/callback
+ *   CHATGPT_TOKEN_KEY 64 hex znaků pro šifrování ChatGPT tokenů v DB
+ *               (1.16.0); bez něj se tokeny ukládají jako text v lokální DB
+ *   CHATGPT_MODEL model pro Responses API (1.16.0); prázdné = první
+ *               model z katalogu účtu (GET /v1/models)
+ *   GROQ_API_BASE / OPENROUTER_API_BASE / GEMINI_API_BASE
+ *               jen pro testy — přepíše base URL poskytovatele
  *
  * Verze pro kontrolu aktualizací (GET /api/version, 1.15.5): čte se
  * z package.json (version + versionCode) — při vydání nové verze se
@@ -34,11 +45,47 @@
  * důvěryhodnou proxy — loopback a privátní sítě. Rate limit pak vidí
  * skutečnou IP klienta z X-Forwarded-For, ne IP proxy.
  */
+import { randomBytes } from "node:crypto";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  createAuthTables,
+  createResetToken,
+  createSession,
+  deleteResetToken,
+  deleteSession,
+  deleteUserData,
+  getResetTokenUser,
+  getSessionUser,
+  hashPassword,
+  isValidEmail,
+  verifyPassword,
+} from "./server/auth.mjs";
+import {
+  callProvider,
+  redactForServer,
+  redactHistoryForServer,
+  validateServerReply,
+} from "./server/aiServer.mjs";
+import {
+  SIWC_RESOURCE,
+  SIWC_SCOPE,
+  buildAuthorizeUrl,
+  codeChallengeS256,
+  createChatgptTables,
+  deleteChatgptTokens,
+  exchangeCode,
+  getChatgptTokens,
+  getHostId,
+  hasPlanUsageScope,
+  newCodeVerifier,
+  refreshTokens,
+  storeChatgptTokens,
+  verifyIdToken,
+} from "./server/chatgpt.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), ".");
 
@@ -70,6 +117,10 @@ const PORT = Number(process.env.PORT ?? "3001");
 const HOST = process.env.HOST ?? "127.0.0.1";
 const DATA_DIR = process.env.DATA_DIR ?? join(root, "data");
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "";
+/** Serverová cesta AI (1.16.0): redirect pro SIWC a klíč pro šifrování ChatGPT tokenů. */
+const CHATGPT_REDIRECT_URI =
+  process.env.CHATGPT_REDIRECT_URI ?? "https://zachranar.tatovacesta.cz/api/oauth/chatgpt/callback";
+const CHATGPT_TOKEN_KEY = process.env.CHATGPT_TOKEN_KEY ?? "";
 
 mkdirSync(DATA_DIR, { recursive: true });
 const db = new DatabaseSync(join(DATA_DIR, "maly-zachranar.db"));
@@ -101,6 +152,10 @@ try {
 } catch {
   // Sloupec už existuje — migrace proběhla dřív.
 }
+
+// Tabulky pro účty rodičů, souhlas a ChatGPT (1.16.0).
+createAuthTables(db);
+createChatgptTables(db);
 
 /**
  * Retence (1.15.4) — jak dlouho se co uchovává, pak se maže:
@@ -195,6 +250,79 @@ function rateLimit(req, res, next) {
     return res.status(429).json({ ok: false, error: "Příliš mnoho požadavků, zkuste to za chvíli." });
   }
   next();
+}
+
+/** Rate limit serverové AI (1.16.0): max. 20 hovorů za minutu na uživatele. */
+const AI_LIMIT = 20;
+const aiHits = new Map();
+function aiRateLimit(userId, res) {
+  const now = Date.now();
+  const list = (aiHits.get(userId) ?? []).filter((t) => now - t < WINDOW_MS);
+  list.push(now);
+  aiHits.set(userId, list);
+  if (list.length > AI_LIMIT) {
+    res.status(429).json({ ok: false, error: "Příliš mnoho dotazů na AI, zkuste to za chvíli." });
+    return false;
+  }
+  return true;
+}
+
+/** Náhodný token pro OAuth state/nonce (1.16.0). */
+function randomToken() {
+  return randomBytes(32).toString("base64url");
+}
+
+/** Escapování textu do HTML (callback stránka, 1.16.0). */
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Uživatel podle hlavičky Authorization: Bearer <session token> (1.16.0). */
+function authUser(req) {
+  const header = req.get("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  return getSessionUser(db, token);
+}
+
+function requireAuth(req, res, next) {
+  const user = authUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: "Nejste přihlášeni." });
+  req.user = user;
+  next();
+}
+
+/** Souhlas zákonného zástupce se serverovým hovorem/ukládáním (1.16.0). */
+function hasServerConsent(userId) {
+  const row = db.prepare("SELECT server_storage AS v FROM consents WHERE user_id = ?").get(userId);
+  return row?.v === 1;
+}
+
+const AI_PROVIDERS = ["gemini", "groq", "openrouter", "chatgpt"];
+
+function isValidAiChat(body) {
+  if (!body || typeof body !== "object") return "Tělo požadavku musí být JSON objekt.";
+  if (typeof body.provider !== "string" || !AI_PROVIDERS.includes(body.provider)) {
+    return "Neznámý poskytovatel AI.";
+  }
+  if (typeof body.systemPrompt !== "string" || body.systemPrompt.length === 0 || body.systemPrompt.length > 4000) {
+    return "Neplatný system prompt.";
+  }
+  if (!Array.isArray(body.history) || body.history.length > 30) {
+    return "Neplatná historie hovoru.";
+  }
+  for (const m of body.history) {
+    if (!m || typeof m !== "object" || (m.role !== "user" && m.role !== "model")) {
+      return "Neplatná zpráva v historii.";
+    }
+    if (typeof m.text !== "string" || m.text.length > 1000) {
+      return "Neplatná zpráva v historii.";
+    }
+  }
+  return null;
 }
 
 /**
@@ -349,6 +477,282 @@ export function createApp() {
     res.json({ feedback: rows });
   });
 
+  // ── Účty rodičů a souhlas (1.16.0) ──────────────────────────────
+
+  /** Registrace rodiče: e-mail + heslo (min. 8 znaků). Heslo jen jako scrypt hash. */
+  app.post("/api/auth/register", (req, res) => {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    if (!isValidEmail(email)) return res.status(400).json({ ok: false, error: "Neplatná e-mailová adresa." });
+    if (password.length < 8) return res.status(400).json({ ok: false, error: "Heslo musí mít aspoň 8 znaků." });
+    const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+    if (existing) return res.status(409).json({ ok: false, error: "Účet s tímto e-mailem už existuje." });
+    const result = db
+      .prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)")
+      .run(email, hashPassword(password));
+    const token = createSession(db, Number(result.lastInsertRowid));
+    res.status(201).json({ ok: true, token, email });
+  });
+
+  /** Přihlášení rodiče. Špatný e-mail i heslo hlásí stejně (neprozradit, co existuje). */
+  app.post("/api/auth/login", (req, res) => {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    const row = db.prepare("SELECT id AS id, email AS email, password_hash AS hash FROM users WHERE email = ?").get(email);
+    if (!row || !verifyPassword(password, row.hash)) {
+      return res.status(401).json({ ok: false, error: "Nesprávný e-mail nebo heslo." });
+    }
+    const token = createSession(db, row.id);
+    res.json({ ok: true, token, email: row.email });
+  });
+
+  /** Odhlášení (smaže session). */
+  app.post("/api/auth/logout", (req, res) => {
+    const header = req.get("authorization") ?? "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+    deleteSession(db, token);
+    res.json({ ok: true });
+  });
+
+  /** Kdo je přihlášený: e-mail, souhlas, ChatGPT. */
+  app.get("/api/auth/me", requireAuth, (req, res) => {
+    const chatgpt = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
+    res.json({
+      ok: true,
+      email: req.user.email,
+      serverConsent: hasServerConsent(req.user.id),
+      chatgptConnected: !!chatgpt && hasPlanUsageScope(chatgpt.scope),
+    });
+  });
+
+  /**
+   * Požadavek na reset hesla (1.16.0). POCTIVĚ: odeslání e-mailu
+   * zatím neběží (není SMTP) — požadavek se jen zapíše a odkaz
+   * přijde, až bude odesílání nastavené. Odpověď nikdy neprozradí,
+   * jestli účet existuje.
+   */
+  app.post("/api/auth/reset-request", (req, res) => {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    if (isValidEmail(email)) {
+      const row = db.prepare("SELECT id AS id FROM users WHERE email = ?").get(email);
+      if (row) createResetToken(db, row.id);
+    }
+    res.json({
+      ok: true,
+      message: "Požadavek uložen. Odkaz na reset zatím e-mailem nechodí — přijde, až bude nastavené odesílání e-mailů.",
+    });
+  });
+
+  /** Dokončení resetu hesla tokenem (funguje, jakmile se token k rodiči dostane). */
+  app.post("/api/auth/reset", (req, res) => {
+    const token = typeof req.body?.token === "string" ? req.body.token : "";
+    const password = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+    if (password.length < 8) return res.status(400).json({ ok: false, error: "Heslo musí mít aspoň 8 znaků." });
+    const userId = getResetTokenUser(db, token);
+    if (!userId) return res.status(400).json({ ok: false, error: "Neplatný nebo vypršelý odkaz." });
+    db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), userId);
+    deleteResetToken(db, token);
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+    res.json({ ok: true });
+  });
+
+  /** Souhlas zákonného zástupce se serverovým hovorem/ukládáním. */
+  app.post("/api/consent", requireAuth, (req, res) => {
+    if (typeof req.body?.consent !== "boolean") {
+      return res.status(400).json({ ok: false, error: "Souhlas musí být true nebo false." });
+    }
+    db.prepare(
+      `INSERT INTO consents (user_id, server_storage, updated_at) VALUES (?, ?, datetime('now'))
+       ON CONFLICT(user_id) DO UPDATE SET server_storage = excluded.server_storage, updated_at = datetime('now')`,
+    ).run(req.user.id, req.body.consent ? 1 : 0);
+    res.json({ ok: true, consent: req.body.consent });
+  });
+
+  app.get("/api/consent", requireAuth, (req, res) => {
+    res.json({ ok: true, consent: hasServerConsent(req.user.id) });
+  });
+
+  /** Výmaz účtu a všech jeho dat ze serveru (odvolání souhlasu + GDPR čl. 17). */
+  app.post("/api/account/delete", requireAuth, (req, res) => {
+    deleteUserData(db, req.user.id);
+    res.json({ ok: true });
+  });
+
+  // ── Serverová cesta AI (1.16.0) ─────────────────────────────────
+
+  /**
+   * POST /api/ai/chat — autentizovaný požadavek (session rodiče)
+   * + souhlas. Server volá poskytovatele svým klíčem z env (nebo
+   * přes ChatGPT účet), payload znovu rediguje a odpověď znovu
+   * validuje. Obsah hovorů ani klíče se nelogují.
+   */
+  app.post("/api/ai/chat", requireAuth, async (req, res) => {
+    if (!hasServerConsent(req.user.id)) {
+      return res.status(403).json({ ok: false, error: "Serverová cesta vyžaduje souhlas zákonného zástupce." });
+    }
+    if (!aiRateLimit(req.user.id, res)) return;
+    const error = isValidAiChat(req.body);
+    if (error) return res.status(400).json({ ok: false, error });
+    const systemPrompt = redactForServer(req.body.systemPrompt);
+    const history = redactHistoryForServer(req.body.history);
+    let accessToken = null;
+    if (req.body.provider === "chatgpt") {
+      const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
+      if (!tokens || !hasPlanUsageScope(tokens.scope)) {
+        return res.status(403).json({ ok: false, error: "ChatGPT účet není připojený nebo nemá povolené použití plánu." });
+      }
+      accessToken = tokens.accessToken;
+      if (tokens.expired && tokens.refreshToken) {
+        try {
+          const refreshed = await refreshTokens({ refreshToken: tokens.refreshToken, clientId: tokens.clientId });
+          storeChatgptTokens(db, req.user.id, refreshed, tokens.clientId, CHATGPT_TOKEN_KEY);
+          accessToken = refreshed.access_token;
+        } catch {
+          return res.status(502).json({ ok: false, error: "Obnovení ChatGPT tokenu selhalo — připojte účet znovu." });
+        }
+      }
+    }
+    try {
+      const reply = await callProvider(req.body.provider, systemPrompt, history, {
+        chatgptAccessToken: accessToken,
+      });
+      const check = validateServerReply(reply);
+      if (!check.ok) {
+        return res.status(502).json({ ok: false, error: "Odpověď AI neprošla kontrolou." });
+      }
+      res.json({ ok: true, reply });
+    } catch (err) {
+      const status = typeof err?.httpStatus === "number" ? err.httpStatus : 502;
+      const message =
+        status === 429
+          ? "Vyčerpali jste limit poskytovatele AI — zkuste to později."
+          : "Serverový AI dispečer teď neodpovídá.";
+      res.status(status).json({ ok: false, error: message });
+    }
+  });
+
+  // ── Sign in with ChatGPT (1.16.0) ───────────────────────────────
+
+  /** Stav připojení ChatGPT účtu. */
+  app.get("/api/oauth/chatgpt/status", requireAuth, (req, res) => {
+    const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
+    res.json({
+      ok: true,
+      connected: !!tokens && hasPlanUsageScope(tokens.scope),
+      email: tokens?.email ?? null,
+    });
+  });
+
+  /**
+   * Vrátí authorize URL + uloží PKCE/state pro callback.
+   * První registrace: client_id=dynamic_agent_client; příště se
+   * použije vydané client_id z DB.
+   */
+  app.get("/api/oauth/chatgpt/authorize", requireAuth, (req, res) => {
+    const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
+    const state = randomToken();
+    const nonce = randomToken();
+    const codeVerifier = newCodeVerifier();
+    const clientId = tokens?.clientId ?? "dynamic_agent_client";
+    db.prepare(
+      "INSERT INTO oauth_states (state, user_id, code_verifier, nonce, redirect_uri, client_id) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(state, req.user.id, codeVerifier, nonce, CHATGPT_REDIRECT_URI, clientId);
+    const authorizeUrl = buildAuthorizeUrl({
+      clientId,
+      hostId: getHostId(db),
+      redirectUri: CHATGPT_REDIRECT_URI,
+      state,
+      nonce,
+      codeChallenge: codeChallengeS256(codeVerifier),
+      idTokenHint: tokens?.idToken ?? undefined,
+    });
+    res.json({ ok: true, authorizeUrl });
+  });
+
+  /**
+   * Callback z OpenAI: ověří state, vymění kód za tokeny (bez
+   * client secret), ověří ID token proti JWKS a tokeny uloží.
+   * Vrátí jednoduchou HTML stránku (okno se otevřelo z nastavení).
+   * ODCHYLKA: oficiální open-source postup počítá s loopback
+   * callbackem na 127.0.0.1; hostovaný callback vyžaduje schválení
+   * OpenAI (limited trial) — viz DEPLOY-1.16.0.md.
+   */
+  app.get("/api/oauth/chatgpt/callback", async (req, res) => {
+    const { code, state, client_id: callbackClientId, error } = req.query;
+    const fail = (message) =>
+      res.status(400).send(
+        `<html><body><h1>Připojení ChatGPT se nezdařilo</h1><p>${escapeHtml(message)}</p><p>Okno můžete zavřít.</p></body></html>`,
+      );
+    if (error) return fail(`OpenAI vrátilo chybu: ${String(error)}`);
+    if (typeof code !== "string" || typeof state !== "string") {
+      return fail("Chybí kód nebo stav z OpenAI.");
+    }
+    const pending = db.prepare("SELECT * FROM oauth_states WHERE state = ?").get(state);
+    if (!pending) return fail("Neplatný nebo vypršelý stav přihlášení.");
+    if (Date.now() - new Date(`${pending.created_at}Z`).getTime() > 10 * 60 * 1000) {
+      db.prepare("DELETE FROM oauth_states WHERE state = ?").run(state);
+      return fail("Přihlášení vypršelo — zkuste to znovu.");
+    }
+    // Vydané client_id z callbacku musí souhlasit s uloženým (nová
+    // registrace ho dodá poprvé — pak se uloží).
+    const clientId =
+      pending.client_id === "dynamic_agent_client"
+        ? typeof callbackClientId === "string" && callbackClientId
+          ? callbackClientId
+          : null
+        : pending.client_id;
+    if (!clientId) return fail("Registrace je neúplná — OpenAI nevrátilo client_id.");
+    if (pending.client_id !== "dynamic_agent_client" && callbackClientId && callbackClientId !== pending.client_id) {
+      return fail("Callback vrátil jiné client_id než přihlášení.");
+    }
+    db.prepare("DELETE FROM oauth_states WHERE state = ?").run(state);
+    try {
+      const tokenResponse = await exchangeCode({
+        code,
+        codeVerifier: pending.code_verifier,
+        redirectUri: pending.redirect_uri,
+        clientId,
+      });
+      if (tokenResponse.id_token) {
+        const payload = await verifyIdToken(tokenResponse.id_token, {
+          nonce: pending.nonce,
+          clientId,
+        });
+        tokenResponse.email = payload.email ?? tokenResponse.email;
+      }
+      if (!hasPlanUsageScope(tokenResponse.scope ?? "")) {
+        return fail("Účet nemá povolené použití ChatGPT plánu (chybí scope chatgpt.tokens.use.direct).");
+      }
+      storeChatgptTokens(db, pending.user_id, tokenResponse, clientId, CHATGPT_TOKEN_KEY);
+      res.send(
+        `<html><body><h1>ChatGPT účet připojený</h1><p>Můžete zavřít toto okno a vrátit se do aplikace — stav se obnoví při dalším otevření nastavení.</p></body></html>`,
+      );
+    } catch (err) {
+      fail(err instanceof Error ? err.message : "Výměna kódu selhala.");
+    }
+  });
+
+  /** Ruční obnovení ChatGPT tokenu. */
+  app.post("/api/oauth/chatgpt/refresh", requireAuth, async (req, res) => {
+    const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
+    if (!tokens?.refreshToken) {
+      return res.status(404).json({ ok: false, error: "ChatGPT účet není připojený." });
+    }
+    try {
+      const refreshed = await refreshTokens({ refreshToken: tokens.refreshToken, clientId: tokens.clientId });
+      storeChatgptTokens(db, req.user.id, refreshed, tokens.clientId, CHATGPT_TOKEN_KEY);
+      res.json({ ok: true });
+    } catch {
+      res.status(502).json({ ok: false, error: "Obnovení tokenu selhalo — připojte účet znovu." });
+    }
+  });
+
+  /** Odpojení ChatGPT účtu (smaže tokeny ze serveru). */
+  app.post("/api/oauth/chatgpt/disconnect", requireAuth, (req, res) => {
+    deleteChatgptTokens(db, req.user.id);
+    res.json({ ok: true });
+  });
+
   app.use((_req, res) => res.status(404).json({ ok: false, error: "Neznámá cesta." }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
@@ -364,7 +768,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.15.4 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.16.0 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
   });

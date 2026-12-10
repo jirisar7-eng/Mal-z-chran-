@@ -27,6 +27,10 @@
  * jen s AI a klíčem (jinak nabídka zapnutí), odeslání zprávy
  * s mocknutým Gemini, fallback při injection a konec hovoru
  * se souhrnem bez hvězdiček; version.json má verzi 1.15.6.
+ * A průchod 1.16.0: verze 1.16.0 beta všude (patička, changelog,
+ * version.json), nastavení AI má výběr poskytovatele (Gemini/Groq/
+ * OpenRouter) a serverovou sekci; nadpis „AI dispečer (Gemini,
+ * zdarma)" už neexistuje — kontroluje se „Poskytovatel AI".
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
  * v reálném zařízení. Tohle ověřuje, že se aplikace vykreslí
@@ -285,8 +289,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.15.6 beta v patičce",
-    rootText(dom).includes("verze 1.15.6 beta"),
+    "Více: verze 1.16.0 beta v patičce",
+    rootText(dom).includes("verze 1.16.0 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -314,7 +318,7 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.15.6 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.16.0 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
@@ -471,7 +475,7 @@ try {
   check("landing (AI): odkaz Jak získat klíč existuje", clickButton(dom4, "Jak získat klíč"));
   check(
     "landing (AI): odkaz otevře Nastavení na sekci AI",
-    await waitForText(dom4, "AI dispečer (Gemini, zdarma)"),
+    await waitForText(dom4, "Poskytovatel AI"),
   );
   check(
     "landing (AI): volba web se uložila",
@@ -541,7 +545,7 @@ try {
   check("klik Otevřít Nastavení (box v nápovědě)", clickButton(dom4, "Otevřít Nastavení"));
   check(
     "nápověda (AI): odkaz otevře Nastavení na sekci AI",
-    await waitForText(dom4, "AI dispečer (Gemini, zdarma)"),
+    await waitForText(dom4, "Poskytovatel AI"),
   );
   // Z Více vede přímá položka do Nastavení na AI sekci.
   check("nav: Více (AI kontrola)", clickButton(dom, "Více"));
@@ -549,7 +553,7 @@ try {
   check("klik AI dispečer (Více)", clickButton(dom, "AI dispečer (Gemini)"));
   check(
     "Více (AI): položka otevře Nastavení na sekci AI",
-    await waitForText(dom, "AI dispečer (Gemini, zdarma)"),
+    await waitForText(dom, "Poskytovatel AI"),
   );
 
   // 9) Poctivý stav AI a diagnostika (1.15.3) — mock fetch pro Gemini.
@@ -561,7 +565,7 @@ try {
   check("klik AI dispečer (Více, mock 400)", clickButton(dom5, "AI dispečer (Gemini)"));
   check(
     "mock 400: Nastavení se otevře na sekci AI",
-    await waitForText(dom5, "AI dispečer (Gemini, zdarma)"),
+    await waitForText(dom5, "Poskytovatel AI"),
   );
   const toggle5 = doc5.querySelector('button[aria-label="AI dispečer"]');
   toggle5?.click();
@@ -599,7 +603,7 @@ try {
   check("klik AI dispečer (Více, mock 200)", clickButton(dom6, "AI dispečer (Gemini)"));
   check(
     "mock 200: Nastavení se otevře na sekci AI",
-    await waitForText(dom6, "AI dispečer (Gemini, zdarma)"),
+    await waitForText(dom6, "Poskytovatel AI"),
   );
   const toggle6 = doc6.querySelector('button[aria-label="AI dispečer"]');
   toggle6?.click();
@@ -715,7 +719,7 @@ try {
   check("klik AI dispečer (nastavení)", clickButton(dom, "AI dispečer"));
   check(
     "nastavení: pravdivý text o adrese u AI",
-    await waitForText(dom, "Adresa z krizové karty se Gemini předat může"),
+    await waitForText(dom, "Adresa z krizové karty se AI předat může"),
   );
   check(
     "nastavení: žádné absolutní tvrzení o datech",
@@ -727,7 +731,7 @@ try {
   const versionRes = await fetch(`${base}version.json`);
   check("version.json se načte (200)", versionRes.status === 200, `status=${versionRes.status}`);
   const versionInfo = versionRes.status === 200 ? await versionRes.json() : {};
-  check("version.json má verzi 1.15.6", versionInfo.version === "1.15.6", `version=${versionInfo.version}`);
+  check("version.json má verzi 1.16.0", versionInfo.version === "1.16.0", `version=${versionInfo.version}`);
   check("version.json má označení buildu", typeof versionInfo.build === "string" && versionInfo.build.length > 0);
   // Ilustrace situací: všech 10 SVG se z buildu opravdu načte.
   check("nav: Trénink (ilustrace)", clickButton(dom, "Trénink"));
@@ -815,7 +819,7 @@ try {
   check("volný hovor (bez AI): klik Zapnout AI dispečera", clickButton(domFreeOff, "Zapnout AI dispečera"));
   check(
     "volný hovor (bez AI): otevře se Nastavení na sekci AI",
-    await waitForText(domFreeOff, "AI dispečer (Gemini, zdarma)"),
+    await waitForText(domFreeOff, "Poskytovatel AI"),
   );
   // 12b) S AI a klíčem: vstup, zpráva s mocknutým Gemini, konec se souhrnem.
   const aiSettings = {

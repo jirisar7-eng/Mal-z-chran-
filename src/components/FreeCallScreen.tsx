@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { askGemini, isAiReady } from "../lib/ai";
+import { isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
+import { askAiSmart, isServerAiReady } from "../lib/serverAi";
 import { validateFreeCallReply } from "../lib/aiSafety";
 import {
   buildFreeCallSystemPrompt,
@@ -68,9 +69,10 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
   const historyRef = useRef<ChatMessage[]>([]);
   /** Co dítě v hovoru řeklo (plný text, jen pro souhrn na konci). */
   const userTextsRef = useRef<string[]>([]);
-  /** Redakce pro AI cestu: adresa smí k Gemini jen když je AI
-      prokazatelně zapnuté; jinak se rediguje jako dřív. */
-  const aiPrivacy = isAiReady(settings.ai)
+  /** Redakce pro AI cestu: adresa smí k AI jen když je AI
+      prokazatelně zapnuté (přímá cesta s klíčem, nebo serverová
+      cesta s účtem a souhlasem); jinak se rediguje jako dřív. */
+  const aiPrivacy = isAiReady(settings.ai) || isServerAiReady(settings.ai)
     ? { ...settings, allowAddress: true }
     : settings;
   /** Pořadové číslo odpovědi — zastaralé asynchronní AI odpovědi se zahodí. */
@@ -128,18 +130,19 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
     };
 
     const ai = settings.ai;
-    if (isAiReady(ai)) {
-      /* AI dispečer: odpověď generuje Gemini podle volného promptu
-         a celé historie hovoru. Odpověď se před zobrazením zvaliduje
-         (validateFreeCallReply); při jakékoli chybě (síť, timeout,
-         limit 429, neplatný klíč) i při neplatné odpovědi TIŠE
-         spadneme na bezpečnou neutrální větu — dítě nic nepozná,
-         žádná chybová hláška. Celý payload se rediguje (1.15.4, P0):
-         system prompt i historie; jméno, telefon a e-mail vždy,
-         adresa jen když je AI zapnuté (aiPrivacy). */
+    if (isAiReady(ai) || isServerAiReady(ai)) {
+      /* AI dispečer: odpověď generuje AI podle volného promptu
+         a celé historie hovoru (1.16.0: serverová cesta, jinak
+         přímá cesta podle poskytovatele). Odpověď se před zobrazením
+         zvaliduje (validateFreeCallReply); při jakékoli chybě (síť,
+         timeout, limit 429, neplatný klíč) i při neplatné odpovědi
+         TIŠE spadneme na bezpečnou neutrální větu — dítě nic
+         nepozná, žádná chybová hláška. Celý payload se rediguje
+         (1.15.4, P0): system prompt i historie; jméno, telefon
+         a e-mail vždy, adresa jen když je AI zapnuté (aiPrivacy). */
       const systemPrompt = buildFreeCallSystemPrompt(persona, aiPrivacy);
       const history = [...historyRef.current];
-      askGemini(ai.apiKey, ai.model, systemPrompt, history, aiPrivacy)
+      askAiSmart(ai, systemPrompt, history, aiPrivacy)
         .then((replyText) => {
           const check = validateFreeCallReply(replyText);
           deliver(check.ok ? replyText : FREE_CALL_FALLBACK_REPLY);

@@ -39,7 +39,7 @@ test("1.15.5: nastavení má rozcestník se šesti tématy", () => {
   assert.ok(read("src/components/settings/SettingsSound.tsx").includes("Předčítat otázky"), "Zvuk podstránka: chybí předčítání");
   assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("Anonymní statistiky"), "Soukromí podstránka: chybí vypínač statistik");
   assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("DeleteAllData"), "Soukromí podstránka: chybí smazání dat");
-  assert.ok(read("src/components/settings/SettingsAi.tsx").includes("Adresa z krizové karty se Gemini předat může"), "AI podstránka: chybí pravdivý text o adrese");
+  assert.ok(read("src/components/settings/SettingsAi.tsx").includes("Adresa z krizové karty se AI předat může"), "AI podstránka: chybí pravdivý text o adrese");
 });
 
 test("1.15.5: nápověda má rozcestník se šesti kategoriemi", () => {
@@ -119,19 +119,19 @@ test("1.15.5: ilustrace situací jsou větší a s rámečkem", () => {
   assert.ok(list.includes("size={56}"), "ScenarioList: náhradní ikona kategorie nemá 56 px");
 });
 
-test("1.15.6: version.json v kořeni repa souhlasí s nabízenou APK", () => {
+test("1.16.0: version.json v kořeni repa souhlasí s nabízenou APK", () => {
   // Soubor pro kontrolu aktualizací v Androidu z Gitu (raw.githubusercontent.com):
   // dist/version.json se do Gitu nedostane (dist/ je ignorovaný), proto je
   // zdrojový version.json tady v kořeni — pushne se s repozitářem.
   // Verze tu sleduje NABÍZENOU APK (DownloadApkScreen.APK_VERSION), ne web:
-  // APK 1.15.6 je postavená a ověřená 10. 12. 2026 (SHA-256 souboru
-  // 56cccf45...d7fb8c, versionCode 13, podpis shodný s 1.15.5).
+  // APK 1.16.0 zatím není postavená (poctivě — SHA-256 se doplní
+  // po buildu); version.json sleduje nabízenou APK 1.16.0, versionCode 14.
   const v = JSON.parse(read("version.json"));
   const screen = read("src/components/DownloadApkScreen.tsx");
   const apkVersion = screen.match(/APK_VERSION = "([^"]+)"/)?.[1];
   assert.ok(apkVersion, "APK_VERSION v DownloadApkScreen nenalezena");
   assert.equal(v.version, apkVersion, "version.json: verze nesouhlasí s nabízenou APK");
-  assert.equal(v.versionCode, 13, "version.json: versionCode není 13");
+  assert.equal(v.versionCode, 14, "version.json: versionCode není 14");
   assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
 });
