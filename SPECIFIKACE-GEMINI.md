@@ -535,7 +535,7 @@ další verze.
   Gemini Flash cca 15 dotazů/min, 1 500 dotazů/den. Limity se
   mění — v nápovědě stojí, že se mají brát jako orientační.
   Při 429 se hovor tiše vrátí k předpřipravenému dispečerovi.
-- Varianta B (klíč na VPS backendu) se **neimplementuje** teď.
+- Varianta B (klíč na serverovém backendu) se **neimplementuje** teď.
   Je to jen volitelná možnost do budoucna (viz sekce 10); kdyby
   se aktivovala, klíč by nikdy nebyl v aplikaci a rodič by ho
   spravoval na serveru.
@@ -892,7 +892,7 @@ Celkem bude vestavěných scénářů **10**.
 
 ### 10.3 Později (není součástí bety)
 
-- Serverový AI dispečer — varianta B (klíč na VPS backendu).
+- Serverový AI dispečer — varianta B (klíč na serverovém backendu).
   Jen když se aktivuje: rodič by klíč nespravoval v aplikaci,
   ale na serveru; aplikace by volala vlastní backend místo
   Google API. Vyžaduje rozhodnutí Jiřího a bezpečnostní

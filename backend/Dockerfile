@@ -1,7 +1,6 @@
 # Malý záchranář — backend (1.17.0)
 # Node 22.5+ (node:sqlite), žádná nativní závislost.
-# Běží v Dockeru ve stejné síti jako Caddy a web — Caddy ho vidí
-# jménem zachranar-api (viz DEPLOY.md). Port 3001 není ven.
+# Běží za důvěryhodnou proxy. Port 3001 není ven.
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./

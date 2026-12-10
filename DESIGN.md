@@ -85,7 +85,7 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 - Do promptu se nikdy neposílá jméno ani adresa dítěte — jen texty dispečera a odpovědi dítěte v tomto hovoru. System prompt: klidný laskavý cvičný dispečer, česky, krátké věty, max. 2 věty na odpověď.
 - Úvodní otázky kroků a závěr zůstávají předpřipravené (struktura hovoru a hodnocení); AI generuje reakce dispečera na odpovědi dítěte.
 - Při chybě, timeoutu (10 s) nebo limitu (429) se hovor TIŠE vrátí k předpřipravenému textu — dítě nic nepozná, žádná chybová hláška.
-- Serverový AI dispečer (backend na VPS) je jen volitelná možnost do budoucna, teď není implementovaný.
+- Serverový AI dispečer (backend na serveru) je jen volitelná možnost do budoucna, teď není implementovaný.
 
 ## Verze 1.4.0 (podle návrhu Gemini)
 
@@ -186,9 +186,10 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 - Tlačítko „Stáhnout aplikaci (APK)" na domově (`ScenarioList.tsx`,
   prop `onDownloadApk`) a nová kapitola „Aplikace pro Android (APK)"
   v nápovědě; nová obrazovka `downloadApk` v `Screen` (`types.ts`).
-- APK se do `dist/` dostane až při nasazení na VPS — binární soubor
+- APK se do `dist/` dostane až při nasazení na server — binární soubor
   do Gitu nepatří (snapshot push ho neumí). V `public/` je jen
-  textový `maly-zachranar.apk.README.txt` s postupem pro nasazení.
+  textový `maly-zachranar.apk.README.txt` s vysvětlením, proč APK
+  v repu není.
   Odkaz na stránce začne fungovat po nasazení s APK v `dist/`.
 
 ## Verze 1.9.0 (cvičné osobnosti dispečera)
@@ -481,11 +482,11 @@ co slibujeme, co kam teče a jak se aktualizuje.
   nebezpečné sloveso; nové zakázané vzory pro prompt injection.
   Při jakékoli nejistotě tichý fallback na schválený text.
 - P1 — backend: `trust proxy` jen pro důvěryhodnou proxy (funkce:
-  loopback a privátní sítě, tj. Caddy); retence a mazání podnětů
+  loopback a privátní sítě); retence a mazání podnětů
   (admin DELETE, kontakt se po vyřízení smaže, schválený 1 rok,
   zamítnutý 30 dnů, události 2 roky, admin purge); záloha přes SQLite
-  online backup (`scripts/backup.mjs` + test obnovy); Caddy upstream
-  opraven na sdílenou Docker síť (`zachranar-api:3001`, viz DEPLOY.md);
+  online backup (`scripts/backup.mjs` + test obnovy); upstream proxy
+  opraven na sdílenou interní síť;
   pravdivé texty o datech (DESIGN.md, README, nápověda, landing,
   DownloadApkScreen, prezentační web, podmínky); CI workflow lokálně
   + návod na ruční přidání přes GitHub web (CI-NAVOD.md); vypínač
@@ -823,9 +824,9 @@ v kódu, ne odhadem.
 - Verze 1.18.0 beta: `package.json`, `src/data/changelog.ts`,
   `CHANGELOG.md`, `DESIGN.md`, `version.json` (APK 1.18.0, versionCode 16).
   APK 1.18.0 zatím není postavená — `APK_PROVENANCE.fileSha256` je prázdný
-  a doplní se po buildu; stránka APK to říká na rovinu. Nasazení na VPS
+  a doplní se po buildu; stránka APK to říká na rovinu. Nasazení na server
   se nedělá — čeká se na 1.18.0, pak se nasadí 1.17.0 + 1.18.0 najednou
-  (viz `DEPLOY-1.18.0.md`).
+  (podle interního postupu, který není součástí repozitáře).
 
 ## Verze 1.17.0 beta (BYOAI endpoint, všichni free poskytovatelé, tabulka modelů)
 
@@ -869,8 +870,7 @@ v kódu, ne odhadem.
   (model `nvidia/nemotron-3.5-lightning-30b-a3b`, klíč `NVIDIA_API_KEY`,
   jen prototypování, trénuje — serverová cesta jen se souhlasem).
   `server.mjs`: `AI_PROVIDERS` rozšířeno o cloudflare a nvidia.
-  `DEPLOY-1.16.0.md` přejmenován na `DEPLOY-1.17.0.md` (nové env názvy,
-  bez hodnot). Nasazení na VPS se nedělá — čeká na Jiřího.
+  Nové env názvy, bez hodnot. Nasazení na server se nedělá — čeká na Jiřího.
 - Verze 1.17.0 beta: `package.json`, `src/data/changelog.ts`,
   `CHANGELOG.md`, `DESIGN.md`, `version.json` (APK 1.17.0, versionCode 15).
   APK 1.17.0 zatím není postavená — `APK_PROVENANCE.fileSha256` je prázdný

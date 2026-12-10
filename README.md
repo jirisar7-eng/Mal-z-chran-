@@ -130,7 +130,7 @@ Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).
 | Adresa dítěte z krizové karty | Na Google Gemini, jen když je AI dispečer zapnutý (jinak se rediguje) | Jen když rodič zapne AI dispečera; bez zapnutého AI se nikam neodesílá |
 | Hlasový vstup (STT) | Audio může jít přes Web Speech API prohlížeče ke zpracování poskytovatelem prohlížeče | Jen když rodič STT zapne a dítě stiskne mikrofon; žádná nahrávka se neukládá |
 | Předčítání (TTS) | Jen Web Speech API v zařízení | Když je předčítání zapnuté |
-| Anonymní statistiky (typ události, id situace, verze aplikace) | Na backend (SQLite na VPS), retence nejvýš 2 roky | Jen když jsou statistiky zapnuté v nastavení (výchozí zapnuto); po vypnutí se neodešle nic |
+| Anonymní statistiky (typ události, id situace, verze aplikace) | Na backend (SQLite na serveru), retence nejvýš 2 roky | Jen když jsou statistiky zapnuté v nastavení (výchozí zapnuto); po vypnutí se neodešle nic |
 | Podnět rodiče (text, nepovinný kontakt) | Na backend, veřejně až po schválení a bez kontaktu | Jen když ho rodič sám odešle se souhlasem; schválený nejvýš 1 rok, zamítnutý do 30 dnů, kontakt se po vyřízení smaže |
 
 Žádné reklamy, žádná synchronizace s Android aplikací (zatím — sjednocení
@@ -169,9 +169,8 @@ o něm netvrdí.
    (snapshot push přes GitHub API, bez lokálního Git repozitáře; na main
    s kontrolou diffu před pushem — samostatná pracovní větev v tomto
    prostředí technicky nejde).
-2. Nasazení na VPS `tatovacesta`: `git pull` v `/home/uadmin/maly-zachranar`,
-   `python3 scripts/gen-icons.py` (vygeneruje PNG ikony), `npm ci`,
-   `npm run build`. APK se do `dist/` dostane při nasazení (do Gitu
+2. Nasazení na server se řídí interním postupem, který není součástí
+   repozitáře. APK se do `dist/` dostane při nasazení (do Gitu
    binární soubor nepatří).
 3. Verze se sjednocuje na třech místech najednou: `package.json`,
    `APP_VERSION` v `src/data/changelog.ts` a záznam v `CHANGELOG.md`.

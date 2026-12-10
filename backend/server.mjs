@@ -18,7 +18,7 @@
  *
  * Prostředí (.env, nikdy do Gitu):
  *   PORT        port, na kterém backend poslouchá (výchozí 3001)
- *   HOST        adresa (výchozí 127.0.0.1 — jen lokálně, ven ho pouští Caddy)
+ *   HOST        adresa (výchozí 127.0.0.1 — jen lokálně, ven ho pouští důvěryhodná proxy)
  *   DATA_DIR    adresář pro SQLite soubor (výchozí ./data)
  *   ADMIN_TOKEN token pro schvalování podnětů (hlavička x-admin-token);
  *               když není nastavený, jsou admin endpointy vypnuté (503)
@@ -41,7 +41,7 @@
  * z package.json (version + versionCode) — při vydání nové verze se
  * zvedne spolu s webem a Androidem.
  *
- * Za proxy (Caddy v Dockeru, 1.15.4): `trust proxy` platí jen pro
+ * Za důvěryhodnou proxy (1.15.4): `trust proxy` platí jen pro
  * důvěryhodnou proxy — loopback a privátní sítě. Rate limit pak vidí
  * skutečnou IP klienta z X-Forwarded-For, ne IP proxy.
  */
@@ -326,9 +326,9 @@ function isValidAiChat(body) {
 }
 
 /**
- * Důvěryhodná proxy (1.15.4, nález P1): Caddy v Dockeru je jediná
+ * Důvěryhodná proxy (1.15.4, nález P1): důvěryhodná proxy je jediná
  * proxy před backendem. Důvěřujeme jen jí — tj. jen když je přímý
- * protějšek spojení na loopbacku nebo v privátní síti (Docker bridge,
+ * protějšek spojení na loopbacku nebo v privátní síti (interní síť,
  * Tailscale, LAN). Cizí X-Forwarded-For z internetu se pak ignoruje
  * a rate limit neomezuje všechny uživatele najednou ani nejde obejít
  * podvrženou hlavičkou.
@@ -675,7 +675,7 @@ export function createApp() {
    * Vrátí jednoduchou HTML stránku (okno se otevřelo z nastavení).
    * ODCHYLKA: oficiální open-source postup počítá s loopback
    * callbackem na 127.0.0.1; hostovaný callback vyžaduje schválení
-   * OpenAI (limited trial) — viz DEPLOY-1.17.0.md.
+   * OpenAI (limited trial).
    */
   app.get("/api/oauth/chatgpt/callback", async (req, res) => {
     const { code, state, client_id: callbackClientId, error } = req.query;

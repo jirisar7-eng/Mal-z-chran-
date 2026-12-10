@@ -41,7 +41,7 @@ npm run backup         # záloha databáze (VACUUM INTO — viz níže)
 | POST | `/api/admin/purge` | Ruční spuštění retence — jen s `x-admin-token`, vrátí počty |
 
 Zápisy mají jednoduchý rate limit (30/min z jedné IP, v paměti). `trust
-proxy` platí jen pro důvěryhodnou proxy (Caddy — loopback a privátní
+proxy` platí jen pro důvěryhodnou proxy (loopback a privátní
 sítě), takže limit počítá podle skutečné IP klienta a cizí
 `X-Forwarded-For` z internetu se ignoruje. Bez nastaveného
 `ADMIN_TOKEN` vrací admin endpointy 503 (správa je vypnutá).
@@ -58,13 +58,13 @@ npm run backup -- /cesta/k/zaloze.db  # vlastní cesta
 node scripts/backup.mjs --restore /cesta/k/zaloze.db data/maly-zachranar.db --force
 ```
 
-Obnova živé databáze jen při zastaveném serveru (viz DEPLOY.md).
+Obnova živé databáze jen při zastaveném serveru.
 Test obnovy je součástí `npm test` (záloha a obnova vrátí všechna data).
 
 ## Moderace podnětů (z Termuxu)
 
 ```sh
-# Vygenerovat token (jednou, uložit do .env na VPS):
+# Vygenerovat token (jednou, uložit do .env na serveru):
 openssl rand -hex 32
 
 # Seznam čekajících podnětů:
@@ -82,8 +82,3 @@ curl -s -X DELETE -H "x-admin-token: TOKEN" https://zachranar.tatovacesta.cz/api
 # Ručně spustit retenci (smaže prošlé záznamy, vrátí počty):
 curl -s -X POST -H "x-admin-token: TOKEN" -H 'content-type: application/json' -d '{}' https://zachranar.tatovacesta.cz/api/admin/purge
 ```
-
-## Nasazení na VPS
-
-Viz [DEPLOY.md](DEPLOY.md) — Docker kontejner ve stejné síti jako Caddy
-+ Caddy reverse proxy pro `/api`, záloha přes `VACUUM INTO`.
