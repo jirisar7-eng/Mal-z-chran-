@@ -52,19 +52,19 @@ function contrast(a: string, b: string): number {
 
 const CATEGORIES: CategoryKey[] = ["pozar", "zdravi", "bezpecnost", "jine"];
 
-test("1.15.4: verze 1.15.4 beta všude, 1.15.3 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.15.4");
-  assert.equal(APP_VERSION_LABEL, "1.15.4 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.15.4"), "první záznam changelogu není 1.15.4");
+test("1.15.5: verze 1.15.5 beta všude, 1.15.4 zůstává v historii", () => {
+  assert.equal(APP_VERSION, "1.15.5");
+  assert.equal(APP_VERSION_LABEL, "1.15.5 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.15.5"), "první záznam changelogu není 1.15.5");
   assert.ok(
-    CHANGELOG[0].changes[0].includes("Bezpečnostní"),
-    "changelog 1.15.4 nepopisuje bezpečnostní hotfix",
+    CHANGELOG[0].changes[0].includes("Nastavení"),
+    "changelog 1.15.5 nepopisuje rozdělení nastavení",
   );
-  assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.15.3")), "changelog nemá záznam 1.15.3");
+  assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.15.4")), "changelog nemá záznam 1.15.4");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.15.4");
-  assert.ok(read("CHANGELOG.md").includes("## 1.15.4 beta"), "CHANGELOG.md nemá 1.15.4 beta");
-  assert.ok(read("DESIGN.md").includes("## Verze 1.15.4 beta"), "DESIGN.md nemá sekci 1.15.4");
+  assert.equal(pkg.version, "1.15.5");
+  assert.ok(read("CHANGELOG.md").includes("## 1.15.5 beta"), "CHANGELOG.md nemá 1.15.5 beta");
+  assert.ok(read("DESIGN.md").includes("## Verze 1.15.5 beta"), "DESIGN.md nemá sekci 1.15.5");
 });
 
 test("1.15.2: záznam 1.15.2 beta zůstává v changelogu", () => {
@@ -119,7 +119,7 @@ test("1.15.2: CSS paleta souhlasí s daty v CategoryIcon.tsx", () => {
     }
     assert.ok(css.includes(`.cat-${key}`), `scenarios.css: chybí třída .cat-${key}`);
   }
-  assert.ok(css.includes("width: 84px"), "scenarios.css: ilustrace nemá 84 px");
+  assert.ok(css.includes("width: 112px"), "scenarios.css: ilustrace nemá 112 px");
   assert.ok(css.includes("width: 96px"), "scenarios.css: maskot nemá 96 px");
 });
 
@@ -145,12 +145,12 @@ test("1.15.2: domov používá SVG místo emoji, žádný šedý kroužek", () =
   }
 });
 
-test("1.15.2: spodní menu má výraznější ikony", () => {
+test("1.15.5: spodní menu má větší plné ikony", () => {
   const nav = read("src/components/BottomNav.tsx");
-  assert.ok(!nav.includes('width="26"'), "BottomNav.tsx: ikony pořád 26 px");
-  assert.ok(nav.includes('width="28"'), "BottomNav.tsx: ikony nemají 28 px");
-  assert.ok(nav.includes('strokeWidth="2.5"'), "BottomNav.tsx: tah není 2.5");
-  assert.ok(!nav.includes('strokeWidth="2"'), "BottomNav.tsx: zůstal tah 2");
+  assert.ok(!nav.includes('width="28"'), "BottomNav.tsx: ikony pořád 28 px");
+  assert.ok(nav.includes('width="32"'), "BottomNav.tsx: ikony nemají 32 px");
+  assert.ok(nav.includes('fill="currentColor"'), "BottomNav.tsx: ikony nejsou plné (fill)");
+  assert.ok(!nav.includes('strokeWidth="2.5"'), "BottomNav.tsx: zůstal obrysový tah 2.5");
   const css = read("src/styles/scenarios.css");
   assert.ok(css.includes(".bottom-nav button.on"), "scenarios.css: chybí styl aktivní položky");
 });

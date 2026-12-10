@@ -1,0 +1,113 @@
+/**
+ * Nápověda — Začínáme (1.15.5, dřív část jedné dlouhé nápovědy).
+ * Co je Malý záchranář, jak hrát, tísňová čísla, menu a tři cesty.
+ */
+export default function HelpStart() {
+  return (
+    <div className="card help">
+      <h2>🚀 Začínáme</h2>
+      <p className="sub">Co je Malý záchranář a jak s ním začít.</p>
+
+      <h3>Co je Malý záchranář</h3>
+      <p>
+        Malý záchranář učí děti, jak zavolat pomoc, když se něco stane. Dítě si
+        vybere situaci, vytočí číslo a popovídá si s cvičným dispečerem.
+      </p>
+      <p>
+        <b>Důležité: tohle je JEN trénink a hra.</b> Z aplikace se nikdy
+        doopravdy nikam nevolá. Když se něco stane doopravdy, volej{" "}
+        <b>112</b>.
+      </p>
+
+      <h3>Jak hrát</h3>
+      <ol>
+        <li>Vyber, co se stalo.</li>
+        <li>Vytoč číslo — 112 funguje vždy.</li>
+        <li>Dispečerovi řekni, co se stalo a kde jsi.</li>
+        <li>Poslouchej dispečera a odpovídej na jeho otázky.</li>
+        <li>Na konci uvidíš hodnocení hvězdičkami.</li>
+      </ol>
+      <p>
+        Za 3 hvězdičky musí být všechno bez chyby. Jedna chyba znamená 2
+        hvězdičky, víc chyb 1 hvězdičku. Hvězdičky a počet pokusů se ukládají —
+        můžeš se k situaci vrátit a zkusit ji lépe.
+      </p>
+
+      <h3>Tísňová čísla</h3>
+      <ul>
+        <li>
+          <b>112</b> — tísňová linka, funguje vždy a na všechno
+        </li>
+        <li>
+          <b>150</b> — hasiči
+        </li>
+        <li>
+          <b>155</b> — záchranka
+        </li>
+        <li>
+          <b>158</b> — policie
+        </li>
+      </ul>
+
+      <h3>Menu dole</h3>
+      <p>
+        Dole na obrazovce je pořád stejné menu se čtyřmi záložkami:
+      </p>
+      <ul>
+        <li>
+          <b>Trénink</b> — výběr situace a náhodná situace
+        </li>
+        <li>
+          <b>Můj tahák</b> — krizová karta s adresou a čísly
+        </li>
+        <li>
+          <b>Profily</b> — profily dětí a přehled pokroku pro rodiče
+        </li>
+        <li>
+          <b>Více</b> — nastavení, vlastní situace, kvíz na adresu, odznaky,
+          statistiky, podnět pro nás, stažení aplikace, podpora a nápověda
+        </li>
+      </ul>
+      <p>
+        Během číselníku a hovoru menu zmizí, aby nic neodvádělo pozornost —
+        z hovoru se odchází přes „Ukončit test". Zpět z podstránky vede
+        vždy na Trénink.
+      </p>
+
+      <h3>Tři cesty, jak trénovat</h3>
+      <p>
+        Když web poprvé otevřete, ukáže se úvodní stránka: co je Malý
+        záchranář, pro koho je a jak trénink funguje. Na ní si vyberete
+        jednu ze tří cest:
+      </p>
+      <ul>
+        <li>
+          <b>Učit se přímo na webu</b> — trénink hned teď, nic se
+          neinstaluje
+        </li>
+        <li>
+          <b>Nainstalovat jako aplikaci (PWA)</b> — ikona na ploše,
+          aplikace funguje i offline
+        </li>
+        <li>
+          <b>Stáhnout APK pro Android</b> — aplikace do telefonu, mimo
+          Google Play
+        </li>
+      </ul>
+      <p>
+        Volba se zapamatuje: když jste si vybrali učení na webu, při
+        další návštěvě se trénink otevře rovnou. Z menu Více jde kdykoliv
+        „Zpět na úvod".
+      </p>
+
+      <h3>Instalace jako aplikace</h3>
+      <p>
+        Aplikaci si můžete v prohlížeči na telefonu nainstalovat: v menu
+        prohlížeče zvolte „Přidat na plochu" nebo „Instalovat aplikaci".
+        Nainstalovaná aplikace funguje i offline a otevře se jako běžná
+        aplikace bez adresního řádku. Když to prohlížeč nabídne, je na
+        stránce instalace i tlačítko „Nainstalovat aplikaci".
+      </p>
+    </div>
+  );
+}

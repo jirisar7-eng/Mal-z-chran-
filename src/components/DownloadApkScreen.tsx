@@ -4,7 +4,7 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.15.3.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.15.5.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
@@ -12,25 +12,26 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.15.3";
+export const APK_VERSION = "1.15.5";
 
 /**
- * Původ APK 1.15.3 (1.15.4): údaje pro ověření, že stažený soubor je
+ * Původ APK 1.15.5: údaje pro ověření, že stažený soubor je
  * ten pravý. Otisk souboru a certifikátu ověřeny 10. 12. 2026 přímo
  * z APK ve workspace (sha256sum + podpisový blok v2); versionName
- * z manifestu APK; versionCode a commit z ověřeného buildu 1.15.3.
+ * z manifestu APK; versionCode z ověřeného buildu 1.15.5. Commit se
+ * doplní po pushi 1.15.5 na Git (v době buildu APK ještě neexistoval).
  * Při vydání nové APK se hodnoty přepíšou — místo je tady.
  */
 export const APK_PROVENANCE = {
-  versionName: "1.15.3",
-  versionCode: 10,
-  /** SHA-256 souboru maly-zachranar-1.15.3.apk. */
-  fileSha256: "efbe48abf30f17584ffaff747e84528cad15e76af7a7d82cb39fcb236a6cdc7c",
+  versionName: "1.15.5",
+  versionCode: 12,
+  /** SHA-256 souboru maly-zachranar-1.15.5.apk. */
+  fileSha256: "38e5ae1535e46020d16d70ceef800b55fbb93aad51a8c255e6cde3c6171e525e",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno). */
-  commit: "4ec1ad384ac68e891032261f835f51ef5b652491",
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.15.5. */
+  commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
   signatureNote:
@@ -93,7 +94,10 @@ export default function DownloadApkScreen({ onBack }: Props) {
           </a>
           . Kdokoliv se může podívat, co aplikace dělá.
         </li>
-        <li>Neobsahuje reklamy a nesbírá žádná data o dítěti.</li>
+        <li>
+          Neobsahuje reklamy. Osobní údaje dítěte (jméno, adresa, pokrok)
+          zůstávají jen v telefonu — s výjimkami v dalším bodě.
+        </li>
         <li>
           Aplikace sama neodesílá žádná osobní data — pokrok, nastavení
           i krizová karta zůstávají jen v telefonu. Výjimky, o kterých

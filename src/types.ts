@@ -201,7 +201,7 @@ export type Screen =
   | { name: "home" }
   | { name: "more" }
   | { name: "changelog" }
-  | { name: "help"; section?: "gemini-key" }
+  | { name: "help"; section?: "gemini-key" | "privacy" }
   | { name: "settings"; section?: "ai" }
   | { name: "address" }
   | { name: "custom" }

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Dopravní nehoda">
   <!-- Dopravní nehoda — auto a kolo, cyklista sedí na zemi. Klidné, ne děsivé. -->
   <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <!-- strom -->
     <circle cx="36" cy="52" r="20" fill="#7FB3D9"/>
     <path d="M36 72 L36 100" fill="none" stroke-width="7"/>

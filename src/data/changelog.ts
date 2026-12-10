@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.15.4";
+export const APP_VERSION = "1.15.5";
 
-/** Verze, jak se ukazuje uživateli — 1.15.4 je bezpečnostní hotfix po auditu. */
-export const APP_VERSION_LABEL = "1.15.4 beta";
+/** Verze, jak se ukazuje uživateli — 1.15.5 je průchod stránkami a aktualizacemi. */
+export const APP_VERSION_LABEL = "1.15.5 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.15.5 beta",
+    date: "2026-12-10",
+    changes: [
+      "Nastavení pro rodiče je rozdělené na krátké stránky podle témat — AI dispečer, Adresa a tahák, Vzhled, Zvuk a hovor, Profily, Soukromí a data — každá stránka právě jedno téma, bez dlouhého rolování",
+      "Nápověda je rozdělená na kategorie s rozcestníkem — Začínáme, Trénink, Pro rodiče, AI dispečer, Soukromí, Aplikace — každá kategorie vlastní krátká stránka; podmínky užití zůstávají samostatně",
+      "Landing je kratší a vizuálnější: hero se Samem a jednou výzvou k akci, tři velké karty tří cest s obrázkem, krátké upoutávky s odkazem na detail místo zdi textu, soukromí na jeden řádek s odkazem na plné znění",
+      "Spodní menu má větší plné ikony (32 px), jasnější aktivní stav a lepší kontrast",
+      "Ilustrace situací jsou větší (112 × 84 px) s rámečkem v barvě kategorie a silnějšími tahy — na telefonu už nevypadají jako prázdné čtverce",
+      "Automatické aktualizace: aplikace při startu zkontroluje dist/version.json (generuje se při buildu z package.json) a nabídne novou verzi — nikdy během tréninku, výzva se odloží po dokončení",
+      "Poctivé texty o datech sjednoceny: žádná absolutní „nesbírá žádná data\" — výjimky (AI dispečer při zapnutí včetně adresy, anonymní statistiky, podněty) jsou napsané na rovinu",
+    ],
+  },
   {
     version: "1.15.4 beta",
     date: "2026-12-10",

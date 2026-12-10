@@ -698,19 +698,19 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-height: 64px;
-  padding: 10px 4px 8px;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 4px 10px;
   background: none;
   border: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
 }
 .bottom-nav button svg { flex-shrink: 0; }
-.bottom-nav button.on { color: var(--blue-dark); box-shadow: inset 0 3px 0 var(--blue); }
+.bottom-nav button.on { color: var(--blue-dark); background: var(--blue-soft); box-shadow: inset 0 3px 0 var(--blue); font-weight: 800; }
 
 /* --- Obrazovka „Více" (1.12.0) — řádky menu a nadpisy sekcí --- */
 .menu-title {
@@ -744,6 +744,42 @@ input[type="number"] {
 .menu-row .menu-sub { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
 .menu-row .chev { font-size: 26px; color: var(--muted); line-height: 1; }
 .menu-version { text-align: center; color: var(--muted); font-size: 14px; padding: 8px 4px 4px; }
+
+/* --- Landing (1.15.5): hero se Samem, velké vizuální karty tří cest --- */
+.landing-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+.landing-hero-mascot {
+  width: 120px;
+  height: 120px;
+  border-radius: 24px;
+  background: var(--accent-soft);
+  flex-shrink: 0;
+}
+.landing-hero h1 { margin-bottom: 4px; }
+.landing-hero .btn { margin-top: 10px; }
+/* Volba tří cest (1.13.0, karty 1.15.5) — velké karty s obrázkem. */
+.landing-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.choice-card {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 16px 14px; min-height: 72px; text-align: left;
+  background: var(--surface); color: var(--ink);
+  border: 2px solid var(--blue); border-radius: 16px; cursor: pointer;
+  font: inherit;
+}
+.choice-card:active { background: var(--surface-soft); }
+.choice-img {
+  width: 84px;
+  height: 63px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.choice-text { flex: 1; min-width: 0; font-weight: 700; }
+.choice-sub { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.landing-privacy { color: var(--muted); font-size: 15px; margin: 16px 0; }
 
 /* Tisk krizové karty (1.8.0): na papír jen tahák, bez navigace,
    tlačítek a rodičovské karty. Karta se vejde na jednu stránku A4. */

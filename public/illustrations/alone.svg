@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Rodič není doma — dítě u rozbité trubky s vodou">
   <!-- Rodič není doma — klidná, ne děsivá ilustrace. Plochý styl, obrys #1E4E7E. -->
   <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <!-- dům -->
     <path d="M40 90 L100 44 L160 90" fill="none"/>
     <rect x="52" y="90" width="96" height="58" rx="8" fill="#FFFFFF"/>

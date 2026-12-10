@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
+import { LandingAbout, LandingHow, LandingParents, LandingWho } from "./LandingInfo";
 
 /**
- * Úvodní (landing) obrazovka (1.13.0) — informační část webu.
- * Co je Malý záchranář, pro koho je, jak trénink funguje, že je to
- * jen trénink a nikdy se nikam doopravdy nevolá, soukromí ve zkratce
- * a volba tří cest: web, PWA, APK. Klidný tón, bez strašení.
- * Spodní menu se tu nezobrazuje — je to vstup, ne trénink.
+ * Úvodní (landing) obrazovka (1.13.0, redesign 1.15.5) — informační
+ * část webu. Místo zdi textu: hero se Samem a jednou jasnou výzvou
+ * k akci, tři velké vizuální karty tří cest, krátké upoutávky
+ * s odkazem na detail a soukromí na jeden řádek. Spodní menu se
+ * tu nezobrazuje — je to vstup, ne trénink.
  */
 
 interface Props {
@@ -15,145 +17,132 @@ interface Props {
   onSupport: () => void;
   /** Otevře aplikaci na Nastavení → sekce AI dispečera (1.15.1). */
   onAiSettings: () => void;
+  /** Otevře podmínky užití (1.15.5). */
+  onTerms: () => void;
+  /** Otevře nápovědu na kategorii Soukromí (1.15.5). */
+  onPrivacy: () => void;
+  /** Otevře přehled pokroku pro rodiče (1.15.5). */
+  onParents: () => void;
 }
 
-export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSettings }: Props) {
+/** Detailní stránky landingu — každá právě jedno téma (1.15.5). */
+type LandingDetail = "about" | "who" | "how" | "parents";
+
+export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSettings, onTerms, onPrivacy, onParents }: Props) {
+  const [detail, setDetail] = useState<LandingDetail | null>(null);
+  const backToLanding = () => setDetail(null);
+
+  if (detail === "about") return <LandingAbout onBack={backToLanding} />;
+  if (detail === "who") return <LandingWho onBack={backToLanding} />;
+  if (detail === "how") return <LandingHow onBack={backToLanding} />;
+  if (detail === "parents") {
+    return (
+      <LandingParents
+        onBack={backToLanding}
+        onAiSettings={onAiSettings}
+        onParents={onParents}
+        onSupport={onSupport}
+      />
+    );
+  }
+
   return (
     <div>
-      <h2>Malý záchranář</h2>
-      <p className="sub">
-        Trénink volání tísňových linek pro děti — klidně, bez spěchu a bez
-        známek.
-      </p>
+      <header className="landing-hero">
+        <img className="landing-hero-mascot" src="/mascot.svg" alt="Sam Záchranář" width="120" height="120" />
+        <div>
+          <h1>Malý záchranář</h1>
+          <p className="sub">
+            Trénink volání tísňových linek pro děti — klidně, bez spěchu a bez
+            známek.
+          </p>
+          <button type="button" className="btn blue" onClick={onWeb}>
+            Začít trénovat
+          </button>
+        </div>
+      </header>
       <p className="sub">
         Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
       </p>
 
-      <div className="landing-cards">
-      <div className="card">
-        <h3>Co je Malý záchranář</h3>
-        <p>
-          Malý záchranář učí děti, jak zavolat pomoc, když se něco stane.
-          Dítě si vybere situaci, vytočí číslo a popovídá si s cvičným
-          dispečerem, který ho celým hovorem provede.
-        </p>
-        <p>
-          <b>Důležité: tohle je JEN trénink.</b> Z aplikace se nikdy
-          doopravdy nikam nevolá. Když se něco stane doopravdy, volej{" "}
-          <b>112</b>.
-        </p>
-      </div>
-
-      <div className="card">
-        <h3>Pro koho je</h3>
-        <p>
-          Pro děti zhruba od 6 do 12 let — především pro děti s PAS a ADHD,
-          kterým vyhovuje klidné tempo, jedna otázka najednou a žádné časové
-          limity. Trénink zvládnou i dospělí, kteří si chtějí postup
-          připomenout.
-        </p>
-      </div>
-
-      <div className="card">
-        <h3>Jak trénink funguje</h3>
-        <ol>
-          <li>Dítě si vybere situaci — třeba požár, úraz nebo ztrátu.</li>
-          <li>Vytočí číslo — 112 funguje vždy.</li>
-          <li>
-            Cvičný dispečer se ptá, co se stalo a kde dítě je, a dítě
-            odpovídá.
-          </li>
-          <li>
-            Na konci je hodnocení hvězdičkami — za odvahu trénovat, ne za
-            výkon.
-          </li>
-        </ol>
-        <p>
-          Nejdůležitější je, aby dítě znalo svou adresu — v aplikaci je i
-          kvíz „Nauč se svou adresu" a krizová karta „Tahák" s tím, co
-          dispečer vždycky chce vědět.
-        </p>
-      </div>
-      </div>
-
-      <h3>Jak chceš trénovat?</h3>
+      <h2 className="section-title">Jak chceš trénovat?</h2>
       <p className="sub">Vyber si jednu cestu — kdykoliv ji můžeš změnit.</p>
 
       <div className="landing-choices">
-      <button type="button" className="menu-row" onClick={onWeb}>
-        <span className="menu-ico" aria-hidden="true">🌐</span>
-        <span className="menu-text">
-          Učit se přímo na webu
-          <small className="menu-sub">Hned teď, nic se neinstaluje</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onPwa}>
-        <span className="menu-ico" aria-hidden="true">📲</span>
-        <span className="menu-text">
-          Nainstalovat jako aplikaci (PWA)
-          <small className="menu-sub">Ikona na ploše, funguje i offline</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onApk}>
-        <span className="menu-ico" aria-hidden="true">📱</span>
-        <span className="menu-text">
-          Stáhnout APK pro Android
-          <small className="menu-sub">Aplikace do telefonu, mimo Google Play</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
+        <button type="button" className="choice-card" onClick={onWeb}>
+          <img className="choice-img" src="/illustrations/landing-web.svg" alt="" />
+          <span className="choice-text">
+            Učit se přímo na webu
+            <small className="choice-sub">Trénink hned teď v prohlížeči. Nic se neinstaluje, stačí otevřít stránku.</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="choice-card" onClick={onPwa}>
+          <img className="choice-img" src="/illustrations/landing-pwa.svg" alt="" />
+          <span className="choice-text">
+            Nainstalovat jako aplikaci (PWA)
+            <small className="choice-sub">Vlastní ikona na ploše. Funguje i offline a otevře se jako běžná aplikace.</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="choice-card" onClick={onApk}>
+          <img className="choice-img" src="/illustrations/landing-apk.svg" alt="" />
+          <span className="choice-text">
+            Stáhnout APK pro Android
+            <small className="choice-sub">Aplikace do telefonu, mimo Google Play. Návod na instalaci je na další stránce.</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
       </div>
 
-      <p className="hint-text" style={{ marginTop: 12 }}>
+      <p className="hint-text">
         Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze: otevřete tuto stránku v Safari a trénujte přímo na webu,
         nebo si ji přes „Sdílet → Přidat na plochu" dejte na plochu jako
         zástupce.
       </p>
 
-      <div className="card">
-        <h3>Soukromí ve zkratce</h3>
-        <p>
-          Pokrok, nastavení, profily i krizová karta zůstávají jen v tomto
-          prohlížeči na tomto zařízení. Nejsou tu reklamy a nic se
-          nesynchronizuje.
-        </p>
-        <p>
-          Jsou tři výjimky, o kterých mají rodiče vědět: když rodič zapne
-          AI dispečera, posílá se zredigovaná historie hovoru — bez jména,
-          telefonu a e-mailu — na Google Gemini; adresa z krizové karty se
-          Gemini předat může, ale jen když je AI zapnuté. Hlasový vstup
-          používá Web Speech API prohlížeče, které může posílat audio
-          externímu poskytovateli podle prohlížeče. A aplikace anonymně
-          počítá, kolikrát se trénovalo — žádná jména ani adresy, jen
-          souhrnná čísla. Podrobnosti jsou v nápovědě a v podmínkách užití.
-        </p>
-      </div>
+      <h3 className="menu-title">Zjistit víc</h3>
+      <button type="button" className="menu-row" onClick={() => setDetail("about")}>
+        <span className="menu-text">
+          Co je Záchranář
+          <small className="menu-sub">Trénink volání pomoci — jen hra, nikdy skutečné volání</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={() => setDetail("who")}>
+        <span className="menu-text">
+          Pro koho je
+          <small className="menu-sub">Děti od 6 do 12 let, především s PAS a ADHD</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={() => setDetail("how")}>
+        <span className="menu-text">
+          Jak to funguje
+          <small className="menu-sub">Situace, číslo, hovor s dispečerem, hvězdičky</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={() => setDetail("parents")}>
+        <span className="menu-text">
+          Pro rodiče
+          <small className="menu-sub">Nastavení, přehled pokroku a AI dispečer</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
 
-      <div className="card parents">
-        <h3>Pro rodiče</h3>
-        <p>
-          V aplikaci je nastavení pro rodiče, přehled pokroku dítěte a
-          možnost vytvořit vlastní situace na míru. Aplikace není náhrada
-          nácviku s dospělým — trénujte společně.
-        </p>
-        <p style={{ marginTop: 8 }}>
-          <b>🤖 AI dispečer — živé odpovědi dispečera (Gemini zdarma).</b>{" "}
-          Dispečer reaguje na to, co dítě opravdu řekne, místo
-          předpřipravených textů. Stačí klíč zdarma z Google AI Studia.{" "}
-          <button type="button" className="footer-link" onClick={onAiSettings}>
-            Jak získat klíč →
-          </button>
-        </p>
-        <p style={{ marginTop: 8 }}>
-          Malý záchranář je zdarma, bez reklam a bez sběru osobních údajů. Když vám
-          pomáhá, můžete podpořit jeho další vývoj.
-        </p>
-        <button type="button" className="btn blue small" onClick={onSupport}>
-          Podpořit vývoj
+      <p className="landing-privacy">
+        Soukromí: vše zůstává v tomto zařízení. Výjimky — AI dispečer při
+        zapnutí, anonymní statistiky a podněty — jsou popsané v{" "}
+        <button type="button" className="footer-link" onClick={onTerms}>
+          podmínkách užití
+        </button>{" "}
+        a v{" "}
+        <button type="button" className="footer-link" onClick={onPrivacy}>
+          nápovědě
         </button>
-      </div>
+        .
+      </p>
 
       <p className="menu-version">Malý záchranář • verze {APP_VERSION_LABEL}</p>
     </div>

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * jsdom kontrola nad skutečným buildem (1.15.4).
+ * jsdom kontrola nad skutečným buildem (1.15.5).
  *
  * Spustí se po `npm run build`: naservíruje `dist/` přes lokální HTTP
  * server, načte aplikaci do jsdom, prokliká landing → trénink →
@@ -18,6 +18,11 @@
  * prázdný klíč, neplatný klíč (mock HTTP 400) s radou o „AIza",
  * úspěšný test (mock fetch OK) s časem ověření a vynulování času
  * po změně klíče a uložení — mocknutý fetch jen pro Gemini.
+ * A průchod 1.15.5: nastavení a nápověda rozdělené na krátké
+ * stránky podle témat, redesign landingu (hero, tři vizuální karty
+ * cest, upoutávky místo zdi textu), větší plné ikony menu,
+ * větší ilustrace situací načtené z buildu a version.json
+ * s verzí 1.15.5; banner aktualizace se během tréninku neukáže.
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
  * v reálném zařízení. Tohle ověřuje, že se aplikace vykreslí
@@ -247,7 +252,7 @@ try {
   const mascot = doc.querySelector("img.mascot");
   check("domov: Sam je vidět (96 px)", mascot !== null && mascot.getAttribute("width") === "96", mascot ? `width=${mascot.getAttribute("width")}` : "chybí");
   const navSvgs = [...doc.querySelectorAll("nav.bottom-nav svg")];
-  check("menu: 4 ikony 28 px", navSvgs.length === 4 && navSvgs.every((s) => s.getAttribute("width") === "28"), `nalezeno ${navSvgs.length}`);
+  check("menu: 4 ikony 32 px", navSvgs.length === 4 && navSvgs.every((s) => s.getAttribute("width") === "32"), `nalezeno ${navSvgs.length}`);
   check("menu: aktivní položka Trénink", doc.querySelector("nav.bottom-nav button.on")?.textContent.includes("Trénink") ?? false);
   check(
     "volba se uložila (mz_entry_choice=web)",
@@ -262,8 +267,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.15.4 beta v patičce",
-    rootText(dom).includes("verze 1.15.4 beta"),
+    "Více: verze 1.15.5 beta v patičce",
+    rootText(dom).includes("verze 1.15.5 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -272,17 +277,26 @@ try {
   check("nav: Trénink", clickButton(dom, "Trénink"));
   check("návrat na domov", await waitForText(dom, "Vyber, co se stalo:"));
 
-  // 4) Z Více do nápovědy a do „Co je nového".
+  // 4) Z Více do nápovědy a do „Co je nového" (1.15.5: nápověda
+  // má rozcestník kategorií, O aplikaci je v kategorii Aplikace).
   check("nav: Více (znovu)", clickButton(dom, "Více"));
   await waitForText(dom, "Nastavení pro rodiče");
   check("klik Nápověda", clickButton(dom, "Nápověda"));
-  check("nápověda se vykreslí", await waitForText(dom, "O aplikaci"));
+  check("nápověda: rozcestník se vykreslí", await waitForText(dom, "Vyber kategorii"));
+  check(
+    "nápověda: rozcestník má všech 6 kategorií",
+    ["Začínáme", "Trénink", "Pro rodiče", "AI dispečer", "Soukromí", "Aplikace"].every((t) =>
+      rootText(dom).includes(t),
+    ),
+  );
+  check("klik Aplikace (nápověda)", clickButton(dom, "Aplikace"));
+  check("nápověda: kategorie Aplikace se vykreslí", await waitForText(dom, "O aplikaci"));
   check(
     "nápověda: kapitola O aplikaci + Synthesis",
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.15.4 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.15.5 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
@@ -428,8 +442,14 @@ try {
 
   // 8) AI dispečer je vidět (1.15.1): landing → Nastavení/AI, test
   // klíče, nápověda s boxem, Více → Nastavení/AI.
+  // (1.15.5: odkaz Jak získat klíč je na detailní stránce Pro rodiče.)
   const dom4 = await makeDom(null);
   const doc4 = dom4.window.document;
+  check("landing (AI): upoutávka Pro rodiče existuje", clickButton(dom4, "Pro rodiče"));
+  check(
+    "landing (AI): stránka Pro rodiče má zmínku o AI dispečerovi",
+    await waitForText(dom4, "AI dispečer — živé odpovědi"),
+  );
   check("landing (AI): odkaz Jak získat klíč existuje", clickButton(dom4, "Jak získat klíč"));
   check(
     "landing (AI): odkaz otevře Nastavení na sekci AI",
@@ -621,11 +641,11 @@ try {
   );
 
   // 10) Podmínky užití, vypínač statistik a poctivé texty (1.15.4).
-  // Z nápovědy (patička) do podmínek a zpět.
+  // Z nápovědy (rozcestník) do podmínek a zpět.
   check("nav: Více (podmínky)", clickButton(dom, "Více"));
   await waitForText(dom, "Nastavení pro rodiče");
   check("klik Nápověda (podmínky)", clickButton(dom, "Nápověda"));
-  check("nápověda se vykreslí (podmínky)", await waitForText(dom, "O aplikaci"));
+  check("nápověda se vykreslí (podmínky)", await waitForText(dom, "Vyber kategorii"));
   check("klik Podmínky užití (nápověda)", clickButton(dom, "Podmínky užití"));
   check(
     "podmínky se vykreslí",
@@ -650,21 +670,109 @@ try {
     await waitForText(dom, "Podmínky užití — Malý záchranář"),
   );
   check("klik Zpět (podmínky 2)", clickButton(dom, "Zpět"));
-  // Nastavení pro rodiče: přepínač statistik a poctivý text o adrese u AI.
+  // Nastavení pro rodiče (1.15.5: rozcestník → podstránky):
+  // přepínač statistik je na stránce Soukromí a data, pravdivý
+  // text o adrese u AI je na stránce AI dispečer.
   check("nav: Více (nastavení 1.15.4)", clickButton(dom, "Více"));
   await waitForText(dom, "Nastavení pro rodiče");
   check("klik Nastavení pro rodiče", clickButton(dom, "Nastavení pro rodiče"));
+  check("nastavení: rozcestník se vykreslí", await waitForText(dom, "Vyber téma"));
+  check(
+    "nastavení: rozcestník má všech 6 témat",
+    ["AI dispečer", "Adresa a tahák", "Vzhled", "Zvuk a hovor", "Profily", "Soukromí a data"].every((t) =>
+      rootText(dom).includes(t),
+    ),
+  );
+  check("klik Soukromí a data", clickButton(dom, "Soukromí a data"));
+  check(
+    "nastavení: stránka Soukromí a data se vykreslí",
+    await waitForText(dom, "Smazat všechna data"),
+  );
   check(
     "nastavení: přepínač Anonymní statistiky",
     await waitForText(dom, "Anonymní statistiky"),
   );
+  check("klik Zpět (soukromí)", clickButton(dom, "Zpět"));
+  check("nastavení: návrat na rozcestník", await waitForText(dom, "Vyber téma"));
+  check("klik AI dispečer (nastavení)", clickButton(dom, "AI dispečer"));
   check(
     "nastavení: pravdivý text o adrese u AI",
-    rootText(dom).includes("Adresa z krizové karty se Gemini předat může"),
+    await waitForText(dom, "Adresa z krizové karty se Gemini předat může"),
   );
   check(
     "nastavení: žádné absolutní tvrzení o datech",
     !rootText(dom).includes("nic neodesílá"),
+  );
+
+  // 11) Průchod 1.15.5: version.json, ilustrace z buildu, landing,
+  // rozcestníky nastavení a nápovědy.
+  const versionRes = await fetch(`${base}version.json`);
+  check("version.json se načte (200)", versionRes.status === 200, `status=${versionRes.status}`);
+  const versionInfo = versionRes.status === 200 ? await versionRes.json() : {};
+  check("version.json má verzi 1.15.5", versionInfo.version === "1.15.5", `version=${versionInfo.version}`);
+  check("version.json má označení buildu", typeof versionInfo.build === "string" && versionInfo.build.length > 0);
+  // Ilustrace situací: všech 10 SVG se z buildu opravdu načte.
+  check("nav: Trénink (ilustrace)", clickButton(dom, "Trénink"));
+  check("návrat na domov (ilustrace)", await waitForText(dom, "Vyber, co se stalo:"));
+  const illustrationSrcs = [...doc.querySelectorAll("button.scen img.scen-illustration")].map((img) =>
+    img.getAttribute("src"),
+  );
+  let illustrationsOk = illustrationSrcs.length === 10;
+  for (const src of illustrationSrcs) {
+    const res = await fetch(`${base}${src.replace(/^\//, "")}`);
+    const type = res.headers.get("content-type") ?? "";
+    if (res.status !== 200 || !type.includes("svg")) illustrationsOk = false;
+  }
+  check("ilustrace: všech 10 SVG se načte z buildu", illustrationsOk, `nalezeno ${illustrationSrcs.length}`);
+  // Landing: hero, tři vizuální karty, upoutávky, žádná zeď textu.
+  const domLanding = await makeDom(null);
+  const docLanding = domLanding.window.document;
+  check("landing (1.15.5): hero se Samem", docLanding.querySelector("img.landing-hero-mascot") !== null);
+  check(
+    "landing (1.15.5): výzva k akci Začít trénovat",
+    [...docLanding.querySelectorAll("button")].some((b) => b.textContent.includes("Začít trénovat")),
+  );
+  check(
+    "landing (1.15.5): tři vizuální karty cest s obrázkem",
+    docLanding.querySelectorAll(".choice-card img.choice-img").length === 3,
+    `nalezeno ${docLanding.querySelectorAll(".choice-card img.choice-img").length}`,
+  );
+  check(
+    "landing (1.15.5): na úvodu není dlouhá zeď textu",
+    !rootText(domLanding).includes("Pro děti zhruba od 6 do 12 let"),
+  );
+  check(
+    "landing (1.15.5): soukromí na jeden řádek s odkazem na podmínky",
+    rootText(domLanding).includes("Soukromí:") &&
+      [...docLanding.querySelectorAll("button")].some((b) => b.textContent.includes("podmínkách užití")),
+  );
+  check("landing (1.15.5): upoutávka Co je Záchranář", clickButton(domLanding, "Co je Záchranář"));
+  check(
+    "landing (1.15.5): detail Co je Záchranář je krátká stránka",
+    await waitForText(domLanding, "tohle je JEN trénink"),
+  );
+  check("landing (1.15.5): zpět z detailu na úvod", clickButton(domLanding, "Zpět na úvod"));
+  check(
+    "landing (1.15.5): návrat na úvod",
+    await waitForText(domLanding, "Jak chceš trénovat?"),
+  );
+  // Nápověda: kategorie Trénink a Soukromí jsou krátké stránky.
+  const domHelp = await makeDom("web");
+  check("nav: Více (nápověda 1.15.5)", clickButton(domHelp, "Více"));
+  await waitForText(domHelp, "Nastavení pro rodiče");
+  check("klik Nápověda (1.15.5)", clickButton(domHelp, "Nápověda"));
+  await waitForText(domHelp, "Vyber kategorii");
+  check("klik Trénink (nápověda)", clickButton(domHelp, "Trénink"));
+  check(
+    "nápověda: kategorie Trénink má Situace",
+    await waitForText(domHelp, "Na výběr je 10 situací:"),
+  );
+  check("klik Zpět na nápovědu", clickButton(domHelp, "Zpět na nápovědu"));
+  check("nápověda: návrat na rozcestník", await waitForText(domHelp, "Vyber kategorii"));
+  check("klik Soukromí (nápověda)", clickButton(domHelp, "Soukromí"));
+  check(
+    "nápověda: kategorie Soukromí má čtyři výjimky",
+    await waitForText(domHelp, "čtyři výjimky"),
   );
 
   check("žádné JS chyby při běhu", jsErrors.length === 0, jsErrors.slice(0, 3).join(" | "));

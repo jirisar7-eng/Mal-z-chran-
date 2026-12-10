@@ -25,7 +25,7 @@ export default function SupportScreen({ onBack }: Props) {
     <div className="card help">
       <h2>❤️ Podpora</h2>
       <p className="sub">
-        Malý záchranář je zdarma, bez reklam a bez sběru osobních údajů. Když
+        Malý záchranář je zdarma a bez reklam. Když
         vám pomáhá, můžete podpořit jeho další vývoj — nebo vznik
         dalších aplikací pro děti.
       </p>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Úraz kamaráda">
   <!-- Úraz kamaráda — kolo, kamarád sedí s obvazem na koleni, usmívá se. -->
   <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <!-- slunce -->
     <circle cx="202" cy="36" r="16" fill="#E9A13B"/>
     <path d="M202 14 L202 8 M202 64 L202 58 M180 36 L174 36 M230 36 L224 36" fill="none" stroke-width="4"/>

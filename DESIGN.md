@@ -359,6 +359,64 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
 
+## Verze 1.15.5 beta (rozdělení stránek, redesign landingu a menu, aktualizace)
+
+- Trvalé pravidlo (Jiří 10. 12. 2026): na žádné stránce nesmí být příliš
+  moc informací — vše roztřídit podle kategorií, na stránce jen to, co
+  tam patří, žádné dlouhé rolování. Každá stránka nastavení = právě
+  jedno téma. Platí od této verze pro nastavení, nápovědu i landing.
+- Nastavení pro rodiče: rozcestník `SettingsScreen.tsx` + pět podstránek
+  v `src/components/settings/` (AI, Adresa a tahák, Vzhled, Zvuk a hovor,
+  Soukromí a data); Profily vedou na stávající obrazovku profilů.
+  Každá podstránka drží jen svůj kousek stavu a ukládá celé nastavení
+  jako dřív — nic se neztratilo ani nerozbilo (AI stav a ověření klíče,
+  krizová karta, motiv s náhledem, vypínač statistik). Přímý vstup
+  z menu Více a z landingu (`section: "ai"`) otevře rovnou AI podstránku.
+- Nápověda: rozcestník `HelpScreen.tsx` + šest kategorií
+  v `src/components/help/` (Začínáme, Trénink, Pro rodiče, AI dispečer,
+  Soukromí, Aplikace). Obsah se jen přeskládal z jedné dlouhé stránky;
+  podmínky užití (`TermsScreen.tsx`) zůstávají samostatně s odkazem
+  z rozcestníku i z kategorie Aplikace. Přímý vstup `gemini-key`
+  otevře kategorii AI rovnou na návodu na klíč; nový vstup `privacy`
+  otevře kategorii Soukromí (landing).
+- Landing: hero se Samem (120 px) a jednou výzvou „Začít trénovat",
+  tři velké karty tří cest (`.choice-card`) s novými SVG ilustracemi
+  `public/illustrations/landing-{web,pwa,apk}.svg`, krátké upoutávky
+  „Zjistit víc" s odkazem na detailní stránky `LandingInfo.tsx`
+  (Co je Záchranář, Pro koho, Jak to funguje, Pro rodiče — ta vede
+  i na přehled pokroku), soukromí na jeden řádek s odkazem na podmínky
+  užití a na nápovědu. Volba tří cest a `mz_entry_choice` beze změny.
+- Spodní menu: plné (vyplněné) ikony 32 px místo obrysových 28 px,
+  aktivní položka s plnou výplní pozadí (`--blue-soft`), min. výška
+  76 px, popisky 15 px.
+- Ilustrace situací: 112 × 84 px (poměr 4:3 jako viewBox), rámeček
+  2 px v barvě kategorie, tahy v SVG zesíleny z 5 na 6; náhradní ikona
+  kategorie u vlastních situací 56 px. Ověřeno i načtením všech 10 SVG
+  z buildu (jsdom-check).
+- Automatické aktualizace: `src/lib/updateManager.ts` — `parseVersionJson`,
+  `isNewerVersion`, `checkVersionJson` (fetch `/version.json` s
+  `cache: "no-store"`, při jakémkoli problému false) a
+  `resolveUpdateAvailable` (service worker NEBO version.json). Vite
+  plugin `version-json` ve `vite.config.ts` generuje `dist/version.json`
+  z package.json (verze z `npm_package_version`, čas buildu) přes
+  `generateBundle` + `emitFile`; v Gitu není (dist/ je ignorovaný),
+  service worker ho neprecachuje (není v `globPatterns`). App kontroluje
+  při startu; banner se ukáže jen na domově — zjištění během tréninku
+  se jen odloží. Plain web bez service workeru používá jen version.json.
+  Zdrojový `version.json` v kořeni repa (verze, versionCode, apkUrl,
+  changelog) je pro kontrolu aktualizací v Androidu z Gitu
+  (raw.githubusercontent.com) — dist/version.json se do Gitu nedostane,
+  proto existuje zvlášť; při vydání se zvedne spolu s package.json
+  (kontroluje test v `tests/structure155.test.ts`).
+- Poctivé texty: `DownloadApkScreen` (řádka „Neobsahuje reklamy a
+  nesbírá žádná data o dítěti" → „Osobní údaje dítěte zůstávají jen
+  v telefonu — s výjimkami v dalším bodě"), `SupportScreen`,
+  `LandingInfo` a nápověda (AI: adresa se ve free tieru může předat,
+  jen když je AI zapnuté) — žádná „bez sběru osobních údajů" ani
+  „nic neodesílá".
+- Verze 1.15.5 beta: `package.json`, `src/data/changelog.ts`,
+  `CHANGELOG.md`, `DESIGN.md`, patička (přes `APP_VERSION_LABEL`).
+
 ## Verze 1.15.4 beta (bezpečnostní a soukromý hotfix podle auditu 1.15.1)
 
 - Audit (ChatGPT, Notion kniha projektu, kapitola 51, audit verze

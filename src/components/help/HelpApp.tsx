@@ -1,0 +1,76 @@
+import { APP_VERSION_LABEL } from "../../data/changelog";
+
+interface Props {
+  onChangelog: () => void;
+  onDownloadApk: () => void;
+  onSupport: () => void;
+  /** Podmínky užití (1.15.4) — obrazovka jen ke čtení. */
+  onTerms: () => void;
+}
+
+/**
+ * Nápověda — Aplikace (1.15.5, dřív část jedné dlouhé nápovědy).
+ * APK pro Android, podpora vývoje, o aplikaci a verze.
+ */
+export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms }: Props) {
+  return (
+    <div className="card help">
+      <h2>📱 Aplikace</h2>
+      <p className="sub">Stažení, podpora, o aplikaci a verze.</p>
+
+      <h3>Aplikace pro Android (APK)</h3>
+      <p>
+        Malý záchranář jde stáhnout i jako aplikace do telefonu. V menu
+        Více je tlačítko „Stáhnout aplikaci (APK)" — otevře stránku s odkazem
+        ke stažení, návodem na instalaci a vysvětlením, proč je aplikace
+        bezpečná, i když není z Google Play.
+      </p>
+      <p>
+        <button type="button" className="footer-link" onClick={onDownloadApk}>
+          Stáhnout aplikaci pro Android
+        </button>
+      </p>
+
+      <h3>Podpora vývoje</h3>
+      <p>
+        Malý záchranář je zdarma a bez reklam. Když vám pomáhá, můžete
+        podpořit jeho další vývoj — nebo vznik dalších aplikací pro děti.
+        Podpora je dobrovolná, aplikace zůstane zdarma pro všechny.
+      </p>
+      <p>
+        <button type="button" className="footer-link" onClick={onSupport}>
+          Podpořit vývoj
+        </button>
+      </p>
+
+      <h3>O aplikaci</h3>
+      <p>
+        Malý záchranář je práce studia Synthesis, součást projektu Táta má právo. Web, aplikace pro Android i tato webová verze mají stejný
+        obsah a funkce — liší se jen rozložení podle zařízení: telefon,
+        tablet nebo počítač, na výšku nebo na šířku.
+      </p>
+      <p>
+        Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini. AI pomáhá s programováním, texty a testováním;
+        Jiří každou verzi sám kontroluje, zkouší a rozhoduje, co se vydá.
+      </p>
+      <p>
+        Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze v Safari (případně přes „Sdílet → Přidat na plochu" jako
+        zástupce na ploše).
+      </p>
+
+      <p className="help-version">
+        Malý záchranář • verze {APP_VERSION_LABEL} •{" "}
+        <button type="button" className="footer-link" onClick={onChangelog}>
+          Co je nového
+        </button>{" "}
+        •{" "}
+        <button type="button" className="footer-link" onClick={onTerms}>
+          Podmínky užití
+        </button>
+      </p>
+      <p className="help-version">
+        Práce studia Synthesis, součást projektu Táta má právo.
+      </p>
+    </div>
+  );
+}

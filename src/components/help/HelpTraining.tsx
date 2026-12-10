@@ -1,0 +1,140 @@
+/**
+ * Nápověda — Trénink (1.15.5, dřív část jedné dlouhé nápovědy).
+ * Situace, tahák, odznaky, záchranná brzda, bezpečnostní kroky,
+ * kvíz na adresu, ukončení testu a cvičné osobnosti.
+ *
+ * `hasCustomScenarios` rozlišuje PWA (vlastní situace ano) a plain
+ * web (vlastní situace nejsou, jsou jen v PWA verzi).
+ */
+export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenarios: boolean }) {
+  return (
+    <div className="card help">
+      <h2>🎯 Trénink</h2>
+      <p className="sub">Situace, tahák, odznaky a jak hovor probíhá.</p>
+
+      <h3>Situace</h3>
+      <p>Na výběr je 10 situací:</p>
+      <ul>
+        <li>Požár — 150 hasiči</li>
+        <li>Úraz kamaráda — 155 záchranka</li>
+        <li>Někdo nereaguje — 155 záchranka</li>
+        <li>Ztratil jsem se — 158 policie</li>
+        <li>Dopravní nehoda — 155 záchranka</li>
+        <li>Cizí člověk — 158 policie</li>
+        <li>Popálenina — 155 záchranka</li>
+        <li>Silné krvácení — 155 záchranka</li>
+        <li>Zápach plynu — 150 hasiči</li>
+        <li>Rodič není doma — 112</li>
+      </ul>
+      <p>
+        Tlačítko „Náhodná situace" vybere situaci za tebe.
+      </p>
+      {hasCustomScenarios ? (
+        <p>
+          V části „Vlastní situace" si rodič může vytvořit vlastní situaci —
+          s názvem, popisem, číslem a vlastními otázkami. Vlastní situaci jde
+          upravit i smazat.
+        </p>
+      ) : (
+        <p>
+          Vlastní situace od rodičů jsou jen v PWA verzi na{" "}
+          zachranar.tatovacesta.cz — v této webové verzi nejsou.
+        </p>
+      )}
+
+      <h3>Krizová karta „Tahák"</h3>
+      <p>
+        Na domovské obrazovce je tlačítko „Můj tahák" — jedna obrazovka s tím,
+        co dispečer vždycky chce vědět: adresa, jméno a věk dítěte, jak se
+        dostat dovnitř a zdravotní poznámky (jen když je rodič povolí).
+        Tahák funguje i offline a jde otevřít i během hovoru, aniž by se
+        hovor přerušil. Údaje vyplní rodič v nastavení.
+      </p>
+
+      <h3>Odznaky za odvahu</h3>
+      <p>
+        Za trénink se odemykají odznaky — ne za výkon, ale za odvahu
+        trénovat: první trénink, tři tréninky, všechny situace, hovor bez
+        chyby, klidná hlava (když v hovoru použiješ záchrannou brzdu a hovor
+        dokončíš) a znalost adresy (kvíz bez chyby). Odznaky jsou pro každé
+        dítě zvlášť a prohlédneš je na domově v „Moje odznaky". Žádné
+        odpočty, žádné tresty za chyby.
+      </p>
+
+      <h3>Tisk karty „Tahák"</h3>
+      <p>
+        Na obrazovce Tahák je tlačítko „Vytisknout tahák" — vytiskne se jen
+        karta, na jednu stránku A4, třeba na ledničku. Tiskne se jen to, co
+        rodič vyplnil; zdravotní poznámky jen když je rodič povolí.
+      </p>
+
+      <h3>Záchranná brzda „Nevím, co říct"</h3>
+      <p>
+        Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru tlačítko
+        „😟 Nevím, co říct". Ukáže klidnou kartu s jednoduchou větou, kterou
+        může dispečerovi říct, a krátkým uklidněním s nádechem. Použití
+        záchranné brzdy se nepočítá jako chyba a neubírá hvězdičku.
+      </p>
+
+      <h3>Bezpečnostní kroky</h3>
+      <p>
+        Před voláním se u některých situací ukáže krok „Nejdřív bezpečí" —
+        třeba jít ven a zavřít dveře, když hoří, nebo nic nezapínat, když je
+        cítit plyn. Po hovoru dispečer řekne, co dál: nechat telefon zapnutý,
+        protože může volat zpátky, a když je to bezpečné, odemknout dveře.
+        Dítě nikdy nemá dělat nic, co by ho ohrozilo.
+      </p>
+      <p>
+        V hovoru platí pravidlo: „Nezavěšuj první — čekej, až dispečer řekne,
+        že můžeš."
+      </p>
+
+      <h3>Kvíz „Nauč se svou adresu"</h3>
+      <p>
+        Adresa je to nejdůležitější, co musí dítě při volání znát. Dispečer
+        se vždy zeptá, kde se to stalo. V kvízu si dítě procvičí ulici, číslo
+        domu a město. Adresu vyplní rodič v nastavení.
+      </p>
+
+      <h3>Ukončit test</h3>
+      <p>
+        Během testu je vpravo nahoře červené tlačítko „✕ Ukončit test". Jeden
+        klik test ukončí a vrátí vás domů — bez uložení pokroku a bez
+        hodnocení. Není tu žádné potvrzovací okno.
+      </p>
+
+      <h3>Cvičné osobnosti</h3>
+      <p>
+        Dispečer v hovoru není pokaždé stejný — hraje roli podle toho, co
+        se právě nacvičuje. Každá osobnost má své jméno, uvítání a otázky,
+        na které se ptá, stejně jako skutečný dispečer na dané lince:
+      </p>
+      <ul>
+        <li>
+          <b>Hasič Tom</b> (150) — „Hasičský záchranný sbor, co se stalo?"
+          Ptá se, kde hoří, jestli je někdo uvnitř a jestli jste v bezpečí
+          venku.
+        </li>
+        <li>
+          <b>Zdravotnice Lucka</b> (155) — „Zdravotnická záchranná služba,
+          co se stalo?" Ptá se, co se stalo, jestli člověk dýchá a je při
+          vědomí, jestli krvácí, a kde jste.
+        </li>
+        <li>
+          <b>Policistka Ema</b> (158) — „Policie, co se stalo?" Ptá se, kde
+          jste, co se děje a jestli je někdo v nebezpečí.
+        </li>
+        <li>
+          <b>Operátor Sam</b> (112) — „Tísňová linka 112, co se stalo?"
+          Univerzální operátor pro situace, kdy si dítě není jisté linkou.
+        </li>
+      </ul>
+      <p>
+        Osobnost se volí podle čísla linky scénáře — i u vlastních situací
+        od rodičů. Funguje i bez zapnuté AI: předpřipravený dispečer mluví
+        ve stejném tónu a ptá se na stejné věci. Když je AI zapnutá, hraje
+        roli i živý AI dispečer.
+      </p>
+    </div>
+  );
+}

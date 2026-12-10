@@ -51,7 +51,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
                 <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
               ) : (
                 <span className="scen-cat-ico" aria-hidden="true">
-                  <CategoryIcon category={cat} size={40} />
+                  <CategoryIcon category={cat} size={56} />
                 </span>
               )}
               <span className="scen-text">

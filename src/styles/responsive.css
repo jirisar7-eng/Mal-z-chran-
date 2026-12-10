@@ -61,8 +61,8 @@ img, svg { max-width: 100%; }
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  .landing-choices .menu-row { margin-bottom: 0; }
-  .landing-choices .menu-row:last-child { grid-column: 1 / -1; }
+  .landing-choices .choice-card { margin-bottom: 0; }
+  .landing-choices .choice-card:last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) and (orientation: landscape) {
   .wrap { max-width: 1080px; }

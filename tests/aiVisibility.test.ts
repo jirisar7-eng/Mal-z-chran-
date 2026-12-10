@@ -47,39 +47,43 @@ test("1.15.1: menu Více má přímou položku AI dispečer", () => {
   assert.ok(more.includes("onAiSettings"), "Více: chybí prop onAiSettings");
 });
 
-test("1.15.1: landing odkazuje na AI nastavení", () => {
-  const landing = read("src/components/LandingScreen.tsx");
+test("1.15.1: landing odkazuje na AI nastavení (1.15.5: na stránce Pro rodiče)", () => {
+  const info = read("src/components/LandingInfo.tsx");
   assert.ok(
-    landing.includes("AI dispečer — živé odpovědi dispečera (Gemini zdarma)"),
+    info.includes("AI dispečer — živé odpovědi dispečera (Gemini zdarma)"),
     "landing: chybí zmínka o AI dispečerovi",
   );
-  assert.ok(landing.includes("Jak získat klíč"), "landing: chybí odkaz Jak získat klíč");
+  assert.ok(info.includes("Jak získat klíč"), "landing: chybí odkaz Jak získat klíč");
+  assert.ok(info.includes("onAiSettings"), "landing: chybí prop onAiSettings");
+  const landing = read("src/components/LandingScreen.tsx");
   assert.ok(landing.includes("onAiSettings"), "landing: chybí prop onAiSettings");
+  assert.ok(landing.includes("Pro rodiče"), "landing: chybí upoutávka Pro rodiče");
 });
 
-test("1.15.1: nápověda má box nahoře a kotvy na AI sekce", () => {
-  const help = read("src/components/HelpScreen.tsx");
+test("1.15.1: nápověda má box a kotvy na AI sekce (1.15.5: kategorie AI dispečer)", () => {
+  const ai = read("src/components/help/HelpAi.tsx");
   assert.ok(
-    help.includes("AI dispečer (Gemini): zapnutí a klíč zdarma"),
-    "nápověda: chybí box o AI dispečerovi nahoře",
+    ai.includes("AI dispečer (Gemini): zapnutí a klíč zdarma"),
+    "nápověda: chybí box o AI dispečerovi",
   );
-  assert.ok(help.includes('id="gemini-key-guide"'), "nápověda: chybí id návodu na klíč");
-  assert.ok(help.includes('id="ai-dispecer-help"'), "nápověda: chybí id AI sekce");
-  assert.ok(help.includes("onAiSettings"), "nápověda: chybí prop onAiSettings");
+  assert.ok(ai.includes('id="gemini-key-guide"'), "nápověda: chybí id návodu na klíč");
+  assert.ok(ai.includes('id="ai-dispecer-help"'), "nápověda: chybí id AI sekce");
+  assert.ok(ai.includes("onAiSettings"), "nápověda: chybí prop onAiSettings");
+  const help = read("src/components/HelpScreen.tsx");
   assert.ok(help.includes("initialSection"), "nápověda: chybí prop initialSection");
+  assert.ok(help.includes('"gemini-key"'), "nápověda: přímý vstup na klíč nevede do kategorie AI");
 });
 
-test("1.15.1: nastavení má AI sekci hned za kartou, se stavem a id", () => {
-  const settings = read("src/components/SettingsScreen.tsx");
-  assert.ok(settings.includes('id="ai-dispecer"'), "nastavení: chybí id ai-dispecer");
-  assert.ok(settings.includes("initialSection"), "nastavení: chybí prop initialSection");
-  assert.ok(settings.includes('onHelp("gemini-key")'), "nastavení: odkaz na klíč nevede na návod");
-  assert.ok(settings.includes("Stav:"), "nastavení: chybí řádek se stavem AI");
-  assert.ok(settings.includes("vložen"), "nastavení: stav neukazuje, zda je klíč vložen");
-  // AI sekce je hned za krizovou kartou — před záchrannou brzdou i vzhledem.
-  const aiIdx = settings.indexOf('id="ai-dispecer"');
-  assert.ok(aiIdx >= 0 && aiIdx < settings.indexOf("Záchranná brzda"), "AI sekce není před ostatními volbami");
-  assert.ok(aiIdx < settings.indexOf("<ThemeSettingsPanel value={theme}"), "AI sekce není před vzhledem");
+test("1.15.1: nastavení má AI podstránku se stavem (1.15.5: první položka rozcestníku)", () => {
+  const ai = read("src/components/settings/SettingsAi.tsx");
+  assert.ok(ai.includes('onHelp("gemini-key")'), "nastavení: odkaz na klíč nevede na návod");
+  assert.ok(ai.includes("Stav:"), "nastavení: chybí řádek se stavem AI");
+  assert.ok(ai.includes("vložen"), "nastavení: stav neukazuje, zda je klíč vložen");
+  // AI je první položka rozcestníku nastavení — hned na očích.
+  const hub = read("src/components/SettingsScreen.tsx");
+  assert.ok(hub.includes("initialSection"), "nastavení: chybí prop initialSection");
+  assert.ok(hub.indexOf("AI dispečer") < hub.indexOf("Adresa a tahák"), "AI není první položka rozcestníku");
+  assert.ok(hub.includes('setPage("ai")'), "nastavení: rozcestník nevede na AI podstránku");
 });
 
 test("1.15.1: App propojuje přímé vstupy do AI sekcí", () => {

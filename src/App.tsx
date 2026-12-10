@@ -43,7 +43,12 @@ import {
 } from "./lib/profiles";
 import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
-import { shouldShowUpdateBanner } from "./lib/updateManager";
+import {
+  checkVersionJson,
+  resolveUpdateAvailable,
+  shouldShowUpdateBanner,
+} from "./lib/updateManager";
+import { APP_VERSION } from "./data/changelog";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -63,13 +68,28 @@ export default function App() {
     loadEntryChoice() === "web" ? { name: "home" } : { name: "landing" },
   );
   /* PWA aktualizace (1.10.1, nález 10; logika v lib/updateManager,
-     1.15.4): nová verze se nikdy nevnucuje během tréninku — banner
-     se ukáže jen na domovské obrazovce. „Později" banner schová
-     do příští návštěvy (sessionStorage). */
+     1.15.4; kontrola version.json 1.15.5): nová verze se nikdy
+     nevnucuje během tréninku — banner se ukáže jen na domovské
+     obrazovce. „Později" banner schová do příští návštěvy
+     (sessionStorage). Nová verze se pozná ze service workeru
+     (needRefresh) NEBO z dist/version.json (generuje se při buildu);
+     když se zjistí během tréninku, jen se odloží do návratu domů. */
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW();
+  const [versionUpdate, setVersionUpdate] = useState(false);
+  useEffect(() => {
+    if (typeof fetch !== "function") return;
+    let alive = true;
+    void checkVersionJson(fetch, APP_VERSION).then((v) => {
+      if (alive) setVersionUpdate(v);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const updateAvailable = resolveUpdateAvailable(needRefresh, versionUpdate);
   const [updateDismissed, setUpdateDismissed] = useState(() => {
     try {
       return sessionStorage.getItem("mz-update-dismissed") === "1";
@@ -78,7 +98,7 @@ export default function App() {
     }
   });
   const showUpdateBanner = shouldShowUpdateBanner(
-    needRefresh,
+    updateAvailable,
     screen.name,
     updateDismissed,
   );
@@ -353,7 +373,10 @@ export default function App() {
             <button
               type="button"
               className="btn blue small"
-              onClick={() => void updateServiceWorker(true)}
+              onClick={() => {
+                if (needRefresh) void updateServiceWorker(true);
+                else window.location.reload();
+              }}
             >
               Aktualizovat teď
             </button>
@@ -375,6 +398,12 @@ export default function App() {
           onApk={chooseApk}
           onSupport={() => setScreen({ name: "support" })}
           onAiSettings={openAiSettingsFromLanding}
+          onTerms={() => setScreen({ name: "terms" })}
+          onPrivacy={() => setScreen({ name: "help", section: "privacy" })}
+          onParents={() => {
+            saveEntryChoice("web");
+            setScreen({ name: "parents" });
+          }}
         />
       )}
       {screen.name === "installPwa" && (
@@ -470,6 +499,7 @@ export default function App() {
           onSave={handleSaveSettings}
           onBack={goHome}
           onHelp={(section) => setScreen({ name: "help", section })}
+          onProfiles={() => setScreen({ name: "profiles" })}
           initialSection={screen.section}
         />
       )}

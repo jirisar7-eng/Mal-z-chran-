@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 
 /**
- * Spodní navigace (1.12.0) — 4 záložky, vždy dole na všech obrazovkách
- * kromě číselníku a hovoru (tam by odvedla pozornost od tréninku;
- * z hovoru se odchází jen přes „Ukončit test").
- * Ikony jsou inline SVG, ne emoji — stejný klidný styl jako ilustrace.
- * Od 1.15.2 výraznější: tah 2.5, velikost 28 px, aktivní položka
- * s plnou výplní (viz src/styles/scenarios.css).
+ * Spodní navigace (1.12.0, přepracováno 1.15.5) — 4 záložky, vždy
+ * dole na všech obrazovkách kromě číselníku a hovoru (tam by
+ * odvedla pozornost od tréninku; z hovoru se odchází jen přes
+ * „Ukončit test").
+ * Ikony jsou plné (vyplněné) inline SVG 32 px, ne emoji — stejný
+ * klidný styl jako ilustrace. Aktivní položka má plnou výplň
+ * pozadí a jasný kontrast (viz src/styles/scenarios.css).
  */
 export type NavTab = "training" | "crisisCard" | "profiles" | "more";
 
@@ -17,40 +18,39 @@ interface Props {
 
 function PlayIcon(): ReactNode {
   return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M10 8.5 L16 12 L10 15.5 Z" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M10 8.2 L16.4 12 L10 15.8 Z" fill="var(--surface)" />
     </svg>
   );
 }
 
 function CardIcon(): ReactNode {
   return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="5" y="4" width="14" height="17" rx="2" />
-      <path d="M9 4 V2.8 h6 V4" />
-      <path d="M9 10 h6 M9 14 h4" />
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <rect x="4" y="3.5" width="16" height="18" rx="2.5" />
+      <path d="M8.5 8.5 h7 M8.5 12 h7 M8.5 15.5 h4.5" fill="none" stroke="var(--surface)" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
 
 function PeopleIcon(): ReactNode {
   return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="9" cy="8" r="3.5" />
-      <path d="M3.5 19 c0-3 2.5-5 5.5-5 s5.5 2 5.5 5" />
-      <circle cx="17" cy="9" r="2.5" />
-      <path d="M15.5 14.2 c2.8.3 5 2 5 4.8" />
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.6" />
+      <path d="M3 19.5 c0-3.4 2.7-5.5 6-5.5 s6 2.1 6 5.5 Z" />
+      <circle cx="17" cy="9" r="2.8" />
+      <path d="M15.8 14.6 c3 .2 5.2 2.2 5.2 4.9 Z" />
     </svg>
   );
 }
 
 function DotsIcon(): ReactNode {
   return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="12" r="1.8" />
-      <circle cx="12" cy="12" r="1.8" />
-      <circle cx="19" cy="12" r="1.8" />
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <circle cx="5" cy="12" r="2.4" />
+      <circle cx="12" cy="12" r="2.4" />
+      <circle cx="19" cy="12" r="2.4" />
     </svg>
   );
 }

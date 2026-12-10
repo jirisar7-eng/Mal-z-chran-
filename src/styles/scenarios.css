@@ -30,19 +30,25 @@
 /* Karta situace: barevný proužek vlevo v barvě kategorie. */
 .scen[class*="cat-"] { border-left: 6px solid var(--cat-accent); }
 
-/* Větší ilustrace situace (bylo 64×48) s podkladem v barvě kategorie. */
+/* Větší ilustrace situace (bylo 64×48, 1.15.2 84×64) s podkladem
+   v barvě kategorie a rámečkem v barvě kategorie (1.15.5) — na
+   telefonu už nevypadá jako prázdný barevný čtverec. Poměr 4:3
+   přesně jako viewBox ilustrací (240×180). */
 .scen-illustration {
-  width: 84px;
-  height: 64px;
+  width: 112px;
+  height: 84px;
   border-radius: 12px;
   background: var(--cat-soft, var(--blue-soft));
+  border: 2px solid var(--cat-accent, var(--blue));
+  flex-shrink: 0;
 }
 /* Náhrada ilustrace u vlastní situace bez obrázku: velká ikona kategorie. */
 .scen-cat-ico {
-  width: 84px;
-  height: 64px;
+  width: 112px;
+  height: 84px;
   border-radius: 12px;
   background: var(--cat-soft, var(--blue-soft));
+  border: 2px solid var(--cat-accent, var(--blue));
   color: var(--cat-accent, var(--blue));
   display: flex;
   align-items: center;
@@ -83,8 +89,8 @@
 .btn .dice-ico { vertical-align: -5px; margin-right: 8px; }
 
 /* --- Spodní menu: výraznější ikony, aktivní položka s plnou výplní --- */
-.bottom-nav button { font-size: 14px; min-height: 68px; }
-.bottom-nav button.on { background: var(--blue-soft); }
+.bottom-nav button { font-size: 15px; min-height: 76px; }
+.bottom-nav button.on { background: var(--blue-soft); font-weight: 800; }
 
 /* --- Bezpečnostní karta: štít jako SVG místo emoji --- */
 .safety-card h3 svg { vertical-align: -4px; margin-right: 6px; }

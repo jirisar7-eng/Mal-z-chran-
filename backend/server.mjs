@@ -22,6 +22,13 @@
  *   DATA_DIR    adresář pro SQLite soubor (výchozí ./data)
  *   ADMIN_TOKEN token pro schvalování podnětů (hlavička x-admin-token);
  *               když není nastavený, jsou admin endpointy vypnuté (503)
+ *   APK_URL     adresa aktuální APK pro kontrolu aktualizací v Androidu
+ *               (výchozí https://zachranar.tatovacesta.cz/maly-zachranar-<verze>.apk)
+ *   APP_CHANGELOG krátké shrnutí aktuální verze pro kontrolu aktualizací
+ *
+ * Verze pro kontrolu aktualizací (GET /api/version, 1.15.5): čte se
+ * z package.json (version + versionCode) — při vydání nové verze se
+ * zvedne spolu s webem a Androidem.
  *
  * Za proxy (Caddy v Dockeru, 1.15.4): `trust proxy` platí jen pro
  * důvěryhodnou proxy — loopback a privátní sítě. Rate limit pak vidí
@@ -50,6 +57,14 @@ function loadEnv() {
   }
 }
 loadEnv();
+
+/** Verze aplikace pro kontrolu aktualizací (GET /api/version, 1.15.5). */
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const APP_VERSION = pkg.version;
+const APP_VERSION_CODE = Number(pkg.versionCode ?? 0);
+const APK_URL =
+  process.env.APK_URL ?? `https://zachranar.tatovacesta.cz/maly-zachranar-${APP_VERSION}.apk`;
+const APP_CHANGELOG = process.env.APP_CHANGELOG ?? "";
 
 const PORT = Number(process.env.PORT ?? "3001");
 const HOST = process.env.HOST ?? "127.0.0.1";
@@ -209,6 +224,22 @@ export function createApp() {
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
+  /**
+   * Verze aktuálního vydání pro automatické aktualizace (1.15.5).
+   * Android při startu porovná versionCode s nainstalovanou verzí
+   * a při vyšší verzi nabídne stažení APK z apkUrl. Instalaci pak
+   * musí uživatel potvrdit v systémovém instalátoru (sideload nejde
+   * plně tiše) — klient to tak uvádí ve výzvě i v nápovědě.
+   */
+  app.get("/api/version", (_req, res) =>
+    res.json({
+      version: APP_VERSION,
+      versionCode: APP_VERSION_CODE,
+      apkUrl: APK_URL,
+      changelog: APP_CHANGELOG,
+    }),
+  );
 
   app.post("/api/stats/event", rateLimit, (req, res) => {
     const error = isValidEvent(req.body);

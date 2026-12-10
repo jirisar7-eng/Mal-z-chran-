@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { APP_VERSION, APP_VERSION_LABEL } from "../src/data/changelog";
 
 /**
- * Podmínky užití v aplikaci + verze 1.15.4 (statické kontroly nad zdroji).
+ * Podmínky užití v aplikaci + verze 1.15.5 (statické kontroly nad zdroji).
  * Vykreslení (obrazovka se otevře z nápovědy i z patičky menu Více)
  * ověřuje scripts/jsdom-check.mjs nad skutečným buildem.
  */
@@ -19,13 +19,13 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
-test("verze je 1.15.4 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.15.4");
-  assert.equal(APP_VERSION_LABEL, "1.15.4 beta");
-  assert.ok(read("package.json").includes('"version": "1.15.4"'));
+test("verze je 1.15.5 beta všude, kde se ukazuje", () => {
+  assert.equal(APP_VERSION, "1.15.5");
+  assert.equal(APP_VERSION_LABEL, "1.15.5 beta");
+  assert.ok(read("package.json").includes('"version": "1.15.5"'));
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('version: "1.15.4 beta"'));
-  assert.ok(read("CHANGELOG.md").includes("## 1.15.4 beta"));
+  assert.ok(changelog.includes('version: "1.15.5 beta"'));
+  assert.ok(read("CHANGELOG.md").includes("## 1.15.5 beta"));
 });
 
 test("podmínky užití v aplikaci obsahují klíčové body", () => {
@@ -71,13 +71,13 @@ test("žádné absolutní tvrzení o datech v textech aplikace", () => {
   }
 });
 
-test("APK_VERSION je 1.15.3 a původ APK je uvedený", () => {
+test("APK_VERSION je 1.15.5 a původ APK je uvedený", () => {
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.15.3"'));
+  assert.ok(screen.includes('APK_VERSION = "1.15.5"'));
   assert.ok(screen.includes("APK_PROVENANCE"), "původ APK je v kódu");
-  assert.ok(screen.includes("efbe48abf30f17584ffaff747e84528cad15e76af7a7d82cb39fcb236a6cdc7c"), "SHA-256 souboru");
+  assert.ok(screen.includes("38e5ae1535e46020d16d70ceef800b55fbb93aad51a8c255e6cde3c6171e525e"), "SHA-256 souboru");
   assert.ok(screen.includes("5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef"), "SHA-256 certifikátu");
-  assert.ok(screen.includes("versionCode: 10"), "versionCode");
+  assert.ok(screen.includes("versionCode: 12"), "versionCode");
 });
 
 test("přístupnost: aria-live v hovoru, fokus po změně obrazovky, reduced-motion", () => {
@@ -91,11 +91,12 @@ test("přístupnost: aria-live v hovoru, fokus po změně obrazovky, reduced-mot
 });
 
 test("nastavení AI říká pravdu o adrese a statistiky mají vypínač", () => {
-  const settings = read("src/components/SettingsScreen.tsx");
+  const ai = read("src/components/settings/SettingsAi.tsx");
   assert.ok(
-    settings.includes("Adresa z krizové karty se Gemini předat může, ale jen"),
+    ai.includes("Adresa z krizové karty se Gemini předat může, ale jen"),
     "text o soukromí v nastavení AI",
   );
-  assert.ok(settings.includes('aria-label="Anonymní statistiky"'), "přepínač statistik");
-  assert.ok(settings.includes("statsEnabled"), "statsEnabled se ukládá");
+  const privacy = read("src/components/settings/SettingsPrivacy.tsx");
+  assert.ok(privacy.includes('aria-label="Anonymní statistiky"'), "přepínač statistik");
+  assert.ok(privacy.includes("statsEnabled"), "statsEnabled se ukládá");
 });

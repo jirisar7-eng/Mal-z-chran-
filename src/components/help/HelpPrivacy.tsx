@@ -1,0 +1,52 @@
+/**
+ * Nápověda — Soukromí (1.15.5, dřív část jedné dlouhé nápovědy).
+ * Co zůstává v zařízení a čtyři výjimky, o kterých mají rodiče vědět.
+ */
+export default function HelpPrivacy() {
+  return (
+    <div className="card help">
+      <h2>🔒 Soukromí</h2>
+      <p className="sub">Co zůstává v zařízení a co se odesílá.</p>
+
+      <p>
+        Pokrok, nastavení, profily a krizová karta zůstávají jen v tomto
+        prohlížeči na tomto zařízení. Nejsou tu reklamy a nic se
+        nesynchronizuje.
+      </p>
+      <p>Jsou čtyři výjimky, o kterých máte vědět:</p>
+      <ul>
+        <li>
+          <b>Anonymní statistiky:</b> aplikace počítá, kolikrát se
+          trénovalo, a když je dostupný server, pošle mu jen anonymní
+          souhrn (typ události, situace, verze aplikace) — žádná jména,
+          adresy ani údaje o dětech. Odesílání jde vypnout v nastavení
+          (Anonymní statistiky); události se na serveru uchovávají
+          nejvýš 2 roky.
+        </li>
+        <li>
+          <b>Podněty:</b> když nám rodič napíše podnět a souhlasí se
+          zveřejněním, odešle se jeho text a případný kontakt — jen proto,
+          abychom mohli odpovědět. Veřejně se ukáže jen text, až po
+          schválení. Schválený podnět se na serveru uchovává nejvýš 1 rok,
+          zamítnutý se maže do 30 dnů a kontakt se po vyřízení smaže.
+        </li>
+        <li>
+          <b>AI dispečer:</b> když ho rodič zapne, posílá se zredigovaná
+          historie hovoru na Google Gemini — bez jména, telefonu
+          a e-mailu. Adresa z krizové karty se Gemini předat může, ale
+          jen když je AI zapnuté, aby dispečer vedl trénink věrněji.
+          Když AI vypnete, adresa se nikam neodesílá.
+        </li>
+        <li>
+          <b>Hlasový vstup:</b> používá Web Speech API prohlížeče, které
+          může posílat audio externímu poskytovateli podle prohlížeče.
+        </li>
+      </ul>
+      <p>
+        Gemini klíč je uložený jen v tomto zařízení, ale není před jeho
+        uživatelem tajný — kdokoli, kdo má telefon v ruce, ho může
+        v nastavení přečíst.
+      </p>
+    </div>
+  );
+}

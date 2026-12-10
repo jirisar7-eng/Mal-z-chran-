@@ -88,14 +88,14 @@ test("responsive: šířky kontejneru podle breakpointu", () => {
   );
 });
 
-test("1.15.4: verze všude 1.15.4 (beta), 1.15.3 zůstává v historii", () => {
+test("1.15.5: verze všude 1.15.5 (beta), 1.15.4 zůstává v historii", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.15.4");
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.15.4"'));
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.15.4 beta"'));
-  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.4 beta"'));
-  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.3 beta"'), "1.15.3 zůstává v changelogu");
-  assert.ok(read("CHANGELOG.md").includes("## 1.15.4 beta"));
+  assert.equal(pkg.version, "1.15.5");
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.15.5"'));
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.15.5 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.5 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.4 beta"'), "1.15.4 zůstává v changelogu");
+  assert.ok(read("CHANGELOG.md").includes("## 1.15.5 beta"));
 });
 
 test("1.14.0: iOS poznámka na landingu a v PWA návodu", () => {
@@ -123,8 +123,10 @@ test("1.14.0: Synthesis / Táta má právo — patička, landing, nápověda, RE
     "landing: chybí zmínka",
   );
   const help = read("src/components/HelpScreen.tsx");
-  assert.ok(help.includes("<h3>O aplikaci</h3>"), "nápověda: chybí kapitola O aplikaci");
-  assert.ok(help.includes(text), "nápověda: chybí text o Synthesis");
+  assert.ok(help.includes("Práce studia Synthesis"), "nápověda: chybí zmínka");
+  const app = read("src/components/help/HelpApp.tsx");
+  assert.ok(app.includes("<h3>O aplikaci</h3>"), "nápověda: chybí kapitola O aplikaci");
+  assert.ok(app.includes(text), "nápověda: chybí text o Synthesis");
   assert.ok(read("README.md").includes(text), "README: chybí zmínka");
   assert.ok(read("DESIGN.md").includes(text), "DESIGN: chybí zmínka");
   assert.ok(

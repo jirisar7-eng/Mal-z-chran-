@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Ztratil jsem se">
   <!-- Ztratil jsem se — dítě s mapou a kompasem na křižovatce. -->
   <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <!-- domy -->
     <path d="M22 70 L46 48 L70 70 L70 108 L22 108 Z" fill="#FFFFFF"/>
     <path d="M18 72 L46 46 L74 72" fill="none" stroke-width="6"/>

@@ -1,0 +1,123 @@
+/**
+ * Nápověda — Pro rodiče (1.15.5, dřív část jedné dlouhé nápovědy).
+ * Přehled pokroku, nastavení, vzhled, profily, varianty, hlasové
+ * odpovídání, piktogramy, tipy, statistiky a podněty.
+ */
+export default function HelpParents() {
+  return (
+    <div className="card help">
+      <h2>👨‍👩‍👧 Pro rodiče</h2>
+      <p className="sub">Přehled pokroku, nastavení a co aplikace umí pro rodiče.</p>
+
+      <h3>Pro rodiče — přehled pokroku</h3>
+      <p>
+        Tlačítko „Pro rodiče" na domově ukáže, co dítě zvládá jistě a na čem
+        příště jemně zapracovat — třeba říct celou adresu, popsat situaci
+        nebo nepoložit telefon jako první. Je to pro společné povídání po
+        tréninku, ne pro známkování. Aplikace není náhrada nácviku
+        s dospělým — trénujte společně.
+      </p>
+
+      <h3>Nastavení pro rodiče</h3>
+      <p>
+        V nastavení vyplníte jméno a adresu dítěte. Nastavíte tu i předčítání
+        (dispečer mluví nahlas) a klidný režim.
+      </p>
+      <p>
+        <b>Klidný režim je výchozí zapnutý.</b> Vypne všechny animace a
+        automatické předčítání — u bublin dispečera je pak jen tlačítko
+        „Přečíst". Dítě si přečtení vyžádá samo, když chce. Když klidný režim
+        vypnete, vrátí se automatické předčítání a jemné přechody.
+      </p>
+
+      <h3>Vzhled — tmavý režim a vlastní barvy</h3>
+      <p>
+        V nastavení pro rodiče jde zvolit motiv: světlý, tmavý, nebo podle
+        systému (podle nastavení telefonu). Tmavý režim má úplně černé
+        pozadí — šetří oči i baterii.
+      </p>
+      <p>
+        Rodič si může zvolit i vlastní barvy: hlavní barvu, akcent, pozadí,
+        barvu karet a barvu textu. Barvy se ukládají pro každé dítě zvlášť —
+        každé dítě může mít svůj vzhled. Když je text na zvoleném pozadí
+        hůře čitelný, aplikace klidně upozorní a nabídne opravu — nikdy nic
+        nevnucuje. Tlačítko „Obnovit výchozí barvy" vrátí vestavěné barvy.
+      </p>
+      <p>
+        Jde nastavit i větší text — platí v celé aplikaci. Rozložení a
+        chování aplikace zůstává v obou režimech stejné, aby se dítě
+        nemuselo nic učit znovu.
+      </p>
+
+      <h3>Profily dětí</h3>
+      <p>
+        Každé dítě může mít svůj profil — jméno, avatara, adresu a svůj
+        vlastní pokrok. Na domově vidíte, kdo zrovna hraje, a v „Profilech
+        dětí" profil přepnete, přidáte nebo upravíte. Dosavadní nastavení
+        se při aktualizaci převede na první profil, nic se neztratí.
+      </p>
+
+      <h3>Varianty — pro kluky, holky a dospělé</h3>
+      <p>
+        U každého profilu se volí, pro koho je: <b>Kluk</b>, <b>Holka</b>,
+        nebo <b>Dospělý</b>. Oslovení v hodnocení a uvítání se přizpůsobí —
+        „Zvládl jsi to" / „Zvládla jsi to". Dospělý režim je klidný a věcný:
+        bez zdrobnělin, bez hvězdiček a bez maskota, místo hvězdiček je jen
+        souhrn dovedností. Obsah tréninku — situace, číselník, tahák
+        i bezpečnostní kroky — je pro všechny stejný. Když typ není zvolený,
+        oslovení zůstane neutrální („Zvládl/a jsi to").
+      </p>
+
+      <h3>Hlasové odpovídání</h3>
+      <p>
+        V nastavení jde zapnout hlasové odpovídání: v hovoru přibude
+        tlačítko mikrofonu a dítě může odpověď říct nahlas místo klikání.
+        Co řekne, se ukáže jako text k potvrzení — teprve potvrzená
+        odpověď se odešle, a když se přepis nepovedl, jde ho zkusit znovu
+        nebo odpovědět kliknutím. Když prohlížeč hlasový vstup neumí
+        (funguje v Chrome a Edge), tlačítko se vůbec neukáže. Žádná
+        nahrávka se neukládá a mikrofon se zapíná jen na stisknutí tlačítka.
+      </p>
+      <p>
+        <b>Kdo hlas rozpoznává:</b> hlasový vstup používá Web Speech API
+        prohlížeče — v Chromu a Edge posílá zvuk ke zpracování Googlu,
+        v jiných prohlížečích podle jejich poskytovatele. Aplikace sama
+        zvuk nikam neukládá ani neposílá. <b>Nerozpoznanou větu dispečer
+        nikdy nebere jako odpověď dítěte:</b> když přepis neodpovídá žádné
+        nabízené odpovědi, dispečer klidně požádá o zopakování nebo o
+        kliknutí — není to chyba a neubírá hvězdičku.
+      </p>
+
+      <h3>Piktogramy u odpovědí</h3>
+      <p>
+        U odpovědí ano / ne / nevím se vedle textu ukáže jednoduchý
+        obrázek — dítě, které čte pomalu, se chytne obrázku. Text je
+        vidět vždycky. Piktogramy jdou v nastavení vypnout.
+      </p>
+
+      <h3>Tipy, statistiky a podněty (nové ve verzi 1.15.0 beta)</h3>
+      <p>
+        Po dokončení hovoru se na hodnocení ukážou tipy k dané situaci —
+        třeba co udělat nejdřív a na co nezapomenout. Tipy vycházejí jen
+        z toho, co už je ve scénářích, a nevymýšlejí žádné nové postupy.
+      </p>
+      <p>
+        <b>Upozornění: zdravotnický obsah zatím nebyl odborně revidován
+        a čeká na odborné schválení.</b> Týká se to tipů u situací plyn,
+        bezvědomí, krvácení, popálenina a úraz — u každého takového tipu
+        je to napsané („Čeká na odborné schválení"). Dokud revize
+        neproběhne, berte tyto tipy jako připomenutí nácviku, ne jako
+        lékařskou radu. V opravdové situaci vždy volejte 112 a řiďte se
+        pokyny dispečera.
+      </p>
+      <p>
+        V menu Více jsou Statistiky: kolik se trénuje, anonymně a bez
+        jmen a adres. Když je dostupný souhrn ze všech zařízení, ukáže
+        se ten; když ne, jen počítadla z tohoto zařízení. A Podnět pro
+        nás: rodiče nám můžou napsat nápad na zlepšení. Podnět se odešle
+        jen se souhlasem se zveřejněním a veřejně se ukáže až po
+        schválení.
+      </p>
+    </div>
+  );
+}
