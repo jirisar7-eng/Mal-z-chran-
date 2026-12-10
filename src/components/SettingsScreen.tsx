@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { GEMINI_MODEL, testGeminiConnection } from "../lib/ai";
+import { formatVerifiedTime, GEMINI_TEST_ADVICE } from "../lib/aiConnection";
+import type { GeminiTestResult } from "../lib/aiConnection";
 import { scrollToId } from "../lib/scrollTo";
 import { sttSupported } from "../lib/stt";
 import { applyTheme, DEFAULT_THEME } from "../lib/theme";
@@ -22,8 +24,6 @@ interface Props {
    */
   initialSection?: "ai";
 }
-
-type TestState = "idle" | "testing" | "ok" | "fail";
 
 export default function SettingsScreen({ settings, onSave, onBack, onHelp, initialSection }: Props) {
   const [name, setName] = useState(settings.childName);
@@ -48,7 +48,32 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
   const [aiEnabled, setAiEnabled] = useState(settings.ai?.enabled ?? false);
   const [apiKey, setApiKey] = useState(settings.ai?.apiKey ?? "");
   const [showKey, setShowKey] = useState(false);
-  const [testState, setTestState] = useState<TestState>("idle");
+  const [testResult, setTestResult] = useState<GeminiTestResult | null>(null);
+  const [testing, setTesting] = useState(false);
+  /**
+   * Který klíč prošel testem a kdy (1.15.3): stav se odvozuje jen
+   * z ověřeného testu. Načte se z uloženého nastavení — staré
+   * lastVerifiedAt platí jen pro ten klíč, který je uložený s ním.
+   */
+  const [verifiedKey, setVerifiedKey] = useState<string | null>(
+    settings.ai?.lastVerifiedAt ? (settings.ai?.apiKey ?? "") : null,
+  );
+  const [verifiedAt, setVerifiedAt] = useState<number | null>(settings.ai?.lastVerifiedAt ?? null);
+
+  /**
+   * Poctivý stav AI (1.15.3): jen ověřená skutečnost. „Odpovídá
+   * živě" se netvrdí, dokud test skutečně neproběhl úspěšně.
+   */
+  const aiStatus = (): string => {
+    if (!aiEnabled) return "Vypnuto";
+    const key = apiKey.trim();
+    if (!key) return "Zapnuto, klíč není vložený";
+    if (testResult !== null && testResult !== "ok") return "Připojení se nezdařilo — viz důvod níže";
+    if (verifiedKey !== null && verifiedKey === key && verifiedAt !== null) {
+      return `Připojení ověřeno (naposledy ${formatVerifiedTime(verifiedAt)})`;
+    }
+    return "Klíč vložený, připojení zatím neověřeno";
+  };
   /* Přímý vstup do sekce AI (1.15.1): při otevření z menu Více nebo
      z landingu posunout rovnou na sekci AI dispečera. */
   useEffect(() => {
@@ -64,6 +89,12 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
 
   const save = () => {
     const parsedAge = age.trim() === "" ? null : Number.parseInt(age.trim(), 10);
+    const trimmedKey = apiKey.trim();
+    // Čas ověření jen pro klíč, který testem prošel (1.15.3); po
+    // změně klíče nebo jeho smazání se vynuluje, aby staré
+    // „ověřeno" neplatilo pro jiný klíč.
+    const verified =
+      verifiedKey !== null && verifiedKey === trimmedKey && verifiedAt !== null;
     onSave({
       childName: name.trim(),
       childAge: Number.isFinite(parsedAge) && parsedAge !== null && parsedAge > 0 && parsedAge < 100 ? parsedAge : null,
@@ -85,18 +116,30 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
       theme,
       ai: {
         provider: "gemini",
-        apiKey: apiKey.trim(),
+        apiKey: trimmedKey,
         enabled: aiEnabled,
         model: settings.ai?.model ?? GEMINI_MODEL,
+        lastVerifiedAt: verified ? verifiedAt : null,
       },
     });
   };
 
   const testConnection = async () => {
-    if (!apiKey.trim() || testState === "testing") return;
-    setTestState("testing");
-    const ok = await testGeminiConnection(apiKey.trim());
-    setTestState(ok ? "ok" : "fail");
+    if (!apiKey.trim() || testing) return;
+    setTesting(true);
+    setTestResult(null);
+    const result = await testGeminiConnection(apiKey.trim());
+    setTesting(false);
+    setTestResult(result);
+    if (result === "ok") {
+      setVerifiedKey(apiKey.trim());
+      setVerifiedAt(Date.now());
+    } else {
+      // Neúspěšný test ruší i starší ověření — stav pak poctivě
+      // hlásí nezdar, ne dřívější „ověřeno".
+      setVerifiedKey(null);
+      setVerifiedAt(null);
+    }
   };
 
   return (
@@ -156,14 +199,14 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
           byl až skoro na konci nastavení a rodiče ho přehlíželi. */}
       <h3 id="ai-dispecer" style={{ marginTop: 24 }}>🤖 AI dispečer (Gemini, zdarma)</h3>
       <p className="sub">
-        Když je AI zapnuté, odpovídá dítěti živý dispečer místo předpřipravených
-        textů. Používá váš vlastní klíč Google Gemini (free tier) a klíč zůstává
-        jen v tomto zařízení. Když klíč chybí nebo AI neodpoví, jede dál
-        předpřipravený dispečer — dítě nic nepozná.
+        Když je AI zapnuté a připojení k Gemini funguje, odpovídá dítěti
+        AI dispečer místo předpřipravených textů. Používá váš vlastní klíč
+        Google Gemini (free tier) a klíč zůstává jen v tomto zařízení.
+        Když klíč chybí nebo AI neodpoví, jede dál předpřipravený
+        dispečer — dítě nic nepozná.
       </p>
       <p className="hint-text">
-        Stav: <b>{aiEnabled ? "zapnuto" : "vypnuto"}</b> • Klíč:{" "}
-        <b>{apiKey.trim() ? "vložen" : "nevložen"}</b>
+        Stav: <b>{aiStatus()}</b>
       </p>
       <div className="row">
         <button
@@ -181,7 +224,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
           value={apiKey}
           onChange={(e) => {
             setApiKey(e.target.value);
-            setTestState("idle");
+            setTestResult(null);
           }}
           placeholder="Vložte klíč z Google AI Studia"
           autoComplete="off"
@@ -202,9 +245,9 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
           className="btn ghost small"
           style={{ flex: 1, marginTop: 0 }}
           onClick={testConnection}
-          disabled={!apiKey.trim() || testState === "testing"}
+          disabled={!apiKey.trim() || testing}
         >
-          {testState === "testing" ? "Testuji…" : "🔌 Otestovat připojení"}
+          {testing ? "Testuji…" : "🔌 Otestovat připojení"}
         </button>
         <button
           type="button"
@@ -212,21 +255,23 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
           style={{ flex: 1, marginTop: 0 }}
           onClick={() => {
             setApiKey("");
-            setTestState("idle");
+            setTestResult(null);
+            setVerifiedKey(null);
+            setVerifiedAt(null);
           }}
           disabled={!apiKey}
         >
           🗑️ Smazat klíč
         </button>
       </div>
-      {testState === "ok" && (
+      {testResult === "ok" && (
         <p className="hint" style={{ background: "var(--blue-soft)", marginTop: 12 }}>
           ✅ Připojení funguje — klíč je platný.
         </p>
       )}
-      {testState === "fail" && (
+      {testResult !== null && testResult !== "ok" && (
         <p className="hint bad" style={{ marginTop: 12 }}>
-          ⚠️ Nepodařilo se připojit — zkontrolujte klíč a připojení k internetu.
+          ⚠️ {GEMINI_TEST_ADVICE[testResult]}
         </p>
       )}
       <p style={{ marginTop: 12 }}>

@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.15.2";
+export const APP_VERSION = "1.15.3";
 
-/** Verze, jak se ukazuje uživateli — 1.15.2 je další beta po 1.15.1. */
-export const APP_VERSION_LABEL = "1.15.2 beta";
+/** Verze, jak se ukazuje uživateli — 1.15.3 je další beta po 1.15.2. */
+export const APP_VERSION_LABEL = "1.15.3 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.15.3 beta",
+    date: "2026-12-10",
+    changes: [
+      "Stav AI dispečera v Nastavení ukazuje jen ověřenou skutečnost — Vypnuto, Zapnuto bez klíče, Klíč vložený bez ověření, nebo Připojení ověřeno s časem posledního úspěšného testu",
+      "Test připojení rozlišuje důvod selhání — neplatný klíč, omezený klíč, vyčerpaný free limit, síť nebo timeout — a ke každému ukáže konkrétní radu, co s tím",
+      "Neplatný klíč hlásí, že klíče Gemini začínají na „AIza\" — častá chyba je vložený klíč z jiné služby",
+      "Čas úspěšného ověření se uloží; po změně klíče nebo jeho smazání se vynuluje, aby staré „ověřeno\" neplatilo pro jiný klíč",
+    ],
+  },
   {
     version: "1.15.2 beta",
     date: "2026-12-10",

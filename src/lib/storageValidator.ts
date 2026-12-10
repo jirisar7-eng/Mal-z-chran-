@@ -166,11 +166,20 @@ export function validateProfile(value: unknown): ChildProfile {
 function validateAi(value: unknown): AiSettings {
   if (!value || typeof value !== "object") return { ...DEFAULT_AI_SETTINGS };
   const a = value as Partial<AiSettings>;
+  // Čas ověření (1.15.3): jen konečné kladné číslo, jinak null —
+  // poškozená nebo stará hodnota se nesmí tvářit jako ověřeno.
+  const lastVerifiedAt =
+    typeof a.lastVerifiedAt === "number" &&
+    Number.isFinite(a.lastVerifiedAt) &&
+    a.lastVerifiedAt > 0
+      ? a.lastVerifiedAt
+      : null;
   return {
     provider: a.provider === "off" ? "off" : "gemini",
     apiKey: asString(a.apiKey, ""),
     enabled: asBoolean(a.enabled, false),
     model: typeof a.model === "string" && a.model.trim() ? a.model : GEMINI_MODEL,
+    lastVerifiedAt,
   };
 }
 

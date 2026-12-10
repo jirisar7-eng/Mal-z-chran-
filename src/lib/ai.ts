@@ -26,6 +26,13 @@ export interface AiSettings {
   apiKey: string;
   enabled: boolean;
   model: string;
+  /**
+   * Kdy byl vložený klíč naposledy úspěšně ověřen testem připojení
+   * (1.15.3, epoch ms). null / chybí = připojení nebylo ověřeno.
+   * Po změně klíče se při uložení vynuluje, aby staré „ověřeno"
+   * neplatilo pro jiný klíč.
+   */
+  lastVerifiedAt?: number | null;
 }
 
 /** Primární model — Gemini 2.5 Flash (free tier). */
@@ -38,6 +45,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   apiKey: "",
   enabled: false,
   model: GEMINI_MODEL,
+  lastVerifiedAt: null,
 };
 
 /** AI je použitelné jen když je zapnuté a je vyplněný klíč. */
@@ -175,14 +183,20 @@ export async function askGemini(
   return text;
 }
 
+import type { GeminiTestResult } from "./aiConnection";
+import { geminiTestResultFromError } from "./aiConnection";
+
 /**
  * Krátký test připojení: jeden minimální dotaz na Gemini.
- * Vrátí true jen když API odpoví platnou odpovědí, jinak false.
+ * Vrátí "ok" jen když API odpoví platnou odpovědí, jinak důvod
+ * selhání (1.15.3): prázdný klíč, neplatný klíč (400), zakázáno
+ * (403), vyčerpaný limit (429), síť, timeout nebo neznámý důvod.
  * Neplatný klíč, limit ani výpadek sítě nikdy nevyhodí výjimku.
+ * askGemini (hovor) se nemění — jen test vrací důvod.
  */
-export async function testGeminiConnection(apiKey: string): Promise<boolean> {
+export async function testGeminiConnection(apiKey: string): Promise<GeminiTestResult> {
   const key = apiKey.trim();
-  if (!key) return false;
+  if (!key) return "empty";
   try {
     const text = await askGemini(
       key,
@@ -190,8 +204,8 @@ export async function testGeminiConnection(apiKey: string): Promise<boolean> {
       "Odpovídej jen jedním slovem.",
       [{ role: "user", text: "Odpověz jedním slovem: ano." }],
     );
-    return text.length > 0;
-  } catch {
-    return false;
+    return text.length > 0 ? "ok" : "unknown";
+  } catch (err) {
+    return geminiTestResultFromError(err);
   }
 }

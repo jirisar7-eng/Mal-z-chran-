@@ -1,5 +1,12 @@
 # Malý záchranář — seznam změn
 
+## 1.15.3 beta — 2026-12-10
+
+- Stav AI dispečera v Nastavení ukazuje jen ověřenou skutečnost — Vypnuto, Zapnuto bez klíče, Klíč vložený bez ověření, nebo Připojení ověřeno s časem posledního úspěšného testu
+- Test připojení rozlišuje důvod selhání — neplatný klíč, omezený klíč, vyčerpaný free limit, síť nebo timeout — a ke každému ukáže konkrétní radu, co s tím
+- Neplatný klíč hlásí, že klíče Gemini začínají na „AIza" — častá chyba je vložený klíč z jiné služby
+- Čas úspěšného ověření se uloží; po změně klíče nebo jeho smazání se vynuluje, aby staré „ověřeno" neplatilo pro jiný klíč
+
 ## 1.15.2 beta — 2026-12-10
 
 - Karty situací mají barevný proužek podle kategorie (Požár oranžová, Zdraví zelená, Bezpečnost modrá, Jiné fialová) a větší ilustraci situace; číslo je malé vedle názvu

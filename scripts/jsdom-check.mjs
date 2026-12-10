@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * jsdom kontrola nad skutečným buildem (1.15.2).
+ * jsdom kontrola nad skutečným buildem (1.15.3).
  *
  * Spustí se po `npm run build`: naservíruje `dist/` přes lokální HTTP
  * server, načte aplikaci do jsdom, prokliká landing → trénink →
@@ -14,6 +14,10 @@
  * Nakonec ověří designový průchod 1.15.2: karty situací s proužkem
  * podle kategorie, chipy kategorií s vlastními SVG ikonami, větší
  * ilustrace, žádné emoji jako ikony, větší Sam, výraznější menu.
+ * A poctivý stav AI dispečera s diagnostikou testu (1.15.3):
+ * prázdný klíč, neplatný klíč (mock HTTP 400) s radou o „AIza",
+ * úspěšný test (mock fetch OK) s časem ověření a vynulování času
+ * po změně klíče a uložení — mocknutý fetch jen pro Gemini.
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
  * v reálném zařízení. Tohle ověřuje, že se aplikace vykreslí
@@ -152,6 +156,56 @@ async function makeDom(presetChoice) {
   return dom;
 }
 
+/**
+ * DOM s mocknutým fetch pro Gemini (1.15.3): volání na
+ * generativelanguage.googleapis.com vrátí `geminiMock()`, ostatní
+ * fetch jde dál jako obvykle. Slouží k deterministickému testu
+ * diagnostiky testu připojení — žádný skutečný dotaz na Google.
+ */
+async function makeDomWithGeminiMock(geminiMock) {
+  const dom = new JSDOM(testHtml, {
+    url: base,
+    resources: "usable",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole,
+    beforeParse(window) {
+      window.Element.prototype.scrollIntoView = function () {};
+      window.localStorage.setItem("mz_entry_choice", "web");
+      const realFetch = typeof window.fetch === "function" ? window.fetch.bind(window) : null;
+      window.fetch = (url, init) => {
+        if (String(url).includes("generativelanguage.googleapis.com")) {
+          return Promise.resolve(geminiMock());
+        }
+        if (realFetch) return realFetch(url, init);
+        return Promise.reject(new Error("fetch není k dispozici"));
+      };
+    },
+  });
+  await waitForText(dom, "Vyber, co se stalo:", 15000);
+  return dom;
+}
+
+/** Mock odpovědi Gemini: úspěch s jedním slovem „ano". */
+function geminiOk() {
+  return {
+    status: 200,
+    ok: true,
+    json: async () => ({
+      candidates: [{ content: { parts: [{ text: "ano" }] } }],
+    }),
+  };
+}
+
+/** Mock odpovědi Gemini: chyba s daným HTTP statusem. */
+function geminiError(status) {
+  return {
+    status,
+    ok: false,
+    json: async () => ({ error: { status: "INVALID_ARGUMENT", message: "API key not valid." } }),
+  };
+}
+
 try {
   // 1) První návštěva: landing s volbou tří cest.
   const dom = await makeDom(null);
@@ -208,8 +262,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.15.2 beta v patičce",
-    rootText(dom).includes("verze 1.15.2 beta"),
+    "Více: verze 1.15.3 beta v patičce",
+    rootText(dom).includes("verze 1.15.3 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -228,7 +282,7 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.15.2 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.15.3 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
@@ -376,8 +430,16 @@ try {
     dom4.window.localStorage.getItem("mz_entry_choice") === "web",
   );
   check(
-    "nastavení (AI): stav ukazuje klíč nevložen",
-    rootText(dom4).includes("nevložen"),
+    "nastavení (AI): stav při vypnuté AI je jen Vypnuto",
+    rootText(dom4).includes("Vypnuto"),
+  );
+  const aiToggle = doc4.querySelector('button[aria-label="AI dispečer"]');
+  check("nastavení (AI): přepínač AI existuje", aiToggle !== null);
+  aiToggle?.click();
+  await sleep(300);
+  check(
+    "nastavení (AI): zapnutá AI bez klíče ukazuje klíč není vložený",
+    rootText(dom4).includes("Zapnuto, klíč není vložený"),
   );
   const keyInput = doc4.querySelector("#set-apikey");
   check("nastavení (AI): pole na klíč existuje", keyInput !== null);
@@ -394,8 +456,8 @@ try {
     await sleep(300);
   }
   check(
-    "nastavení (AI): stav po vložení klíče ukazuje vložen",
-    rootText(dom4).includes("vložen") && !rootText(dom4).includes("nevložen"),
+    "nastavení (AI): stav po vložení klíče ukazuje zatím neověřeno",
+    rootText(dom4).includes("Klíč vložený, připojení zatím neověřeno"),
   );
   const testBtn2 = [...doc4.querySelectorAll("button")].find((b) =>
     b.textContent.includes("Otestovat připojení"),
@@ -406,8 +468,18 @@ try {
   );
   check("klik Otestovat připojení (neplatný klíč)", clickButton(dom4, "Otestovat připojení"));
   check(
-    "nastavení (AI): neplatný klíč hlásí neúspěch, aplikace nespadne",
-    await waitForText(dom4, "Nepodařilo se připojit", 15000),
+    "nastavení (AI): neplatný klíč hlásí nezdar, aplikace nespadne",
+    await waitForText(dom4, "Připojení se nezdařilo — viz důvod níže", 15000),
+  );
+  check(
+    "nastavení (AI): nezdar má konkrétní radu (neplatný klíč / síť)",
+    rootText(dom4).includes("Klíč není platný") ||
+      rootText(dom4).includes("Zkontrolujte připojení k internetu") ||
+      rootText(dom4).includes("nezdařilo z neznámého důvodu"),
+  );
+  check(
+    "nastavení (AI): po neúspěchu se netvrdí živý dispečer",
+    !rootText(dom4).includes("odpovídá živě") && !rootText(dom4).includes("živý dispečer"),
   );
   check("klik Jak získat klíč zdarma (nastavení)", clickButton(dom4, "Jak získat klíč zdarma"));
   check(
@@ -430,6 +502,112 @@ try {
   check(
     "Více (AI): položka otevře Nastavení na sekci AI",
     await waitForText(dom, "AI dispečer (Gemini, zdarma)"),
+  );
+
+  // 9) Poctivý stav AI a diagnostika (1.15.3) — mock fetch pro Gemini.
+  // 9a) Neplatný klíč „test" (mock HTTP 400) → invalid-key s radou o „AIza".
+  const dom5 = await makeDomWithGeminiMock(() => geminiError(400));
+  const doc5 = dom5.window.document;
+  check("nav: Více (AI mock 400)", clickButton(dom5, "Více"));
+  await waitForText(dom5, "Nastavení pro rodiče");
+  check("klik AI dispečer (Více, mock 400)", clickButton(dom5, "AI dispečer (Gemini)"));
+  check(
+    "mock 400: Nastavení se otevře na sekci AI",
+    await waitForText(dom5, "AI dispečer (Gemini, zdarma)"),
+  );
+  const toggle5 = doc5.querySelector('button[aria-label="AI dispečer"]');
+  toggle5?.click();
+  await sleep(300);
+  check(
+    "mock 400: zapnutá AI bez klíče ukazuje klíč není vložený",
+    rootText(dom5).includes("Zapnuto, klíč není vložený"),
+  );
+  const keyInput5 = doc5.querySelector("#set-apikey");
+  if (keyInput5) {
+    setInputValue(dom5, keyInput5, "test");
+    await sleep(300);
+  }
+  check(
+    "mock 400: klíč vložený, připojení zatím neověřeno",
+    rootText(dom5).includes("Klíč vložený, připojení zatím neověřeno"),
+  );
+  check("klik Otestovat připojení (mock 400)", clickButton(dom5, "Otestovat připojení"));
+  check(
+    "mock 400: neplatný klíč hlásí invalid-key s radou o AIza",
+    await waitForText(dom5, 'klíče Gemini začínají na „AIza"', 15000),
+  );
+  check(
+    "mock 400: stav po neúspěchu netvrdí živě",
+    rootText(dom5).includes("Připojení se nezdařilo — viz důvod níže") &&
+      !rootText(dom5).includes("odpovídá živě"),
+  );
+
+  // 9b) Úspěšný test (mock fetch OK) → čas ověření; po změně klíče
+  // a Uložit se čas vynuluje, po návratu stav ukazuje neověřeno.
+  const dom6 = await makeDomWithGeminiMock(geminiOk);
+  const doc6 = dom6.window.document;
+  check("nav: Více (AI mock 200)", clickButton(dom6, "Více"));
+  await waitForText(dom6, "Nastavení pro rodiče");
+  check("klik AI dispečer (Více, mock 200)", clickButton(dom6, "AI dispečer (Gemini)"));
+  check(
+    "mock 200: Nastavení se otevře na sekci AI",
+    await waitForText(dom6, "AI dispečer (Gemini, zdarma)"),
+  );
+  const toggle6 = doc6.querySelector('button[aria-label="AI dispečer"]');
+  toggle6?.click();
+  await sleep(300);
+  const keyInput6 = doc6.querySelector("#set-apikey");
+  if (keyInput6) {
+    setInputValue(dom6, keyInput6, "test");
+    await sleep(300);
+  }
+  check("klik Otestovat připojení (mock 200)", clickButton(dom6, "Otestovat připojení"));
+  check(
+    "mock 200: úspěšný test hlásí platný klíč",
+    await waitForText(dom6, "Připojení funguje — klíč je platný.", 15000),
+  );
+  check(
+    "mock 200: stav ukazuje čas ověření",
+    /Připojení ověřeno \(naposledy \d{2}:\d{2}\)/.test(rootText(dom6)),
+  );
+  check("klik Uložit (mock 200, klíč beze změny)", clickButton(dom6, "Uložit"));
+  check("mock 200: po Uložit návrat na domov", await waitForText(dom6, "Vyber, co se stalo:"));
+  const saved6 = JSON.parse(dom6.window.localStorage.getItem("mz_settings") ?? "null");
+  check(
+    "mock 200: čas ověření se uložil",
+    typeof saved6?.ai?.lastVerifiedAt === "number" && saved6.ai.lastVerifiedAt > 0,
+    `lastVerifiedAt=${saved6?.ai?.lastVerifiedAt}`,
+  );
+  check("nav: Více (znovu, mock 200)", clickButton(dom6, "Více"));
+  await waitForText(dom6, "Nastavení pro rodiče");
+  check("klik AI dispečer (znovu, mock 200)", clickButton(dom6, "AI dispečer (Gemini)"));
+  check(
+    "mock 200: po návratu stav pořád ukazuje ověřeno s časem",
+    await waitForText(dom6, "Připojení ověřeno (naposledy", 15000),
+  );
+  const keyInput6b = doc6.querySelector("#set-apikey");
+  if (keyInput6b) {
+    setInputValue(dom6, keyInput6b, "test-jiny-klic");
+    await sleep(300);
+  }
+  check(
+    "mock 200: po změně klíče stav ukazuje zatím neověřeno",
+    rootText(dom6).includes("Klíč vložený, připojení zatím neověřeno"),
+  );
+  check("klik Uložit (mock 200, jiný klíč)", clickButton(dom6, "Uložit"));
+  check("mock 200: po Uložit návrat na domov (2)", await waitForText(dom6, "Vyber, co se stalo:"));
+  const saved6b = JSON.parse(dom6.window.localStorage.getItem("mz_settings") ?? "null");
+  check(
+    "mock 200: po změně klíče a Uložit se čas ověření vynuloval",
+    saved6b?.ai?.lastVerifiedAt === null,
+    `lastVerifiedAt=${saved6b?.ai?.lastVerifiedAt}`,
+  );
+  check("nav: Více (po změně klíče)", clickButton(dom6, "Více"));
+  await waitForText(dom6, "Nastavení pro rodiče");
+  check("klik AI dispečer (po změně klíče)", clickButton(dom6, "AI dispečer (Gemini)"));
+  check(
+    "mock 200: po změně klíče stav pořád neověřeno",
+    await waitForText(dom6, "Klíč vložený, připojení zatím neověřeno", 15000),
   );
 
   check("žádné JS chyby při běhu", jsErrors.length === 0, jsErrors.slice(0, 3).join(" | "));

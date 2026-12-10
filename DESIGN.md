@@ -355,6 +355,44 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
 
+## Verze 1.15.3 beta (poctivý stav AI dispečera a diagnostika testu)
+
+- Problém (Jiří 10. 12. 2026, screenshot nastavení AI): stavový řádek
+  tvrdil, že dispečer odpovídá živě, přestože test připojení vzápětí
+  selhal — stav se odvozoval jen z toho, že je AI zapnuté a klíč
+  vyplněný, ne z reálného připojení. (Klíč na screenshotu nezačínal
+  na „AIza", šlo nejspíš o klíč z jiné služby; nikam se neopisuje
+  ani neukládá.)
+- Nový malý modul `src/lib/aiConnection.ts`: typ `GeminiTestResult`
+  (`ok | invalid-key | forbidden | quota | network | timeout | empty |
+  unknown`), mapa rad `GEMINI_TEST_ADVICE` s přesnými zněními,
+  `formatVerifiedTime` (HH:MM v Europe/Prague) a
+  `geminiTestResultFromError` (httpStatus 400/403/429, AbortError,
+  TypeError ze sítě).
+- `src/lib/ai.ts`: `testGeminiConnection` vrací důvod místo boolean;
+  `askGemini` (hovor) beze změny. `AiSettings` má nové volitelné
+  `lastVerifiedAt?: number | null` (epoch ms); `validateAi` v
+  `src/lib/storageValidator.ts` ho propouští jen jako konečné kladné
+  číslo, jinak null.
+- `SettingsScreen.tsx`: stavový řádek ukazuje jen ověřenou
+  skutečnost (Vypnuto / Zapnuto, klíč není vložený / Klíč vložený,
+  připojení zatím neověřeno / Připojení ověřeno (naposledy HH:MM) /
+  Připojení se nezdařilo — viz důvod níže). Úspěšný test si pamatuje
+  klíč i čas; při Uložit se čas zapíše jen když se ukládaný klíč
+  shoduje s ověřeným, jinak se vynuluje. Neúspěšný test ruší i
+  starší ověření. Klíčové pole zůstává password se Skrýt/Zobrazit,
+  klíč jen v hlavičce, nikdy v URL.
+- Testy: nový `tests/aiConnection.test.ts` (mapování důvodů, rady,
+  formát času, validace lastVerifiedAt, statické kontroly znění)
+  a rozšířený `scripts/jsdom-check.mjs` (mock fetch: prázdný klíč,
+  HTTP 400, úspěch s časem, vynulování po změně klíče).
+- Verze 1.15.3 beta: `package.json`, `src/data/changelog.ts`
+  (`APP_VERSION` + `APP_VERSION_LABEL = "1.15.3 beta"`),
+  `CHANGELOG.md`, patička a landing (verze s „beta").
+- Parita pro příští Android port: poctivý stav AI a diagnostika
+  testu (důvody + rady + čas ověření) patří do paritního seznamu
+  web / PWA / APK.
+
 ## Verze 1.15.2 beta (designový průchod podle screenshotů z telefonu)
 
 - Problém (Jiří 10. 12. 2026, screenshoty domova/tréninku): vzhled
@@ -570,7 +608,11 @@ v kódu, ne odhadem.
 - STT/TTS: web Web Speech API, Android SpeechRecognizer / TTS —
   chování stejné (opt-in, potvrzení, nic se neukládá).
 
-### K dodělání při příštím Android portu (1.13.0–1.15.2)
+### K dodělání při příštím Android portu (1.13.0–1.15.3)
+
+- [ ] AI dispečer 1.15.3: poctivý stav (jen ověřené), diagnostika
+      testu s důvodem a radou, čas ověření s vynulováním po změně
+      klíče.
 
 - [ ] Zmínka „Práce studia Synthesis, součást projektu Táta má
       právo." do patičky (MoreScreen) a nápovědy (kapitola O aplikaci)
