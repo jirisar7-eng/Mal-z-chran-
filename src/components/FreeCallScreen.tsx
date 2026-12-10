@@ -12,9 +12,10 @@ import {
 import { PERSONAS } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
 import { sttSupported } from "../lib/stt";
-import { shouldAutoSpeak, speak } from "../lib/tts";
+import { shouldAutoSpeak, speak, stopSpeaking } from "../lib/tts";
 import { AVATARS } from "../types";
 import VoiceAnswer from "./VoiceAnswer";
+import VoiceToggle from "./VoiceToggle";
 import { IconSound } from "./MenuIcons";
 import type { ChildProfile, Settings } from "../types";
 
@@ -30,6 +31,11 @@ interface Props {
   profile: ChildProfile;
   /** Návrat na domov (po souhrnu). */
   onEnd: () => void;
+  /**
+   * Změna nastavení z hovoru (1.18.2) — přepínač hlasu dispečera.
+   * Uloží se hned a platí dál, bez odchodu z hovoru.
+   */
+  onSettingsChange: (settings: Settings) => void;
 }
 
 /**
@@ -48,7 +54,7 @@ interface Props {
  * jakékoli chybě nebo neplatné odpovědi tichý fallback na
  * bezpečnou neutrální větu — dítě nic nepozná.
  */
-export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
+export default function FreeCallScreen({ settings, profile, onEnd, onSettingsChange }: Props) {
   /** Volný hovor vede univerzální Operátor Sam (112) — není vázaný
       na žádný scénář ani číslo. */
   const persona = PERSONAS.operator112;
@@ -60,6 +66,14 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
   /** Hlasové odpovídání zaneprázdněné (poslech/potvrzení) — psaní se skryje. */
   const [voiceBusy, setVoiceBusy] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
+
+  /** Přepínač hlasu dispečera (1.18.2): mění nastavení a platí dál.
+      Při vypnutí se hned zastaví i právě mluvená věta. */
+  const toggleVoice = () => {
+    const next = !settings.tts;
+    if (!next) stopSpeaking();
+    onSettingsChange({ ...settings, tts: next });
+  };
 
   /** Historie pro AI: jen ZREDIGOVANÉ texty dispečera a dítěte
       v tomto hovoru (privacyGuard.redactForAI). Jméno, telefon
@@ -166,6 +180,7 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
           ✕ Ukončit hovor
         </button>
       </div>
+      <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} />
       <div className="call-head">
         <img className="avatar-img" src={`/${AVATARS[persona.avatar].file}`} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
         <div>
@@ -192,7 +207,7 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
               <div key={i} className={`bubble ${m.cls}`}>
                 <div className="who">{m.who}</div>
                 {m.text}
-                {m.cls === "disp" && settings.calmMode && settings.tts && (
+                {m.cls === "disp" && (
                   <button className="read-btn" onClick={() => speak(m.text, true)}>
                     <IconSound size={18} /> Přečíst
                   </button>

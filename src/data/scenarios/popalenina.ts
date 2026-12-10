@@ -45,6 +45,7 @@ export const POPALENINA: Scenario = {
       options: [
         { text: "Ano, chladím mu to.", ok: true, reply: "Výborně. Drž ruku pod studenou vodou a nic na ni nedávej." },
         { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Chlaď mu to vodou a zůstaň u něj." },
+        { text: "Nevím, kde je voda.", ok: false, reply: "To nevadí. Voda je v koupelně nebo v kuchyni — jdi pro studenou vodu z kohoutku.", tip: "Studená voda je v koupelně nebo v kuchyni, z kohoutku." },
       ],
     },
   ],

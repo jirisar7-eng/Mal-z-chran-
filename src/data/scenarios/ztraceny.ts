@@ -43,6 +43,7 @@ export const ZTRACENY: Scenario = {
       options: [
         { text: "Ano, zůstanu.", ok: true, reply: "Výborně. Přesně tak." },
         { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň, kde jsi." },
+        { text: "Nevím, kde jsem.", ok: true, reply: "To nevadí. Rozhlédni se — vidíš nějaký obchod, zastávku, nebo ceduli s názvem ulice?" },
       ],
     },
   ],

@@ -49,8 +49,11 @@ export const DEFAULT_SETTINGS: Settings = {
   street: "",
   houseNumber: "",
   city: "",
-  tts: false,
+  /** Předčítání (1.18.2) — výchozí ZAPNUTO: dispečer mluví sám. */
+  tts: true,
   calmMode: true,
+  /** Migrace 1.18.2 už proběhla (čerstvá instalace = zapnutý hlas). */
+  ttsMigrated182: true,
   ai: { ...DEFAULT_AI_SETTINGS },
   placeNote: "",
   access: { state: "neuvedeno", note: "" },

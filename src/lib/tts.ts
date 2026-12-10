@@ -7,9 +7,15 @@
  * watchCzechVoiceAvailability).
  */
 
-/** Má dispečer mluvit sám od sebe? Jen když je předčítání zapnuté a klidný režim vypnutý. */
-export function shouldAutoSpeak(ttsEnabled: boolean, calmMode: boolean | undefined): boolean {
-  return ttsEnabled && calmMode !== true;
+/**
+ * Má dispečer mluvit sám od sebe? Jen když je předčítání zapnuté.
+ * Klidný režim (1.18.2) už hlas nevypíná — znamená jen „bez
+ * animací"; hlas se řídí výhradně přepínačem předčítání (tts).
+ * Druhý parametr zůstal jen kvůli zpětné kompatibilitě volání —
+ * na výsledek nemá vliv.
+ */
+export function shouldAutoSpeak(ttsEnabled: boolean, _calmMode?: boolean): boolean {
+  return ttsEnabled;
 }
 
 export interface VoiceLike {

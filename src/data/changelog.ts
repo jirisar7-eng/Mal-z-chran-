@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.1";
+export const APP_VERSION = "1.18.2";
 
-/** Verze, jak se ukazuje uživateli — 1.18.1 opravuje slíbené pípnutí po vytočení a hlásí nedostupnost předčítání. */
-export const APP_VERSION_LABEL = "1.18.1 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.2 je trénink podle návrhu: jen aktuální otázka, brzda „Bojím se“, menu pod hamburgerem a hlas dispečera zapnutý s přepínačem v hovoru. */
+export const APP_VERSION_LABEL = "1.18.2 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.2 beta",
+    date: "2026-12-10",
+    changes: [
+      "Trénink podle schváleného návrhu: v hovoru je vidět jen aktuální otázka jako velký nadpis a jedna bublina dispečera — žádná rostoucí historie chatu; proužek ukazuje vytočení + 4 otázky („Krok X z 5 · nikam nespěcháme“), nahoře je odznak „TRÉNINK · NENÍ TO SKUTEČNÉ VOLÁNÍ“",
+      "Nová záchranná brzda „Bojím se“ vedle „Nevím, co říct“ — klidná karta se stejným vzorem (uklidnění, věta pro dispečera, odpověď dispečera); použití se nepočítá jako chyba a neubírá hvězdičku. Nadpis karty „Nevím, co říct“ je bez emoji",
+      "Spodní menu je během tréninku (číselník, hovor, volný hovor) schované pod ikonou menu (hamburger) — dá se odtud otevřít",
+      "Hlas dispečera je výchozí zapnutý a v hovoru (scénářovém i volném) je přímo přepínač hlasu — bez chození do nastavení; klidný režim dál znamená jen bez animací, hlas už nevypíná. Staré instalace se jednou přepnou na zapnuto, pak si hlas může rodič zase vypnout",
+      "Poslední krok každého z 10 scénářů má přesně 3 odpovědi; bublina dispečera je bílá s linkou, odpovědi mají linku 2,5 px a písmo Nunito, „✕ Ukončit test“ má barvy z návrhu, řádek dispečera je jen „Jméno · číslo“",
+      "Texty v nastavení „Zvuk a hovor“ a v nápovědě už nelžou o klidném režimu — klidný režim nevypíná hlas, jen animace",
+      "Pípnutí po vytočení (880 Hz, 150 ms) zůstává a hraje dál; texty scénářů, pojistky AI ani logika hovoru se nemění",
+    ],
+  },
   {
     version: "1.18.1 beta",
     date: "2026-12-10",
@@ -54,7 +67,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "Přímá cesta AI: kromě Gemini nově Groq (openai/gpt-oss-20b, náhradní 120b) a OpenRouter (openrouter/free) — každý poskytovatel svůj vlastní klíč, vlastní test připojení s důvodem a vlastní návod na klíč zdarma v nápovědě",
       "Společný dispatcher askAi() nad Gemini/Groq/OpenRouter; scénářový i volný hovor jdou přes něj; všechny pojistky zůstávají — redakce celého payloadu, validace odpovědi, tichý fallback na předpřipraveného dispečera",
-      "Serverová cesta AI: hovor může jít přes backend na VPS — účet rodiče (e-mail + heslo, hash scrypt), session, souhlas zákonného zástupce, odvolání souhlasu a výmaz dat ze serveru; bez účtu a souhlasu serverová cesta neběží",
+      "Serverová cesta AI: hovor může jít přes backend na serveru — účet rodiče (e-mail + heslo, hash scrypt), session, souhlas zákonného zástupce, odvolání souhlasu a výmaz dat ze serveru; bez účtu a souhlasu serverová cesta neběží",
       "ChatGPT účet (Sign in with ChatGPT, jen Plus/Pro, jen Responses API) — připojení/odpojení v nastavení AI; hostovaná cesta je u OpenAI v limited trial, připojení může vyžadovat schválení OpenAI; Claude přes účet nejde, jen přes API klíč (ten tato verze nepřidává)",
       "Podmínky užití v aplikaci (body 8 a 9) podle skutečného chování: registrace dobrovolná, reset hesla e-mailem zatím neběží (není SMTP) — požadavek se jen uloží",
       "Nápověda AI: poctivé limity — Groq podle dokumentace dnes 30/min a 1 000/den, změna od 14. 12. 2026 není z oficiálního zdroje potvrzená; OpenRouter bez dobití 20/min a 50/den, po dobití 10 $ 20/min a 1 000/den",
@@ -93,7 +106,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Podmínky užití přímo v aplikaci (menu Více a nápověda) — jen ke čtení, včetně adresy k AI a ukládání na server se souhlasem",
       "Anonymní statistiky jdou vypnout v nastavení — po vypnutí se neodešle nic, ani dřív uložená fronta; na serveru se události uchovávají nejvýš 2 roky",
       "Podněty: mazání administrátorem, kontakt se po vyřízení smaže, schválený podnět se uchovává nejvýš 1 rok, zamítnutý se maže do 30 dnů",
-      "Backend: rate limiting za proxy jen pro důvěryhodnou proxy (Caddy), záloha databáze přes SQLite online backup, opravený postup Caddy → backend",
+      "Backend: rate limiting za proxy jen pro důvěryhodnou proxy, záloha databáze přes SQLite online backup, opravený postup proxy → backend",
       "Pravdivé texty o datech všude — žádná „žádná data, nic neodesílá\"; popsány skutečné toky (AI → Gemini včetně adresy při zapnutém AI, anonymní statistiky, podněty)",
       "Přístupnost: aria-live v hovoru, fokus po změně obrazovky, viditelný fokus pro klávesnici, redukce animací podle systému",
       "Hlasové odpovídání: v nápovědě jasně popsán poskytovatel (Web Speech API) a že nerozpoznaná věta se nikdy nebere jako odpověď",
@@ -211,7 +224,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "Stránka „Stáhnout aplikaci pro Android“ — odkaz na APK (verze 1.9.0, asi 10 MB), návod na instalaci krok za krokem a vysvětlení, proč je aplikace bezpečná i mimo Google Play",
       "Tlačítko „Stáhnout aplikaci (APK)“ na domovské obrazovce a odkaz na stránku v nápovědě",
-      "APK se do webu dostane při nasazení na VPS — do Gitu binární soubor nepatří, v public/ je jen vysvětlující README",
+      "APK se do webu dostane při nasazení na server — do Gitu binární soubor nepatří, v public/ je jen vysvětlující README",
     ],
   },
   {

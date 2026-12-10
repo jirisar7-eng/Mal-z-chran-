@@ -17,7 +17,7 @@ export const RESCUE_REPLY =
 export default function RescueCard({ onSaySentence, onBack }: Props) {
   return (
     <div className="rescue-card">
-      <h3>😟 To je v pořádku, nic se neděje.</h3>
+      <h3>To je v pořádku, nic se neděje.</h3>
       <p>
         Zastav se. Nadechni se. Nemusíš to zvládnout dokonale. Stačí
         zvednout telefon a říct, co vidíš.

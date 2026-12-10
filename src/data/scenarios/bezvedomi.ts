@@ -44,6 +44,7 @@ export const BEZVEDOMI: Scenario = {
       options: [
         { text: "Ano, jsem tu sám/sama.", ok: true, reply: "Jsi statečný/á. Zůstaň u ní a nech telefon zapnutý." },
         { text: "Ne, je tu mamka.", ok: true, reply: "Výborně. Dej telefon mamce, nebo jí řekni, co ti říkám." },
+        { text: "Nevím, kde je mamka.", ok: false, reply: "To nevadí. Zůstaň u ní a zkus zavolat na někoho dospělého v domě.", tip: "Když jsi sám, zůstaň u ní a zavolej na dospělého." },
       ],
     },
   ],

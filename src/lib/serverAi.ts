@@ -1,7 +1,7 @@
 /**
  * Serverová cesta AI dispečera (1.17.0, dřív 1.16.0) — klient.
  *
- * Telefon → backend na VPS → poskytovatel. Backend volá poskytovatele
+ * Telefon → backend na serveru → poskytovatel. Backend volá poskytovatele
  * svým serverovým klíčem z env (GROQ_API_KEY / CLOUDFLARE_API_TOKEN /
  * NVIDIA_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY) nebo přes
  * připojený ChatGPT účet rodiče (SIWC).

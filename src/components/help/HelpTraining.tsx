@@ -68,12 +68,25 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         rodič vyplnil; zdravotní poznámky jen když je rodič povolí.
       </p>
 
-      <h3>Záchranná brzda „Nevím, co říct"</h3>
+      <h3>Záchranné brzdy v hovoru</h3>
       <p>
-        Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru tlačítko
-        „Nevím, co říct“. Ukáže klidnou kartu s jednoduchou větou, kterou
-        může dispečerovi říct, a krátkým uklidněním s nádechem. Použití
+        Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru
+        tlačítko „Nevím, co říct“. Ukáže klidnou kartu s jednoduchou
+        větou, kterou může dispečerovi říct, a krátkým uklidněním
+        s nádechem. Vedle je druhé tlačítko „Bojím se" — klidná karta
+        s větou „Bojím se. Můžete mi prosím pomalu říct, co mám
+        dělat?" a odpovědí dispečera, že je v pořádku se bát. Použití
         záchranné brzdy se nepočítá jako chyba a neubírá hvězdičku.
+      </p>
+
+      <h3>Hlas dispečera</h3>
+      <p>
+        Dispečer mluví nahlas automaticky — předčítání je výchozí
+        zapnuté. Přímo v hovoru je přepínač hlasu (ikona reproduktoru),
+        kterým hlas jde vypnout i zapnout bez chození do nastavení.
+        Klidný režim vypíná jen animace, na hlas nemá vliv. U bubliny
+        dispečera je navíc tlačítko „Přečíst", kterým si dítě může
+        nechat aktuální otázku přečíst znovu.
       </p>
 
       <h3>Bezpečnostní kroky</h3>

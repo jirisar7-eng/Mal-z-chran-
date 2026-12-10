@@ -300,6 +300,16 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
   }
   const v = value as Partial<Settings>;
   const healthNotesAllowed = asBoolean(v.healthNotesAllowed, false);
+  /**
+   * Migrace předčítání 1.18.2: stará instalace bez příznaku
+   * `ttsMigrated182` měla uložené „vypnuto" jen jako starý výchozí
+   * stav — jednou se zapne na true (rozhodnutí Jiřího 10. 12. 2026).
+   * Příznak se vrátí true, takže při příštím uložení nastavení
+   * zůstane a migrace se neopakuje; uživatel si pak hlas může
+   * zase vypnout a vypnutý zůstane.
+   */
+  const ttsMigrated182 = asBoolean(v.ttsMigrated182, false);
+  const tts = ttsMigrated182 ? asBoolean(v.tts, defaults.tts) : true;
   return {
     ...defaults,
     childName: asString(v.childName, defaults.childName),
@@ -307,7 +317,8 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
     street: asString(v.street, defaults.street),
     houseNumber: asString(v.houseNumber, defaults.houseNumber),
     city: asString(v.city, defaults.city),
-    tts: asBoolean(v.tts, defaults.tts),
+    tts,
+    ttsMigrated182: true,
     calmMode: asBoolean(v.calmMode, defaults.calmMode),
     ai: validateAi(v.ai),
     placeNote: asString(v.placeNote, defaults.placeNote),

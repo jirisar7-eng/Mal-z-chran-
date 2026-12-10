@@ -144,10 +144,19 @@ export interface Settings {
   street: string;
   houseNumber: string;
   city: string;
-  /** Předčítání otázek dispečera (Web Speech API, cs-CZ). */
+  /** Předčítání otázek dispečera (Web Speech API, cs-CZ). Výchozí
+      zapnuto (1.18.2) — dispečer mluví sám. */
   tts: boolean;
-  /** Klidný režim: žádné animace a žádné automatické předčítání (výchozí zapnuto). */
+  /** Klidný režim: žádné animace (výchozí zapnuto). Na hlas
+      dispečera nemá vliv — ten řídí jen předčítání (tts), 1.18.2. */
   calmMode: boolean;
+  /**
+   * Migrace 1.18.2: u starých instalací se předčítání jednou zapnulo
+   * (uložené „vypnuto" byl jen starý výchozí stav). Příznak se
+   * nastaví při načtení a uloží při příštím uložení nastavení —
+   * pak už si uživatel hlas vypne a migrace se neopakuje.
+   */
+  ttsMigrated182?: boolean;
   /**
    * AI dispečer (Gemini, free tier, vlastní klíč rodiče). Klíč je jen lokálně
    * na zařízení. Staré nastavení bez ai = AI vypnuté (migrace ve storage).

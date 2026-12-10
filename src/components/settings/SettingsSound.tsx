@@ -45,11 +45,12 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           aria-label="Záchranná brzda v hovoru"
           onClick={() => setRescueButton((v) => !v)}
         />
-        <span>Záchranná brzda „Nevím, co říct" v hovoru</span>
+        <span>Záchranné brzdy „Nevím, co říct" a „Bojím se" v hovoru</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Když dítě v hovoru zamrzne, tlačítko mu nabídne jednoduchou větu a
-        uklidnění. Nepočítá se jako chyba.
+        Když dítě v hovoru zamrzne nebo se bojí, tlačítko mu nabídne
+        klidnou kartu s jednoduchou větou a uklidněním. Nepočítá se to
+        jako chyba a neubírá hvězdičku.
       </p>
       <div className="row">
         <button
@@ -59,6 +60,10 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         />
         <span>🔊 Předčítat otázky dispečera nahlas</span>
       </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Výchozí zapnuto: dispečer mluví sám. Hlas jde vypnout i přímo
+        v hovoru přepínačem u dispečera — bez chození do nastavení.
+      </p>
       {czechVoiceAvailable === false && (
         <p className="hint-text" style={{ marginTop: 4 }}>
           V tomto zařízení není český hlas pro předčítání k dispozici, takže
@@ -74,7 +79,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         <span>🌿 Klidný režim</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Vypne animace, dispečer nemluví sám — přečte jen když si to dítě přeje.
+        Vypne animace a jemné přechody. Na hlas dispečera nemá vliv —
+        ten se řídí přepínačem předčítání, nebo přímo v hovoru.
       </p>
       <div className="row">
         <button

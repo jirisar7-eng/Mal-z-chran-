@@ -44,6 +44,7 @@ export const RODIC_NEDOMA: Scenario = {
       options: [
         { text: "Ano.", ok: true, reply: "Výborně. Po tréninku to řekni rodičům sám/sama — ukaž jim, co ses naučil/a." },
         { text: "Ne, nevím číslo.", ok: true, reply: "To nevadí. Po tréninku jim to řekni sám/sama." },
+        { text: "Mám číslo jen na babičku.", ok: true, reply: "To stačí. Po tréninku to řekni rodičům sám/sama — ukaž jim, co ses naučil/a." },
       ],
     },
   ],

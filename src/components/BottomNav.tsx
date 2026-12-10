@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 /**
  * Spodní navigace (1.12.0, přepracováno 1.15.5) — 4 záložky, vždy
- * dole na všech obrazovkách kromě číselníku a hovoru (tam by
- * odvedla pozornost od tréninku; z hovoru se odchází jen přes
- * „Ukončit test").
+ * dole na všech obrazovkách. Během číselníku a hovoru (1.18.2, E7)
+ * je schovaná pod ikonou menu (hamburger v App.tsx) — rozbalí se
+ * odtud, aby neodváděla pozornost od tréninku.
  * Ikony jsou plné (vyplněné) inline SVG 32 px, ne emoji — stejný
  * klidný styl jako ilustrace. Aktivní položka má plnou výplň
  * pozadí a jasný kontrast (viz src/styles/scenarios.css).

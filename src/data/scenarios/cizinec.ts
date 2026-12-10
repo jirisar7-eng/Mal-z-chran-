@@ -44,6 +44,7 @@ export const CIZINEC: Scenario = {
       options: [
         { text: "Ne, jsem tu sám/sama.", ok: true, reply: "Dobře. Zůstaň v bytě, neotvírej a nech telefon zapnutý." },
         { text: "Ano, je tu bráška.", ok: true, reply: "Dobře. Zůstaňte spolu v bytě a neotvírejte." },
+        { text: "Nevím, jestli je někdo doma.", ok: false, reply: "To nevadí. Zůstaň v bytě, neotvírej a zavolej na někoho dospělého.", tip: "Když nevíš, zůstaň v bytě a neotvírej cizím lidem." },
       ],
     },
   ],

@@ -233,12 +233,26 @@ export default function App() {
             screen.name === "changelog"
           ? "more"
           : "training";
+  /**
+   * Menu během tréninku (1.18.2, E7): spodní navigace se během
+   * číselníku a hovoru neschovává úplně ani neukazuje celé — je
+   * schovaná pod ikonou menu (hamburger). Otevřená navigace se
+   * po odchodu z tréninku zase schová.
+   */
+  const [trainingNavOpen, setTrainingNavOpen] = useState(false);
+  useEffect(() => {
+    setTrainingNavOpen(false);
+  }, [screen.name]);
+  const inTraining =
+    screen.name === "dial" || screen.name === "call" || screen.name === "freeCall";
+  const showTrainingNavToggle =
+    !introOpen && !introRevisit && !pinScreen && inTraining;
   /* Navigace je schovaná jen během číselníku a hovoru — tam by odvedla
-     pozornost od tréninku; z hovoru se odchází přes „Ukončit test".
-     Stejně je schovaná během volného hovoru (1.15.6) — odchází se
-     přes „Ukončit hovor". Stejně je schovaná na landingu a na návodu
-     k instalaci PWA (1.13.0) — to je vstup, ne trénink; navTab pro ně
-     proto nemá záložku. */
+     pozornost od tréninku; je schovaná pod ikonou menu (hamburger,
+     1.18.2 E7), ze které se dá otevřít. Stejně je schovaná během
+     volného hovoru (1.15.6) — odchází se přes „Ukončit hovor". Stejně
+     je schovaná na landingu a na návodu k instalaci PWA (1.13.0) —
+     to je vstup, ne trénink; navTab pro ně proto nemá záložku. */
   const showNav =
     !introOpen &&
     !introRevisit &&
@@ -288,6 +302,23 @@ export default function App() {
     setSettings(next);
     saveSettings(next);
     goHome();
+  };
+
+  /**
+   * Změna nastavení z hovoru (1.18.2) — přepínač hlasu dispečera.
+   * Stejné uložení jako handleSaveSettings, ale BEZ návratu domů:
+   * hovor běží dál.
+   */
+  const handleSettingsChange = (next: Settings) => {
+    const nextProfile = applySettingsToProfile(profile, next);
+    const nextProfiles: ProfilesState = {
+      ...profiles,
+      profiles: profiles.profiles.map((p) => (p.id === profile.id ? nextProfile : p)),
+    };
+    setProfiles(nextProfiles);
+    saveProfiles(nextProfiles);
+    setSettings(next);
+    saveSettings(next);
   };
 
   /** Uložení profilu z editoru (nový i upravený). Nový profil se hned aktivuje. */
@@ -624,10 +655,11 @@ export default function App() {
           profile={profile}
           onFinish={(results, usedRescue) => handleFinishCall(screen.scenario, results, usedRescue)}
           onQuit={goHome}
+          onSettingsChange={handleSettingsChange}
         />
       )}
       {screen.name === "freeCall" && (
-        <FreeCallScreen settings={settings} profile={profile} onEnd={goHome} />
+        <FreeCallScreen settings={settings} profile={profile} onEnd={goHome} onSettingsChange={handleSettingsChange} />
       )}
       {screen.name === "score" && (
         <ScoreScreen
@@ -643,6 +675,31 @@ export default function App() {
       )}
 
       {showNav && <BottomNav tab={navTab} onTab={handleTab} />}
+      {showTrainingNavToggle && (
+        <div className="training-nav">
+          {trainingNavOpen && (
+            <div className="training-nav-open">
+              <BottomNav tab={navTab} onTab={handleTab} />
+            </div>
+          )}
+          <button
+            type="button"
+            className="training-nav-toggle"
+            aria-label={trainingNavOpen ? "Zavřít menu" : "Otevřít menu"}
+            aria-expanded={trainingNavOpen}
+            onClick={() => setTrainingNavOpen((v) => !v)}
+          >
+            {trainingNavOpen ? (
+              <span aria-hidden="true" className="training-nav-close">✕</span>
+            ) : (
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+            <span>{trainingNavOpen ? "Zavřít menu" : "Menu"}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

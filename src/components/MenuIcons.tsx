@@ -167,6 +167,17 @@ export function IconSound({ size = 22 }: Props) {
   );
 }
 
+/** Ztlumený reproduktor (1.18.2) — přepínač hlasu dispečera v hovoru. */
+export function IconSoundOff({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" />
+      <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+    </>,
+  );
+}
+
 export function IconPin({ size = 22 }: Props) {
   return base(
     size,

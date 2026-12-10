@@ -33,7 +33,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.1 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.2 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>
@@ -259,7 +259,7 @@ export default function TermsScreen({ onBack }: Props) {
       </p>
       <p>
         8.6. <strong>Serverová cesta:</strong> hovor může jít přes server
-        poskytovatele na VPS místo přímo z telefonu. Server pak volá
+        poskytovatele místo přímo z telefonu. Server pak volá
         poskytovatele (primárně Groq nebo Cloudflare — netrénují;
         Gemini, NVIDIA nebo OpenRouter jen se souhlasem rodiče a
         s varováním, protože můžou trénovat na datech z hovoru, nebo
@@ -367,7 +367,7 @@ export default function TermsScreen({ onBack }: Props) {
         uživatele — u dítěte se souhlasem zákonného zástupce — se údaje
         Aplikace (profily dětí, pokrok, nastavení, krizová karta včetně
         adresy) mohou ukládat také do databáze poskytovatele na jeho
-        serveru (VPS), aby Aplikace fungovala stejně na všech zařízeních
+        serveru, aby Aplikace fungovala stejně na všech zařízeních
         uživatele jako jedna platforma. Bez souhlasu zůstávají údaje pouze
         v zařízení. Souhlas lze kdykoli odvolat; po odvolání poskytovatel
         údaje ze serveru vymaže. Právním základem je souhlas uživatele

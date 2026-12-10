@@ -151,22 +151,22 @@ test("1.18.1: číselník volá playDialBeep před přechodem do hovoru", () => 
 
 // ---------- automatické mluvení dispečera ----------
 
-test("1.18.1: dispečer mluví sám, jen když je předčítání zapnuté a klidný režim vypnutý", () => {
+test("1.18.2: dispečer mluví sám, když je předčítání zapnuté — klidný režim hlas nevypíná", () => {
   assert.equal(shouldAutoSpeak(true, false), true);
-  assert.equal(shouldAutoSpeak(true, true), false);
+  assert.equal(shouldAutoSpeak(true, true), true);
   assert.equal(shouldAutoSpeak(false, false), false);
   assert.equal(shouldAutoSpeak(false, true), false);
   assert.equal(shouldAutoSpeak(true, undefined), true);
 });
 
-test("1.18.1: hovor používá shouldAutoSpeak, tlačítko „Přečíst\" mluví vždy", () => {
+test("1.18.2: hovor používá shouldAutoSpeak, tlačítko „Přečíst\" mluví vždy", () => {
   const call = read("src/components/CallScreen.tsx");
   assert.ok(
     call.includes("shouldAutoSpeak(settings.tts, settings.calmMode)"),
     "CallScreen: automatické mluvení nejde přes shouldAutoSpeak",
   );
   assert.ok(
-    call.includes("speak(m.text, true)"),
+    call.includes("speak(readText, true)"),
     "CallScreen: tlačítko „Přečíst\" musí mluvit i při vypnutém předčítání / klidném režimu",
   );
   const free = read("src/components/FreeCallScreen.tsx");
@@ -309,23 +309,24 @@ test("1.18.1: nastavení „Zvuk a hovor\" ukazuje hlášku, když český hlas 
 
 // ---------- výchozí nastavení a verze ----------
 
-test("1.18.1: výchozí nastavení se nemění — předčítání vypnuté, klidný režim zapnutý", () => {
-  assert.equal(DEFAULT_SETTINGS.tts, false);
+test("1.18.2: výchozí nastavení — předčítání zapnuté, klidný režim zapnutý, migrace hotová", () => {
+  assert.equal(DEFAULT_SETTINGS.tts, true);
   assert.equal(DEFAULT_SETTINGS.calmMode, true);
+  assert.equal(DEFAULT_SETTINGS.ttsMigrated182, true);
 });
 
-test("1.18.1: verze 1.18.1 beta všude, 1.18.0 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.1");
-  assert.equal(APP_VERSION_LABEL, "1.18.1 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.1"), "první záznam changelogu není 1.18.1");
+test("1.18.2: verze 1.18.2 beta všude, 1.18.1 zůstává v historii", () => {
+  assert.equal(APP_VERSION, "1.18.2");
+  assert.equal(APP_VERSION_LABEL, "1.18.2 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.2"), "první záznam changelogu není 1.18.2");
   assert.ok(
     CHANGELOG[0].changes.some((c) => c.toLowerCase().includes("pípnutí")),
-    "changelog 1.18.1 nepopisuje pípnutí",
+    "changelog 1.18.2 nepopisuje, že pípnutí zůstává",
   );
-  assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.0")), "changelog nemá záznam 1.18.0");
+  assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.1")), "changelog nemá záznam 1.18.1");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.1");
-  assert.ok(read("CHANGELOG.md").includes("## 1.18.1 beta"), "CHANGELOG.md nemá 1.18.1 beta");
+  assert.equal(pkg.version, "1.18.2");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.2 beta"), "CHANGELOG.md nemá 1.18.2 beta");
 });
 
 test("1.18.1: žádná zastaralá zmínka o Gemini jako výchozím zdarma", () => {

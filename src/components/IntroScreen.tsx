@@ -43,7 +43,7 @@ export const INTRO_NOT_WORKING: string[] = [
   "Vizuální kontrola na reálném telefonu — neproběhla",
   "Odborná revize zdravotnických scénářů a tipů — neproběhla",
   "Reset hesla e-mailem — neběží, není SMTP (požadavek se jen uloží)",
-  "Nasazení na VPS a sjednocení jedné platformy — není dokončené ani ověřené",
+  "Nasazení na server a sjednocení jedné platformy — není dokončené ani ověřené",
 ];
 
 export default function IntroScreen({ mode, onDone }: Props) {
@@ -73,7 +73,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
         <li>Zdravotnické scénáře a tipy čekají na odbornou revizi — neberte je jako schválené návody.</li>
         <li>AI dispečer je jen trénink a nikdy netvrdí, že pomoc je na cestě.</li>
         <li>Aplikace nenahrazuje skutečné volání ani první pomoc — v krizi volejte 112.</li>
-        <li>Reset hesla e-mailem neběží (není SMTP). Nasazení na VPS a sjednocení jedné platformy není dokončené ani ověřené.</li>
+        <li>Reset hesla e-mailem neběží (není SMTP). Nasazení na server a sjednocení jedné platformy není dokončené ani ověřené.</li>
         <li>Živé testy AI s reálným klíčem nejsou hotové.</li>
       </ul>
 

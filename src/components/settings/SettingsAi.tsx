@@ -648,8 +648,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
 
       <h3 style={{ marginTop: 20 }}>🖥️ Serverový AI dispečer (volitelné)</h3>
       <p className="hint-text">
-        Hovor může jít přes server na VPS místo přímo z telefonu — server
-        pak volá poskytovatele svým klíčem, nebo přes váš připojený
+        Hovor může jít přes server místo přímo z telefonu — ten pak volá poskytovatele svým klíčem, nebo přes váš připojený
         ChatGPT účet (Plus/Pro). Vyžaduje účet rodiče a souhlas
         zákonného zástupce. Bez účtu a souhlasu serverová cesta neběží
         a nic se na server neukládá. Aplikace funguje plně i bez účtu,

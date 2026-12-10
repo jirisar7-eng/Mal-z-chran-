@@ -7,20 +7,16 @@ import { personaForScenario } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
-import { shouldAutoSpeak, speak } from "../lib/tts";
+import { shouldAutoSpeak, speak, stopSpeaking } from "../lib/tts";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
 import { PictogramIcon, pictogramForOption } from "./Pictograms";
 import { IconSound } from "./MenuIcons";
 import RescueCard, { RESCUE_REPLY, RESCUE_SENTENCE } from "./RescueCard";
+import FearCard, { FEAR_REPLY, FEAR_SENTENCE } from "./FearCard";
+import VoiceToggle from "./VoiceToggle";
 import VoiceAnswer from "./VoiceAnswer";
 import type { ChildProfile, Scenario, Settings, StepResult } from "../types";
-
-interface Message {
-  who: string;
-  text: string;
-  cls: "disp" | "me";
-}
 
 interface Props {
   scenario: Scenario;
@@ -31,25 +27,49 @@ interface Props {
   onFinish: (results: StepResult[], usedRescue: boolean) => void;
   /** Ukončení testu bez uložení pokroku a bez hodnocení. */
   onQuit: () => void;
+  /**
+   * Změna nastavení z hovoru (1.18.2) — přepínač hlasu dispečera.
+   * Uloží se hned a platí dál, bez odchodu z hovoru.
+   */
+  onSettingsChange: (settings: Settings) => void;
 }
 
-export default function CallScreen({ scenario, settings, profile, onFinish, onQuit }: Props) {
+/**
+ * Tréninkový hovor (1.18.2, mockup 2 schváleného návrhu): na
+ * obrazovce je JEN aktuální otázka jako velký centrovaný nadpis
+ * a jedna bublina dispečera s jeho poslední větou — žádná rostoucí
+ * historie chatu. Proužek ukazuje vytočení + otázky dialogu
+ * („Krok X z 5 · nikam nespěcháme"), nahoře je odznak TRÉNINK
+ * a přepínač hlasu dispečera. Brzdy „Nevím, co říct" a „Bojím se"
+ * jsou klidné karty uvnitř hovoru, ne vyskakovací okna.
+ */
+export default function CallScreen({ scenario, settings, profile, onFinish, onQuit, onSettingsChange }: Props) {
   /** Cvičná osobnost dispečera podle čísla linky scénáře (1.9.0). */
   const persona = personaForScenario(scenario);
-  const [messages, setMessages] = useState<Message[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
   const [results, setResults] = useState<StepResult[]>([]);
   const [answering, setAnswering] = useState(false);
   const [done, setDone] = useState(false);
+  /**
+   * Poslední věta dispečera v bublině (1.18.2): uvítání, odpověď
+   * na volbu dítěte, uklidnění z brzdy, nebo závěr hovoru. Historie
+   * chatu se neukazuje — vidět je jen tahle jedna věta a aktuální
+   * otázka jako nadpis.
+   */
+  const [lastDisp, setLastDisp] = useState<string | null>(null);
+  /** Aktuální otázka jako velký nadpis (1.18.2, mockup 2). */
+  const [currentQuestion, setCurrentQuestion] = useState("");
   /** Záchranná brzda: klidná karta místo odpovědí (hovor se nepřeruší). */
   const [showRescue, setShowRescue] = useState(false);
+  /** Brzda „Bojím se" (1.18.2): klidná karta, stejný vzor jako „Nevím, co říct". */
+  const [showFear, setShowFear] = useState(false);
   /** Zda dítě v tomto hovoru použilo záchrannou brzdu (odznak „Klidná hlava", 1.8.0). */
   const rescueUsedRef = useRef(false);
   /** Tahák otevřený v hovoru (hovor se nepřeruší, vrátí se na stejný krok). */
   const [showCard, setShowCard] = useState(false);
   /** Hlasové odpovídání zaneprázdněné (poslech/potvrzení) — klikací odpovědi se skryjí. */
   const [voiceBusy, setVoiceBusy] = useState(false);
-  const logRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const step = scenario.steps[stepIndex];
   const askedRef = useRef(-1);
@@ -57,8 +77,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       v tomto hovoru (privacyGuard.redactForAI). Jméno, telefon a e-mail
       se redigují VŽDY. Adresa smí do AI jen když je AI zapnuté
       (rozhodnutí Jiřího 10. 12. 2026, 1.15.4) — pak se použije
-      `aiPrivacy` s allowAddress. Zobrazení (messages) dál používá
-      plný text. */
+      `aiPrivacy` s allowAddress. Zobrazení dál používá plný text. */
   const historyRef = useRef<ChatMessage[]>([]);
   /** Redakce pro AI cestu: adresa smí k AI jen když je AI
       prokazatelně zapnuté (přímá cesta s klíčem, nebo serverová
@@ -73,6 +92,19 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   /** Hlasový vstup je k dispozici jen když ho rodič zapnul a prohlížeč ho umí. */
   const voiceEnabled = settings.sttEnabled === true && sttSupported();
 
+  /** Proužek kroků (1.18.2): vytočení + otázky dialogu. U vestavěných
+      scénářů 5 dílků (1 + 4 otázky), u vlastních podle počtu kroků. */
+  const totalSteps = scenario.steps.length + 1;
+  const currentStep = done ? totalSteps : Math.min(stepIndex + 2, totalSteps);
+
+  /** Přepínač hlasu dispečera (1.18.2): mění nastavení a platí dál.
+      Při vypnutí se hned zastaví i právě mluvená věta. */
+  const toggleVoice = () => {
+    const next = !settings.tts;
+    if (!next) stopSpeaking();
+    onSettingsChange({ ...settings, tts: next });
+  };
+
   useEffect(() => {
     aliveRef.current = true;
     return () => {
@@ -86,38 +118,39 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     /* První krok: dispečer se představí svou osobností — jméno
        a uvítací hláška (1.9.0). Uvítání nahrazuje pozdrav první otázky
        scénáře, jinak by se pozdrav opakoval dvakrát. Odpovědi prvního
-       kroku odpovídají na „co se stalo?", takže sedí i na uvítání. */
+       kroku odpovídají na „co se stalo?", takže sedí i na uvítání.
+       Nadpis ukazuje otázku kroku, bublina uvítání — přesně vzor
+       mockupu 2 (bublina „jsem tady a poslouchám", nadpis otázka). */
     const q =
       stepIndex === 0
         ? `${persona.intro} ${persona.greeting}`
         : fillAddress(step.question, settings);
-    setMessages((m) => [...m, { who: persona.name, text: q, cls: "disp" }]);
+    setCurrentQuestion(fillAddress(step.question, settings));
+    setLastDisp(q);
     historyRef.current.push({ role: "model", text: redactForAI(q, aiPrivacy) });
     speak(q, shouldAutoSpeak(settings.tts, settings.calmMode));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
 
-  /* Chat nemá vnitřní scroll — stránka sama roste, jen posuneme
-     poslední bublinu do záběru, aby byly odpovědi hned pod ní. */
+  /* Posuneme poslední část hovoru do záběru, aby byly odpovědi hned vidět. */
   useEffect(() => {
-    logRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
-  }, [messages, answering]);
+    contentRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
+  }, [lastDisp, currentQuestion, answering]);
 
   const postReplyAndAdvance = (replyText: string, nextResults: StepResult[]) => {
     if (!aliveRef.current) return;
-    setMessages((m) => [...m, { who: persona.name, text: replyText, cls: "disp" }]);
+    setLastDisp(replyText);
     speak(replyText, shouldAutoSpeak(settings.tts, settings.calmMode));
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setAnswering(false);
       if (stepIndex + 1 >= scenario.steps.length) {
         const closing = fillAddress(scenario.closing, settings);
-        setMessages((m) => [...m, { who: persona.name, text: closing, cls: "disp" }]);
+        const closingText = scenario.safetyAfter
+          ? `${closing}\nPo hovoru: ${scenario.safetyAfter}`
+          : closing;
+        setLastDisp(closingText);
         speak(closing, shouldAutoSpeak(settings.tts, settings.calmMode));
-        if (scenario.safetyAfter) {
-          const after = `Po hovoru: ${scenario.safetyAfter}`;
-          setMessages((m) => [...m, { who: persona.name, text: after, cls: "disp" }]);
-        }
         setDone(true);
         setResults(nextResults);
       } else {
@@ -133,7 +166,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     const seq = ++callSeqRef.current;
     setAnswering(true);
     setShowRescue(false);
-    setMessages((m) => [...m, { who: "Ty", text: optionText, cls: "me" }]);
+    setShowFear(false);
     historyRef.current.push({ role: "user", text: redactForAI(optionText, aiPrivacy) });
     const nextResults = [...results, { ok: option.ok, tip: option.tip, skill: step.skill }];
     setResults(nextResults);
@@ -193,13 +226,34 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     if (answering) return;
     rescueUsedRef.current = true;
     setAnswering(true);
-    setMessages((m) => [...m, { who: "Ty", text: RESCUE_SENTENCE, cls: "me" }]);
+    historyRef.current.push({ role: "user", text: redactForAI(RESCUE_SENTENCE, aiPrivacy) });
     window.setTimeout(() => {
       if (!aliveRef.current) return;
-      setMessages((m) => [...m, { who: persona.name, text: RESCUE_REPLY, cls: "disp" }]);
+      setLastDisp(RESCUE_REPLY);
       speak(RESCUE_REPLY, shouldAutoSpeak(settings.tts, settings.calmMode));
       setAnswering(false);
       setShowRescue(false);
+    }, 600);
+  };
+
+  /**
+   * Brzda „Bojím se" (1.18.2): stejný vzor jako „Nevím, co říct" —
+   * dítě odešle větu dispečerovi, dispečer ho klidně uklidní.
+   * Nepočítá se jako chyba, neubírá hvězdičku, krok se neposouvá.
+   * I tahle brzda je záchranná brzda — počítá se do odznaku
+   * „Klidná hlava" stejně jako „Nevím, co říct".
+   */
+  const sayFearSentence = () => {
+    if (answering) return;
+    rescueUsedRef.current = true;
+    setAnswering(true);
+    historyRef.current.push({ role: "user", text: redactForAI(FEAR_SENTENCE, aiPrivacy) });
+    window.setTimeout(() => {
+      if (!aliveRef.current) return;
+      setLastDisp(FEAR_REPLY);
+      speak(FEAR_REPLY, shouldAutoSpeak(settings.tts, settings.calmMode));
+      setAnswering(false);
+      setShowFear(false);
     }, 600);
   };
 
@@ -216,35 +270,38 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       answer(index);
       return;
     }
-    setMessages((m) => [
-      ...m,
-      {
-        who: persona.name,
-        text: persona.notUnderstood,
-        cls: "disp",
-      },
-    ]);
+    setLastDisp(persona.notUnderstood);
   };
+
+  /**
+   * Ruční přečtení (1.18.2): čte se to, na co dítě právě odpovídá —
+   * aktuální otázka; po skončení hovoru závěrečná věta dispečera.
+   * Funguje i při vypnutém hlasu a v klidném režimu.
+   */
+  const readText = done ? lastDisp : currentQuestion;
 
   return (
     <div className="card">
-      <div className="quit-row">
+      <div className="call-top">
+        <span className="train-badge">TRÉNINK · NENÍ TO SKUTEČNÉ VOLÁNÍ</span>
         <button className="quit" onClick={onQuit}>
           ✕ Ukončit test
         </button>
       </div>
+      <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} />
+      <div className="call-progress" aria-label={`Krok ${currentStep} z ${totalSteps}`}>
+        {Array.from({ length: totalSteps }, (_, i) => (
+          <i key={i} className={i < currentStep ? "on" : ""} />
+        ))}
+      </div>
+      <p className="call-progress-label">
+        Krok {currentStep} z {totalSteps} · nikam nespěcháme
+      </p>
       <div className="call-head">
         <img className="avatar-img" src={`/${AVATARS[persona.avatar].file}`} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
         <div>
           <div className="name">
-            {persona.name} — {persona.title} ({scenario.number})
-          </div>
-          <div className="state">● Tréninkový hovor — nic se doopravdy nevolá</div>
-          <div className="call-child">
-            <img src={`/${AVATARS[profile.avatar].file}`} alt={AVATARS[profile.avatar].label} width="36" height="36" />
-            <span>
-              Hraje: <b>{profile.name}</b>
-            </span>
+            {persona.name} · {scenario.number}
           </div>
         </div>
       </div>
@@ -258,30 +315,26 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
           </button>
         </div>
       ) : (
-        <>
-          <div className="log" ref={logRef} aria-live="polite" aria-label="Hovor s dispečerem">
-            {messages.map((m, i) => (
-              <div key={i} className={`bubble ${m.cls}`}>
-                <div className="who">{m.who}</div>
-                {m.text}
-                {m.cls === "disp" && settings.calmMode && settings.tts && (
-                  <button className="read-btn" onClick={() => speak(m.text, true)}>
-                    <IconSound size={18} /> Přečíst
-                  </button>
-                )}
-              </div>
-            ))}
-            {answering && (
-              <div className="bubble disp typing">
-                <div className="who">{persona.name}</div>
-                {persona.name} píše…
-              </div>
+        <div ref={contentRef}>
+          <div className="bubble disp" aria-live="polite" aria-label="Dispečer říká">
+            <div className="who">
+              {persona.name} · {scenario.number}
+            </div>
+            {answering ? (
+              <span className="typing">{persona.name} píše…</span>
+            ) : (
+              <span style={{ whiteSpace: "pre-line" }}>{lastDisp}</span>
+            )}
+            {lastDisp && !answering && readText && (
+              <button className="read-btn" onClick={() => speak(readText, true)}>
+                <IconSound size={18} /> Přečíst
+              </button>
             )}
           </div>
-          <p className="hint-text" style={{ marginBottom: 12 }}>
-            Nezavěšuj první — čekej, až dispečer řekne, že můžeš.
-          </p>
-          {!done && step && !answering && !showRescue && (
+          {!done && (
+            <p className="q-title">{currentQuestion}</p>
+          )}
+          {!done && step && !answering && !showRescue && !showFear && (
             <>
               {!voiceBusy && (
                 <div className="answers">
@@ -302,28 +355,42 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
                 <VoiceAnswer onConfirm={handleVoiceConfirm} onBusyChange={setVoiceBusy} audience={profile.audience} />
               )}
               {!voiceBusy && (
-                <div className="call-tools">
+                <>
                   {settings.rescueButton !== false && (
-                    <button className="btn ghost small" onClick={() => setShowRescue(true)}>
-                      Nevím, co říct
-                    </button>
+                    <div className="brake-row">
+                      <button className="brake-btn" onClick={() => setShowRescue(true)}>
+                        Nevím, co říct
+                      </button>
+                      <button className="brake-btn" onClick={() => setShowFear(true)}>
+                        Bojím se
+                      </button>
+                    </div>
                   )}
-                  <button className="btn ghost small" onClick={() => setShowCard(true)}>
+                  <button className="btn ghost" onClick={() => setShowCard(true)}>
                     Můj tahák
                   </button>
-                </div>
+                </>
               )}
             </>
           )}
           {!done && showRescue && !answering && (
             <RescueCard onSaySentence={sayRescueSentence} onBack={() => setShowRescue(false)} />
           )}
+          {!done && showFear && !answering && (
+            <FearCard onSaySentence={sayFearSentence} onBack={() => setShowFear(false)} />
+          )}
+          {!done && (
+            <>
+              <p className="call-note">Odpověz, až budeš připravený. Čas neběží.</p>
+              <p className="call-note">Nezavěšuj první — čekej, až dispečer řekne, že můžeš.</p>
+            </>
+          )}
           {done && (
             <button className="btn" onClick={() => onFinish(results, rescueUsedRef.current)}>
               Ukončit hovor a zobrazit hodnocení
             </button>
           )}
-        </>
+        </div>
       )}
     </div>
   );

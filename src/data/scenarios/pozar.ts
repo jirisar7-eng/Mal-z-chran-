@@ -44,6 +44,7 @@ export const POZAR: Scenario = {
       options: [
         { text: "Ano, jsem venku.", ok: true, reply: "Skvěle. Zůstaň venku a nechoď dovnitř." },
         { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň venku — pomoc bys úspěšně přivolal/a. Tohle je trénink, nikdo doopravdy nejel." },
+        { text: "Ne, jsem ještě uvnitř.", ok: false, reply: "Dobře, že jsi to řekl. Jdi hned ven, nic si neber a zavři za sebou dveře.", tip: "Když hoří, běž hned ven a zůstaň venku." },
       ],
     },
   ],

@@ -312,8 +312,7 @@ export default function HelpAi({ onAiSettings }: Props) {
       </p>
       <h3 id="server-ai-guide">Serverový AI dispečer</h3>
       <p>
-        Místo přímého volání z telefonu může hovor jít přes server na
-        VPS — server pak volá poskytovatele svým klíčem, nebo přes váš
+        Místo přímého volání z telefonu může hovor jít přes server — ten pak volá poskytovatele svým klíčem, nebo přes váš
         připojený ChatGPT účet (Plus/Pro). Potřebujete účet rodiče
         (e-mail + heslo, zakládá ho jen dospělý) a souhlas zákonného
         zástupce se serverovým hovorem. Bez účtu a souhlasu serverová

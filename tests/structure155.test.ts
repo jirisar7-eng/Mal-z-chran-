@@ -119,19 +119,20 @@ test("1.15.5: ilustrace situací jsou větší a s rámečkem", () => {
   assert.ok(list.includes("size={56}"), "ScenarioList: náhradní ikona kategorie nemá 56 px");
 });
 
-test("1.18.1: version.json v kořeni repa souhlasí s nabízenou APK", () => {
+test("1.18.2: version.json v kořeni repa je aktuální vydání 1.18.2", () => {
   // Soubor pro kontrolu aktualizací v Androidu z Gitu (raw.githubusercontent.com):
   // dist/version.json se do Gitu nedostane (dist/ je ignorovaný), proto je
   // zdrojový version.json tady v kořeni — pushne se s repozitářem.
-  // Verze tu sleduje NABÍZENOU APK (DownloadApkScreen.APK_VERSION), ne web:
-  // APK 1.18.1 je postavená, SHA-256 doplněný po buildu; version.json
-  // sleduje nabízenou APK 1.18.1, versionCode 17.
+  // Verze tu sleduje aktuální vydání (1.18.2, versionCode 18).
+  // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.2 — postavená
+  // z ověřeného zdroje, SHA-256 doplněný po buildu.
   const v = JSON.parse(read("version.json"));
+  assert.equal(v.version, "1.18.2", "version.json: verze není 1.18.2");
+  assert.equal(v.versionCode, 18, "version.json: versionCode není 18");
   const screen = read("src/components/DownloadApkScreen.tsx");
-  const apkVersion = screen.match(/APK_VERSION = "([^"]+)"/)?.[1];
-  assert.ok(apkVersion, "APK_VERSION v DownloadApkScreen nenalezena");
-  assert.equal(v.version, apkVersion, "version.json: verze nesouhlasí s nabízenou APK");
-  assert.equal(v.versionCode, 17, "version.json: versionCode není 17");
+  assert.ok(screen.includes('APK_VERSION = "1.18.2"'), "APK_VERSION není 1.18.2");
+  assert.ok(screen.includes("versionCode: 18"), "versionCode APK 1.18.2 není 18");
+  assert.ok(screen.includes('fileSha256: "e6ad927b5e58e8a868081e0e80785bdcd684b5e5920fd608964f6b281a987fa8"'), "SHA-256 APK 1.18.2 není doplněný");
   assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
 });

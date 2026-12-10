@@ -45,6 +45,7 @@ export const NEHODA: Scenario = {
       options: [
         { text: "Ano, jsem na chodníku.", ok: true, reply: "Výborně. Zůstaň tam a dávej na sebe pozor." },
         { text: "Bojím se.", ok: true, reply: "To je v pořádku. Jsi statečný/á, že jsi zavolal/a. Jdi na chodník a zůstaň tam." },
+        { text: "Nevím, kde je chodník.", ok: false, reply: "To nevadí. Rozhlédni se a jdi k okraji silnice, kde nejezdí auta.", tip: "Jdi na chodník, nebo k okraji silnice, kde nejezdí auta." },
       ],
     },
   ],

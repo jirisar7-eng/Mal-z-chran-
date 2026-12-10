@@ -105,7 +105,7 @@ test("1.18.0 intro: obsah — beta, rizika i oba seznamy, nic nevymyšleného", 
   assert.ok(src.includes("nikdy netvrdí, že pomoc je na cestě"), "IntroScreen: chybí pojistka AI");
   assert.ok(src.includes("nenahrazuje skutečné volání"), "IntroScreen: chybí náhrada volání");
   assert.ok(src.includes("není SMTP"), "IntroScreen: chybí reset hesla");
-  assert.ok(src.includes("není dokončené"), "IntroScreen: chybí nasazení na VPS");
+  assert.ok(src.includes("není dokončené"), "IntroScreen: chybí nasazení na server");
   assert.ok(INTRO_WORKS.length >= 5, "seznam funguje je prázdný");
   assert.ok(INTRO_WORKS.some((s) => s.includes("10 tréninkových situací")), "funguje: chybí scénáře");
   assert.ok(INTRO_WORKS.some((s) => s.includes("BYOAI")), "funguje: chybí BYOAI");

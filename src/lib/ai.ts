@@ -6,7 +6,7 @@
  * se pouze přímo na Google API (generativelanguage.googleapis.com). Žádný
  * klíč není v kódu ani v Gitu.
  *
- * Serverový AI dispečer (varianta B, backend na VPS) je jen volitelná možnost
+ * Serverový AI dispečer (varianta B, backend na serveru) je jen volitelná možnost
  * do budoucna — teď není implementovaný, aplikace ho nepotřebuje.
  *
  * Bezpečnost (1.10.1, nálezy 1, 2, 7, 9 z auditu; zpřísněno 1.15.4,
@@ -168,7 +168,7 @@ export interface AiSettings {
   /** Poskytovatel, pro kterého platí lastVerifiedAt (1.16.0). */
   lastVerifiedProvider?: AiProvider | null;
   /**
-   * Serverová cesta (1.16.0, rozšířeno 1.17.0): hovor jde přes backend na VPS místo
+   * Serverová cesta (1.16.0, rozšířeno 1.17.0): hovor jde přes backend na serveru místo
    * přímého volání poskytovatele z telefonu. Vyžaduje přihlášení
    * rodiče a souhlas se serverovým ukládáním — bez nich se
    * serverová cesta nepoužije a jede přímá cesta (nebo předpřipravený

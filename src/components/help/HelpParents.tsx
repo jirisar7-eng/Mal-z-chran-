@@ -24,10 +24,11 @@ export default function HelpParents() {
         (dispečer mluví nahlas) a klidný režim.
       </p>
       <p>
-        <b>Klidný režim je výchozí zapnutý.</b> Vypne všechny animace a
-        automatické předčítání — u bublin dispečera je pak jen tlačítko
-        „Přečíst". Dítě si přečtení vyžádá samo, když chce. Když klidný režim
-        vypnete, vrátí se automatické předčítání a jemné přechody.
+        <b>Klidný režim je výchozí zapnutý.</b> Vypne všechny animace
+        a jemné přechody. Na hlas dispečera nemá vliv — ten se řídí
+        přepínačem předčítání v nastavení, nebo přepínačem přímo
+        v hovoru. U bubliny dispečera je tlačítko „Přečíst", kterým
+        si dítě může nechat aktuální otázku přečíst znovu.
       </p>
 
       <h3>Vzhled — tmavý režim a vlastní barvy</h3>

@@ -87,7 +87,10 @@ test("validateSettings zahodí neznámé klíče a špatné typy", () => {
     DEFAULT_SETTINGS,
   );
   assert.equal(out.childName, "");
-  assert.equal(out.tts, false);
+  // Neplatné tts + chybějící příznak migrace 1.18.2 → migrace zapne
+  // předčítání na true (staré „vypnuto" byl jen výchozí stav).
+  assert.equal(out.tts, true);
+  assert.equal(out.ttsMigrated182, true);
   assert.equal("neznamyKlic" in out, false);
   assert.equal(out.ai.provider, "gemini");
 });
