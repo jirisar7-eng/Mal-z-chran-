@@ -1,0 +1,52 @@
+import type { Scenario } from "../../types";
+
+export const RODIC_NEDOMA: Scenario = {
+  id: "rodic-nedoma",
+  icon: "🏠",
+  title: "Rodič není doma",
+  description: "Jsem doma sám/sama, něco se rozbilo a nevím si rady.",
+  number: "112",
+  numberName: "tísňová linka",
+  illustration: "illustrations/alone.svg",
+  safetyBefore: "Zůstaň, kde jsi. Nesahej na rozbité věci ani na vodu, když teče.",
+  safetyAfter: "Nech telefon u sebe. Když ti dispečer řekne, zavolej mamce nebo taťkovi.",
+  category: "jine",
+  steps: [
+    {
+      question: "Dobrý den, tísňová linka 112. Co se stalo?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Jsem doma sám/sama a praskla trubka, teče voda.", ok: true, reply: "Dobře, rozumím. Pomoc už jede." },
+        { text: "Něco se rozbilo.", ok: false, reply: "Dobře. A co se rozbilo? Teče někde voda?", tip: "Řekni rovnou, co se stalo — třeba: „Praskla trubka a teče voda." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — co se rozbilo a jestli teče voda." },
+      ],
+    },
+    {
+      question: "Kde bydlíš? Řekni mi adresu.",
+      skill: "uvedl-adresu",
+      options: [
+        { text: "{ADDR}", ok: true, reply: "Děkuji, adresu mám zapsanou." },
+        { text: "Doma.", ok: false, reply: "Dobře. A jak se jmenuje tvoje ulice?", tip: "„Doma“ nestačí — dispečer potřebuje celou adresu: ulici, číslo a město." },
+        { text: "Nevím, kde bydlím.", ok: false, reply: "Zkus si vzpomenout. Jak se jmenuje ulice, kde bydlíš?", tip: "Adresa je to nejdůležitější. Nauč se ji nazpaměť: ulice, číslo domu a město." },
+      ],
+    },
+    {
+      question: "Teče voda hodně? Je někde elektřina ve vodě?",
+      skill: "sel-do-bezpeci",
+      options: [
+        { text: "Ano, teče hodně.", ok: true, reply: "Dobře. Nechoď do vody a nedotýkej se zásuvek. Zůstaň, kde jsi." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Nechoď do vody a nedotýkej se zásuvek. Zůstaň, kde jsi.", tip: "Když nevíš, radši do vody nechoď a na nic nesaháš." },
+        { text: "Ne, teče jen trochu.", ok: true, reply: "Dobře. I tak do vody nechoď a zůstaň, kde jsi." },
+      ],
+    },
+    {
+      question: "Máš telefon na mamku nebo taťku?",
+      options: [
+        { text: "Ano.", ok: true, reply: "Výborně. Po hovoru jim zavoláme spolu." },
+        { text: "Ne, nevím číslo.", ok: true, reply: "To nevadí, já jim zavolám. Zůstaň u telefonu." },
+      ],
+    },
+  ],
+  closing:
+    "Pomoc už jede. Zůstaň, kde jsi, nechoď do vody a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+};

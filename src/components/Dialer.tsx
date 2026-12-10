@@ -1,8 +1,12 @@
 import { useState } from "react";
-import type { Scenario } from "../types";
+import SafetyCard from "./SafetyCard";
+import { dialedWrongNumber } from "../lib/addressing";
+import type { Audience, Scenario } from "../types";
 
 interface Props {
   scenario: Scenario;
+  /** Typ profilu (1.7.0) — oslovení ve zprávě o špatném čísle. */
+  audience?: Audience;
   onCall: () => void;
   onBack: () => void;
 }
@@ -10,9 +14,11 @@ interface Props {
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "112"];
 const EMERGENCY_NUMBERS = ["112", "150", "155", "158"];
 
-export default function Dialer({ scenario, onCall, onBack }: Props) {
+export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
   const [dialed, setDialed] = useState("");
   const [hint, setHint] = useState<{ bad: boolean; text: string } | null>(null);
+  /** Bezpečnostní krok před voláním — dokud ho dítě nepotvrdí, číselník se neukáže. */
+  const [safetyConfirmed, setSafetyConfirmed] = useState(!scenario.safetyBefore);
 
   const press = (key: string) => {
     if (key === "⌫") setDialed((d) => d.slice(0, -1));
@@ -29,7 +35,7 @@ export default function Dialer({ scenario, onCall, onBack }: Props) {
     if (EMERGENCY_NUMBERS.includes(dialed)) {
       setHint({
         bad: true,
-        text: `Na číslo ${dialed} ses dovolal/a, ale pro tuto situaci je lepší ${scenario.number} (${scenario.numberName}) nebo 112 — to funguje vždycky. Zkus to znovu.`,
+        text: dialedWrongNumber(audience, dialed, scenario.number, scenario.numberName),
       });
     } else {
       setHint({
@@ -48,26 +54,42 @@ export default function Dialer({ scenario, onCall, onBack }: Props) {
         </button>
       </div>
       <h2>
-        {scenario.icon} {scenario.title}
+        {scenario.illustration ? (
+          <img className="scen-illustration small" src={`/${scenario.illustration}`} alt={scenario.title} />
+        ) : (
+          scenario.icon
+        )}{" "}
+        {scenario.title}
       </h2>
       <p className="sub">
         {scenario.description} Vytoč číslo, na které zavoláš.
       </p>
-      <div className="phone-display">{dialed ? dialed.split("").join(" ") : "_ _ _"}</div>
-      <div className="pad">
-        {KEYS.map((k) => (
-          <button key={k} className="key" onClick={() => press(k)}>
-            {k}
+
+      {!safetyConfirmed && scenario.safetyBefore ? (
+        <SafetyCard text={scenario.safetyBefore} onConfirm={() => setSafetyConfirmed(true)} />
+      ) : (
+        <>
+          <div className="phone-display">{dialed ? dialed.split("").join(" ") : "_ _ _"}</div>
+          <div className="pad">
+            {KEYS.map((k) => (
+              <button key={k} className="key" onClick={() => press(k)}>
+                {k}
+              </button>
+            ))}
+          </div>
+          <button className="btn red" disabled={dialed.length < 3} onClick={call}>
+            📞 Zavolat
           </button>
-        ))}
-      </div>
-      <button className="btn red" disabled={dialed.length < 3} onClick={call}>
-        📞 Zavolat
-      </button>
-      {hint && (
-        <div className={`hint${hint.bad ? " bad" : ""}`}>
-          <span dangerouslySetInnerHTML={{ __html: hint.text }} />
-        </div>
+          <p className="hint-text" style={{ marginTop: 12 }}>
+            Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj,
+            dokud ti to neřekne. Tohle je jen trénink, nic se doopravdy nevolá.
+          </p>
+          {hint && (
+            <div className={`hint${hint.bad ? " bad" : ""}`}>
+              <span dangerouslySetInnerHTML={{ __html: hint.text }} />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

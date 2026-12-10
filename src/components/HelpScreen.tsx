@@ -53,7 +53,7 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
       </ul>
 
       <h3>Situace</h3>
-      <p>Na výběr je 6 situací:</p>
+      <p>Na výběr je 10 situací:</p>
       <ul>
         <li>Požár — 150 hasiči</li>
         <li>Úraz kamaráda — 155 záchranka</li>
@@ -61,6 +61,10 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         <li>Ztratil jsem se — 158 policie</li>
         <li>Dopravní nehoda — 155 záchranka</li>
         <li>Cizí člověk — 158 policie</li>
+        <li>Popálenina — 155 záchranka</li>
+        <li>Silné krvácení — 155 záchranka</li>
+        <li>Zápach plynu — 150 hasiči</li>
+        <li>Rodič není doma — 112</li>
       </ul>
       <p>
         Tlačítko „Náhodná situace" vybere situaci za tebe.
@@ -69,6 +73,45 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         V části „Vlastní situace" si rodič může vytvořit vlastní situaci —
         s názvem, popisem, číslem a vlastními otázkami. Vlastní situaci jde
         upravit i smazat.
+      </p>
+
+      <h3>Krizová karta „Tahák"</h3>
+      <p>
+        Na domovské obrazovce je tlačítko „Můj tahák" — jedna obrazovka s tím,
+        co dispečer vždycky chce vědět: adresa, jméno a věk dítěte, jak se
+        dostat dovnitř a zdravotní poznámky (jen když je rodič povolí).
+        Tahák funguje i offline a jde otevřít i během hovoru, aniž by se
+        hovor přerušil. Údaje vyplní rodič v nastavení.
+      </p>
+
+      <h3>Záchranná brzda „Nevím, co říct"</h3>
+      <p>
+        Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru tlačítko
+        „😟 Nevím, co říct". Ukáže klidnou kartu s jednoduchou větou, kterou
+        může dispečerovi říct, a krátkým uklidněním s nádechem. Použití
+        záchranné brzdy se nepočítá jako chyba a neubírá hvězdičku.
+      </p>
+
+      <h3>Bezpečnostní kroky</h3>
+      <p>
+        Před voláním se u některých situací ukáže krok „Nejdřív bezpečí" —
+        třeba jít ven a zavřít dveře, když hoří, nebo nic nezapínat, když je
+        cítit plyn. Po hovoru dispečer řekne, co dál: nechat telefon zapnutý,
+        protože může volat zpátky, a když je to bezpečné, odemknout dveře.
+        Dítě nikdy nemá dělat nic, co by ho ohrozilo.
+      </p>
+      <p>
+        V hovoru platí pravidlo: „Nezavěšuj první — čekej, až dispečer řekne,
+        že můžeš."
+      </p>
+
+      <h3>Pro rodiče — přehled pokroku</h3>
+      <p>
+        Tlačítko „Pro rodiče" na domově ukáže, co dítě zvládá jistě a na čem
+        příště jemně zapracovat — třeba říct celou adresu, popsat situaci
+        nebo nepoložit telefon jako první. Je to pro společné povídání po
+        tréninku, ne pro známkování. Aplikace není náhrada nácviku
+        s dospělým — trénujte společně.
       </p>
 
       <h3>Kvíz „Nauč se svou adresu"</h3>
@@ -88,6 +131,61 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         automatické předčítání — u bublin dispečera je pak jen tlačítko
         „Přečíst". Dítě si přečtení vyžádá samo, když chce. Když klidný režim
         vypnete, vrátí se automatické předčítání a jemné přechody.
+      </p>
+
+      <h3>Vzhled — tmavý režim a vlastní barvy</h3>
+      <p>
+        V nastavení pro rodiče jde zvolit motiv: světlý, tmavý, nebo podle
+        systému (podle nastavení telefonu). Tmavý režim má úplně černé
+        pozadí — šetří oči i baterii.
+      </p>
+      <p>
+        Rodič si může zvolit i vlastní barvy: hlavní barvu, akcent, pozadí,
+        barvu karet a barvu textu. Barvy se ukládají pro každé dítě zvlášť —
+        každé dítě může mít svůj vzhled. Když je text na zvoleném pozadí
+        hůře čitelný, aplikace klidně upozorní a nabídne opravu — nikdy nic
+        nevnucuje. Tlačítko „Obnovit výchozí barvy" vrátí vestavěné barvy.
+      </p>
+      <p>
+        Jde nastavit i větší text — platí v celé aplikaci. Rozložení a
+        chování aplikace zůstává v obou režimech stejné, aby se dítě
+        nemuselo nic učit znovu.
+      </p>
+
+      <h3>Profily dětí</h3>
+      <p>
+        Každé dítě může mít svůj profil — jméno, avatara, adresu a svůj
+        vlastní pokrok. Na domově vidíte, kdo zrovna hraje, a v „Profilech
+        dětí" profil přepnete, přidáte nebo upravíte. Dosavadní nastavení
+        se při aktualizaci převede na první profil, nic se neztratí.
+      </p>
+
+      <h3>Varianty — pro kluky, holky a dospělé</h3>
+      <p>
+        U každého profilu se volí, pro koho je: <b>Kluk</b>, <b>Holka</b>,
+        nebo <b>Dospělý</b>. Oslovení v hodnocení a uvítání se přizpůsobí —
+        „Zvládl jsi to" / „Zvládla jsi to". Dospělý režim je klidný a věcný:
+        bez zdrobnělin, bez hvězdiček a bez maskota, místo hvězdiček je jen
+        souhrn dovedností. Obsah tréninku — situace, číselník, tahák
+        i bezpečnostní kroky — je pro všechny stejný. Když typ není zvolený,
+        oslovení zůstane neutrální („Zvládl/a jsi to").
+      </p>
+
+      <h3>Hlasové odpovídání</h3>
+      <p>
+        V nastavení jde zapnout hlasové odpovídání: v hovoru přibude
+        tlačítko mikrofonu a dítě může odpověď říct nahlas místo klikání.
+        Co řekne, se ukáže jako text k potvrzení — teprve potvrzená
+        odpověď se odešle. Když prohlížeč hlasový vstup neumí (funguje
+        v Chrome a Edge), tlačítko se vůbec neukáže. Žádná nahrávka se
+        neukládá a mikrofon se zapíná jen na stisknutí tlačítka.
+      </p>
+
+      <h3>Piktogramy u odpovědí</h3>
+      <p>
+        U odpovědí ano / ne / nevím se vedle textu ukáže jednoduchý
+        obrázek — dítě, které čte pomalu, se chytne obrázku. Text je
+        vidět vždycky. Piktogramy jdou v nastavení vypnout.
       </p>
 
       <h3>Ukončit test</h3>
@@ -112,11 +210,13 @@ export default function HelpScreen({ onBack, onChangelog }: Props) {
         v tomto prohlížeči na tomto zařízení.
       </p>
 
-      <h3>AI dispečer — připravuje se</h3>
+      <h3>AI dispečer (Gemini)</h3>
       <p>
-        Později půjde připojit vlastní AI rodiče, aby dispečer mluvil volněji
-        a reagoval na to, co dítě opravdu řekne. Bez připojené AI jede pořád
-        předpřipravený dispečer podle scénáře.
+        V nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá dítěti
+        volněji a reaguje na to, co opravdu řekne. Používá váš vlastní klíč
+        Google Gemini (free tier), který zůstává jen v tomto zařízení. Bez
+        zapnuté AI jede pořád předpřipravený dispečer podle scénáře, a když
+        AI neodpoví, hovor se k němu tiše vrátí.
       </p>
       <h3>Jak získat Gemini API klíč zdarma</h3>
       <p>

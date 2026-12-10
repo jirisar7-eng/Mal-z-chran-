@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Požár v kuchyni">
+  <!-- Požár v kuchyni — klidná, ne děsivá ilustrace. Plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- okno -->
+    <rect x="18" y="20" width="52" height="52" rx="10" fill="#FFFFFF"/>
+    <path d="M44 20 L44 72 M18 46 L70 46" fill="none" stroke-width="4"/>
+    <!-- kuchyňská linka -->
+    <rect x="16" y="118" width="208" height="44" rx="10" fill="#FFFFFF"/>
+    <path d="M16 118 L224 118" fill="none" stroke-width="4"/>
+    <!-- sporák / plotýnka -->
+    <rect x="96" y="118" width="96" height="20" rx="6" fill="#2B6CB0"/>
+    <!-- hrnec -->
+    <path d="M108 96 L108 118 L180 118 L180 96 Z" fill="#FFFFFF"/>
+    <ellipse cx="144" cy="96" rx="36" ry="8" fill="#E9A13B"/>
+    <path d="M100 102 L108 102 M180 102 L188 102" fill="none" stroke-width="6"/>
+    <!-- plameny nad hrncem -->
+    <path d="M128 92 C120 78 132 70 130 58 C138 68 146 66 144 54 C154 66 158 74 154 92 C150 100 132 100 128 92 Z" fill="#E9A13B"/>
+    <path d="M146 92 C142 82 150 76 149 68 C155 76 158 82 155 92 C153 97 148 97 146 92 Z" fill="#D64545"/>
+    <!-- pára -->
+    <path d="M112 78 Q106 68 112 58 M164 78 Q170 68 164 58" fill="none" stroke="#7FB3D9" stroke-width="4"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

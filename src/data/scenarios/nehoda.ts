@@ -1,0 +1,53 @@
+import type { Scenario } from "../../types";
+
+export const NEHODA: Scenario = {
+  id: "nehoda",
+  icon: "🚗",
+  illustration: "illustrations/accident.svg",
+  safetyBefore: "Nechoď na silnici. Jdi na chodník a dávej na sebe pozor.",
+  safetyAfter: "Zůstaň na chodníku a nech telefon zapnutý.",
+  category: "bezpecnost",
+  title: "Dopravní nehoda",
+  description: "Srazilo se auto s kolem a cyklista leží na silnici.",
+  number: "155",
+  numberName: "záchranka",
+  steps: [
+    {
+      question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Srazilo se auto s kolem, cyklista leží na silnici.", ok: true, reply: "Dobře, rozumím. Sanitka i policie už jedou." },
+        { text: "Stala se nehoda.", ok: false, reply: "Dobře. A co se stalo přesně? Je někdo zraněný?", tip: "Řekni rovnou, co se stalo a jestli je někdo zraněný." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se kolem sebe a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — co se srazilo a jestli někdo leží." },
+      ],
+    },
+    {
+      question: "Kde se to stalo? Řekni mi ulici nebo místo.",
+      skill: "uvedl-adresu",
+      options: [
+        { text: "{ADDR}", ok: true, reply: "Děkuji, adresu mám zapsanou." },
+        { text: "Na křižovatce u školy.", ok: true, reply: "Děkuji, místo mám zapsané." },
+        { text: "Nevím, kde jsme.", ok: false, reply: "Rozhlédni se. Vidíš název ulice nebo nějaký obchod?", tip: "Popiš místo kolem sebe — křižovatku, školu, obchod." },
+      ],
+    },
+    {
+      question: "Je cyklista při vědomí? Mluví?",
+      skill: "overil-dech-vedomi",
+      options: [
+        { text: "Ano, mluví, ale bolí ho noha.", ok: true, reply: "Dobře. Řekni mu, ať se nehýbe, a zůstaň u něj." },
+        { text: "Ne, nereaguje.", ok: true, reply: "Dobře, že jsi to řekl. Zůstaň u něj a poslouchej, co ti budu říkat." },
+        { text: "Nevím.", ok: false, reply: "Zkus na něj promluvit. Odpovídá ti?", tip: "Zkus na něj promluvit a zjistit, jestli odpovídá." },
+      ],
+    },
+    {
+      question: "Jsi v bezpečí? Nestůj na silnici, jdi na chodník.",
+      skill: "sel-do-bezpeci",
+      options: [
+        { text: "Ano, jsem na chodníku.", ok: true, reply: "Výborně. Zůstaň tam a dávej na sebe pozor." },
+        { text: "Bojím se.", ok: true, reply: "To je v pořádku. Jsi statečný/á, že jsi zavolal/a. Jdi na chodník a zůstaň tam." },
+      ],
+    },
+  ],
+  closing:
+    "Sanitka už jede. Zůstaň na chodníku, dávej na sebe pozor a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+};

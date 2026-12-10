@@ -1,19 +1,92 @@
 import { useState } from "react";
+import { GEMINI_MODEL, testGeminiConnection } from "../lib/ai";
+import { sttSupported } from "../lib/stt";
+import { applyTheme, DEFAULT_THEME } from "../lib/theme";
+import type { ThemeSettings } from "../lib/theme";
+import CrisisCardSettings from "./CrisisCardSettings";
+import type { CrisisCardForm } from "./CrisisCardSettings";
+import DeleteAllData from "./DeleteAllData";
+import ThemeSettingsPanel from "./ThemeSettings";
 import type { Settings } from "../types";
 
 interface Props {
   settings: Settings;
   onSave: (settings: Settings) => void;
   onBack: () => void;
+  /** Otevře nápovědu (sekce AI dispečer — návod na Gemini klíč). */
+  onHelp: () => void;
 }
 
-export default function SettingsScreen({ settings, onSave, onBack }: Props) {
+type TestState = "idle" | "testing" | "ok" | "fail";
+
+export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Props) {
   const [name, setName] = useState(settings.childName);
+  const [age, setAge] = useState(settings.childAge !== null && settings.childAge !== undefined ? String(settings.childAge) : "");
   const [street, setStreet] = useState(settings.street);
   const [houseNumber, setHouseNumber] = useState(settings.houseNumber);
   const [city, setCity] = useState(settings.city);
+  const [card, setCard] = useState<CrisisCardForm>({
+    placeNote: settings.placeNote ?? "",
+    accessState: settings.access?.state ?? "neuvedeno",
+    accessNote: settings.access?.note ?? "",
+    adultsAtHome: settings.adultsAtHome ?? "",
+    closeContact: settings.closeContact ?? "",
+    healthNotes: settings.healthNotes ?? "",
+    healthNotesAllowed: settings.healthNotesAllowed ?? false,
+  });
+  const [rescueButton, setRescueButton] = useState(settings.rescueButton ?? true);
   const [tts, setTts] = useState(settings.tts);
   const [calmMode, setCalmMode] = useState(settings.calmMode ?? true);
+  const [sttEnabled, setSttEnabled] = useState(settings.sttEnabled ?? false);
+  const [pictograms, setPictograms] = useState(settings.pictograms ?? true);
+  const [aiEnabled, setAiEnabled] = useState(settings.ai?.enabled ?? false);
+  const [apiKey, setApiKey] = useState(settings.ai?.apiKey ?? "");
+  const [showKey, setShowKey] = useState(false);
+  const [testState, setTestState] = useState<TestState>("idle");
+  /* Motiv (1.6.0): náhled se aplikuje hned při změně, uloží se tlačítkem
+     Uložit. Při návratu bez uložení se vrátí původní motiv. */
+  const [theme, setTheme] = useState<ThemeSettings>(settings.theme ?? DEFAULT_THEME);
+  const cancel = () => {
+    applyTheme(document.documentElement, settings.theme ?? DEFAULT_THEME);
+    onBack();
+  };
+
+  const save = () => {
+    const parsedAge = age.trim() === "" ? null : Number.parseInt(age.trim(), 10);
+    onSave({
+      childName: name.trim(),
+      childAge: Number.isFinite(parsedAge) && parsedAge !== null && parsedAge > 0 && parsedAge < 100 ? parsedAge : null,
+      street: street.trim(),
+      houseNumber: houseNumber.trim(),
+      city: city.trim(),
+      placeNote: card.placeNote.trim(),
+      access: { state: card.accessState, note: card.accessNote.trim() },
+      adultsAtHome: card.adultsAtHome.trim(),
+      closeContact: card.closeContact.trim(),
+      // Když je opt-in vypnutý, text poznámek se smaže (ne jen skryje).
+      healthNotes: card.healthNotesAllowed ? card.healthNotes.trim() : "",
+      healthNotesAllowed: card.healthNotesAllowed,
+      rescueButton,
+      tts,
+      calmMode,
+      sttEnabled,
+      pictograms,
+      theme,
+      ai: {
+        provider: "gemini",
+        apiKey: apiKey.trim(),
+        enabled: aiEnabled,
+        model: settings.ai?.model ?? GEMINI_MODEL,
+      },
+    });
+  };
+
+  const testConnection = async () => {
+    if (!apiKey.trim() || testState === "testing") return;
+    setTestState("testing");
+    const ok = await testGeminiConnection(apiKey.trim());
+    setTestState(ok ? "ok" : "fail");
+  };
 
   return (
     <div className="card">
@@ -54,6 +127,32 @@ export default function SettingsScreen({ settings, onSave, onBack }: Props) {
         onChange={(e) => setCity(e.target.value)}
         placeholder="např. Pardubice"
       />
+      <label htmlFor="set-age">Věk dítěte (v letech, nepovinné)</label>
+      <input
+        type="number"
+        id="set-age"
+        inputMode="numeric"
+        min="1"
+        max="18"
+        value={age}
+        onChange={(e) => setAge(e.target.value)}
+        placeholder="např. 8"
+      />
+
+      <CrisisCardSettings value={card} onChange={(patch) => setCard((prev) => ({ ...prev, ...patch }))} />
+
+      <div className="row">
+        <button
+          className={`toggle${rescueButton ? " on" : ""}`}
+          aria-label="Záchranná brzda v hovoru"
+          onClick={() => setRescueButton((v) => !v)}
+        />
+        <span>😟 Záchranná brzda „Nevím, co říct" v hovoru</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Když dítě v hovoru zamrzne, tlačítko mu nabídne jednoduchou větu a
+        uklidnění. Nepočítá se jako chyba.
+      </p>
       <div className="row">
         <button
           className={`toggle${tts ? " on" : ""}`}
@@ -73,22 +172,122 @@ export default function SettingsScreen({ settings, onSave, onBack }: Props) {
       <p className="hint-text" style={{ marginTop: 4 }}>
         Vypne animace, dispečer nemluví sám — přečte jen když si to dítě přeje.
       </p>
-      <button
-        className="btn"
-        onClick={() =>
-          onSave({
-            childName: name.trim(),
-            street: street.trim(),
-            houseNumber: houseNumber.trim(),
-            city: city.trim(),
-            tts,
-            calmMode,
-          })
-        }
-      >
+      <div className="row">
+        <button
+          className={`toggle${sttEnabled ? " on" : ""}`}
+          aria-label="Hlasové odpovídání"
+          onClick={() => setSttEnabled((v) => !v)}
+          disabled={!sttSupported()}
+        />
+        <span>🎤 Hlasové odpovídání (mluvení místo klikání)</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        {sttSupported()
+          ? "V hovoru přibude tlačítko mikrofonu — dítě může odpověď říct nahlas. Přepis se ukáže k potvrzení a žádná nahrávka se neukládá."
+          : "V tomto prohlížeči není hlasový vstup k dispozici (funguje v Chrome a Edge). Dítě odpovídá klikáním."}
+      </p>
+      <div className="row">
+        <button
+          className={`toggle${pictograms ? " on" : ""}`}
+          aria-label="Piktogramy u odpovědí"
+          onClick={() => setPictograms((v) => !v)}
+        />
+        <span>🖼️ Piktogramy u odpovědí</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
+        Text je vidět vždycky.
+      </p>
+
+      <ThemeSettingsPanel value={theme} onChange={setTheme} />
+
+      <h3 style={{ marginTop: 24 }}>🤖 AI dispečer (Gemini, zdarma)</h3>
+      <p className="sub">
+        Když je AI zapnuté, odpovídá dítěti živý dispečer místo předpřipravených
+        textů. Používá váš vlastní klíč Google Gemini (free tier) a klíč zůstává
+        jen v tomto zařízení. Když klíč chybí nebo AI neodpoví, jede dál
+        předpřipravený dispečer — dítě nic nepozná.
+      </p>
+      <div className="row">
+        <button
+          className={`toggle${aiEnabled ? " on" : ""}`}
+          aria-label="AI dispečer"
+          onClick={() => setAiEnabled((v) => !v)}
+        />
+        <span>🤖 Zapnout AI dispečera</span>
+      </div>
+      <label htmlFor="set-apikey">API klíč Gemini</label>
+      <div className="row" style={{ marginTop: 0 }}>
+        <input
+          type={showKey ? "text" : "password"}
+          id="set-apikey"
+          value={apiKey}
+          onChange={(e) => {
+            setApiKey(e.target.value);
+            setTestState("idle");
+          }}
+          placeholder="Vložte klíč z Google AI Studia"
+          autoComplete="off"
+          style={{ flex: 1 }}
+        />
+        <button
+          type="button"
+          className="btn ghost small"
+          style={{ width: "auto", minHeight: 48, marginTop: 0, padding: "8px 14px" }}
+          onClick={() => setShowKey((v) => !v)}
+        >
+          {showKey ? "🙈 Skrýt" : "👁️ Ukázat"}
+        </button>
+      </div>
+      <div className="row">
+        <button
+          type="button"
+          className="btn ghost small"
+          style={{ flex: 1, marginTop: 0 }}
+          onClick={testConnection}
+          disabled={!apiKey.trim() || testState === "testing"}
+        >
+          {testState === "testing" ? "Testuji…" : "🔌 Otestovat připojení"}
+        </button>
+        <button
+          type="button"
+          className="btn ghost small"
+          style={{ flex: 1, marginTop: 0 }}
+          onClick={() => {
+            setApiKey("");
+            setTestState("idle");
+          }}
+          disabled={!apiKey}
+        >
+          🗑️ Smazat klíč
+        </button>
+      </div>
+      {testState === "ok" && (
+        <p className="hint" style={{ background: "var(--blue-soft)", marginTop: 12 }}>
+          ✅ Připojení funguje — klíč je platný.
+        </p>
+      )}
+      {testState === "fail" && (
+        <p className="hint bad" style={{ marginTop: 12 }}>
+          ⚠️ Nepodařilo se připojit — zkontrolujte klíč a připojení k internetu.
+        </p>
+      )}
+      <p style={{ marginTop: 12 }}>
+        <button type="button" className="footer-link" onClick={onHelp}>
+          Jak získat klíč zdarma →
+        </button>
+      </p>
+      <p className="hint-text">
+        Později půjde zapnout i serverový AI dispečer — zatím není k dispozici,
+        klíč zadáváte jen tady v telefonu.
+      </p>
+
+      <DeleteAllData />
+
+      <button className="btn" onClick={save}>
         Uložit
       </button>
-      <button className="btn ghost" onClick={onBack}>
+      <button className="btn ghost" onClick={cancel}>
         ← Zpět
       </button>
     </div>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Cizí člověk">
+  <!-- Cizí člověk — dveře, cizí postava venku, dítě uvnitř. Klidné, ne děsivé. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- dům / zeď -->
+    <rect x="16" y="24" width="132" height="138" rx="12" fill="#FFFFFF"/>
+    <path d="M12 28 L82 12 L152 28" fill="none" stroke-width="6"/>
+    <!-- dveře -->
+    <rect x="56" y="70" width="56" height="92" rx="8" fill="#2B6CB0"/>
+    <circle cx="102" cy="118" r="4" fill="#E9A13B" stroke="none"/>
+    <path d="M56 70 L112 70 M56 96 L112 96" fill="none" stroke-width="4"/>
+    <!-- kukátko -->
+    <circle cx="84" cy="84" r="4" fill="#E9A13B" stroke="none"/>
+    <!-- dítě uvnitř, kouká škvírou -->
+    <circle cx="76" cy="120" r="14" fill="#FFD9B3"/>
+    <circle cx="72" cy="120" r="2" fill="#1F2E3D" stroke="none"/>
+    <circle cx="81" cy="120" r="2" fill="#1F2E3D" stroke="none"/>
+    <path d="M74 126 Q76 129 78 126" fill="none" stroke-width="3"/>
+    <!-- cizí člověk venku -->
+    <circle cx="188" cy="66" r="20" fill="#FFD9B3"/>
+    <path d="M168 66 A20 20 0 0 1 208 66 L208 58 A20 14 0 0 0 168 58 Z" fill="#1E4E7E" stroke="none"/>
+    <path d="M172 48 L204 48 L200 38 L176 38 Z" fill="#1E4E7E" stroke="none"/>
+    <circle cx="181" cy="66" r="3" fill="#1F2E3D" stroke="none"/>
+    <circle cx="195" cy="66" r="3" fill="#1F2E3D" stroke="none"/>
+    <path d="M184 74 Q188 77 192 74" fill="none" stroke-width="4"/>
+    <path d="M172 86 L172 138 Q172 146 180 146 L196 146 L196 94 Q196 86 188 86 Z" fill="#7FB3D9"/>
+    <!-- ruka cizince — zvoní -->
+    <path d="M172 102 L156 108" fill="none" stroke-width="8"/>
+    <circle cx="152" cy="110" r="7" fill="#E9A13B"/>
+    <!-- zvonek u dveří -->
+    <circle cx="120" cy="110" r="6" fill="#E9A13B"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

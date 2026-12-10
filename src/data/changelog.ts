@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.2.0";
+export const APP_VERSION = "1.7.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,59 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.0",
+    date: "2026-12-09",
+    changes: [
+      "Varianty pro kluky, holky a dospělé — typ profilu se volí při vytvoření profilu",
+      'Oslovení podle typu profilu: „Zvládl jsi" / „Zvládla jsi" / „Zvládli jste" v hodnocení, číselníku i hlasovém potvrzení',
+      "Dospělý režim — klidný a věcný, bez zdrobnělin, bez hvězdiček a bez maskota, jen souhrn dovedností",
+      'Staré profily bez typu fungují dál, oslovení zůstane neutrální („Zvládl/a jsi")',
+    ],
+  },
+  {
+    version: "1.6.0",
+    date: "2026-12-09",
+    changes: [
+      "Tmavý režim — úplně černé pozadí, karty #121212, čitelná světlejší modrá",
+      "Vlastní barvy — rodič si zvolí hlavní barvu, akcent, pozadí, karty a text, pro každé dítě zvlášť",
+      "Předvolby barev: světlý modrý, tmavý černý, teal",
+      "Kontrola čitelnosti — když je text na pozadí hůře čitelný, aplikace klidně upozorní a nabídne opravu",
+      "Velikost textu — normální nebo větší, platí v celé aplikaci",
+    ],
+  },
+  {
+    version: "1.5.0",
+    date: "2026-12-09",
+    changes: [
+      "Více dětských profilů — každé dítě má jméno, avatara, adresu a svůj pokrok",
+      "Hlasový vstup — dítě může odpověď říct nahlas místo klikání (Chrome/Edge, opt-in)",
+      "Piktogramy u odpovědí ano / ne / nevím — obrázek vedle textu",
+      "Avatar aktivního dítěte na domově a v hovoru",
+    ],
+  },
+  {
+    version: "1.4.0",
+    date: "2026-12-09",
+    changes: [
+      "Krizová karta „Tahák“ — adresa, jméno a věk, přístup do domu, zdravotní poznámky (jen s povolením rodiče)",
+      "Záchranná brzda „Nevím, co říct“ v hovoru — nepočítá se jako chyba",
+      "Bezpečnostní kroky před voláním („Nejdřív bezpečí“) a po hovoru",
+      "4 nové situace: Popálenina, Silné krvácení, Zápach plynu, Rodič není doma (celkem 10)",
+      "Detailní zpětná vazba — dovednosti a přehled pro rodiče",
+      "Maskot Sam, ilustrace situací a cesta pokroku na domově",
+      "Nácvik „Najdi a řekni“ v kvízu na adresu",
+    ],
+  },
+  {
+    version: "1.3.0",
+    date: "2026-12-09",
+    changes: [
+      "AI dispečer s Gemini (free tier, vlastní klíč rodiče)",
+      "Test připojení a smazání klíče v nastavení",
+      "Automatický návrat k předpřipravenému dispečerovi při chybě",
+    ],
+  },
   {
     version: "1.2.0",
     date: "2026-12-09",

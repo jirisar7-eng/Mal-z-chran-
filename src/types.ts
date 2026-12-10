@@ -1,3 +1,9 @@
+import type { AiSettings } from "./lib/ai";
+import type { ThemeSettings } from "./lib/theme";
+
+/** Druh piktogramu u odpovědi (1.5.0) — doplněk k textu, ne náhrada. */
+export type PictogramKind = "ano" | "ne" | "nevim" | "bezpecí" | "nebezpeci" | "telefon";
+
 export interface DialogueOption {
   /** Text odpovědi, kterou dítě vybere. */
   text: string;
@@ -7,13 +13,54 @@ export interface DialogueOption {
   reply: string;
   /** Tip pro rodiče/dítě, když odpověď není ideální. */
   tip?: string;
+  /** Piktogram u odpovědi (1.5.0); když chybí, odvodí se z textu. */
+  pictogram?: PictogramKind;
 }
 
 export interface DialogueStep {
   /** Otázka dispečera. */
   question: string;
   options: DialogueOption[];
+  /** Dovednost, kterou tento krok trénuje (pro detailní zpětnou vazbu, 1.4.0). */
+  skill?: SkillId;
 }
+
+/** Dovednosti, které dítě při hovoru trénuje (specifikace 2.4). */
+export type SkillId =
+  | "uvedl-adresu"
+  | "popsal-situaci"
+  | "overil-dech-vedomi"
+  | "nezavesil-prvni"
+  | "rekl-jmeno-vek"
+  | "rekl-pristup"
+  | "sel-do-bezpeci";
+
+/** Popisky dovedností — věta pro dítě/rodiče, bez hodnocení a bez slova „špatně". */
+export const SKILL_LABELS: Record<SkillId, string> = {
+  "uvedl-adresu": "Řekl/a jsi, kde jsi (celou adresu).",
+  "popsal-situaci": "Řekl/a jsi, co se stalo.",
+  "overil-dech-vedomi": "Zjistil/a jsi, jak je na tom člověk.",
+  "nezavesil-prvni": "Nepoložil/a jsi telefon jako první.",
+  "rekl-jmeno-vek": "Řekl/a jsi jméno a věk.",
+  "rekl-pristup": "Řekl/a jsi, jak se k vám dostanou dovnitř.",
+  "sel-do-bezpeci": "Šel/šla jsi do bezpečí.",
+};
+
+/** Přístup do domu — pro krizovou kartu „Tahák" (specifikace 2.2). */
+export interface AccessInfo {
+  state: "neuvedeno" | "odemceno" | "zamceno" | "klic-pod-rohozkou" | "klic-ve-schrance" | "branka" | "jine";
+  note: string;
+}
+
+export const ACCESS_LABELS: Record<AccessInfo["state"], string> = {
+  neuvedeno: "Nevyplněno",
+  odemceno: "Odemčeno",
+  zamceno: "Zamčeno",
+  "klic-pod-rohozkou": "Klíč pod rohožkou",
+  "klic-ve-schrance": "Klíč ve schránce",
+  branka: "Branka / brána",
+  jine: "Jinak",
+};
 
 export interface Scenario {
   id: string;
@@ -27,10 +74,72 @@ export interface Scenario {
   closing: string;
   /** true = situace vytvořená rodičem, ne vestavěná (jako v Android aplikaci). */
   custom?: boolean;
+  /** Ilustrace místo emoji: cesta k SVG v public/illustrations/, např. "illustrations/fire.svg". */
+  illustration?: string;
+  /** Bezpečnostní krok PŘED hovorem, zobrazený před číselníkem. */
+  safetyBefore?: string;
+  /** Bezpečnostní krok PO hovoru, zobrazený v závěru. */
+  safetyAfter?: string;
+  /** Kategorie pro cestu pokroku: "pozar" | "zdravi" | "bezpecnost" | "jine". */
+  category?: string;
+}
+
+/** Avatar dítěte — 6 hotových SVG v public/avatars/ (1.5.0). */
+export type AvatarId = "sam" | "ema" | "hasik" | "zdravotnice" | "kocour" | "robot";
+
+export const AVATARS: Record<AvatarId, { file: string; label: string }> = {
+  sam: { file: "avatars/sam.svg", label: "Sam Záchranář" },
+  ema: { file: "avatars/ema.svg", label: "Ema Záchranářka" },
+  hasik: { file: "avatars/hasik.svg", label: "Hasič Tom" },
+  zdravotnice: { file: "avatars/zdravotnice.svg", label: "Zdravotnice Lucka" },
+  kocour: { file: "avatars/kocour.svg", label: "Kocour Míca" },
+  robot: { file: "avatars/robot.svg", label: "Robot Robík" },
+};
+
+export const AVATAR_IDS: AvatarId[] = ["sam", "ema", "hasik", "zdravotnice", "kocour", "robot"];
+
+/**
+ * Typ profilu — varianta pro kluky, holky a dospělé (1.7.0).
+ * Určuje jen oslovení a tón, nikdy ne obsah nácviku. Když chybí
+ * (staré profily z doby před 1.7.0), oslovení je neutrální („zvládl/a").
+ */
+export type Audience = "boy" | "girl" | "adult";
+
+/**
+ * Dětský profil (1.5.0) — údaje jednoho dítěte: jméno, věk, avatar,
+ * adresa a nastavení krizové karty. Profilová data nikdy neopouštějí
+ * zařízení a nikdy se neposílají do AI.
+ */
+export interface ChildProfile {
+  id: string;
+  name: string;
+  age: number | null;
+  avatar: AvatarId;
+  /** Typ profilu (1.7.0) — kluk / holka / dospělý; když chybí, neutrální oslovení. */
+  audience?: Audience;
+  street: string;
+  houseNumber: string;
+  city: string;
+  placeNote: string;
+  access: AccessInfo;
+  healthNotes: string;
+  healthNotesAllowed: boolean;
+  adultsAtHome: string;
+  closeContact: string;
+  /** Motiv dítěte (1.6.0) — tmavý režim, vlastní barvy, velikost textu. */
+  theme: ThemeSettings;
+}
+
+/** Stav profilů: seznam dětí a který profil je aktivní. */
+export interface ProfilesState {
+  profiles: ChildProfile[];
+  activeId: string;
 }
 
 export interface Settings {
   childName: string;
+  /** Věk dítěte v letech — volitelné, vyplní rodič, když chce. */
+  childAge: number | null;
   street: string;
   houseNumber: string;
   city: string;
@@ -38,11 +147,41 @@ export interface Settings {
   tts: boolean;
   /** Klidný režim: žádné animace a žádné automatické předčítání (výchozí zapnuto). */
   calmMode: boolean;
+  /**
+   * AI dispečer (Gemini, free tier, vlastní klíč rodiče). Klíč je jen lokálně
+   * na zařízení. Staré nastavení bez ai = AI vypnuté (migrace ve storage).
+   */
+  ai: AiSettings;
+  /** Upřesnění místa pro záchranáře, např. „modrý dům za zatáčkou, u lesa". */
+  placeNote: string;
+  /** Přístup do domu (pro krizovou kartu). */
+  access: AccessInfo;
+  /** Zdravotní poznámky — jen když rodič výslovně povolí (opt-in, výchozí VYPNUTO). */
+  healthNotes: string;
+  healthNotesAllowed: boolean;
+  /** Jména dospělých v domácnosti (pro krizovou kartu), volitelné. */
+  adultsAtHome: string;
+  /** Kontakt na blízkého (babička, soused) — jen pro krizovou kartu, nikdy do AI. */
+  closeContact: string;
+  /** Záchranná brzda v hovoru zapnutá (výchozí true). */
+  rescueButton: boolean;
+  /**
+   * Hlasový vstup STT (1.5.0) — opt-in, výchozí vypnuto. Rodič zapne
+   * v nastavení; prohlížeč si vyžádá povolení mikrofonu. Žádná
+   * nahrávka se neukládá.
+   */
+  sttEnabled: boolean;
+  /** Piktogramy u odpovědí v hovoru (1.5.0, výchozí zapnuto). */
+  pictograms: boolean;
+  /** Motiv (1.6.0) — v Settings je to motiv aktivního profilu. */
+  theme: ThemeSettings;
 }
 
 export interface ScenarioProgress {
   stars: number;
   count: number;
+  /** Kolikrát dítě danou dovednost v tomto scénáři zvládlo. */
+  skills: Partial<Record<SkillId, number>>;
 }
 
 export type Progress = Record<string, ScenarioProgress>;
@@ -57,9 +196,15 @@ export type Screen =
   | { name: "customEditor"; existing: Scenario | null }
   | { name: "dial"; scenario: Scenario }
   | { name: "call"; scenario: Scenario }
-  | { name: "score"; scenario: Scenario; results: StepResult[] };
+  | { name: "score"; scenario: Scenario; results: StepResult[] }
+  | { name: "crisisCard"; returnTo: Screen }
+  | { name: "parents" }
+  | { name: "profiles" }
+  | { name: "profileEditor"; existing: ChildProfile | null };
 
 export interface StepResult {
   ok: boolean;
   tip?: string;
+  /** Dovednost, kterou tento krok trénoval (z DialogueStep.skill). */
+  skill?: SkillId;
 }

@@ -1,46 +1,72 @@
-import type { Scenario, Settings, StepResult } from "../types";
+import SkillsFeedback from "./SkillsFeedback";
+import { resolveAudience } from "../lib/audience";
+import {
+  scoreChecks,
+  scoreEncouragement,
+  scoreHeadline,
+  scoreTitle,
+  starsLine,
+  tipsHeading,
+} from "../lib/addressing";
+import type { ChildProfile, Scenario, Settings, StepResult } from "../types";
 
 interface Props {
   scenario: Scenario;
   settings: Settings;
+  /** Aktivní profil — oslovení a tón hodnocení podle jeho typu (1.7.0). */
+  profile: ChildProfile;
   results: StepResult[];
   stars: number;
   onRetry: () => void;
   onOther: () => void;
 }
 
-export default function ScoreScreen({ scenario, settings, results, stars, onRetry, onOther }: Props) {
-  const checks = [
-    { ok: true, text: `Vytočil/a jsi správné číslo (${scenario.number} nebo 112).` },
-    { ok: Boolean(results[0]?.ok), text: "Řekl/a jsi, co se stalo." },
-    { ok: Boolean(results[1]?.ok), text: "Řekl/a jsi, kde jsi." },
-    { ok: true, text: "Zůstal/a jsi v klidu a poslouchal/a jsi dispečera." },
-  ];
+export default function ScoreScreen({ scenario, settings, profile, results, stars, onRetry, onOther }: Props) {
+  const audience = resolveAudience(profile);
+  const adult = audience === "adult";
+  const checks = scoreChecks(audience, scenario.number).map((text, i) => ({
+    ok: i === 0 || i === 3 ? true : Boolean(results[i - 1]?.ok),
+    text,
+  }));
 
   const tips = [...new Set(results.filter((r) => r.tip).map((r) => r.tip as string))];
   const name = settings.childName ? `, ${settings.childName}` : "";
-  const title = stars === 3 ? `Skvělá práce${name}! 🎉` : `Dobrá práce${name}! 👍`;
+  const title = scoreTitle(audience, name, stars);
+  const headline = scoreHeadline(audience, stars);
+  const starsText = starsLine(audience, stars);
 
   return (
     <div className="card">
-      <h2>{title}</h2>
-      <div className="check">⭐ Získal/a jsi {stars} ze 3 hvězdiček.</div>
+      <div className="score-head">
+        {!adult && <img src="/mascot.svg" alt="Sam Záchranář" width="64" height="64" />}
+        <div>
+          <h2>{title}</h2>
+          <p className="sub" style={{ marginBottom: 0 }}>{headline}</p>
+        </div>
+      </div>
+      {starsText ? (
+        <div className="check">{starsText}</div>
+      ) : (
+        <div className="check">Souhrn dovedností z tréninku je níže.</div>
+      )}
       {checks.map((c, i) => (
         <div key={i} className="check">
           {c.ok ? "✅" : "💡"} {c.text}
         </div>
       ))}
+
+      <SkillsFeedback results={results} audience={audience} />
+
       {tips.length > 0 ? (
         <div className="hint">
-          💡 <b>Na příště si zapamatuj:</b>
+          💡 <b>{tipsHeading(audience)}</b>
           {tips.map((t, i) => (
             <div key={i}>• {t}</div>
           ))}
         </div>
       ) : (
         <div className="hint">
-          💡 Všechno jsi zvládl/a skvěle. Zkus si to ještě někdy zopakovat — třeba
-          s jinou situací.
+          💡 {scoreEncouragement(audience)}
         </div>
       )}
       <button className="btn" onClick={onRetry}>

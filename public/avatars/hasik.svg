@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Hasič Tom, avatar">
+  <!-- Hasič Tom — červená helma hasiče, modrá uniforma, úsměv.
+       Plochý styl, tlusté obrysy #1E4E7E, paleta: modrá #2B6CB0 / #1E4E7E, světlá #E3EEF9, oranžová #E9A13B, hasičská červená #D64545. -->
+  <circle cx="100" cy="100" r="96" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ramena — modrá uniforma -->
+    <path d="M40 178 Q48 138 100 138 Q152 138 160 178 Q160 188 148 188 L52 188 Q40 188 40 178 Z" fill="#2B6CB0"/>
+    <!-- odrazka na uniformě -->
+    <rect x="62" y="160" width="76" height="8" rx="4" fill="#E9A13B" stroke="none"/>
+    <!-- hlava -->
+    <circle cx="100" cy="94" r="44" fill="#FFD9B3"/>
+    <!-- hasičská helma -->
+    <path d="M56 88 A44 44 0 0 1 144 88 L144 84 L56 84 Z" fill="#D64545"/>
+    <path d="M52 88 Q100 68 148 88 Q100 78 52 88 Z" fill="#D64545"/>
+    <path d="M48 88 Q100 74 152 88 L152 96 Q100 82 48 96 Z" fill="#B03232"/>
+    <!-- odznak na helmě -->
+    <circle cx="100" cy="62" r="10" fill="#E9A13B" stroke="none"/>
+    <path d="M100 57 L100 67 M95 62 L105 62" fill="none" stroke="#D64545" stroke-width="4"/>
+    <!-- oči -->
+    <circle cx="83" cy="94" r="5" fill="#1F2E3D" stroke="none"/>
+    <circle cx="117" cy="94" r="5" fill="#1F2E3D" stroke="none"/>
+    <!-- tváře -->
+    <circle cx="72" cy="108" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
+    <circle cx="128" cy="108" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
+    <!-- úsměv -->
+    <path d="M87 110 Q100 122 113 110" fill="none" stroke-width="5"/>
+  </g>
+</svg>

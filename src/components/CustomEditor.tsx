@@ -34,6 +34,9 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
   const [description, setDescription] = useState(existing?.description ?? "");
   const [number, setNumber] = useState(existing?.number ?? "155");
   const [closing, setClosing] = useState(existing?.closing ?? "");
+  const [safetyBefore, setSafetyBefore] = useState(existing?.safetyBefore ?? "");
+  const [safetyAfter, setSafetyAfter] = useState(existing?.safetyAfter ?? "");
+  const [category, setCategory] = useState(existing?.category ?? "jine");
   const [steps, setSteps] = useState<StepDraft[]>(
     existing ? draftFromScenario(existing) : [{ question: "", correct: "", wrong: "" }, { question: "", correct: "", wrong: "" }],
   );
@@ -73,6 +76,9 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         closing.trim() ||
         "Zvládl/a jsi to moc dobře. Zůstaň v klidu a nech telefon zapnutý.",
       custom: true,
+      safetyBefore: safetyBefore.trim() || undefined,
+      safetyAfter: safetyAfter.trim() || undefined,
+      category,
     };
   };
 
@@ -92,8 +98,38 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
       <h2>{existing ? "Upravit situaci" : "Nová vlastní situace"}</h2>
       <p className="sub">
         Každá otázka má správnou odpověď a jednu špatnou — dítě se při hovoru učí,
-        co říct.
+        co říct. Dispečer se ptá: co se stalo — kde — jak je na tom člověk —
+        kdo volá. Zkuste otázky pokrýt v tomto pořadí.
       </p>
+
+      <label htmlFor="ce-safety-before">Bezpečnostní krok před voláním (nepovinné)</label>
+      <input
+        id="ce-safety-before"
+        type="text"
+        value={safetyBefore}
+        onChange={(e) => setSafetyBefore(e.target.value)}
+        placeholder="např. Jdi ven a zavři za sebou dveře."
+      />
+      <label htmlFor="ce-safety-after">Bezpečnostní krok po hovoru (nepovinné)</label>
+      <input
+        id="ce-safety-after"
+        type="text"
+        value={safetyAfter}
+        onChange={(e) => setSafetyAfter(e.target.value)}
+        placeholder="např. Nech telefon zapnutý, dispečer může volat zpátky."
+      />
+      <label htmlFor="ce-category">Kategorie</label>
+      <select
+        id="ce-category"
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+        className="select"
+      >
+        <option value="pozar">Požár / plyn</option>
+        <option value="zdravi">Zdraví</option>
+        <option value="bezpecnost">Bezpečnost</option>
+        <option value="jine">Jiné</option>
+      </select>
 
       <label htmlFor="ce-title">Název situace</label>
       <input

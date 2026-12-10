@@ -3,10 +3,14 @@ import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
 import CallScreen from "./components/CallScreen";
 import ChangelogScreen from "./components/ChangelogScreen";
+import CrisisCardScreen from "./components/CrisisCardScreen";
 import HelpScreen from "./components/HelpScreen";
 import CustomEditor from "./components/CustomEditor";
 import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
+import ParentsScreen from "./components/ParentsScreen";
+import ProfileEditor from "./components/ProfileEditor";
+import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
 import ScoreScreen from "./components/ScoreScreen";
 import SettingsScreen from "./components/SettingsScreen";
@@ -14,19 +18,33 @@ import { SCENARIOS } from "./data/scenarios";
 import { APP_VERSION } from "./data/changelog";
 import {
   loadCustomScenarios,
-  loadProgress,
-  loadSettings,
   saveCustomScenarios,
-  saveProgress,
   saveSettings,
 } from "./lib/storage";
+import {
+  activeProfile,
+  applySettingsToProfile,
+  loadProfilesAndSettings,
+  loadProgressByProfile,
+  profileToSettings,
+  saveProfiles,
+  saveProgressByProfile,
+} from "./lib/profiles";
 import { stopSpeaking } from "./lib/tts";
-import type { Progress, Scenario, Screen, Settings, StepResult } from "./types";
+import { applyTheme, DEFAULT_THEME } from "./lib/theme";
+import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings, StepResult } from "./types";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
-  const [settings, setSettings] = useState<Settings>(loadSettings);
-  const [progress, setProgress] = useState<Progress>(loadProgress);
+  /* Profily dětí (1.5.0): při prvním spuštění se dosavadní nastavení
+     převede na výchozí profil — nic se neztratí. */
+  const [initialProfiles] = useState(loadProfilesAndSettings);
+  const [profiles, setProfiles] = useState<ProfilesState>(initialProfiles.profiles);
+  const [settings, setSettings] = useState<Settings>(initialProfiles.settings);
+  /* Pokrok per profil (1.5.0): dosavadní pokrok patří výchozímu profilu. */
+  const [progressByProfile, setProgressByProfile] = useState<Record<string, Progress>>(loadProgressByProfile);
+  const progress: Progress = progressByProfile[profiles.activeId] ?? {};
+  const profile = activeProfile(profiles);
   const [customScenarios, setCustomScenarios] = useState<Scenario[]>(loadCustomScenarios);
   const [lastStars, setLastStars] = useState(0);
 
@@ -34,6 +52,21 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle("calm", settings.calmMode ?? true);
   }, [settings.calmMode]);
+
+  /* Motiv (1.6.0): data-theme + data-text-size na <html>, vlastní barvy
+     jako inline proměnné. Motiv patří aktivnímu profilu a přepne se s ním.
+     Při režimu „podle systému" se poslouchá změna systému. */
+  useEffect(() => {
+    const theme = settings.theme ?? DEFAULT_THEME;
+    applyTheme(document.documentElement, theme);
+    if (theme.mode !== "system" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme(document.documentElement, theme);
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+    return () => {
+      if (typeof mq.removeEventListener === "function") mq.removeEventListener("change", onChange);
+    };
+  }, [settings.theme]);
 
   /** Aktivní krok pro StepsBar: domov/nastavení/kvíz/vlastní = 0, číselník = 1, hovor = 2, hodnocení = 3. */
   const activeStep: 0 | 1 | 2 | 3 =
@@ -48,9 +81,59 @@ export default function App() {
   };
 
   const handleSaveSettings = (next: Settings) => {
+    // Údaje dítěte patří aktivnímu profilu, globální nastavení zařízení
+    // (předčítání, klidný režim, AI, STT, piktogramy) do mz_settings.
+    const nextProfile = applySettingsToProfile(profile, next);
+    const nextProfiles: ProfilesState = {
+      ...profiles,
+      profiles: profiles.profiles.map((p) => (p.id === profile.id ? nextProfile : p)),
+    };
+    setProfiles(nextProfiles);
+    saveProfiles(nextProfiles);
     setSettings(next);
     saveSettings(next);
     goHome();
+  };
+
+  /** Uložení profilu z editoru (nový i upravený). Nový profil se hned aktivuje. */
+  const handleSaveProfile = (saved: ChildProfile) => {
+    const exists = profiles.profiles.some((p) => p.id === saved.id);
+    const nextProfiles: ProfilesState = {
+      profiles: exists
+        ? profiles.profiles.map((p) => (p.id === saved.id ? saved : p))
+        : [...profiles.profiles, saved],
+      activeId: saved.id,
+    };
+    setProfiles(nextProfiles);
+    saveProfiles(nextProfiles);
+    setSettings(profileToSettings(saved, settings));
+    setScreen({ name: "profiles" });
+  };
+
+  /** Přepnutí aktivního profilu — nastavení i pokrok se přepnou s ním. */
+  const handleActivateProfile = (id: string) => {
+    const next = profiles.profiles.find((p) => p.id === id);
+    if (!next) return;
+    const nextProfiles: ProfilesState = { ...profiles, activeId: id };
+    setProfiles(nextProfiles);
+    saveProfiles(nextProfiles);
+    setSettings(profileToSettings(next, settings));
+    goHome();
+  };
+
+  /** Smazání profilu i s jeho pokrokem. Poslední profil smazat nejde. */
+  const handleDeleteProfile = (id: string) => {
+    if (profiles.profiles.length <= 1) return;
+    const remaining = profiles.profiles.filter((p) => p.id !== id);
+    const nextActive = id === profiles.activeId ? remaining[0] : profile;
+    const nextProfiles: ProfilesState = { profiles: remaining, activeId: nextActive.id };
+    setProfiles(nextProfiles);
+    saveProfiles(nextProfiles);
+    const nextProgress = { ...progressByProfile };
+    delete nextProgress[id];
+    setProgressByProfile(nextProgress);
+    saveProgressByProfile(nextProgress);
+    setSettings(profileToSettings(nextActive, settings));
   };
 
   const handleSaveCustom = (scenario: Scenario) => {
@@ -68,19 +151,29 @@ export default function App() {
     saveCustomScenarios(next);
   };
 
-  /** Po ukončení hovoru spočítá hvězdičky, uloží pokrok a ukáže hodnocení. */
+  /** Po ukončení hovoru spočítá hvězdičky a dovednosti, uloží pokrok a ukáže hodnocení. */
   const handleFinishCall = (scenario: Scenario, results: StepResult[]) => {
     stopSpeaking();
     const badCount = results.filter((r) => !r.ok).length;
     const stars = badCount === 0 ? 3 : badCount === 1 ? 2 : 1;
     setLastStars(stars);
-    const prev = progress[scenario.id] ?? { stars: 0, count: 0 };
-    const next = {
-      ...progress,
-      [scenario.id]: { stars: Math.max(prev.stars, stars), count: prev.count + 1 },
+    const prev = progress[scenario.id] ?? { stars: 0, count: 0, skills: {} };
+    // Dovednosti: zvládnuté v tomto hovoru se přičtou; dokončení hovoru = nezavěsil první.
+    const nextSkills = { ...prev.skills };
+    for (const r of results) {
+      if (r.ok && r.skill) nextSkills[r.skill] = (nextSkills[r.skill] ?? 0) + 1;
+    }
+    nextSkills["nezavesil-prvni"] = (nextSkills["nezavesil-prvni"] ?? 0) + 1;
+    // Pokrok se ukládá per profil (1.5.0) — každé dítě má svůj.
+    const nextByProfile = {
+      ...progressByProfile,
+      [profile.id]: {
+        ...progress,
+        [scenario.id]: { stars: Math.max(prev.stars, stars), count: prev.count + 1, skills: nextSkills },
+      },
     };
-    setProgress(next);
-    saveProgress(next);
+    setProgressByProfile(nextByProfile);
+    saveProgressByProfile(nextByProfile);
     setScreen({ name: "score", scenario, results });
   };
 
@@ -91,6 +184,7 @@ export default function App() {
         <ScenarioList
           scenarios={allScenarios}
           progress={progress}
+          profile={profile}
           onSelect={(scenario) => setScreen({ name: "dial", scenario })}
           onRandom={() =>
             setScreen({
@@ -101,6 +195,43 @@ export default function App() {
           onSettings={() => setScreen({ name: "settings" })}
           onAddress={() => setScreen({ name: "address" })}
           onCustom={() => setScreen({ name: "custom" })}
+          onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
+          onParents={() => setScreen({ name: "parents" })}
+          onProfiles={() => setScreen({ name: "profiles" })}
+        />
+      )}
+      {screen.name === "profiles" && (
+        <ProfilesScreen
+          profiles={profiles}
+          onActivate={handleActivateProfile}
+          onEdit={(p) => setScreen({ name: "profileEditor", existing: p })}
+          onCreate={() => setScreen({ name: "profileEditor", existing: null })}
+          onDelete={handleDeleteProfile}
+          onBack={goHome}
+        />
+      )}
+      {screen.name === "profileEditor" && (
+        <ProfileEditor
+          existing={screen.existing}
+          onSave={handleSaveProfile}
+          onBack={() => setScreen({ name: "profiles" })}
+        />
+      )}
+      {screen.name === "crisisCard" && (
+        <CrisisCardScreen
+          settings={settings}
+          onBack={() => setScreen(screen.returnTo)}
+          onPractice={() => setScreen({ name: "address" })}
+        />
+      )}
+      {screen.name === "parents" && (
+        <ParentsScreen
+          scenarios={allScenarios}
+          progress={progress}
+          profileName={profile.name}
+          onBack={goHome}
+          onSettings={() => setScreen({ name: "settings" })}
+          onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "parents" } })}
         />
       )}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
@@ -108,7 +239,12 @@ export default function App() {
         <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} />
       )}
       {screen.name === "settings" && (
-        <SettingsScreen settings={settings} onSave={handleSaveSettings} onBack={goHome} />
+        <SettingsScreen
+          settings={settings}
+          onSave={handleSaveSettings}
+          onBack={goHome}
+          onHelp={() => setScreen({ name: "help" })}
+        />
       )}
       {screen.name === "address" && <AddressQuiz settings={settings} onBack={goHome} />}
       {screen.name === "custom" && (
@@ -131,6 +267,7 @@ export default function App() {
       {screen.name === "dial" && (
         <Dialer
           scenario={screen.scenario}
+          audience={profile.audience}
           onCall={() => setScreen({ name: "call", scenario: screen.scenario })}
           onBack={goHome}
         />
@@ -139,6 +276,7 @@ export default function App() {
         <CallScreen
           scenario={screen.scenario}
           settings={settings}
+          profile={profile}
           onFinish={(results) => handleFinishCall(screen.scenario, results)}
           onQuit={goHome}
         />
@@ -147,6 +285,7 @@ export default function App() {
         <ScoreScreen
           scenario={screen.scenario}
           settings={settings}
+          profile={profile}
           results={screen.results}
           stars={lastStars}
           onRetry={() => setScreen({ name: "dial", scenario: screen.scenario })}
@@ -165,7 +304,8 @@ export default function App() {
           Nejdůležitější je, aby dítě znalo svou adresu — proto je tu i kvíz „Nauč
           se svou adresu" a nastavení, kde adresu vyplníte. Nácvik je klidný, bez
           časového tlaku a bez známek. Všechno zůstává jen v tomto prohlížeči na
-          tomto zařízení — nesynchronizuje se s Android aplikací.
+          tomto zařízení — nesynchronizuje se s Android aplikací. Aplikace není
+          náhrada nácviku s dospělým — trénujte společně.
         </p>
       </div>
 

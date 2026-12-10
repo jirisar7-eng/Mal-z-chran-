@@ -1,5 +1,44 @@
 # Malý záchranář — seznam změn
 
+## 1.7.0 — 2026-12-09
+
+- Varianty pro kluky, holky a dospělé — typ profilu (kluk / holka / dospělý / zatím neurčeno) se volí v editoru profilu při vytvoření
+- Oslovení podle typu profilu — hodnocení, číselník, hlasové potvrzení i popisky dovedností v mužských, ženských nebo dospělých tvarech (nové malé moduly src/lib/audience.ts a src/lib/addressing.ts)
+- Dospělý režim — klidný a věcný tón, bez zdrobnělin, bez hvězdiček v hodnocení (jen souhrn dovedností), bez maskota na domově a v hodnocení, stejné rozložení
+- Staré profily bez typu fungují dál (migrace: typ zůstane neurčený, oslovení neutrální „Zvládl/a jsi")
+- Nová kapitola „Varianty" v nápovědě
+
+## 1.6.0 — 2026-12-09
+
+- Tmavý režim — úplně černé pozadí #000000, karty #121212, čitelná světlejší modrá #5B9BD5, přepínač v nastavení (světlý / tmavý / podle systému)
+- Vlastní barvy — editor motivu v nastavení pro rodiče (hlavní barva, akcent, pozadí, karty, text), předvolby světlý modrý / tmavý černý / teal, uloženo lokálně per profil dítěte
+- Kontrola čitelnosti (WCAG kontrast 4,5:1) — klidné upozornění a nabídka opravy, nikdy nic nevnucuje
+- Velikost textu — normální / větší, platí v celé aplikaci přes CSS proměnnou
+- Motiv se přepíná atributem data-theme na rootu, všechny barvy jen přes CSS proměnné
+
+## 1.5.0 — 2026-12-09
+
+- Více dětských profilů — každé dítě má jméno, avatara, adresu a svůj pokrok (migrace: dosavadní nastavení se převede na výchozí profil)
+- Hlasový vstup STT — dítě může odpověď říct nahlas místo klikání (Chrome/Edge, opt-in v nastavení, přepis se ukáže k potvrzení, žádná nahrávka se neukládá)
+- Piktogramy u odpovědí ano / ne / nevím — jednoduchý SVG obrázek vedle textu (text je vidět vždycky)
+- Avatar aktivního dítěte na domově a v hovoru
+
+## 1.4.0 — 2026-12-09
+
+- Krizová karta „Tahák" — adresa, jméno a věk, přístup do domu, zdravotní poznámky (jen s povolením rodiče)
+- Záchranná brzda „Nevím, co říct" v hovoru — nepočítá se jako chyba
+- Bezpečnostní kroky před voláním („Nejdřív bezpečí") a po hovoru
+- 4 nové situace: Popálenina, Silné krvácení, Zápach plynu, Rodič není doma (celkem 10)
+- Detailní zpětná vazba — dovednosti a přehled pro rodiče
+- Maskot Sam, ilustrace situací a cesta pokroku na domově
+- Nácvik „Najdi a řekni" v kvízu na adresu
+
+## 1.3.0 — 2026-12-09
+
+- AI dispečer s Gemini (free tier, vlastní klíč rodiče)
+- Test připojení a smazání klíče v nastavení
+- Automatický návrat k předpřipravenému dispečerovi při chybě
+
 ## 1.2.0 — 2026-12-09
 
 - Celková nápověda pro celý projekt

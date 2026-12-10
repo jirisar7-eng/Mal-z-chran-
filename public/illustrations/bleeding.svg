@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Silné krvácení — kapesník na ráně">
+  <!-- Silné krvácení — klidná, ne děsivá ilustrace. Plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- slunce -->
+    <circle cx="200" cy="36" r="16" fill="#E9A13B" stroke="none"/>
+    <!-- noha s kolenem -->
+    <path d="M60 60 L120 60 L132 150 L72 150 Z" fill="#FFD9B3"/>
+    <!-- rána na koleni -->
+    <path d="M84 88 L112 88" fill="none" stroke="#D64545" stroke-width="7"/>
+    <!-- kapky krve -->
+    <path d="M98 100 Q93 108 98 113 Q103 108 98 100 Z" fill="#D64545" stroke="none"/>
+    <path d="M110 104 Q105 112 110 117 Q115 112 110 104 Z" fill="#D64545" stroke="none"/>
+    <!-- kapesník přitlačený na ráně -->
+    <path d="M76 78 L120 78 L114 100 L82 100 Z" fill="#FFFFFF"/>
+    <path d="M82 100 L76 78 M114 100 L120 78" fill="none" stroke-width="4"/>
+    <!-- ruka držící kapesník -->
+    <circle cx="98" cy="66" r="12" fill="#FFD9B3"/>
+    <!-- lékárnička -->
+    <rect x="150" y="118" width="62" height="34" rx="8" fill="#FFFFFF"/>
+    <path d="M181 126 L181 144 M172 135 L190 135" fill="none" stroke="#D64545" stroke-width="6"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { homeAddress } from "../lib/storage";
+import { ACCESS_LABELS } from "../types";
 import type { Settings } from "../types";
 
 interface Props {
@@ -13,8 +14,62 @@ interface QuizPart {
   wrong: string[];
 }
 
+/** Nácvik „najdi a řekni" — krátké cvičení na jednu otázku dispečera bez celého hovoru. */
+function FindAndSayDrill({ settings, onBack }: { settings: Settings; onBack: () => void }) {
+  const [revealed, setRevealed] = useState<boolean[]>([false, false, false]);
+  const name = settings.childName?.trim();
+  const age = settings.childAge !== null && settings.childAge !== undefined ? settings.childAge : null;
+  const who = name || age !== null ? `${name ?? ""}${name && age !== null ? ", " : ""}${age !== null ? `${age} let` : ""}` : "Řekni jméno a kolik ti je let.";
+  const accessNote = settings.access?.note?.trim();
+  const access = settings.access
+    ? `${ACCESS_LABELS[settings.access.state]}${accessNote ? ` — ${accessNote}` : ""}`
+    : "Řekni, jak se k vám dostanou dovnitř.";
+  const drills = [
+    {
+      q: "Dispečer se ptá: „Dýchá člověk?“",
+      a: "Polož ucho k ústům. Když cítíš vzduch, řekni: „Ano, dýchá.“ Když ne, řekni: „Ne, nedýchá.“",
+    },
+    {
+      q: "Dispečer se ptá: „Jak se jmenuješ a kolik ti je?“",
+      a: who,
+    },
+    {
+      q: "Dispečer se ptá: „Jak se k vám dostanou dovnitř?“",
+      a: access,
+    },
+  ];
+  return (
+    <div className="card">
+      <h2>🗣️ Najdi a řekni</h2>
+      <p className="sub">
+        Krátké cvičení jen na jednu otázku dispečera — bez celého hovoru.
+        Klikni na otázku a ukáže se, co říct.
+      </p>
+      {drills.map((d, i) => (
+        <div key={i} className="hint" style={{ marginBottom: 12 }}>
+          <b>{d.q}</b>
+          {revealed[i] ? (
+            <div style={{ marginTop: 8 }}>{d.a}</div>
+          ) : (
+            <button
+              className="btn ghost small"
+              style={{ marginTop: 8 }}
+              onClick={() => setRevealed((prev) => prev.map((v, idx) => (idx === i ? true : v)))}
+            >
+              Ukaž, co říct
+            </button>
+          )}
+        </div>
+      ))}
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}
+
 export default function AddressQuiz({ settings, onBack }: Props) {
-  const [phase, setPhase] = useState<"intro" | "quiz" | "done">("intro");
+  const [phase, setPhase] = useState<"intro" | "quiz" | "done" | "drill">("intro");
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -54,6 +109,10 @@ export default function AddressQuiz({ settings, onBack }: Props) {
     },
   ];
 
+  if (phase === "drill") {
+    return <FindAndSayDrill settings={settings} onBack={() => setPhase("intro")} />;
+  }
+
   if (phase === "intro") {
     return (
       <div className="card">
@@ -62,6 +121,9 @@ export default function AddressQuiz({ settings, onBack }: Props) {
         <p className="sub">Přečti si adresu pozorně. Pak ji zkus říct zpaměti.</p>
         <button className="btn" onClick={() => setPhase("quiz")}>
           Jdu na to!
+        </button>
+        <button className="btn ghost" onClick={() => setPhase("drill")}>
+          🗣️ Procvičit, co řeknu dispečerovi
         </button>
         <button className="btn ghost" onClick={onBack}>
           ← Zpět

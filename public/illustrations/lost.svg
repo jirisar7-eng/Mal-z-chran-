@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Ztratil jsem se">
+  <!-- Ztratil jsem se — dítě s mapou a kompasem na křižovatce. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- domy -->
+    <path d="M22 70 L46 48 L70 70 L70 108 L22 108 Z" fill="#FFFFFF"/>
+    <path d="M18 72 L46 46 L74 72" fill="none" stroke-width="6"/>
+    <rect x="40" y="82" width="12" height="26" rx="4" fill="#2B6CB0"/>
+    <path d="M170 60 L194 40 L218 60 L218 108 L170 108 Z" fill="#FFFFFF"/>
+    <path d="M166 62 L194 38 L222 62" fill="none" stroke-width="6"/>
+    <rect x="188" y="82" width="12" height="26" rx="4" fill="#E9A13B"/>
+    <!-- křižovatka -->
+    <path d="M8 128 L232 128 M120 108 L120 172" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+    <path d="M8 140 L232 140" fill="none" stroke="#1E4E7E" stroke-width="3" stroke-dasharray="10 8"/>
+    <!-- rozcestník -->
+    <path d="M128 60 L128 128" fill="none" stroke-width="6"/>
+    <rect x="128" y="62" width="44" height="14" rx="7" fill="#2B6CB0"/>
+    <rect x="128" y="82" width="36" height="14" rx="7" fill="#E9A13B"/>
+    <!-- dítě s mapou -->
+    <circle cx="84" cy="96" r="18" fill="#FFD9B3"/>
+    <circle cx="78" cy="96" r="3" fill="#1F2E3D" stroke="none"/>
+    <circle cx="90" cy="96" r="3" fill="#1F2E3D" stroke="none"/>
+    <path d="M80 104 Q84 108 88 104" fill="none" stroke-width="4"/>
+    <path d="M70 114 L70 142 Q70 150 78 150 L92 150 L92 122 Q92 114 84 114 Z" fill="#2B6CB0"/>
+    <!-- mapa v rukou -->
+    <rect x="58" y="118" width="44" height="30" rx="6" fill="#FFFFFF" transform="rotate(-8 80 133)"/>
+    <path d="M66 128 L78 138 L90 126" fill="none" stroke="#E9A13B" stroke-width="4"/>
+    <!-- kompas na zemi -->
+    <circle cx="108" cy="156" r="12" fill="#FFFFFF"/>
+    <path d="M108 146 L112 156 L108 166 L104 156 Z" fill="#D64545" stroke="none"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,53 @@
+import type { Scenario } from "../../types";
+
+export const POPALENINA: Scenario = {
+  id: "popalenina",
+  icon: "🔥",
+  title: "Popálenina",
+  description: "Bráška se opařil horkou vodou z konvice.",
+  number: "155",
+  numberName: "záchranka",
+  illustration: "illustrations/burn.svg",
+  safetyBefore: "Nesahej na horkou vodu ani na konvici. Jdi kousek dál a pak volej.",
+  safetyAfter: "Nech telefon u sebe a zapnutý. Na popáleninu nic nedávej, jen ji chlaď studenou vodou, když ti to dispečer řekne.",
+  category: "zdravi",
+  steps: [
+    {
+      question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Bráška se opařil horkou vodou z konvice.", ok: true, reply: "Dobře, rozumím. Sanitka už jede." },
+        { text: "Bráška je nemocný.", ok: false, reply: "Dobře. A co se mu stalo? Opařil se? Bolí ho něco?", tip: "Řekni rovnou, co se stalo: „Bráška se opařil horkou vodou." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na brášku a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je bráška a co ho bolí." },
+      ],
+    },
+    {
+      question: "Kde jste? Řekni mi adresu.",
+      skill: "uvedl-adresu",
+      options: [
+        { text: "{ADDR}", ok: true, reply: "Děkuji, adresu mám zapsanou." },
+        { text: "Doma.", ok: false, reply: "Dobře. A jak se jmenuje tvoje ulice?", tip: "„Doma“ nestačí — dispečer potřebuje celou adresu: ulici, číslo a město." },
+        { text: "Nevím, kde bydlím.", ok: false, reply: "Zkus si vzpomenout. Jak se jmenuje ulice, kde bydlíš?", tip: "Adresa je to nejdůležitější. Nauč se ji nazpaměť: ulice, číslo domu a město." },
+      ],
+    },
+    {
+      question: "Kde ho to pálí? Je to na ruce, nebo jinde?",
+      skill: "overil-dech-vedomi",
+      options: [
+        { text: "Na ruce.", ok: true, reply: "Dobře. Chlaď mu ruku studenou vodou a drž ji pod ní." },
+        { text: "Na noze.", ok: true, reply: "Dobře. Chlaď mu nohu studenou vodou." },
+        { text: "Nevím.", ok: false, reply: "Podívej se, kde má červenou kůži. Kde ho to pálí?", tip: "Podívej se, kde má bráška červenou kůži — tam ho to pálí." },
+      ],
+    },
+    {
+      question: "Chlaď mu to studenou vodou a zůstaň u něj. Zvládneš to?",
+      skill: "sel-do-bezpeci",
+      options: [
+        { text: "Ano, chladím mu to.", ok: true, reply: "Výborně. Drž ruku pod studenou vodou a nic na ni nedávej." },
+        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Chlaď mu to vodou a zůstaň u něj." },
+      ],
+    },
+  ],
+  closing:
+    "Sanitka už jede. Chlaď popáleninu studenou vodou, nic na ni nedávej a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+};

@@ -60,3 +60,78 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 - Červené tiché textové tlačítko „✕ Ukončit test" — vždy na stejném místě: pod kroky, vpravo nahoře v hlavičce číselníku i hovoru.
 - Jeden klik = zastavit předčítání, návrat domů, bez uložení pokroku a bez hodnocení. Na domově, v nastavení a v kvízu tlačítko není — není co ukončovat.
 - Po dokončení hovoru zůstává jen „Ukončit hovor a zobrazit hodnocení".
+
+## AI dispečer (od 1.3.0)
+
+- Poskytovatel Google Gemini, free tier, model gemini-2.5-flash (náhradní gemini-2.0-flash při 404).
+- BYOAI: klíč zadává rodič v Nastavení pro rodiče, ukládá se jen lokálně (localStorage, součást Settings.ai), nikam jinam se neposílá, v kódu ani v Gitu žádný klíč není.
+- Do promptu se nikdy neposílá jméno ani adresa dítěte — jen texty dispečera a odpovědi dítěte v tomto hovoru. System prompt: klidný laskavý cvičný dispečer, česky, krátké věty, max. 2 věty na odpověď.
+- Úvodní otázky kroků a závěr zůstávají předpřipravené (struktura hovoru a hodnocení); AI generuje reakce dispečera na odpovědi dítěte.
+- Při chybě, timeoutu (10 s) nebo limitu (429) se hovor TIŠE vrátí k předpřipravenému textu — dítě nic nepozná, žádná chybová hláška.
+- Serverový AI dispečer (backend na VPS) je jen volitelná možnost do budoucna, teď není implementovaný.
+
+## Verze 1.4.0 (podle návrhu Gemini)
+
+- Krizová karta „Tahák": pohled na data z nastavení, jen vyplněné položky,
+  tísňová čísla jen jako text k přečtení, nikdy klikací odkaz na volání.
+- Záchranná brzda v hovoru (komponenta `RescueCard.tsx`): klidná karta
+  uvnitř hovoru, věta k odkliknutí, nepočítá se jako chyba.
+- Bezpečnostní kroky: `SafetyCard.tsx` před číselníkem, `safetyAfter`
+  v závěru hovoru; pravidlo „Nezavěšuj první" viditelně po celý hovor.
+- 10 situací: každý scénář je ve vlastním malém souboru
+  (`src/data/scenarios/<id>.ts`), index je jen spojuje do `SCENARIOS`.
+- Dovednosti: `SkillsFeedback.tsx` v hodnocení, `ParentsScreen.tsx`
+  pro rodiče; počty dovedností se ukládají do pokroku (localStorage).
+- Design polish: maskot Sam (`public/mascot.svg`) na domově, v hovoru
+  a v hodnocení; ilustrace (`public/illustrations/*.svg`) místo emoji
+  v kartách situací; cesta pokroku jako uzly na svislé čáře.
+- Architektura (od 1.4.0): žádné velké soubory — každá obrazovka
+  a funkce má vlastní malý soubor, scénáře po jednom souboru.
+
+## Verze 1.5.0 (profily, hlasový vstup, piktogramy)
+
+- Profily dětí (`src/lib/profiles.ts`, `ProfilesScreen.tsx`, `ProfileEditor.tsx`,
+  `AvatarPicker.tsx`): klíče `mz_profiles` a `mz_progress_profiles` v localStorage;
+  migrace z `mz_settings`/`mz_progress` na výchozí profil „p1"; pokrok per profil;
+  avatar ze 6 hotových SVG (`public/avatars/*.svg`) na domově a v hovoru.
+- Hlasový vstup STT (`src/lib/stt.ts`, `VoiceAnswer.tsx`): Web Speech API, cs-CZ,
+  opt-in v nastavení (výchozí vypnuto), mikrofon jen na stisknutí tlačítka,
+  přepis k potvrzení, porovnání s odpověďmi bez AI (`matchSpokenToOption`),
+  žádná nahrávka se neukládá; když prohlížeč STT neumí, tlačítko se nezobrazí.
+- Piktogramy (`src/components/Pictograms.tsx`): SVG ve stejném plochém stylu
+  jako ilustrace, doplněk k textu; odvození z textu odpovědi, volitelné pole
+  `pictogram` u `DialogueOption`; přepínač v nastavení (výchozí zapnuto).
+
+## Verze 1.6.0 (tmavý režim a vlastní barvy)
+
+- Motiv (`src/lib/theme.ts`, `ThemeSettings.tsx`, `ThemeEditor.tsx`): režim
+  světlý / tmavý / podle systému, vlastní barvy (hlavní, akcent, pozadí,
+  karty, text), předvolby světlý modrý / tmavý černý / teal, velikost textu.
+- Tmavý režim: pozadí #000000 (OLED), karty #121212, text #F2F5F7, tlumený
+  text #A8B8C4, ohraničení #2A3540, primární modrá světlejší #5B9BD5.
+  Rozložení, velikosti a chování stejné jako ve světlém režimu.
+- Všechny barvy jen přes CSS proměnné (`--bg`, `--surface`, …) v styles.css;
+  `:root[data-theme="dark"]` přepisuje paletu, vlastní barvy se zapíšou jako
+  inline proměnné na <html>. Žádný hardcoded hex mimo paletu.
+- Motiv se ukládá per profil dítěte (`ChildProfile.theme`, klíč mz_profiles),
+  přepne se s profilem; výchozí je světlý modrý. Vše lokálně.
+- Kontrola čitelnosti: kontrast textu na pozadí (WCAG 4,5:1) — klidné
+  upozornění + nabídka opravy barvy textu, nikdy nic nevnucuje.
+- Velikost textu: `--font-base` (17 / 19 px), propíše se do celé aplikace.
+
+## Verze 1.7.0 (varianty pro kluky, holky a dospělé)
+
+- Typ profilu (`ChildProfile.audience`: "boy" | "girl" | "adult", volitelné;
+  modul `src/lib/audience.ts`): volba v editoru profilu (Kluk / Holka /
+  Dospělý / Zatím neurčeno), staré profily bez typu fungují dál.
+- Oslovení (`src/lib/addressing.ts`): všechny věty oslovující hráče se
+  generují tady — hodnocení, číselník, potvrzení hlasového přepisu,
+  popisky dovedností, uvítání na domově. Scénáře (dialogy dispečera)
+  se nemění.
+- Dospělý režim: klidný a věcný tón, bez zdrobnělin („Trénink dokončen"),
+  bez hvězdiček v hodnocení (jen souhrn dovedností), bez maskota na
+  domově a v hodnocení; rozložení, scénáře, číselník, tahák
+  i bezpečnostní kroky stejné jako u dětí. PAS pravidla pro dětské
+  profily beze změny.
+- Modulární: dva nové malé moduly (audience, addressing), žádné velké
+  soubory; `src/lib/ai.ts` nedotčeno.

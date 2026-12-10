@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { askGemini, buildSystemPrompt, isAiReady } from "../lib/ai";
+import type { ChatMessage } from "../lib/ai";
 import { fillAddress } from "../lib/storage";
+import { matchSpokenToOption, sttSupported } from "../lib/stt";
 import { speak } from "../lib/tts";
-import type { Scenario, Settings, StepResult } from "../types";
+import { AVATARS } from "../types";
+import CrisisCardContent from "./CrisisCardContent";
+import { PictogramIcon, pictogramForOption } from "./Pictograms";
+import RescueCard, { RESCUE_REPLY, RESCUE_SENTENCE } from "./RescueCard";
+import VoiceAnswer from "./VoiceAnswer";
+import type { ChildProfile, Scenario, Settings, StepResult } from "../types";
 
 interface Message {
   who: string;
@@ -12,27 +20,51 @@ interface Message {
 interface Props {
   scenario: Scenario;
   settings: Settings;
+  /** Aktivní dětský profil (1.5.0) — avatar a jméno v hovoru. */
+  profile: ChildProfile;
   onFinish: (results: StepResult[]) => void;
   /** Ukončení testu bez uložení pokroku a bez hodnocení. */
   onQuit: () => void;
 }
 
-export default function CallScreen({ scenario, settings, onFinish, onQuit }: Props) {
+export default function CallScreen({ scenario, settings, profile, onFinish, onQuit }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
   const [results, setResults] = useState<StepResult[]>([]);
   const [answering, setAnswering] = useState(false);
   const [done, setDone] = useState(false);
+  /** Záchranná brzda: klidná karta místo odpovědí (hovor se nepřeruší). */
+  const [showRescue, setShowRescue] = useState(false);
+  /** Tahák otevřený v hovoru (hovor se nepřeruší, vrátí se na stejný krok). */
+  const [showCard, setShowCard] = useState(false);
+  /** Hlasové odpovídání zaneprázdněné (poslech/potvrzení) — klikací odpovědi se skryjí. */
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
 
   const step = scenario.steps[stepIndex];
   const askedRef = useRef(-1);
+  /** Historie pro AI: jen texty dispečera a odpovědi dítěte v tomto hovoru. Nikdy jméno ani adresa. */
+  const historyRef = useRef<ChatMessage[]>([]);
+  /** Pořadové číslo odpovědi — zastaralé asynchronní AI odpovědi se zahodí. */
+  const callSeqRef = useRef(0);
+  const aliveRef = useRef(true);
+
+  /** Hlasový vstup je k dispozici jen když ho rodič zapnul a prohlížeč ho umí. */
+  const voiceEnabled = settings.sttEnabled === true && sttSupported();
+
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!step || askedRef.current === stepIndex) return;
     askedRef.current = stepIndex;
     const q = fillAddress(step.question, settings);
     setMessages((m) => [...m, { who: "Dispečer 🎧", text: q, cls: "disp" }]);
+    historyRef.current.push({ role: "model", text: q });
     speak(q, settings.tts && !settings.calmMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
@@ -43,30 +75,114 @@ export default function CallScreen({ scenario, settings, onFinish, onQuit }: Pro
     logRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
   }, [messages, answering]);
 
+  const postReplyAndAdvance = (replyText: string, nextResults: StepResult[]) => {
+    if (!aliveRef.current) return;
+    setMessages((m) => [...m, { who: "Dispečer 🎧", text: replyText, cls: "disp" }]);
+    speak(replyText, settings.tts && !settings.calmMode);
+    window.setTimeout(() => {
+      if (!aliveRef.current) return;
+      setAnswering(false);
+      if (stepIndex + 1 >= scenario.steps.length) {
+        const closing = fillAddress(scenario.closing, settings);
+        setMessages((m) => [...m, { who: "Dispečer 🎧", text: closing, cls: "disp" }]);
+        speak(closing, settings.tts && !settings.calmMode);
+        if (scenario.safetyAfter) {
+          const after = `Po hovoru: ${scenario.safetyAfter}`;
+          setMessages((m) => [...m, { who: "Dispečer 🎧", text: after, cls: "disp" }]);
+        }
+        setDone(true);
+        setResults(nextResults);
+      } else {
+        setStepIndex((i) => i + 1);
+      }
+    }, 900);
+  };
+
   const answer = (optionIndex: number) => {
     if (!step || answering) return;
     const option = step.options[optionIndex];
     const optionText = fillAddress(option.text, settings);
+    const seq = ++callSeqRef.current;
     setAnswering(true);
+    setShowRescue(false);
     setMessages((m) => [...m, { who: "Ty", text: optionText, cls: "me" }]);
-    const nextResults = [...results, { ok: option.ok, tip: option.tip }];
+    historyRef.current.push({ role: "user", text: optionText });
+    const nextResults = [...results, { ok: option.ok, tip: option.tip, skill: step.skill }];
     setResults(nextResults);
+
+    const ai = settings.ai;
+    if (isAiReady(ai)) {
+      /* AI dispečer: odpověď generuje Gemini. Při jakékoli chybě (síť,
+         timeout, limit 429, neplatný klíč) TIŠE spadneme na předpřipravený
+         text — dítě nic nepozná, žádná chybová hláška. */
+      const systemPrompt = buildSystemPrompt(
+        scenario.title,
+        scenario.description,
+        scenario.numberName,
+        scenario.number,
+      );
+      const history = [...historyRef.current];
+      askGemini(ai.apiKey, ai.model, systemPrompt, history)
+        .then((replyText) => {
+          if (seq !== callSeqRef.current || !aliveRef.current) return;
+          historyRef.current.push({ role: "model", text: replyText });
+          postReplyAndAdvance(replyText, nextResults);
+        })
+        .catch(() => {
+          if (seq !== callSeqRef.current || !aliveRef.current) return;
+          const fallback = fillAddress(option.reply, settings);
+          historyRef.current.push({ role: "model", text: fallback });
+          postReplyAndAdvance(fallback, nextResults);
+        });
+      return;
+    }
+
+    /* Předpřipravený dispečer (AI vypnuté nebo bez klíče). */
     window.setTimeout(() => {
-      setMessages((m) => [...m, { who: "Dispečer 🎧", text: option.reply, cls: "disp" }]);
-      speak(option.reply, settings.tts && !settings.calmMode);
-      window.setTimeout(() => {
-        setAnswering(false);
-        if (stepIndex + 1 >= scenario.steps.length) {
-          const closing = fillAddress(scenario.closing, settings);
-          setMessages((m) => [...m, { who: "Dispečer 🎧", text: closing, cls: "disp" }]);
-          speak(closing, settings.tts && !settings.calmMode);
-          setDone(true);
-          setResults(nextResults);
-        } else {
-          setStepIndex((i) => i + 1);
-        }
-      }, 900);
+      if (seq !== callSeqRef.current || !aliveRef.current) return;
+      const reply = fillAddress(option.reply, settings);
+      historyRef.current.push({ role: "model", text: reply });
+      postReplyAndAdvance(reply, nextResults);
     }, 600);
+  };
+
+  /** Záchranná brzda: dítě odešle větu „Nevím, co se stalo…", dispečer ho
+      klidně uklidní. Nepočítá se jako chyba, neubírá hvězdičku, krok se
+      neposouvá — dítě pak odpoví samo. */
+  const sayRescueSentence = () => {
+    if (answering) return;
+    setAnswering(true);
+    setMessages((m) => [...m, { who: "Ty", text: RESCUE_SENTENCE, cls: "me" }]);
+    window.setTimeout(() => {
+      if (!aliveRef.current) return;
+      setMessages((m) => [...m, { who: "Dispečer 🎧", text: RESCUE_REPLY, cls: "disp" }]);
+      speak(RESCUE_REPLY, settings.tts && !settings.calmMode);
+      setAnswering(false);
+      setShowRescue(false);
+    }, 600);
+  };
+
+  /** Potvrzený přepis z hlasového vstupu (1.5.0): porovná se s texty
+      odpovědí daného kroku. Když se neshoduje s žádnou, dispečer klidně
+      požádá o zopakování — není to chyba, neubírá hvězdičku. */
+  const handleVoiceConfirm = (transcript: string) => {
+    if (!step || answering) return;
+    const index = matchSpokenToOption(
+      transcript,
+      step.options.map((o) => fillAddress(o.text, settings)),
+    );
+    if (index !== null) {
+      answer(index);
+      return;
+    }
+    setMessages((m) => [
+      ...m,
+      {
+        who: "Dispečer 🎧",
+        text: "Nerozuměl jsem ti, zkus to říct jinak, nebo klikni na odpověď.",
+        cls: "disp",
+      },
+    ]);
   };
 
   return (
@@ -77,46 +193,95 @@ export default function CallScreen({ scenario, settings, onFinish, onQuit }: Pro
         </button>
       </div>
       <div className="call-head">
-        <div className="avatar">🎧</div>
+        <img className="avatar-img" src="/mascot.svg" alt="Sam Záchranář, dispečer" width="52" height="52" />
         <div>
           <div className="name">
             Dispečer — {scenario.numberName} ({scenario.number})
           </div>
           <div className="state">● Tréninkový hovor — nic se doopravdy nevolá</div>
+          <div className="call-child">
+            <img src={`/${AVATARS[profile.avatar].file}`} alt={AVATARS[profile.avatar].label} width="36" height="36" />
+            <span>
+              Hraje: <b>{profile.name}</b>
+            </span>
+          </div>
         </div>
       </div>
-      <div className="log" ref={logRef}>
-        {messages.map((m, i) => (
-          <div key={i} className={`bubble ${m.cls}`}>
-            <div className="who">{m.who}</div>
-            {m.text}
-            {m.cls === "disp" && settings.calmMode && settings.tts && (
-              <button className="read-btn" onClick={() => speak(m.text, true)}>
-                🔊 Přečíst
-              </button>
+
+      {showCard ? (
+        <div>
+          <h2>📋 Můj tahák — co říct dispečerovi</h2>
+          <CrisisCardContent settings={settings} />
+          <button className="btn" onClick={() => setShowCard(false)}>
+            Zpátky k hovoru
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="log" ref={logRef}>
+            {messages.map((m, i) => (
+              <div key={i} className={`bubble ${m.cls}`}>
+                <div className="who">{m.who}</div>
+                {m.text}
+                {m.cls === "disp" && settings.calmMode && settings.tts && (
+                  <button className="read-btn" onClick={() => speak(m.text, true)}>
+                    🔊 Přečíst
+                  </button>
+                )}
+              </div>
+            ))}
+            {answering && (
+              <div className="bubble disp typing">
+                <div className="who">Dispečer 🎧</div>
+                Dispečer píše…
+              </div>
             )}
           </div>
-        ))}
-        {answering && (
-          <div className="bubble disp typing">
-            <div className="who">Dispečer 🎧</div>
-            Dispečer píše…
-          </div>
-        )}
-      </div>
-      {!done && step && !answering && (
-        <div className="answers">
-          {step.options.map((o, i) => (
-            <button key={i} className="opt" onClick={() => answer(i)}>
-              {fillAddress(o.text, settings)}
+          <p className="hint-text" style={{ marginBottom: 12 }}>
+            Nezavěšuj první — čekej, až dispečer řekne, že můžeš.
+          </p>
+          {!done && step && !answering && !showRescue && (
+            <>
+              {!voiceBusy && (
+                <div className="answers">
+                  {step.options.map((o, i) => {
+                    const text = fillAddress(o.text, settings);
+                    const pictogram = settings.pictograms !== false ? pictogramForOption(o, text) : null;
+                    return (
+                      <button key={i} className="opt" onClick={() => answer(i)}>
+                        {pictogram && <PictogramIcon kind={pictogram} />}
+                        {text}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {voiceEnabled && (
+                <VoiceAnswer onConfirm={handleVoiceConfirm} onBusyChange={setVoiceBusy} audience={profile.audience} />
+              )}
+              {!voiceBusy && (
+                <div className="call-tools">
+                  {settings.rescueButton !== false && (
+                    <button className="btn ghost small" onClick={() => setShowRescue(true)}>
+                      😟 Nevím, co říct
+                    </button>
+                  )}
+                  <button className="btn ghost small" onClick={() => setShowCard(true)}>
+                    📋 Můj tahák
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          {!done && showRescue && !answering && (
+            <RescueCard onSaySentence={sayRescueSentence} onBack={() => setShowRescue(false)} />
+          )}
+          {done && (
+            <button className="btn" onClick={() => onFinish(results)}>
+              Ukončit hovor a zobrazit hodnocení
             </button>
-          ))}
-        </div>
-      )}
-      {done && (
-        <button className="btn" onClick={() => onFinish(results)}>
-          Ukončit hovor a zobrazit hodnocení
-        </button>
+          )}
+        </>
       )}
     </div>
   );

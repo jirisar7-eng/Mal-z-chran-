@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sam Záchranář, přátelský dispečer">
+  <!-- Sam Záchranář — maskot-průvodce Malého záchranáře.
+       Plochý styl, tlusté obrysy, paleta: modrá #2B6CB0 / #1E4E7E, světlá #E3EEF9, oranžová #E9A13B. -->
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- mávající pravá ruka (za tělem) -->
+    <path d="M138 138 L168 108" fill="none" stroke-width="11"/>
+    <circle cx="172" cy="100" r="12" fill="#FFD9B3"/>
+    <!-- levá ruka -->
+    <path d="M62 138 L48 162" fill="none" stroke-width="11"/>
+    <circle cx="46" cy="166" r="10" fill="#FFD9B3"/>
+    <!-- tělo — modrá uniforma -->
+    <path d="M62 132 Q62 118 78 118 L122 118 Q138 118 138 132 L138 178 Q138 188 128 188 L72 188 Q62 188 62 178 Z" fill="#2B6CB0"/>
+    <!-- bílý kříž na uniformě -->
+    <circle cx="100" cy="152" r="17" fill="#FFFFFF" stroke="none"/>
+    <path d="M100 142 L100 162 M90 152 L110 152" fill="none" stroke="#D64545" stroke-width="7"/>
+    <!-- nohy -->
+    <ellipse cx="82" cy="192" rx="14" ry="6" fill="#1E4E7E" stroke="none"/>
+    <ellipse cx="118" cy="192" rx="14" ry="6" fill="#1E4E7E" stroke="none"/>
+    <!-- hlava -->
+    <circle cx="100" cy="82" r="42" fill="#FFD9B3"/>
+    <!-- čepice dispečera -->
+    <path d="M60 74 A42 42 0 0 1 140 74 L140 66 A42 34 0 0 0 60 66 Z" fill="#2B6CB0"/>
+    <rect x="56" y="70" width="88" height="10" rx="5" fill="#1E4E7E" stroke="none"/>
+    <circle cx="100" cy="46" r="7" fill="#E9A13B"/>
+    <!-- sluchátka dispečera -->
+    <path d="M62 82 A42 42 0 0 1 138 82" fill="none" stroke-width="6"/>
+    <rect x="54" y="74" width="14" height="24" rx="7" fill="#2B6CB0"/>
+    <rect x="132" y="74" width="14" height="24" rx="7" fill="#2B6CB0"/>
+    <!-- mikrofon k ústům -->
+    <path d="M140 96 Q140 112 122 114" fill="none" stroke-width="4"/>
+    <circle cx="120" cy="114" r="5" fill="#1E4E7E" stroke="none"/>
+    <!-- oči -->
+    <circle cx="84" cy="82" r="5" fill="#1F2E3D" stroke="none"/>
+    <circle cx="116" cy="82" r="5" fill="#1F2E3D" stroke="none"/>
+    <!-- tváře -->
+    <circle cx="74" cy="96" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
+    <circle cx="126" cy="96" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
+    <!-- úsměv -->
+    <path d="M88 98 Q100 110 112 98" fill="none" stroke-width="5"/>
+  </g>
+</svg>
