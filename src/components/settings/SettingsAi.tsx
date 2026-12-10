@@ -96,7 +96,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
         dispečer — dítě nic nepozná.
       </p>
       <p className="hint-text">
-        Stav: <b>{aiStatus()}</b>
+        Stav: <b>{aiStatus()}</b> · Model: <b>{settings.ai?.model ?? GEMINI_MODEL}</b>
       </p>
       <div className="row">
         <button
@@ -173,6 +173,14 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
         Později půjde zapnout i serverový AI dispečer — zatím není k dispozici,
         klíč zadáváte jen tady v telefonu. Klíč je uložený v tomto zařízení
         a není tajný před nikým, kdo má telefon v ruce.
+      </p>
+      <p className="hint-text">
+        <b>Volný hovor:</b> když je AI zapnutá a klíč vložený, dítě si může
+        z domova pustit volný hovor s AI dispečerem — povídá si volně,
+        bez scénáře a bez hodnocení hvězdičkami. AI může chybovat: její
+        odpovědi nejsou odborným doporučením a nikdy netvrdí, že pomoc
+        je na cestě. Jde pořád jen o trénink — nikomu se doopravdy
+        nevolá.
       </p>
       <p className="hint-text">
         <b>Soukromí:</b> jméno, telefon a e-mail dítěte se do Gemini nikdy

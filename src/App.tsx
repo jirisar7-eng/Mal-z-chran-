@@ -4,6 +4,7 @@ import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
 import BadgesScreen from "./components/BadgesScreen";
 import CallScreen from "./components/CallScreen";
+import FreeCallScreen from "./components/FreeCallScreen";
 import ChangelogScreen from "./components/ChangelogScreen";
 import CrisisCardScreen from "./components/CrisisCardScreen";
 import HelpScreen from "./components/HelpScreen";
@@ -49,6 +50,7 @@ import {
   shouldShowUpdateBanner,
 } from "./lib/updateManager";
 import { APP_VERSION } from "./data/changelog";
+import { isAiReady } from "./lib/ai";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -159,9 +161,9 @@ export default function App() {
     };
   }, [settings.theme]);
 
-  /** Aktivní krok pro StepsBar: domov/nastavení/kvíz/vlastní = 0, číselník = 1, hovor = 2, hodnocení = 3. */
+  /** Aktivní krok pro StepsBar: domov/nastavení/kvíz/vlastní = 0, číselník = 1, hovor = 2, hodnocení = 3. Volný hovor je taky hovor (2). */
   const activeStep: 0 | 1 | 2 | 3 =
-    screen.name === "dial" ? 1 : screen.name === "call" ? 2 : screen.name === "score" ? 3 : 0;
+    screen.name === "dial" ? 1 : screen.name === "call" || screen.name === "freeCall" ? 2 : screen.name === "score" ? 3 : 0;
 
   /** Vestavěné + vlastní situace, stejně jako v Android aplikaci. */
   const allScenarios = [...SCENARIOS, ...customScenarios];
@@ -190,7 +192,7 @@ export default function App() {
 
   /** Přímý vstup do AI nastavení z landingu (1.15.1): volba „web" se
       uloží a otevře se Nastavení rovnou na sekci AI dispečera. */
-  const openAiSettingsFromLanding = () => {
+  const openGeminiSettingsFromLanding = () => {
     stopSpeaking();
     saveEntryChoice("web");
     setScreen({ name: "settings", section: "ai" });
@@ -225,11 +227,14 @@ export default function App() {
           : "training";
   /* Navigace je schovaná jen během číselníku a hovoru — tam by odvedla
      pozornost od tréninku; z hovoru se odchází přes „Ukončit test".
-     Stejně je schovaná na landingu a na návodu k instalaci PWA (1.13.0)
-     — to je vstup, ne trénink; navTab pro ně proto nemá záložku. */
+     Stejně je schovaná během volného hovoru (1.15.6) — odchází se
+     přes „Ukončit hovor". Stejně je schovaná na landingu a na návodu
+     k instalaci PWA (1.13.0) — to je vstup, ne trénink; navTab pro ně
+     proto nemá záložku. */
   const showNav =
     screen.name !== "dial" &&
     screen.name !== "call" &&
+    screen.name !== "freeCall" &&
     screen.name !== "landing" &&
     screen.name !== "installPwa";
   const handleTab = (tab: NavTab) => {
@@ -397,7 +402,7 @@ export default function App() {
           onPwa={choosePwa}
           onApk={chooseApk}
           onSupport={() => setScreen({ name: "support" })}
-          onAiSettings={openAiSettingsFromLanding}
+          onAiSettings={openGeminiSettingsFromLanding}
           onTerms={() => setScreen({ name: "terms" })}
           onPrivacy={() => setScreen({ name: "help", section: "privacy" })}
           onParents={() => {
@@ -424,6 +429,9 @@ export default function App() {
               scenario: allScenarios[Math.floor(Math.random() * allScenarios.length)],
             })
           }
+          aiReady={isAiReady(settings.ai)}
+          onFreeCall={() => setScreen({ name: "freeCall" })}
+          onAiSettings={() => setScreen({ name: "settings", section: "ai" })}
         />
       )}
       {screen.name === "more" && (
@@ -542,6 +550,9 @@ export default function App() {
           onFinish={(results, usedRescue) => handleFinishCall(screen.scenario, results, usedRescue)}
           onQuit={goHome}
         />
+      )}
+      {screen.name === "freeCall" && (
+        <FreeCallScreen settings={settings} profile={profile} onEnd={goHome} />
       )}
       {screen.name === "score" && (
         <ScoreScreen

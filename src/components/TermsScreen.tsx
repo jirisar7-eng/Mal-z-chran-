@@ -29,7 +29,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.15.4 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.15.6 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>
@@ -232,6 +232,16 @@ export default function TermsScreen({ onBack }: Props) {
         Rozhodující je vždy protokol Aplikace a pokyny skutečného
         dispečera. Při selhání, chybě nebo limitu služby Gemini Aplikace
         tiše přepne na předpřipraveného dispečera.
+      </p>
+      <p>
+        8.5. <strong>Volný hovor s AI dispečerem:</strong> vedle
+        scénářového tréninku Aplikace nabízí i volný hovor, ve kterém si
+        dítě s AI dispečerem povídá volně, bez scénáře a bez hodnocení
+        hvězdičkami. Volný hovor je dostupný jen když rodič AI dispečera
+        zapne a vloží klíč. Platí pro něj totéž co pro AI dispečera
+        podle bodů 8.1–8.4: jde jen o trénink, AI může chybovat, její
+        výstupy nejsou odborným doporučením a nikdy netvrdí, že pomoc
+        je na cestě.
       </p>
 
       <h3>9. Ochrana osobních údajů (GDPR)</h3>

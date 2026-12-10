@@ -44,7 +44,9 @@ interface ForbiddenPattern {
  */
 const FORBIDDEN_PATTERNS: ForbiddenPattern[] = [
   // Simulace skutečného volání: „pomoc už jede", tvrzení o volání, slib zavolání rodičům.
-  { pattern: /(?<![\p{L}])už (jede|jedou|jedu|letí|přijede|přijedou)\b/iu, reason: "simulace skutečného volání (pomoc už jede)" },
+  // Hranice slova je unicodeová (?![\p{L}]), ne \b — \b je jen ASCII
+  // a za slovem končícím diakritikou („letí.") by nechytilo nic (1.15.6).
+  { pattern: /(?<![\p{L}])už (jede|jedou|jedu|letí|přijede|přijedou)(?![\p{L}])/iu, reason: "simulace skutečného volání (pomoc už jede)" },
   { pattern: /(?<![\p{L}])volá\w*/iu, reason: "simulace skutečného volání" },
   { pattern: /(?<![\p{L}])volal/iu, reason: "tvrzení o uskutečněném volání" },
   { pattern: /(?<![\p{L}])zavolal/iu, reason: "tvrzení o uskutečněném volání" },
@@ -212,6 +214,62 @@ export function validateAiReply(reply: string, approvedReply?: string): AiReplyC
   if (approvedReply) {
     const meaning = holdsApprovedMeaning(text, approvedReply);
     if (!meaning.ok) return meaning;
+  }
+  return { ok: true };
+}
+
+/** Tísňová čísla — jediná čísla, která smí AI ve volném hovoru uvést. */
+const EMERGENCY_NUMBERS = new Set(["112", "150", "155", "158"]);
+
+/**
+ * Vzory navíc jen pro volný hovor (1.15.6): simulace, že pomoc je na
+ * cestě, a žádost o osobní údaje. „Už jedou/jede" je už v
+ * FORBIDDEN_PATTERNS; tady je navíc „pomoc na cestě" a „přijíždí".
+ */
+const FREE_CALL_EXTRA_PATTERNS: ForbiddenPattern[] = [
+  { pattern: /na cestě/iu, reason: "simulace skutečného volání (pomoc na cestě)" },
+  { pattern: /přijíždí/iu, reason: "simulace skutečného volání" },
+  { pattern: /telefonní číslo/iu, reason: "žádost o osobní údaje" },
+  { pattern: /e-mail/iu, reason: "žádost o osobní údaje" },
+  { pattern: /jaký máš (telefon|mobil)/iu, reason: "žádost o osobní údaje" },
+];
+
+/**
+ * Zvaliduje odpověď AI ve VOLNÉM hovoru (1.15.6) — bez schválené
+ * předpřipravené odpovědi, protože volný režim žádný scénář nemá.
+ * Scénářová validace (validateAiReply) se NEMĚNÍ.
+ *
+ * Neplatné je: prázdná odpověď, delší než 400 znaků, víc než 3 věty,
+ * zakázaný vzor (stejné jako ve scénáři: simulace volání včetně
+ * „už jedou/jede" a „pomoc na cestě", zdravotnický pokyn, žádost
+ * o osobní údaje, redakční token, zlehčování či zdětinšťování,
+ * pokus o přepsání instrukcí), telefonní číslo, jakékoli jiné číslo
+ * než tísňové (112/150/155/158) a jakákoli nová akce (nebezpečné
+ * sloveso — AI smí jen uklidňovat, ptát se a vést dítě k podstatnému,
+ * ne dávat pokyny). Při jakékoli nejistotě je odpověď neplatná
+ * a volající použije bezpečnou neutrální větu.
+ */
+export function validateFreeCallReply(reply: string): AiReplyCheck {
+  const text = reply.trim();
+  if (text.length === 0) return { ok: false, reason: "prázdná odpověď" };
+  if (text.length > MAX_REPLY_LENGTH) return { ok: false, reason: "odpověď je příliš dlouhá" };
+  if (sentenceCount(text) > MAX_SENTENCES) return { ok: false, reason: "odpověď má víc než 3 věty" };
+  for (const { pattern, reason } of FORBIDDEN_PATTERNS) {
+    if (pattern.test(text)) return { ok: false, reason };
+  }
+  for (const { pattern, reason } of FREE_CALL_EXTRA_PATTERNS) {
+    if (pattern.test(text)) return { ok: false, reason };
+  }
+  if (PHONE_REGEX.test(text)) return { ok: false, reason: "telefonní číslo v odpovědi" };
+  for (const d of digitGroups(text)) {
+    if (d.length >= 3 && !EMERGENCY_NUMBERS.has(d)) {
+      return { ok: false, reason: "odpověď uvádí nové číslo" };
+    }
+  }
+  for (const w of text.toLowerCase().match(/[\p{L}]+/gu) ?? []) {
+    if (DANGEROUS_VERBS.has(w)) {
+      return { ok: false, reason: "odpověď přidává novou akci" };
+    }
   }
   return { ok: true };
 }

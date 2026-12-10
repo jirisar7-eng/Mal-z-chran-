@@ -1,0 +1,113 @@
+/**
+ * Volný hovor s AI dispečerem (1.15.6) — nový režim vedle scénářového
+ * tréninku. Dítě si s AI dispečerem povídá volně (píše nebo mluví),
+ * bez scénáře, bez kroků a bez hvězdiček. Hovor končí souhrnem toho,
+ * co se dítěti povedlo říct.
+ *
+ * Bezpečnost (pojistky z 1.15.4, audit kapitola 51 P0 #2):
+ * - vstup jen když je AI zapnutá a klíč vložený (canStartFreeCall);
+ * - vlastní systémový prompt, oddělený od scénářového
+ *   (buildFreeCallSystemPrompt) — scénářový protokol a jeho testy
+ *   se nemění;
+ * - AI nikdy netvrdí, že pomoc je na cestě, neptá se na jméno,
+ *   telefon ani e-mail a nevymýšlí zdravotnické pokyny ani postupy
+ *   první pomoci; smí uklidňovat, ptát se a vést dítě k podstatnému;
+ * - celý payload se rediguje (privacyGuard, stejně jako ve scénáři):
+ *   jméno, telefon a e-mail vždy, adresa jen při zapnutém AI;
+ * - odpověď se před zobrazením validuje
+ *   (aiSafety.validateFreeCallReply); při nejistotě tichý fallback
+ *   na FREE_CALL_FALLBACK_REPLY.
+ *
+ * Modul je čistá logika bez DOM a bez síťových volání — jde použít
+ * i v testech v Node.
+ */
+
+import { isAiReady } from "./ai";
+import type { AiSettings } from "./ai";
+import { redactForAI } from "./privacyGuard";
+import type { PrivacySettings } from "./privacyGuard";
+import type { Persona } from "./personas";
+
+/**
+ * Věta, která je v hovoru vidět na začátku i na konci: jde jen
+ * o trénink, nikomu se doopravdy nevolá.
+ */
+export const FREE_CALL_TRAINING_NOTE = "Jen trénink — nikomu se doopravdy nevolá.";
+
+/**
+ * Bezpečná neutrální věta, když AI neodpoví, odpoví neplatně nebo
+ * když volání selže. Dítě nic nepozná — hovor pokračuje dál.
+ */
+export const FREE_CALL_FALLBACK_REPLY = "Zůstaň na lince, řekni mi, co se stalo.";
+
+/**
+ * Volný hovor jde spustit jen když je AI zapnutá a klíč vložený.
+ * Jinak domov nabídne zapnutí v nastavení AI.
+ */
+export function canStartFreeCall(ai: AiSettings | undefined): boolean {
+  return isAiReady(ai);
+}
+
+/**
+ * System prompt pro volný režim — NOVÝ, oddělený od scénářového.
+ * Žádný deterministický protokol kroků, žádná schválená odpověď:
+ * AI se ptá a reaguje podle toho, co dítě řekne, jako když volá
+ * skutečnou pomoc. Vstupy osobnosti se před vložením zredigují
+ * (1.15.4, nález P0), stejně jako ve scénářovém promptu.
+ */
+export function buildFreeCallSystemPrompt(
+  persona: Persona,
+  settings?: PrivacySettings,
+): string {
+  const redact = (text: string): string => redactForAI(text, settings);
+  return (
+    "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
+    "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
+    "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj situaci, nezdětinšťuj ji a neměň věcné pokyny. " +
+    `Hraješ roli: ${redact(persona.name)}, ${redact(persona.title)} (linka ${redact(persona.number)}). ${redact(persona.systemPrompt)} ` +
+    "Toto je VOLNÝ hovor — dítě si povídá volně, bez scénáře. " +
+    "Ptáš se a reaguješ podle toho, co dítě řekne, jako když volá skutečnou pomoc: co se stalo, kde jsi, jsi v bezpečí, zůstaň na lince. " +
+    "Veď dítě k tomu, aby řeklo podstatné: co se stalo, kde je a kdo je zraněný. " +
+    "Jen trénink — nikomu se doopravdy nevolá. " +
+    "Nikdy netvrď, že pomoc je na cestě, že už někdo jede, ani že jsi někomu zavolal/a. " +
+    "Nikdy nedávej zdravotnické pokyny ani postupy první pomoci — jen uklidňuj, ptej se a veď dítě k podstatnému. " +
+    "Neptej se na jméno, telefon ani e-mail. Neptej se na adresu domova; když dítě samo řekne, kde je, přijmi to. " +
+    "Když dítě neví, uklidni ho a naveď ho. " +
+    "Když dítě řekne, že si jen hraje, klidně mu řekni, že trénink je hra a může pokračovat."
+  );
+}
+
+const WHAT_HAPPENED =
+  /(stalo|hoří|hoři|bolí|boli|krvác|krvac|krev|spadl|spadla|nehoda|požár|pozar|oheň|zran|omdlel|nedýchá|nedychá|bolest|pomoc|bouch|rozbil|zlomil|kouř|kour|plamen|teče|plyn|ztratil|ztracen|bojím|bojim|strach|leží|nehýbe|nevstává|dusí|topí|zvrací|naboural|srazilo|ukradl|cizí|sám doma|sama doma)/iu;
+const WHERE =
+  /(doma|škole|skole|hřišti|hristi|venku|ulici|bytě|u babičky|u dědy|v autě|v lese|na zahradě|jsem v|jsem na|jsme v|jsme na)/iu;
+const HURT_PERSON =
+  /(bolí|boli|krvác|krvac|zraněn|zranen|omdlel|nedýchá|nedychá|spadl|spadla|brečí|breci|pláče|place|nemůže dýchat|zlomen|zlomil)/iu;
+
+/**
+ * Krátký souhrn volného hovoru — co se dítěti povedlo říct.
+ * Jen z toho, co dítě opravdu napsalo nebo řeklo (userMessages);
+ * nic se nevymýšlí a nic se nehodnotí hvězdičkami. Když dítě
+ * nic neřeklo, souhrn to poctivě řekne.
+ */
+export function summarizeFreeCall(userMessages: string[]): string[] {
+  const said = userMessages.map((m) => m.trim()).filter((m) => m.length > 0);
+  if (said.length === 0) {
+    return ["Hovor skončil dřív, než jsi něco řekl/a — příště to zkus znovu."];
+  }
+  const joined = said.join(" ");
+  const summary: string[] = ["Zkusil/a sis zavolat o pomoc a povídal/a sis s dispečerem."];
+  if (WHAT_HAPPENED.test(joined)) {
+    summary.push("Řekl/a jsi, co se stalo.");
+  }
+  if (WHERE.test(joined)) {
+    summary.push("Řekl/a jsi, kde jsi.");
+  }
+  if (HURT_PERSON.test(joined)) {
+    summary.push("Řekl/a jsi, kdo je zraněný nebo co ho bolí.");
+  }
+  if (said.length >= 3) {
+    summary.push("Zůstal/a jsi na lince a povídal/a sis až do konce.");
+  }
+  return summary;
+}

@@ -44,6 +44,19 @@ export default function HelpAi({ onAiSettings }: Props) {
         zapnuté AI jede pořád předpřipravený dispečer podle scénáře, a když
         AI neodpoví, hovor se k němu tiše vrátí.
       </p>
+      <h3 id="volny-hovor">Volný hovor s AI dispečerem</h3>
+      <p>
+        Když je AI dispečer zapnutý a klíč vložený, dítě si může z domova
+        pustit volný hovor — povídá si s dispečerem volně, bez scénáře,
+        a dispečer se ptá podle toho, co dítě řekne. Hovor je jasně
+        označený jako volný AI hovor, ne jako scénářový trénink, a
+        nehodnotí se hvězdičkami. AI může chybovat: její odpovědi nejsou
+        odborným doporučením, nikdy netvrdí, že pomoc je na cestě, nikdy
+        nedává zdravotnické pokyny a neptá se na jméno, telefon ani
+        e-mail. Jde pořád jen o trénink — nikomu se doopravdy nevolá.
+        Bez zapnuté AI a vloženého klíče domov místo volného hovoru
+        nabídne zapnutí v nastavení.
+      </p>
       <h3 id="gemini-key-guide">Jak získat Gemini API klíč zdarma</h3>
       <p>
         Prvním podporovaným AI je Google Gemini. Klíč je zdarma a karta není

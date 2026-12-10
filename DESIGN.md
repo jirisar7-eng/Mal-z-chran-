@@ -359,6 +359,40 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
 
+## Verze 1.15.6 beta (volný hovor s AI dispečerem)
+
+- Nový samostatný režim vedle scénářového tréninku (ne místo něj):
+  `src/components/FreeCallScreen.tsx` — chat (psaní + hlas přes
+  `VoiceAnswer`, stejný STT jako ve scénáři), AI dispečer Operátor Sam
+  (112). Vstup z domova (tréninková záložka): když je AI zapnutá
+  a klíč vložený, tlačítko „Volný hovor s AI dispečerem"; jinak box
+  s nabídkou zapnutí v nastavení AI. Spodní menu je během volného
+  hovoru schované jako během scénářového; StepsBar ukazuje krok 2.
+- Logika v `src/lib/freeCall.ts`: `canStartFreeCall` (brána),
+  `buildFreeCallSystemPrompt` (NOVÝ prompt, oddělený od scénářového —
+  scénářový protokol a jeho testy se nemění), `summarizeFreeCall`
+  (souhrn jen z toho, co dítě opravdu řeklo; bez hvězdiček),
+  `FREE_CALL_FALLBACK_REPLY` („Zůstaň na lince, řekni mi, co se stalo.")
+  a `FREE_CALL_TRAINING_NOTE` („Jen trénink — nikomu se doopravdy
+  nevolá." — vidět na začátku i na konci hovoru).
+- Validace `validateFreeCallReply` v `src/lib/aiSafety.ts` (nová,
+  vedle `validateAiReply`): stejné zakázané vzory jako ve scénáři
+  (simulace volání včetně „už jedou/jede" a „pomoc na cestě",
+  zdravotnický pokyn, žádost o osobní údaje, redakční token,
+  zlehčování, prompt injection), navíc zákaz jakéhokoli jiného čísla
+  než 112/150/155/158 a jakékoli nové akce (nebezpečné sloveso).
+  Redakce celého payloadu jako ve scénáři (privacyGuard): jméno,
+  telefon a e-mail vždy, adresa jen při zapnutém AI.
+- Nápověda (`HelpAi`, kotva `volny-hovor`), nastavení AI
+  (`SettingsAi`) i podmínky užití (`TermsScreen`, bod 8.5) popisují
+  volný hovor a upozorňují, že AI může chybovat.
+- Verze 1.15.6 beta: `package.json`, `src/data/changelog.ts`,
+  `CHANGELOG.md`, `DESIGN.md`, patička (přes `APP_VERSION_LABEL`).
+  APK zůstává 1.15.5 (versionCode 12) — APK 1.15.6 zatím není
+  postavená, takže `APK_VERSION` v `DownloadApkScreen` ani kořenový
+  `version.json` se nezvedají; zvednou se až s ověřeným buildem APK
+  (SHA-256 + versionCode se pak přepíšou z reálného souboru).
+
 ## Verze 1.15.5 beta (rozdělení stránek, redesign landingu a menu, aktualizace)
 
 - Trvalé pravidlo (Jiří 10. 12. 2026): na žádné stránce nesmí být příliš
@@ -406,8 +440,11 @@ co slibujeme, co kam teče a jak se aktualizuje.
   Zdrojový `version.json` v kořeni repa (verze, versionCode, apkUrl,
   changelog) je pro kontrolu aktualizací v Androidu z Gitu
   (raw.githubusercontent.com) — dist/version.json se do Gitu nedostane,
-  proto existuje zvlášť; při vydání se zvedne spolu s package.json
-  (kontroluje test v `tests/structure155.test.ts`).
+  proto existuje zvlášť; verze v něm sleduje nabízenou APK
+  (`APK_VERSION` v `DownloadApkScreen`), ne web — při vydání nové APK
+  se zvedne spolu s ní (kontroluje test v `tests/structure155.test.ts`).
+  Od 1.15.6: web je 1.15.6, ale APK (a s ní version.json) zůstává
+  1.15.5, dokud se APK 1.15.6 nepostaví a neověří.
 - Poctivé texty: `DownloadApkScreen` (řádka „Neobsahuje reklamy a
   nesbírá žádná data o dítěti" → „Osobní údaje dítěte zůstávají jen
   v telefonu — s výjimkami v dalším bodě"), `SupportScreen`,

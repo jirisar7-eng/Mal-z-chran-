@@ -1,5 +1,12 @@
 # Malý záchranář — seznam změn
 
+## 1.15.6 beta — 2026-12-10
+
+- Volný hovor s AI dispečerem — nový režim vedle scénářového tréninku: dítě si s AI dispečerem povídá volně (píše nebo mluví), bez scénáře a bez hvězdiček; hovor končí krátkým souhrnem, co se dítěti povedlo říct
+- Volný hovor je jen když je AI zapnutá a klíč vložený — jinak domov nabídne zapnutí v nastavení AI; na začátku i na konci hovoru je jasně: jen trénink, nikomu se doopravdy nevolá
+- Volný režim má vlastní systémový prompt a vlastní validaci odpovědí: AI nikdy netvrdí, že pomoc je na cestě, neptá se na jméno, telefon ani e-mail a nevymýšlí zdravotnické pokyny; při nejistotě tichý fallback na bezpečnou větu
+- Nápověda, nastavení AI i podmínky užití popisují volný hovor a upozorňují, že AI může chybovat
+
 ## 1.15.5 beta — 2026-12-10
 
 - Nastavení pro rodiče je rozdělené na krátké stránky podle témat — AI dispečer, Adresa a tahák, Vzhled, Zvuk a hovor, Profily, Soukromí a data — každá stránka právě jedno téma, bez dlouhého rolování

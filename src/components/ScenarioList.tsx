@@ -22,9 +22,16 @@ interface Props {
   profile: ChildProfile;
   onSelect: (scenario: Scenario) => void;
   onRandom: () => void;
+  /**
+   * Volný hovor s AI dispečerem (1.15.6): jen když je AI zapnutá
+   * a klíč vložený; jinak se nabídne zapnutí v nastavení AI.
+   */
+  aiReady: boolean;
+  onFreeCall: () => void;
+  onAiSettings: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings }: Props) {
   const adult = profile.audience === "adult";
   return (
     <>
@@ -74,6 +81,30 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       <button className="btn blue" onClick={onRandom}>
         <DiceIcon size={24} /> Náhodná situace
       </button>
+      <h2 className="section-title">Nebo si povídej volně:</h2>
+      {aiReady ? (
+        <>
+          <button className="btn blue" onClick={onFreeCall}>
+            Volný hovor s AI dispečerem
+          </button>
+          <p className="hint-text">
+            Povídej si s dispečerem volně, bez scénáře — píšeš nebo mluvíš a
+            dispečer se ptá podle toho, co řekneš. Jen trénink — nikomu se
+            doopravdy nevolá. AI může chybovat.
+          </p>
+        </>
+      ) : (
+        <div className="card" style={{ marginTop: 0 }}>
+          <p style={{ marginTop: 0 }}>
+            <b>Volný hovor s AI dispečerem</b> — povídej si s dispečerem
+            volně, bez scénáře. Nejdřív zapni AI dispečera a vlož klíč
+            v nastavení.
+          </p>
+          <button className="btn ghost" onClick={onAiSettings}>
+            Zapnout AI dispečera
+          </button>
+        </div>
+      )}
       <div className="numbers">
         <span><b>112</b> — tísňová linka</span>
         <span><b>155</b> — záchranka</span>

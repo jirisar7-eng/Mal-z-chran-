@@ -119,14 +119,19 @@ test("1.15.5: ilustrace situací jsou větší a s rámečkem", () => {
   assert.ok(list.includes("size={56}"), "ScenarioList: náhradní ikona kategorie nemá 56 px");
 });
 
-test("1.15.5: version.json v kořeni repa souhlasí s package.json a APK", () => {
+test("1.15.6: version.json v kořeni repa souhlasí s nabízenou APK", () => {
   // Soubor pro kontrolu aktualizací v Androidu z Gitu (raw.githubusercontent.com):
   // dist/version.json se do Gitu nedostane (dist/ je ignorovaný), proto je
   // zdrojový version.json tady v kořeni — pushne se s repozitářem.
+  // Verze tu sleduje NABÍZENOU APK (DownloadApkScreen.APK_VERSION), ne web:
+  // APK 1.15.6 je postavená a ověřená 10. 12. 2026 (SHA-256 souboru
+  // 56cccf45...d7fb8c, versionCode 13, podpis shodný s 1.15.5).
   const v = JSON.parse(read("version.json"));
-  const pkg = JSON.parse(read("package.json"));
-  assert.equal(v.version, pkg.version, "version.json: verze nesouhlasí s package.json");
-  assert.equal(v.versionCode, 12, "version.json: versionCode není 12");
+  const screen = read("src/components/DownloadApkScreen.tsx");
+  const apkVersion = screen.match(/APK_VERSION = "([^"]+)"/)?.[1];
+  assert.ok(apkVersion, "APK_VERSION v DownloadApkScreen nenalezena");
+  assert.equal(v.version, apkVersion, "version.json: verze nesouhlasí s nabízenou APK");
+  assert.equal(v.versionCode, 13, "version.json: versionCode není 13");
   assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
 });

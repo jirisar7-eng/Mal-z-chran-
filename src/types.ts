@@ -208,6 +208,7 @@ export type Screen =
   | { name: "customEditor"; existing: Scenario | null }
   | { name: "dial"; scenario: Scenario }
   | { name: "call"; scenario: Scenario }
+  | { name: "freeCall" }
   | { name: "score"; scenario: Scenario; results: StepResult[]; newlyUnlocked: BadgeId[] }
   | { name: "crisisCard"; returnTo: Screen }
   | { name: "parents" }
