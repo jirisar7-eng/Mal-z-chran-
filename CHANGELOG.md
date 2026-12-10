@@ -1,5 +1,13 @@
 # Malý záchranář — seznam změn
 
+## 1.15.1 beta — 2026-12-10
+
+- AI dispečer (Gemini) je teď vidět: přímá položka v menu Více, odkaz na landingu, návod v nápovědě hned nahoře
+- V menu Více je v sekci Pro rodiče položka „AI dispečer (Gemini)" — otevře Nastavení rovnou na sekci AI dispečera
+- Na landingu je v sekci Pro rodiče odkaz „Jak získat klíč" — otevře Nastavení na sekci AI dispečera
+- V nápovědě je hned nahoře box o AI dispečerovi s odkazem na návod na klíč zdarma a do Nastavení
+- Sekce AI dispečera je v Nastavení hned za adresou a krizovou kartou, se stavem (zapnuto/vypnuto, klíč vložen/nevložen)
+
 ## 1.15.0 beta — 2026-12-10
 
 - Tipy k situaci po dokončení hovoru — 2–4 tipy pro každou z 10 situací, jen z toho, co už je ve scénářích (bezpečnostní kroky a protokol hovoru)

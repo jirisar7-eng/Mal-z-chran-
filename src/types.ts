@@ -193,8 +193,8 @@ export type Screen =
   | { name: "home" }
   | { name: "more" }
   | { name: "changelog" }
-  | { name: "help" }
-  | { name: "settings" }
+  | { name: "help"; section?: "gemini-key" }
+  | { name: "settings"; section?: "ai" }
   | { name: "address" }
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }

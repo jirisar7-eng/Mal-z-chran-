@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.15.0";
+export const APP_VERSION = "1.15.1";
 
-/** Verze, jak se ukazuje uživateli — 1.15.0 je první veřejná beta. */
-export const APP_VERSION_LABEL = "1.15.0 beta";
+/** Verze, jak se ukazuje uživateli — 1.15.1 je další beta po 1.15.0. */
+export const APP_VERSION_LABEL = "1.15.1 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.15.1 beta",
+    date: "2026-12-10",
+    changes: [
+      "AI dispečer (Gemini) je teď vidět: přímá položka v menu Více, odkaz na landingu, návod v nápovědě hned nahoře",
+      "V menu Více je v sekci Pro rodiče položka „AI dispečer (Gemini)\" — otevře Nastavení rovnou na sekci AI dispečera",
+      "Na landingu je v sekci Pro rodiče odkaz „Jak získat klíč\" — otevře Nastavení na sekci AI dispečera",
+      "V nápovědě je hned nahoře box o AI dispečerovi s odkazem na návod na klíč zdarma a do Nastavení",
+      "Sekce AI dispečera je v Nastavení hned za adresou a krizovou kartou, se stavem (zapnuto/vypnuto, klíč vložen/nevložen)",
+    ],
+  },
   {
     version: "1.15.0 beta",
     date: "2026-12-10",

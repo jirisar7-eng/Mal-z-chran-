@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * jsdom kontrola nad skutečným buildem (1.15.0).
+ * jsdom kontrola nad skutečným buildem (1.15.1).
  *
  * Spustí se po `npm run build`: naservíruje `dist/` přes lokální HTTP
  * server, načte aplikaci do jsdom, prokliká landing → trénink →
  * tahák / profily / Více → nápověda → co je nového, projde jeden
  * trénink až na hodnocení s tipy a ověří statistiky a podněty
  * bez backendu (fetch na /api tu vrací index.html, takže se musí
- * ukázat lokální náhrada — a aplikace nesmí spadnout).
+ * ukázat lokální náhrada — a aplikace nesmí spadnout). Nakonec ověří
+ * zviditelnění AI dispečera (1.15.1): přímá položka ve Více, odkaz
+ * na landingu, box v nápovědě, pole na klíč a test připojení
+ * v nastavení.
  *
  * jsdom neumí skutečný layout — šířky, překryvy a vzhled na šířku
  * se ověřují jen staticky (tests/responsive.test.ts) a naživo
@@ -87,6 +90,16 @@ function clickButton(dom, label) {
   if (!btn) return false;
   btn.click();
   return true;
+}
+
+/** Nastaví hodnotu React-controlled inputu (nativní setter + input event). */
+function setInputValue(dom, el, value) {
+  const setter = Object.getOwnPropertyDescriptor(
+    dom.window.HTMLInputElement.prototype,
+    "value",
+  ).set;
+  setter.call(el, value);
+  el.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
 }
 
 const jsErrors = [];
@@ -176,8 +189,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.15.0 beta v patičce",
-    rootText(dom).includes("verze 1.15.0 beta"),
+    "Více: verze 1.15.1 beta v patičce",
+    rootText(dom).includes("verze 1.15.1 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -196,7 +209,7 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.15.0 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.15.1 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
@@ -328,6 +341,76 @@ try {
   check(
     "PWA návod: iOS poznámka",
     rootText(dom3).includes("Aplikace pro iOS nebude"),
+  );
+
+  // 8) AI dispečer je vidět (1.15.1): landing → Nastavení/AI, test
+  // klíče, nápověda s boxem, Více → Nastavení/AI.
+  const dom4 = await makeDom(null);
+  const doc4 = dom4.window.document;
+  check("landing (AI): odkaz Jak získat klíč existuje", clickButton(dom4, "Jak získat klíč"));
+  check(
+    "landing (AI): odkaz otevře Nastavení na sekci AI",
+    await waitForText(dom4, "AI dispečer (Gemini, zdarma)"),
+  );
+  check(
+    "landing (AI): volba web se uložila",
+    dom4.window.localStorage.getItem("mz_entry_choice") === "web",
+  );
+  check(
+    "nastavení (AI): stav ukazuje klíč nevložen",
+    rootText(dom4).includes("nevložen"),
+  );
+  const keyInput = doc4.querySelector("#set-apikey");
+  check("nastavení (AI): pole na klíč existuje", keyInput !== null);
+  const testBtn = [...doc4.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("Otestovat připojení"),
+  );
+  check("nastavení (AI): tlačítko Otestovat připojení existuje", testBtn !== undefined);
+  check(
+    "nastavení (AI): test je bez klíče vypnutý",
+    testBtn !== undefined && testBtn.disabled === true,
+  );
+  if (keyInput) {
+    setInputValue(dom4, keyInput, "neplatny-klic-pro-test");
+    await sleep(300);
+  }
+  check(
+    "nastavení (AI): stav po vložení klíče ukazuje vložen",
+    rootText(dom4).includes("vložen") && !rootText(dom4).includes("nevložen"),
+  );
+  const testBtn2 = [...doc4.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("Otestovat připojení"),
+  );
+  check(
+    "nastavení (AI): test je s klíčem zapnutý",
+    testBtn2 !== undefined && testBtn2.disabled === false,
+  );
+  check("klik Otestovat připojení (neplatný klíč)", clickButton(dom4, "Otestovat připojení"));
+  check(
+    "nastavení (AI): neplatný klíč hlásí neúspěch, aplikace nespadne",
+    await waitForText(dom4, "Nepodařilo se připojit", 15000),
+  );
+  check("klik Jak získat klíč zdarma (nastavení)", clickButton(dom4, "Jak získat klíč zdarma"));
+  check(
+    "nápověda (AI): box o AI dispečerovi hned nahoře",
+    await waitForText(dom4, "zapnutí a klíč zdarma"),
+  );
+  check(
+    "nápověda (AI): návod na klíč má kotvu",
+    doc4.getElementById("gemini-key-guide") !== null,
+  );
+  check("klik Otevřít Nastavení (box v nápovědě)", clickButton(dom4, "Otevřít Nastavení"));
+  check(
+    "nápověda (AI): odkaz otevře Nastavení na sekci AI",
+    await waitForText(dom4, "AI dispečer (Gemini, zdarma)"),
+  );
+  // Z Více vede přímá položka do Nastavení na AI sekci.
+  check("nav: Více (AI kontrola)", clickButton(dom, "Více"));
+  await waitForText(dom, "Nastavení pro rodiče");
+  check("klik AI dispečer (Více)", clickButton(dom, "AI dispečer (Gemini)"));
+  check(
+    "Více (AI): položka otevře Nastavení na sekci AI",
+    await waitForText(dom, "AI dispečer (Gemini, zdarma)"),
   );
 
   check("žádné JS chyby při běhu", jsErrors.length === 0, jsErrors.slice(0, 3).join(" | "));

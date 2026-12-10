@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GEMINI_MODEL, testGeminiConnection } from "../lib/ai";
+import { scrollToId } from "../lib/scrollTo";
 import { sttSupported } from "../lib/stt";
 import { applyTheme, DEFAULT_THEME } from "../lib/theme";
 import type { ThemeSettings } from "../lib/theme";
@@ -14,12 +15,17 @@ interface Props {
   onSave: (settings: Settings) => void;
   onBack: () => void;
   /** Otevře nápovědu (sekce AI dispečer — návod na Gemini klíč). */
-  onHelp: () => void;
+  onHelp: (section?: "gemini-key") => void;
+  /**
+   * Přímý vstup do sekce (1.15.1): "ai" posune nastavení rovnou na
+   * sekci AI dispečera — volá se z menu Více a z landingu.
+   */
+  initialSection?: "ai";
 }
 
 type TestState = "idle" | "testing" | "ok" | "fail";
 
-export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Props) {
+export default function SettingsScreen({ settings, onSave, onBack, onHelp, initialSection }: Props) {
   const [name, setName] = useState(settings.childName);
   const [age, setAge] = useState(settings.childAge !== null && settings.childAge !== undefined ? String(settings.childAge) : "");
   const [street, setStreet] = useState(settings.street);
@@ -43,6 +49,11 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Pro
   const [apiKey, setApiKey] = useState(settings.ai?.apiKey ?? "");
   const [showKey, setShowKey] = useState(false);
   const [testState, setTestState] = useState<TestState>("idle");
+  /* Přímý vstup do sekce AI (1.15.1): při otevření z menu Více nebo
+     z landingu posunout rovnou na sekci AI dispečera. */
+  useEffect(() => {
+    if (initialSection === "ai") scrollToId("ai-dispecer");
+  }, [initialSection]);
   /* Motiv (1.6.0): náhled se aplikuje hned při změně, uloží se tlačítkem
      Uložit. Při návratu bez uložení se vrátí původní motiv. */
   const [theme, setTheme] = useState<ThemeSettings>(settings.theme ?? DEFAULT_THEME);
@@ -141,72 +152,18 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Pro
 
       <CrisisCardSettings value={card} onChange={(patch) => setCard((prev) => ({ ...prev, ...patch }))} />
 
-      <div className="row">
-        <button
-          className={`toggle${rescueButton ? " on" : ""}`}
-          aria-label="Záchranná brzda v hovoru"
-          onClick={() => setRescueButton((v) => !v)}
-        />
-        <span>😟 Záchranná brzda „Nevím, co říct" v hovoru</span>
-      </div>
-      <p className="hint-text" style={{ marginTop: 4 }}>
-        Když dítě v hovoru zamrzne, tlačítko mu nabídne jednoduchou větu a
-        uklidnění. Nepočítá se jako chyba.
-      </p>
-      <div className="row">
-        <button
-          className={`toggle${tts ? " on" : ""}`}
-          aria-label="Předčítání"
-          onClick={() => setTts((v) => !v)}
-        />
-        <span>🔊 Předčítat otázky dispečera nahlas</span>
-      </div>
-      <div className="row">
-        <button
-          className={`toggle${calmMode ? " on" : ""}`}
-          aria-label="Klidný režim"
-          onClick={() => setCalmMode((v) => !v)}
-        />
-        <span>🌿 Klidný režim</span>
-      </div>
-      <p className="hint-text" style={{ marginTop: 4 }}>
-        Vypne animace, dispečer nemluví sám — přečte jen když si to dítě přeje.
-      </p>
-      <div className="row">
-        <button
-          className={`toggle${sttEnabled ? " on" : ""}`}
-          aria-label="Hlasové odpovídání"
-          onClick={() => setSttEnabled((v) => !v)}
-          disabled={!sttSupported()}
-        />
-        <span>🎤 Hlasové odpovídání (mluvení místo klikání)</span>
-      </div>
-      <p className="hint-text" style={{ marginTop: 4 }}>
-        {sttSupported()
-          ? "V hovoru přibude tlačítko mikrofonu — dítě může odpověď říct nahlas. Přepis se ukáže k potvrzení a žádná nahrávka se neukládá."
-          : "V tomto prohlížeči není hlasový vstup k dispozici (funguje v Chrome a Edge). Dítě odpovídá klikáním."}
-      </p>
-      <div className="row">
-        <button
-          className={`toggle${pictograms ? " on" : ""}`}
-          aria-label="Piktogramy u odpovědí"
-          onClick={() => setPictograms((v) => !v)}
-        />
-        <span>🖼️ Piktogramy u odpovědí</span>
-      </div>
-      <p className="hint-text" style={{ marginTop: 4 }}>
-        U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
-        Text je vidět vždycky.
-      </p>
-
-      <ThemeSettingsPanel value={theme} onChange={setTheme} />
-
-      <h3 style={{ marginTop: 24 }}>🤖 AI dispečer (Gemini, zdarma)</h3>
+      {/* AI dispečer hned za adresou a krizovou kartou (1.15.1) — dřív
+          byl až skoro na konci nastavení a rodiče ho přehlíželi. */}
+      <h3 id="ai-dispecer" style={{ marginTop: 24 }}>🤖 AI dispečer (Gemini, zdarma)</h3>
       <p className="sub">
         Když je AI zapnuté, odpovídá dítěti živý dispečer místo předpřipravených
         textů. Používá váš vlastní klíč Google Gemini (free tier) a klíč zůstává
         jen v tomto zařízení. Když klíč chybí nebo AI neodpoví, jede dál
         předpřipravený dispečer — dítě nic nepozná.
+      </p>
+      <p className="hint-text">
+        Stav: <b>{aiEnabled ? "zapnuto" : "vypnuto"}</b> • Klíč:{" "}
+        <b>{apiKey.trim() ? "vložen" : "nevložen"}</b>
       </p>
       <div className="row">
         <button
@@ -273,7 +230,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Pro
         </p>
       )}
       <p style={{ marginTop: 12 }}>
-        <button type="button" className="footer-link" onClick={onHelp}>
+        <button type="button" className="footer-link" onClick={() => onHelp("gemini-key")}>
           Jak získat klíč zdarma →
         </button>
       </p>
@@ -282,6 +239,66 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Pro
         klíč zadáváte jen tady v telefonu. Klíč je uložený v tomto zařízení
         a není tajný před nikým, kdo má telefon v ruce.
       </p>
+
+      <div className="row">
+        <button
+          className={`toggle${rescueButton ? " on" : ""}`}
+          aria-label="Záchranná brzda v hovoru"
+          onClick={() => setRescueButton((v) => !v)}
+        />
+        <span>😟 Záchranná brzda „Nevím, co říct" v hovoru</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Když dítě v hovoru zamrzne, tlačítko mu nabídne jednoduchou větu a
+        uklidnění. Nepočítá se jako chyba.
+      </p>
+      <div className="row">
+        <button
+          className={`toggle${tts ? " on" : ""}`}
+          aria-label="Předčítání"
+          onClick={() => setTts((v) => !v)}
+        />
+        <span>🔊 Předčítat otázky dispečera nahlas</span>
+      </div>
+      <div className="row">
+        <button
+          className={`toggle${calmMode ? " on" : ""}`}
+          aria-label="Klidný režim"
+          onClick={() => setCalmMode((v) => !v)}
+        />
+        <span>🌿 Klidný režim</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Vypne animace, dispečer nemluví sám — přečte jen když si to dítě přeje.
+      </p>
+      <div className="row">
+        <button
+          className={`toggle${sttEnabled ? " on" : ""}`}
+          aria-label="Hlasové odpovídání"
+          onClick={() => setSttEnabled((v) => !v)}
+          disabled={!sttSupported()}
+        />
+        <span>🎤 Hlasové odpovídání (mluvení místo klikání)</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        {sttSupported()
+          ? "V hovoru přibude tlačítko mikrofonu — dítě může odpověď říct nahlas. Přepis se ukáže k potvrzení a žádná nahrávka se neukládá."
+          : "V tomto prohlížeči není hlasový vstup k dispozici (funguje v Chrome a Edge). Dítě odpovídá klikáním."}
+      </p>
+      <div className="row">
+        <button
+          className={`toggle${pictograms ? " on" : ""}`}
+          aria-label="Piktogramy u odpovědí"
+          onClick={() => setPictograms((v) => !v)}
+        />
+        <span>🖼️ Piktogramy u odpovědí</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
+        Text je vidět vždycky.
+      </p>
+
+      <ThemeSettingsPanel value={theme} onChange={setTheme} />
 
       <DeleteAllData />
 

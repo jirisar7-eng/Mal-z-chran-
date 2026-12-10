@@ -13,9 +13,11 @@ interface Props {
   onPwa: () => void;
   onApk: () => void;
   onSupport: () => void;
+  /** Otevře aplikaci na Nastavení → sekce AI dispečera (1.15.1). */
+  onAiSettings: () => void;
 }
 
-export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props) {
+export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSettings }: Props) {
   return (
     <div>
       <h2>Malý záchranář</h2>
@@ -133,6 +135,14 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props)
           V aplikaci je nastavení pro rodiče, přehled pokroku dítěte a
           možnost vytvořit vlastní situace na míru. Aplikace není náhrada
           nácviku s dospělým — trénujte společně.
+        </p>
+        <p style={{ marginTop: 8 }}>
+          <b>🤖 AI dispečer — živé odpovědi dispečera (Gemini zdarma).</b>{" "}
+          Dispečer reaguje na to, co dítě opravdu řekne, místo
+          předpřipravených textů. Stačí klíč zdarma z Google AI Studia.{" "}
+          <button type="button" className="footer-link" onClick={onAiSettings}>
+            Jak získat klíč →
+          </button>
         </p>
         <p style={{ marginTop: 8 }}>
           Malý záchranář je zdarma, bez reklam a bez sběru dat. Když vám

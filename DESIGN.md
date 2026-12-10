@@ -353,6 +353,41 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
 
+## Verze 1.15.1 beta (AI dispečer je vidět)
+
+- Problém: napojení na Gemini v kódu bylo, ale schované — Nastavení pro
+  rodiče → dlouhé scrollování dolů, návod skoro na konci dlouhé
+  nápovědy, landing o AI mlčel. Rodiče ho nenašli.
+- Nový malý modul `src/lib/scrollTo.ts` (`scrollToId`) — posun na prvek
+  s daným id; používá se pro přímý vstup do sekcí.
+- `src/types.ts`: Screen `settings` má volitelné `section?: "ai"`,
+  Screen `help` volitelné `section?: "gemini-key"`.
+- `MoreScreen.tsx`: v sekci Pro rodiče přímá položka „🤖 AI dispečer
+  (Gemini)" s podtextem „Živé odpovědi místo předpřipravených — klíč
+  zdarma" (prop `onAiSettings`) — otevře Nastavení rovnou na sekci AI.
+- `LandingScreen.tsx`: v sekci Pro rodiče odkaz „Jak získat klíč →"
+  (prop `onAiSettings`) — uloží volbu „web" a otevře Nastavení na
+  sekci AI.
+- `HelpScreen.tsx`: hned nahoře box „AI dispečer (Gemini): zapnutí
+  a klíč zdarma" s odkazem na návod (scroll na `gemini-key-guide`)
+  a do Nastavení/AI (prop `onAiSettings`). Sekce „AI dispečer
+  (Gemini)" (`ai-dispecer-help`) a „Jak získat Gemini API klíč zdarma"
+  (`gemini-key-guide`) dostaly id a zůstaly na místě. Prop
+  `initialSection?: "gemini-key"` otevře nápovědu rovnou na návodu.
+- `SettingsScreen.tsx`: sekce AI je hned za adresou a krizovou kartou,
+  před vzhledem a ostatními volbami; nadpis má id `ai-dispecer`, pod
+  ním je stav (zapnuto/vypnuto, klíč vložen/nevložen). Prop
+  `initialSection?: "ai"` při mountu scrolluje na sekci. Tlačítko
+  „Jak získat klíč zdarma" otevírá nápovědu rovnou na návodu
+  (`onHelp("gemini-key")`).
+- `App.tsx`: propojení — `settings`/`help` předávají `section`,
+  landing ukládá volbu „web" a otevírá Nastavení/AI.
+- Verze 1.15.1 beta: `package.json`, `src/data/changelog.ts`
+  (`APP_VERSION` + `APP_VERSION_LABEL = "1.15.1 beta"`),
+  `CHANGELOG.md`, patička a landing (verze s „beta"). Texty o Gemini
+  beze změny: free tier, klíč jen v zařízení, fallback na
+  předpřipraveného dispečera. Nic z 1.10.1–1.15.0 se neměnilo.
+
 ## Verze 1.15.0 beta (tipy, anonymní statistiky, podněty)
 
 - Nové malé moduly: `src/data/tips.ts` (tipy ke scénářům),

@@ -88,13 +88,13 @@ test("responsive: šířky kontejneru podle breakpointu", () => {
   );
 });
 
-test("1.15.0: verze všude 1.15.0 (beta)", () => {
+test("1.15.1: verze všude 1.15.1 (beta)", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.15.0");
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.15.0"'));
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.15.0 beta"'));
-  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.0 beta"'));
-  assert.ok(read("CHANGELOG.md").includes("## 1.15.0 beta"));
+  assert.equal(pkg.version, "1.15.1");
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.15.1"'));
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.15.1 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.1 beta"'));
+  assert.ok(read("CHANGELOG.md").includes("## 1.15.1 beta"));
 });
 
 test("1.14.0: iOS poznámka na landingu a v PWA návodu", () => {

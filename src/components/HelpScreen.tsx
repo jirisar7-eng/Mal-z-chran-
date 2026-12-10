@@ -1,17 +1,55 @@
+import { useEffect } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
+import { scrollToId } from "../lib/scrollTo";
 
 interface Props {
   onBack: () => void;
   onChangelog: () => void;
   onDownloadApk: () => void;
   onSupport: () => void;
+  /** Otevře Nastavení rovnou na sekci AI dispečera (1.15.1). */
+  onAiSettings: () => void;
+  /**
+   * Přímý vstup do sekce (1.15.1): "gemini-key" posune nápovědu
+   * rovnou na návod, jak získat Gemini klíč zdarma.
+   */
+  initialSection?: "gemini-key";
 }
 
-export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport }: Props) {
+export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, initialSection }: Props) {
+  /* Přímý vstup do návodu na klíč (1.15.1): z Nastavení se nápověda
+     otevře rovnou na sekci „Jak získat Gemini API klíč zdarma". */
+  useEffect(() => {
+    if (initialSection === "gemini-key") scrollToId("gemini-key-guide");
+  }, [initialSection]);
+
   return (
     <div className="card help">
       <h2>❓ Nápověda</h2>
       <p className="sub">Jak Malý záchranář funguje — pro děti i rodiče.</p>
+
+      {/* AI dispečer hned nahoře (1.15.1) — dřív byl návod na klíč
+          skoro na konci dlouhé nápovědy a rodiče ho nenašli. */}
+      <div className="card" style={{ background: "var(--blue-soft)", marginTop: 12 }}>
+        <h3 style={{ marginTop: 0 }}>🤖 AI dispečer (Gemini): zapnutí a klíč zdarma</h3>
+        <p>
+          V Nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá
+          dítěti volněji než předpřipravené texty. Potřebuje jen váš
+          vlastní klíč Google Gemini zdarma, který zůstává jen v tomto
+          zařízení. Návod na klíč je níže v kapitole „Jak získat Gemini
+          API klíč zdarma".
+        </p>
+        <p>
+          <button type="button" className="footer-link" onClick={() => scrollToId("gemini-key-guide")}>
+            Jak získat Gemini API klíč zdarma ↓
+          </button>
+        </p>
+        <p>
+          <button type="button" className="footer-link" onClick={onAiSettings}>
+            Otevřít Nastavení pro rodiče → AI dispečer
+          </button>
+        </p>
+      </div>
 
       <h3>Co je Malý záchranář</h3>
       <p>
@@ -392,7 +430,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         roli i živý AI dispečer.
       </p>
 
-      <h3>AI dispečer (Gemini)</h3>
+      <h3 id="ai-dispecer-help">AI dispečer (Gemini)</h3>
       <p>
         V nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá dítěti
         volněji a reaguje na to, co opravdu řekne. Používá váš vlastní klíč
@@ -400,7 +438,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         zapnuté AI jede pořád předpřipravený dispečer podle scénáře, a když
         AI neodpoví, hovor se k němu tiše vrátí.
       </p>
-      <h3>Jak získat Gemini API klíč zdarma</h3>
+      <h3 id="gemini-key-guide">Jak získat Gemini API klíč zdarma</h3>
       <p>
         Prvním podporovaným AI je Google Gemini. Klíč je zdarma a karta není
         potřeba:

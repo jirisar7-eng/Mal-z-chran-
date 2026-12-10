@@ -154,6 +154,14 @@ export default function App() {
     setScreen({ name: "downloadApk" });
   };
 
+  /** Přímý vstup do AI nastavení z landingu (1.15.1): volba „web" se
+      uloží a otevře se Nastavení rovnou na sekci AI dispečera. */
+  const openAiSettingsFromLanding = () => {
+    stopSpeaking();
+    saveEntryChoice("web");
+    setScreen({ name: "settings", section: "ai" });
+  };
+
   /**
    * Spodní navigace (1.12.0): která záložka je aktivní podle obrazovky.
    * Trénink = domov + číselník + hovor + hodnocení; Profily = profily,
@@ -351,6 +359,7 @@ export default function App() {
           onPwa={choosePwa}
           onApk={chooseApk}
           onSupport={() => setScreen({ name: "support" })}
+          onAiSettings={openAiSettingsFromLanding}
         />
       )}
       {screen.name === "installPwa" && (
@@ -376,6 +385,7 @@ export default function App() {
       {screen.name === "more" && (
         <MoreScreen
           onSettings={() => setScreen({ name: "settings" })}
+          onAiSettings={() => setScreen({ name: "settings", section: "ai" })}
           onCustom={() => setScreen({ name: "custom" })}
           onParents={() => setScreen({ name: "parents" })}
           onAddress={() => setScreen({ name: "address" })}
@@ -435,14 +445,15 @@ export default function App() {
       {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} />
+        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} initialSection={screen.section} onAiSettings={() => setScreen({ name: "settings", section: "ai" })} />
       )}
       {screen.name === "settings" && (
         <SettingsScreen
           settings={settings}
           onSave={handleSaveSettings}
           onBack={goHome}
-          onHelp={() => setScreen({ name: "help" })}
+          onHelp={(section) => setScreen({ name: "help", section })}
+          initialSection={screen.section}
         />
       )}
       {screen.name === "address" && (

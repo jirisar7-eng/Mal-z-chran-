@@ -8,6 +8,8 @@ import { APP_VERSION_LABEL } from "../data/changelog";
  */
 interface Props {
   onSettings: () => void;
+  /** Otevře Nastavení rovnou na sekci AI dispečera (1.15.1). */
+  onAiSettings: () => void;
   onCustom: () => void;
   onParents: () => void;
   onAddress: () => void;
@@ -23,6 +25,7 @@ interface Props {
 
 export default function MoreScreen({
   onSettings,
+  onAiSettings,
   onCustom,
   onParents,
   onAddress,
@@ -46,6 +49,16 @@ export default function MoreScreen({
         <span className="menu-text">
           Nastavení pro rodiče
           <small className="menu-sub">Adresa, AI dispečer, zvuk, vzhled</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      {/* Přímá cesta k AI dispečerovi (1.15.1) — dřív schovaný
+          v nastavení na konci dlouhé stránky. */}
+      <button type="button" className="menu-row" onClick={onAiSettings}>
+        <span className="menu-ico" aria-hidden="true">🤖</span>
+        <span className="menu-text">
+          AI dispečer (Gemini)
+          <small className="menu-sub">Živé odpovědi místo předpřipravených — klíč zdarma</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
