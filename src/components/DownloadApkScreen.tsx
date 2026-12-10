@@ -4,7 +4,7 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.12.0.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.15.0.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
@@ -12,7 +12,7 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.12.0";
+export const APK_VERSION = "1.15.0";
 
 interface Props {
   onBack: () => void;
