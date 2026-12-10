@@ -261,3 +261,20 @@ co slibujeme, co kam teče a jak se aktualizuje.
 - Reálný test v prohlížeči — build a testy běží v CI, ale chování
   v reálném prohlížeči (hlasový vstup, PWA instalace, aktualizace
   service workeru) je pořád neověřené ručním testem.
+
+## Verze 1.11.0 (sekce Podpora)
+
+- Nová obrazovka „Podpora" (`src/components/SupportScreen.tsx`): proč
+  podpořit (další vývoj Záchranáře a další aplikace pro děti), podpora
+  bankovním převodem s údaji k platbě (příjemce, IBAN, BIC, banka, měna
+  CZK) a podpora bez peněz (zpětná vazba, sdílení, nápad na další
+  aplikaci). Klidný tón, žádný nátlak, podpora je dobrovolná.
+- Napojení: tlačítko „❤️ Podpořit vývoj" na domově (`ScenarioList.tsx`,
+  prop `onSupport`), nová obrazovka `support` v `Screen`, routa
+  v `App.tsx`, kapitola „Podpora vývoje" v nápovědě a odkaz „Podpora"
+  v patičce.
+- Přejmenování APK: odkaz ke stažení je nově
+  `/maly-zachranar-1.9.0.apk` (odvozeno z `APK_VERSION`
+  v `DownloadApkScreen.tsx`), aby po stažení nevznikalo „(1)". Postup
+  nasazení v `public/maly-zachranar.apk.README.txt` kopíruje
+  `maly-zachranar-1.9.0.apk` do `dist/`.

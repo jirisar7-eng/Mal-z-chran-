@@ -11,6 +11,7 @@ import CustomEditor from "./components/CustomEditor";
 import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
 import DownloadApkScreen from "./components/DownloadApkScreen";
+import SupportScreen from "./components/SupportScreen";
 import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
@@ -285,6 +286,7 @@ export default function App() {
           onParents={() => setScreen({ name: "parents" })}
           onProfiles={() => setScreen({ name: "profiles" })}
           onDownloadApk={() => setScreen({ name: "downloadApk" })}
+          onSupport={() => setScreen({ name: "support" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -328,9 +330,10 @@ export default function App() {
         />
       )}
       {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} />}
+      {screen.name === "support" && <SupportScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} />
+        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} />
       )}
       {screen.name === "settings" && (
         <SettingsScreen
@@ -422,6 +425,13 @@ export default function App() {
             onClick={() => setScreen({ name: "help" })}
           >
             Nápověda
+          </button> •{" "}
+          <button
+            type="button"
+            className="footer-link"
+            onClick={() => setScreen({ name: "support" })}
+          >
+            Podpora
           </button>
         </footer>
       )}

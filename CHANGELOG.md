@@ -1,5 +1,12 @@
 # Malý záchranář — seznam změn
 
+## 1.11.0 — 2026-12-10
+
+- Nová stránka „Podpora" — jak rodiče můžou podpořit další vývoj Záchranáře a dalších aplikací pro děti, bankovním převodem i jinak
+- Tlačítko „Podpořit vývoj" na domovské obrazovce, kapitola v nápovědě a odkaz v patičce
+- Podpora je dobrovolná — aplikace zůstane zdarma pro všechny
+- Odkaz ke stažení APK se jmenuje podle verze (maly-zachranar-1.9.0.apk), aby po stažení nevznikalo „(1)"
+
 ## 1.10.1 — 2026-12-10
 
 - AI Privacy Guard — redakce osobních údajů před odesláním do Gemini

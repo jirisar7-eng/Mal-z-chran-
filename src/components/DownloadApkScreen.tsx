@@ -1,8 +1,11 @@
 /**
- * Stránka ke stažení aplikace pro Android (1.10.1) — APK, návod
+ * Stránka ke stažení aplikace pro Android (1.11.0) — APK, návod
  * na instalaci a vysvětlení, proč je aplikace bezpečná i mimo
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
+ *
+ * Název souboru obsahuje verzi (maly-zachranar-1.9.0.apk), aby se
+ * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
 import { APP_VERSION } from "../data/changelog";
@@ -26,7 +29,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
         verze APK se zatím nepostavila, ke stažení je verze 1.9.0.
       </p>
 
-      <a className="btn blue" href="/maly-zachranar.apk" download>
+      <a className="btn blue" href={`/maly-zachranar-${APK_VERSION}.apk`} download>
         ⬇️ Stáhnout APK (verze {APK_VERSION})
       </a>
       <p>
@@ -105,7 +108,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
       </p>
       <p>
         Že je soubor ten pravý, poznáte podle dvou věcí: soubor se jmenuje{" "}
-        <b>maly-zachranar.apk</b> a stahujete ho z oficiálního webu{" "}
+        <b>maly-zachranar-{APK_VERSION}.apk</b> a stahujete ho z oficiálního webu{" "}
         <b>zachranar.tatovacesta.cz</b>. Nestahujte ho z jiných stránek
         ani z odkazů, které vám někdo pošle.
       </p>

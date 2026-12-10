@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.10.1";
+export const APP_VERSION = "1.11.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.11.0",
+    date: "2026-12-10",
+    changes: [
+      "Nová stránka „Podpora“ — jak rodiče můžou podpořit další vývoj Záchranáře a dalších aplikací pro děti, bankovním převodem i jinak",
+      "Tlačítko „Podpořit vývoj“ na domovské obrazovce, kapitola v nápovědě a odkaz v patičce",
+      "Podpora je dobrovolná — aplikace zůstane zdarma pro všechny",
+      "Odkaz ke stažení APK se jmenuje podle verze (maly-zachranar-1.9.0.apk), aby po stažení nevznikalo „(1)“",
+    ],
+  },
   {
     version: "1.10.1",
     date: "2026-12-10",

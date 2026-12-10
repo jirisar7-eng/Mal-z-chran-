@@ -4,9 +4,10 @@ interface Props {
   onBack: () => void;
   onChangelog: () => void;
   onDownloadApk: () => void;
+  onSupport: () => void;
 }
 
-export default function HelpScreen({ onBack, onChangelog, onDownloadApk }: Props) {
+export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport }: Props) {
   return (
     <div className="card help">
       <h2>❓ Nápověda</h2>
@@ -231,6 +232,19 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk }: Props
       <p>
         <button type="button" className="footer-link" onClick={onDownloadApk}>
           Stáhnout aplikaci pro Android
+        </button>
+      </p>
+
+      <h3>Podpora vývoje</h3>
+      <p>
+        Malý záchranář je zdarma, bez reklam a bez sběru dat. Když vám
+        pomáhá, můžete podpořit jeho další vývoj — nebo vznik dalších
+        aplikací pro děti. Podpora je dobrovolná, aplikace zůstane
+        zdarma pro všechny.
+      </p>
+      <p>
+        <button type="button" className="footer-link" onClick={onSupport}>
+          Podpořit vývoj
         </button>
       </p>
 
