@@ -5,9 +5,11 @@
 interface Props {
   /** Znovu ukáže úvodní obrazovku při prvním spuštění (1.18.0). */
   onShowIntro: () => void;
+  /** Otevře průvodce pro rodiče (1.18.3) — od uloženého kroku. */
+  onShowGuide: () => void;
 }
 
-export default function HelpStart({ onShowIntro }: Props) {
+export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
   return (
     <div className="card help">
       <h2>Začínáme</h2>
@@ -104,6 +106,21 @@ export default function HelpStart({ onShowIntro }: Props) {
         další návštěvě se trénink otevře rovnou. Z menu Více jde kdykoliv
         „Zpět na úvod".
       </p>
+
+      <h3>Průvodce pro rodiče</h3>
+      <p>
+        Nastavení krok za krokem — profily dětí, adresa a tahák, AI
+        dispečer, zvuk a hovor, vzhled, rodičovský PIN a soukromí.
+        Postup se ukládá, takže můžete pokračovat tam, kde jste
+        skončili:
+      </p>
+      <button type="button" className="menu-row" onClick={onShowGuide}>
+        <span className="menu-text">
+          Průvodce pro rodiče
+          <small className="menu-sub">Nastavení krok za krokem, 7 krátkých kroků</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
 
       <h3>Úvodní informace</h3>
       <p>

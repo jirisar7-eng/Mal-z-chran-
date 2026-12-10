@@ -27,10 +27,12 @@ interface Props {
   /** Otevře změnu rodičovského PINu (1.18.0) — jen po odemčení „Více". */
   onPinChange: () => void;
   /**
-   * Přímý vstup do podstránky (1.15.1): "ai" otevře nastavení rovnou
-   * na AI dispečerovi — volá se z menu Více a z landingu.
+   * Přímý vstup do podstránky (1.15.1, rozšířeno 1.18.3 pro průvodce
+   * pro rodiče): "ai" otevře nastavení rovnou na AI dispečerovi,
+   * ostatní hodnoty na stejnojmenné podstránce — volá se z menu Více,
+   * z landingu a z průvodce pro rodiče.
    */
-  initialSection?: "ai";
+  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy";
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5). */
@@ -43,7 +45,7 @@ type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy";
  * podstránka ukládá celé nastavení jako dřív.
  */
 export default function SettingsScreen({ settings, onSave, onBack, onHelp, onProfiles, onPinChange, initialSection }: Props) {
-  const [page, setPage] = useState<SettingsPage | null>(initialSection === "ai" ? "ai" : null);
+  const [page, setPage] = useState<SettingsPage | null>(initialSection ?? null);
   const backToHub = () => setPage(null);
 
   if (page === "ai") {

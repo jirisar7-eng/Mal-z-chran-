@@ -91,7 +91,7 @@ test("1.16.0: podmínky popisují serverovou cestu a poctivý reset hesla", () =
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.18.2: backend 1.18.2 — moduly, endpointy a zrcadlo v PWA backend/", () => {
+test("1.18.3: backend 1.18.3 — moduly, endpointy a zrcadlo v PWA backend/", () => {
   assert.ok(existsSync(join(root, "backend", "server.mjs")), "chybí backend/server.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "auth.mjs")), "chybí backend/server/auth.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "aiServer.mjs")), "chybí backend/server/aiServer.mjs");
@@ -135,7 +135,7 @@ test("1.18.2: backend 1.18.2 — moduly, endpointy a zrcadlo v PWA backend/", ()
   assert.ok(chatgpt.includes("dynamic_agent_client"), "chatgpt.mjs: chybí dynamic_agent_client");
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.2", "backend package.json není 1.18.2");
+  assert.equal(pkg.version, "1.18.3", "backend package.json není 1.18.3");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);

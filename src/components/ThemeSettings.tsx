@@ -44,7 +44,7 @@ export default function ThemeSettings({ value, onChange }: Props) {
         ))}
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Tmavý režim má úplně černé pozadí — šetří oči i baterii. „Podle
+        Tmavý režim má velmi tmavé pozadí — šetří oči i baterii. „Podle
         systému" se řídí nastavením telefonu.
       </p>
       <label>Předvolby barev</label>

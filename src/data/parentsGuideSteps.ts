@@ -1,0 +1,200 @@
+/**
+ * Průvodce pro rodiče (1.18.3) — texty kroků.
+ *
+ * Každý krok = jedna obrazovka, jedno téma: co to je, co nastavit,
+ * proč to tak je. Texty odpovídají skutečnému chování aplikace
+ * (obrazovky nastavení, profily, krizová karta, PIN, soukromí) —
+ * co aplikace neumí, tu není. Bez žargonu, bez emoji (ikony jsou
+ * SVG z MenuIcons, viz ParentsGuide.tsx).
+ *
+ * Pořadí kroků je pevné: profily → adresa a tahák → AI dispečer →
+ * zvuk a hovor → vzhled → rodičovský PIN → soukromí a data.
+ */
+
+export type GuideTarget =
+  | "profiles"
+  | "address"
+  | "ai"
+  | "sound"
+  | "appearance"
+  | "pin"
+  | "privacy";
+
+export type GuideIcon =
+  | "family"
+  | "home"
+  | "robot"
+  | "sound"
+  | "palette"
+  | "lock"
+  | "shield";
+
+export interface GuideStep {
+  id: GuideTarget;
+  /** Nadpis kroku — stejný název jako v nastavení. */
+  title: string;
+  icon: GuideIcon;
+  /** Jedna věta na úvod kroku. */
+  intro: string;
+  /** Právě tři body: co to je / co nastavit / proč to tak je. */
+  points: { label: string; text: string }[];
+  /** Kde to v aplikaci najdete (přesná cesta menu). */
+  where: string;
+}
+
+export const GUIDE_STEPS: GuideStep[] = [
+  {
+    id: "profiles",
+    title: "Profily dětí",
+    icon: "family",
+    intro:
+      "Nejdřív založte profil pro každé dítě. Trénink, hvězdičky i pokrok pak patří tomu, kdo opravdu trénoval.",
+    points: [
+      {
+        label: "Co to je",
+        text: "Každé dítě má vlastní profil — jméno, avatara, adresu a svůj pokrok. Hraje vždycky jen aktivní profil.",
+      },
+      {
+        label: "Co nastavit",
+        text: "Přidejte profil pro každé dítě: jméno, věk (nepovinný), avatara, adresu a pro koho je profil (kluk, holka, nebo dospělý — určuje jen oslovení). Kdo právě hraje, přepnete na obrazovce Profily.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Hvězdičky a pokrok patří tomu, kdo trénoval — děti se pak nepřepisují navzájem. Profil si dítě přepne samo, bez PINu; přidávat, upravovat a mazat profily může jen rodič po odemčení PINem. Poslední profil smazat nejde.",
+      },
+    ],
+    where: "Více → Nastavení → Profily (správa jen po odemčení PINem); přepnutí i ze spodního menu „Profily“.",
+  },
+  {
+    id: "address",
+    title: "Adresa a tahák",
+    icon: "home",
+    intro:
+      "Adresa dítěte se v tréninku použije místo ukázkové. Krizová karta „Tahák“ je přehled toho, co má dítě při volání po ruce.",
+    points: [
+      {
+        label: "Co to je",
+        text: "Jméno, adresa a věk dítěte a údaje krizové karty: upřesnění místa, jak se dostat dovnitř, dospělí v domácnosti, kontakt na blízkého a volitelné zdravotní poznámky.",
+      },
+      {
+        label: "Co nastavit",
+        text: "Vyplňte jméno, ulici, číslo domu a město; věk je nepovinný. Na taháku doplňte, co platí u vás doma. Zdravotní poznámky se ukážou jen když to sami zapnete — když povolení vypnete, text poznámek se smaže.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Dispečer se v tréninku ptá na skutečnou adresu, takže si ji dítě zapamatuje. Prázdné položky se na kartě vůbec neobjeví. Jméno, telefon a e-mail se nikam neposílají nikdy. Adresa z taháku se k AI dispečerovi může dostat jen když je AI zapnuté — jinak zůstává jen v tomto zařízení.",
+      },
+    ],
+    where: "Více → Nastavení → Adresa a tahák",
+  },
+  {
+    id: "ai",
+    title: "AI dispečer",
+    icon: "robot",
+    intro:
+      "Když je AI zapnuté a připojení funguje, odpovídá dítěti AI dispečer místo předpřipravených textů. Bez AI jede dál předpřipravený dispečer — dítě nic nepozná.",
+    points: [
+      {
+        label: "Co to je",
+        text: "Živé odpovědi dispečera od poskytovatele, kterého si sami vyberete. Výchozí zdarma jsou Groq a Cloudflare — oba netrénují na datech z hovoru. Každý poskytovatel má svůj vlastní klíč, který zůstává jen v tomto zařízení.",
+      },
+      {
+        label: "Co nastavit",
+        text: "Zapněte AI, vyberte poskytovatele a vložte jeho klíč. Před prvním hovorem připojení otestujte tlačítkem „Otestovat připojení“. U poskytovatele, který může trénovat na datech (nebo to není ověřené), je potřeba nejdřív výslovně potvrdit, že tomu rozumíte — bez toho se nedá zapnout.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Živé odpovědi trénují věrněji, ale rozhodnutí, komu data z hovoru patří, zůstává na vás. AI nikdy netvrdí, že pomoc je na cestě. Jméno, telefon a e-mail dítěte se do AI nikdy neposílají; adresa z krizové karty jen když je AI zapnuté. Když je AI zapnutá, dítě si může pustit i volný hovor — povídá si volně, bez scénáře a bez hvězdiček.",
+      },
+    ],
+    where: "Více → Nastavení → AI dispečer",
+  },
+  {
+    id: "sound",
+    title: "Zvuk a hovor",
+    icon: "sound",
+    intro:
+      "Jak dispečer mluví, jak dítě odpovídá a co mu v hovoru pomůže, když zamrzne nebo se bojí.",
+    points: [
+      {
+        label: "Co to je",
+        text: "Předčítání otázek dispečera, klidný režim, záchranné brzdy „Nevím, co říct“ a „Bojím se“, hlasové odpovídání a piktogramy u odpovědí.",
+      },
+      {
+        label: "Co nastavit",
+        text: "Předčítání je výchozí zapnuté — hlas jde vypnout i přímo v hovoru přepínačem u dispečera, bez chození do nastavení. Klidný režim vypne animace, na hlas nemá vliv. Brzdy nechte zapnuté. Hlasové odpovídání (mluvení místo klikání) funguje jen v Chrome a Edge; přepis se ukáže k potvrzení a žádná nahrávka se neukládá.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Dítě, které dispečera slyší, trénuje věrněji. Když v hovoru zamrzne nebo se bojí, brzda mu nabídne klidnou kartu s jednoduchou větou — nepočítá se to jako chyba a neubírá hvězdičku. Když v zařízení není český hlas, dispečer mluvit nebude, text zůstane vidět a trénink funguje dál. Pípnutí po vytočení hraje vždy.",
+      },
+    ],
+    where: "Více → Nastavení → Zvuk a hovor",
+  },
+  {
+    id: "appearance",
+    title: "Vzhled",
+    icon: "palette",
+    intro:
+      "Motiv, barvy a velikost textu — aby se aplikace dobře četla právě vašemu dítěti.",
+    points: [
+      {
+        label: "Co to je",
+        text: "Motiv (světlý, tmavý, nebo podle systému), předvolby barev, vlastní barvy a velikost textu (normální, nebo větší).",
+      },
+      {
+        label: "Co nastavit",
+        text: "Vyberte, co dítěti vyhovuje. Změna se hned ukáže. Uloží se tlačítkem Uložit. Vzhled se ukládá pro aktivní profil — každé dítě může mít jiný.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Větší text a klidné barvy pomůžou dětem, které hůř čtou. Rozložení a chování aplikace zůstává v obou režimech stejné. Tmavý režim má velmi tmavé pozadí — šetří oči i baterii.",
+      },
+    ],
+    where: "Více → Nastavení → Vzhled",
+  },
+  {
+    id: "pin",
+    title: "Rodičovský PIN",
+    icon: "lock",
+    intro:
+      "Čtyři číslice zamykají sekci „Více“ — nastavení, AI dispečera, adresu a tahák, profily, účet i data. Trénink ani tahák se nezamykají.",
+    points: [
+      {
+        label: "Co to je",
+        text: "PIN, který se nastaví sám při prvním vstupu do „Více“ — zadáte ho dvakrát. Uložený je jen jako otisk (hash) se solí v tomto zařízení, nikdy jako text, a nikam se neposílá.",
+      },
+      {
+        label: "Co nastavit",
+        text: "Zvolte PIN, který dítě neuhodne. Změnit ho jde v Nastavení → Rodičovský PIN. Odemčení platí jen do zavření aplikace — při dalším spuštění je „Více“ zase zamčené.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Dítě se nedostane k nastavení ani k údajům — a k tréninku se přitom dostane vždycky bez PINu. Špatný PIN znamená jen klidnou hlášku; po 5 pokusech je pauza 30 sekund. Zapomenutý PIN jde resetovat jen přes přihlášení k rodičovskému účtu; bez účtu pomůže jen vymazání dat aplikace.",
+      },
+    ],
+    where: "Nastaví se při prvním vstupu do „Více“; změna: Více → Nastavení → Rodičovský PIN",
+  },
+  {
+    id: "privacy",
+    title: "Soukromí a data",
+    icon: "shield",
+    intro:
+      "Pokrok, nastavení a profily zůstávají jen v tomto zařízení. Na server jde jen to, co sami zapnete.",
+    points: [
+      {
+        label: "Co to je",
+        text: "Anonymní statistiky a smazání všech dat. Když jsou statistiky zapnuté, odešlou se jen počty — typ události (návštěva, zahájení a dokončení tréninku, stažení APK), id situace a verze aplikace. Žádná jména, adresy ani údaje o dítěti; na serveru se uchovávají nejvýš 2 roky.",
+      },
+      {
+        label: "Co nastavit",
+        text: "Statistiky nechte zapnuté, nebo je vypněte — když je vypnete, nic se neodesílá, ani dřív uložená fronta. Ukládání dat na server (včetně účtu) je jen se souhlasem — ten se dává v nastavení AI a jde kdykoli odvolat.",
+      },
+      {
+        label: "Proč to tak je",
+        text: "Počty nám říkají, jestli aplikace pomáhá, ale nic o vašem dítěti. Všechna data smažete v Nastavení → Soukromí a data → „Smazat všechna data aplikace“. Smazání je nevratné a aplikace pak bude jako po první instalaci.",
+      },
+    ],
+    where: "Více → Nastavení → Soukromí a data",
+  },
+];

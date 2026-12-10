@@ -16,6 +16,8 @@ import InstallPwaScreen from "./components/InstallPwaScreen";
 import LandingScreen from "./components/LandingScreen";
 import HomeScreen from "./components/HomeScreen";
 import IntroScreen from "./components/IntroScreen";
+import ParentsGuide from "./components/ParentsGuide";
+import type { GuideTarget } from "./data/parentsGuideSteps";
 import ParentPinScreen from "./components/ParentPinScreen";
 import type { PinMode } from "./components/ParentPinScreen";
 import SupportScreen from "./components/SupportScreen";
@@ -48,6 +50,7 @@ import {
 } from "./lib/profiles";
 import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
 import { acknowledgeIntro, hasAcknowledgedIntro } from "./lib/intro";
+import { markGuideDone, markGuideOffered, shouldOfferGuide } from "./lib/parentsGuide";
 import { isPinSet, isSessionUnlocked } from "./lib/parentPin";
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
 import {
@@ -81,6 +84,10 @@ export default function App() {
      se dál nejde. Znovu k nalezení v nápovědě (revisit = jen ke čtení). */
   const [introOpen, setIntroOpen] = useState(() => !hasAcknowledgedIntro());
   const [introRevisit, setIntroRevisit] = useState(false);
+  /* Průvodce pro rodiče (1.18.3): nabídne se jednou po úvodní
+     obrazovce při prvním spuštění (po potvrzení); kdo ho přeskočí,
+     už se mu sám nenabízí — pokračovat jde z nápovědy (Začínáme). */
+  const [guideOpen, setGuideOpen] = useState(false);
   /* Rodičovský PIN na „Více" (1.18.0): kam se mířilo + v jakém režimu
      se PIN zadává (setup při prvním vstupu, unlock, change ze nastavení). */
   const [pinScreen, setPinScreen] = useState<{ mode: PinMode; pending: Screen } | null>(null);
@@ -436,9 +443,42 @@ export default function App() {
         <IntroScreen
           mode={introRevisit ? "revisit" : "firstRun"}
           onDone={() => {
-            if (!introRevisit) acknowledgeIntro();
+            if (!introRevisit) {
+              acknowledgeIntro();
+              /* Průvodce (1.18.3): jen jednou, hned po úvodní
+                 obrazovce při prvním spuštění. */
+              if (shouldOfferGuide()) {
+                markGuideOffered();
+                setGuideOpen(true);
+              }
+            }
             setIntroOpen(false);
             setIntroRevisit(false);
+          }}
+        />
+      </div>
+    );
+  }
+  if (guideOpen) {
+    return (
+      <div className="wrap" ref={mainRef} tabIndex={-1}>
+        <ParentsGuide
+          onClose={() => setGuideOpen(false)}
+          onFinish={() => {
+            markGuideDone();
+            setGuideOpen(false);
+          }}
+          onGoTo={(target: GuideTarget) => {
+            /* Z kroku rovnou na místo v nastavení — přes PINovou
+               bránu jako každá jiná cesta do rodičovské části. */
+            setGuideOpen(false);
+            if (target === "profiles") goParent({ name: "profiles", mode: "parent" });
+            else if (target === "pin") goParent({ name: "settings" });
+            else if (target === "address") goParent({ name: "settings", section: "address" });
+            else if (target === "ai") goParent({ name: "settings", section: "ai" });
+            else if (target === "sound") goParent({ name: "settings", section: "sound" });
+            else if (target === "appearance") goParent({ name: "settings", section: "appearance" });
+            else goParent({ name: "settings", section: "privacy" });
           }}
         />
       </div>
@@ -603,7 +643,7 @@ export default function App() {
       {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} />
+        <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} onShowGuide={() => setGuideOpen(true)} />
       )}
       {screen.name === "terms" && <TermsScreen onBack={goHome} />}
       {screen.name === "settings" && (

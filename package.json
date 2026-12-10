@@ -2,7 +2,7 @@
   "name": "maly-zachranar",
   "private": true,
   "license": "MIT",
-  "version": "1.18.2",
+  "version": "1.18.3",
   "type": "module",
   "scripts": {
     "build": "tsc -b && vite build",

@@ -12,23 +12,23 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.18.2";
+export const APK_VERSION = "1.18.3";
 
 /**
- * Původ APK 1.18.2: APK postavená z ověřeného zdroje
- * (versionName 1.18.2, versionCode 18, SHA-256 souboru doplněný
+ * Původ APK 1.18.3: APK postavená z ověřeného zdroje
+ * (versionName 1.18.3, versionCode 19, SHA-256 souboru doplněný
  * po buildu). Podpisový certifikát zůstává stejný debug klíč jako
- * od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.18.2).
+ * od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.18.3).
  */
 export const APK_PROVENANCE = {
-  versionName: "1.18.2",
-  versionCode: 18,
-  /** SHA-256 souboru maly-zachranar-1.18.2.apk — doplněno po buildu 1.18.2. */
-  fileSha256: "e6ad927b5e58e8a868081e0e80785bdcd684b5e5920fd608964f6b281a987fa8",
+  versionName: "1.18.3",
+  versionCode: 19,
+  /** SHA-256 souboru maly-zachranar-1.18.3.apk — doplněno po buildu 1.18.3. */
+  fileSha256: "ca8fd8e82a6dc81cc8fd6a15f97e18a06b44eeb99a699b7dfe9a96c61b212ceb",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.2. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.3. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */

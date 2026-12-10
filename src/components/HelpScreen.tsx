@@ -20,6 +20,8 @@ interface Props {
   onTerms: () => void;
   /** Znovu ukáže úvodní obrazovku při prvním spuštění (1.18.0). */
   onShowIntro: () => void;
+  /** Otevře průvodce pro rodiče (1.18.3) — od uloženého kroku. */
+  onShowGuide: () => void;
   /**
    * Přímý vstup do kategorie (1.15.1, 1.15.5, rozšířeno 1.17.0):
    * "gemini-key" otevře kategorii AI dispečer rovnou na návodu na
@@ -44,7 +46,7 @@ type HelpPage = "start" | "training" | "parents" | "ai" | "privacy" | "app";
  * vším, teď šest kategorií. Podmínky užití zůstávají samostatnou
  * obrazovkou s odkazem odsud.
  */
-export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, onTerms, onShowIntro, initialSection }: Props) {
+export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, onTerms, onShowIntro, onShowGuide, initialSection }: Props) {
   const [page, setPage] = useState<HelpPage | null>(() => {
     if (
       initialSection === "gemini-key" ||
@@ -75,7 +77,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
   if (page === "start") {
     return (
       <div>
-        <HelpStart onShowIntro={onShowIntro} />
+        <HelpStart onShowIntro={onShowIntro} onShowGuide={onShowGuide} />
         <button className="btn ghost" onClick={backToHub}>
           ← Zpět na nápovědu
         </button>

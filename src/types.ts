@@ -212,7 +212,7 @@ export type Screen =
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
-  | { name: "settings"; section?: "ai" }
+  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" }
   | { name: "address" }
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }

@@ -52,13 +52,17 @@ function contrast(a: string, b: string): number {
 
 const CATEGORIES: CategoryKey[] = ["pozar", "zdravi", "bezpecnost", "jine"];
 
-test("1.18.2: verze 1.18.2 beta všude, 1.18.1 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.2");
-  assert.equal(APP_VERSION_LABEL, "1.18.2 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.2"), "první záznam changelogu není 1.18.2");
+test("1.18.3: verze 1.18.3 beta všude, 1.18.2 zůstává v historii", () => {
+  assert.equal(APP_VERSION, "1.18.3");
+  assert.equal(APP_VERSION_LABEL, "1.18.3 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.3"), "první záznam changelogu není 1.18.3");
   assert.ok(
-    CHANGELOG[0].changes.some((c) => c.toLowerCase().includes("pípnutí")),
-    "changelog 1.18.2 nepopisuje pípnutí",
+    CHANGELOG[0].changes.some((c) => c.includes("Průvodce pro rodiče")),
+    "changelog 1.18.3 nepopisuje průvodce pro rodiče",
+  );
+  assert.ok(
+    CHANGELOG.some((e) => e.version.startsWith("1.18.2")),
+    "changelog nemá záznam 1.18.2",
   );
   assert.ok(
     CHANGELOG.some((e) => e.version.startsWith("1.18.1")),
@@ -70,9 +74,9 @@ test("1.18.2: verze 1.18.2 beta všude, 1.18.1 zůstává v historii", () => {
   );
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.15.6")), "changelog nemá záznam 1.15.6");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.2");
+  assert.equal(pkg.version, "1.18.3");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.3 beta"), "CHANGELOG.md nemá 1.18.3 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.2 beta"), "CHANGELOG.md nemá 1.18.2 beta");
-  assert.ok(read("CHANGELOG.md").includes("## 1.18.1 beta"), "CHANGELOG.md nemá 1.18.1 beta");
   assert.ok(read("DESIGN.md").includes("## Verze 1.18.0 beta"), "DESIGN.md nemá sekci 1.18.0");
 });
 

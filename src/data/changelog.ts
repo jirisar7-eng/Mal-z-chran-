@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.2";
+export const APP_VERSION = "1.18.3";
 
-/** Verze, jak se ukazuje uživateli — 1.18.2 je trénink podle návrhu: jen aktuální otázka, brzda „Bojím se“, menu pod hamburgerem a hlas dispečera zapnutý s přepínačem v hovoru. */
-export const APP_VERSION_LABEL = "1.18.2 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.3 je průvodce pro rodiče: 7 kroků nastavením, nabídne se po úvodní obrazovce při prvním spuštění a jde přeskočit. */
+export const APP_VERSION_LABEL = "1.18.3 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.3 beta",
+    date: "2026-12-10",
+    changes: [
+      "Průvodce pro rodiče v 7 krocích (profily dětí, adresa a tahák, AI dispečer, zvuk a hovor, vzhled, rodičovský PIN, soukromí a data) — nabídne se po úvodní obrazovce při prvním spuštění, na každém kroku je viditelné „Přeskočit“, postup se ukládá lokálně a po dokončení se už sám nenabízí; znovu k nalezení v nápovědě (Začínáme → Průvodce pro rodiče)",
+      "Z každého kroku průvodce jde skočit rovnou na příslušné místo v nastavení (profily, adresa a tahák, AI dispečer, zvuk a hovor, vzhled, soukromí a data); nastavení nově umí otevřít rovnou i podstránky Adresa a tahák, Zvuk a hovor, Vzhled a Soukromí a data, nejen AI dispečera",
+      "Oprava překryvu stavové lišty na tabletu (Android 15): obsah všech obrazovek začíná pod stavovou lištou — čas a datum se už nepřekrývají s nadpisem",
+      "APK 1.18.3 (versionCode 19, SHA-256 ca8fd8e8…212ceb, podpis shodný s 1.18.2)",
+    ],
+  },
   {
     version: "1.18.2 beta",
     date: "2026-12-10",

@@ -980,3 +980,18 @@ input[type="number"] {
 .path-card .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
 .path-card .chev { font-size: 26px; color: var(--muted); line-height: 1; }
 .home-note { text-align: center; color: var(--muted); font-size: var(--font-base); margin: 4px 0 16px; }
+
+/* --- Průvodce pro rodiče (1.18.3): 7 kroků nastavením --- */
+.guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.guide-skip { background: none; border: none; color: var(--blue); font: inherit; font-size: var(--font-base); font-weight: 700; cursor: pointer; padding: 8px 4px; min-height: 48px; text-decoration: underline; flex-shrink: 0; }
+.guide-dots { display: flex; gap: 8px; margin: 16px 0 4px; }
+.guide-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--border); }
+.guide-dot.done { background: var(--blue); }
+.guide-dot.current { background: var(--blue); outline: 3px solid var(--blue-soft); }
+.guide-step-label { color: var(--muted); font-size: var(--font-base); margin: 0 0 12px; }
+.guide-hero { display: flex; align-items: center; gap: 16px; margin: 8px 0 4px; }
+.guide-hero h2 { margin: 0; }
+.guide-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-dark); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.guide-icon svg { display: block; }
+.guide-card h3 { margin-top: 20px; }
+.guide-where { background: var(--blue-soft); border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
