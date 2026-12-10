@@ -1,5 +1,14 @@
 # Malý záchranář — seznam změn
 
+## 1.13.0 — 2026-12-10
+
+- Úvodní stránka — co je Malý záchranář, pro koho je a jak trénink funguje
+- Volba tří cest: učit se přímo na webu, nainstalovat jako aplikaci (PWA), nebo stáhnout APK pro Android
+- Návod na instalaci PWA — Android Chrome, iPhone Safari i počítač, s tlačítkem „Nainstalovat aplikaci", když to prohlížeč nabídne
+- Volba se pamatuje — při další návštěvě se trénink otevře rovnou, z menu Více jde „Zpět na úvod"
+- Odkaz ke stažení APK je nově maly-zachranar-1.12.0.apk — aktuální postavená verze Android aplikace
+- Nová kapitola o třech cestách v nápovědě
+
 ## 1.12.0 — 2026-12-10
 
 - Spodní menu — Trénink, Můj tahák, Profily a Více, pořád dole na obrazovce

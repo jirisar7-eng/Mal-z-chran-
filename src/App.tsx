@@ -11,6 +11,8 @@ import CustomEditor from "./components/CustomEditor";
 import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
 import DownloadApkScreen from "./components/DownloadApkScreen";
+import InstallPwaScreen from "./components/InstallPwaScreen";
+import LandingScreen from "./components/LandingScreen";
 import SupportScreen from "./components/SupportScreen";
 import BottomNav from "./components/BottomNav";
 import type { NavTab } from "./components/BottomNav";
@@ -36,6 +38,7 @@ import {
   saveProfiles,
   saveProgressByProfile,
 } from "./lib/profiles";
+import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -48,7 +51,12 @@ import type { BadgeId } from "./lib/badges";
 import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings, StepResult } from "./types";
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ name: "home" });
+  /* Vstupní cesta (1.13.0): při první návštěvě landing s volbou;
+     uložená volba "web" otevře trénink rovnou, "pwa"/"apk" zase
+     landing (instalace/stahování je jednorázová věc). */
+  const [screen, setScreen] = useState<Screen>(() =>
+    loadEntryChoice() === "web" ? { name: "home" } : { name: "landing" },
+  );
   /* PWA aktualizace (1.10.1, nález 10): nová verze se nikdy nevnucuje
      během tréninku — banner se ukáže jen na domovské obrazovce.
      „Později" banner schová do příští návštěvy (sessionStorage). */
@@ -120,6 +128,23 @@ export default function App() {
     setScreen({ name: "home" });
   };
 
+  /** Volba vstupní cesty z landingu (1.13.0) — volba se zapamatuje. */
+  const chooseWeb = () => {
+    stopSpeaking();
+    saveEntryChoice("web");
+    setScreen({ name: "home" });
+  };
+  const choosePwa = () => {
+    stopSpeaking();
+    saveEntryChoice("pwa");
+    setScreen({ name: "installPwa" });
+  };
+  const chooseApk = () => {
+    stopSpeaking();
+    saveEntryChoice("apk");
+    setScreen({ name: "downloadApk" });
+  };
+
   /**
    * Spodní navigace (1.12.0): která záložka je aktivní podle obrazovky.
    * Trénink = domov + číselník + hovor + hodnocení; Profily = profily,
@@ -145,8 +170,14 @@ export default function App() {
           ? "more"
           : "training";
   /* Navigace je schovaná jen během číselníku a hovoru — tam by odvedla
-     pozornost od tréninku; z hovoru se odchází přes „Ukončit test". */
-  const showNav = screen.name !== "dial" && screen.name !== "call";
+     pozornost od tréninku; z hovoru se odchází přes „Ukončit test".
+     Stejně je schovaná na landingu a na návodu k instalaci PWA (1.13.0)
+     — to je vstup, ne trénink; navTab pro ně proto nemá záložku. */
+  const showNav =
+    screen.name !== "dial" &&
+    screen.name !== "call" &&
+    screen.name !== "landing" &&
+    screen.name !== "installPwa";
   const handleTab = (tab: NavTab) => {
     stopSpeaking();
     if (tab === "training") setScreen({ name: "home" });
@@ -302,6 +333,20 @@ export default function App() {
         </div>
       )}
       <StepsBar active={activeStep} />
+      {screen.name === "landing" && (
+        <LandingScreen
+          onWeb={chooseWeb}
+          onPwa={choosePwa}
+          onApk={chooseApk}
+          onSupport={() => setScreen({ name: "support" })}
+        />
+      )}
+      {screen.name === "installPwa" && (
+        <InstallPwaScreen
+          onBack={() => setScreen({ name: "landing" })}
+          onWeb={chooseWeb}
+        />
+      )}
       {screen.name === "home" && (
         <ScenarioList
           scenarios={allScenarios}
@@ -327,6 +372,7 @@ export default function App() {
           onSupport={() => setScreen({ name: "support" })}
           onHelp={() => setScreen({ name: "help" })}
           onChangelog={() => setScreen({ name: "changelog" })}
+          onLanding={() => setScreen({ name: "landing" })}
         />
       )}
       {screen.name === "profiles" && (

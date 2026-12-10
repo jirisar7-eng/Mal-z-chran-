@@ -16,6 +16,7 @@ interface Props {
   onSupport: () => void;
   onHelp: () => void;
   onChangelog: () => void;
+  onLanding: () => void;
 }
 
 export default function MoreScreen({
@@ -28,6 +29,7 @@ export default function MoreScreen({
   onSupport,
   onHelp,
   onChangelog,
+  onLanding,
 }: Props) {
   return (
     <div>
@@ -108,6 +110,14 @@ export default function MoreScreen({
         <span className="menu-text">
           Co je nového
           <small className="menu-sub">Seznam změn v jednotlivých verzích</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onLanding}>
+        <span className="menu-ico" aria-hidden="true">🏠</span>
+        <span className="menu-text">
+          Zpět na úvod
+          <small className="menu-sub">Úvodní stránka — informace a volba, jak aplikaci používat</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

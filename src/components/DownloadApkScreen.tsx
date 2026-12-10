@@ -4,14 +4,14 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.9.0.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.12.0.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
 import { APP_VERSION } from "../data/changelog";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.9.0";
+export const APK_VERSION = "1.12.0";
 
 interface Props {
   onBack: () => void;
@@ -25,8 +25,8 @@ export default function DownloadApkScreen({ onBack }: Props) {
         Malý záchranář jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
       </p>
       <p>
-        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — novější
-        verze APK se zatím nepostavila, ke stažení je verze 1.9.0.
+        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — je to
+        aktuální postavená verze Android aplikace.
       </p>
 
       <a className="btn blue" href={`/maly-zachranar-${APK_VERSION}.apk`} download>

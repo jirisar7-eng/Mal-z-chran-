@@ -239,18 +239,45 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         hodnocení. Není tu žádné potvrzovací okno.
       </p>
 
+      <h3>Tři cesty, jak trénovat</h3>
+      <p>
+        Když web poprvé otevřete, ukáže se úvodní stránka: co je Malý
+        záchranář, pro koho je a jak trénink funguje. Na ní si vyberete
+        jednu ze tří cest:
+      </p>
+      <ul>
+        <li>
+          <b>Učit se přímo na webu</b> — trénink hned teď, nic se
+          neinstaluje
+        </li>
+        <li>
+          <b>Nainstalovat jako aplikaci (PWA)</b> — ikona na ploše,
+          aplikace funguje i offline
+        </li>
+        <li>
+          <b>Stáhnout APK pro Android</b> — aplikace do telefonu, mimo
+          Google Play
+        </li>
+      </ul>
+      <p>
+        Volba se zapamatuje: když jste si vybrali učení na webu, při
+        další návštěvě se trénink otevře rovnou. Z menu Více jde kdykoliv
+        „Zpět na úvod".
+      </p>
+
       <h3>Instalace jako aplikace</h3>
       <p>
         Aplikaci si můžete v prohlížeči na telefonu nainstalovat: v menu
         prohlížeče zvolte „Přidat na plochu" nebo „Instalovat aplikaci".
         Nainstalovaná aplikace funguje i offline a otevře se jako běžná
-        aplikace bez adresního řádku.
+        aplikace bez adresního řádku. Když to prohlížeč nabídne, je na
+        stránce instalace i tlačítko „Nainstalovat aplikaci".
       </p>
 
       <h3>Aplikace pro Android (APK)</h3>
       <p>
-        Malý záchranář jde stáhnout i jako aplikace do telefonu. Na domově
-        je tlačítko „Stáhnout aplikaci (APK)" — otevře stránku s odkazem
+        Malý záchranář jde stáhnout i jako aplikace do telefonu. V menu
+        Více je tlačítko „Stáhnout aplikaci (APK)" — otevře stránku s odkazem
         ke stažení, návodem na instalaci a vysvětlením, proč je aplikace
         bezpečná, i když není z Google Play.
       </p>

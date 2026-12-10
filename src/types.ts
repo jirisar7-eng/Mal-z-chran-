@@ -188,6 +188,8 @@ export interface ScenarioProgress {
 export type Progress = Record<string, ScenarioProgress>;
 
 export type Screen =
+  | { name: "landing" }
+  | { name: "installPwa" }
   | { name: "home" }
   | { name: "more" }
   | { name: "changelog" }

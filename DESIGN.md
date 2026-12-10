@@ -299,3 +299,46 @@ co slibujeme, co kam teče a jak se aktualizuje.
   Zpět z podstránky vede na Trénink.
 - Patička s verzí z domova zmizela — verze je dole na obrazovce Více.
 - Nová kapitola „Menu dole" v nápovědě.
+
+## Verze 1.13.0 (web rozdělený na info a aplikaci)
+
+- Úvodní (landing) obrazovka (`src/components/LandingScreen.tsx`):
+  informační část webu — co je Malý záchranář, pro koho je (děti 6–12,
+  především PAS/ADHD), jak trénink funguje (vybere situaci, vytočí
+  číslo, dispečer ho provede), že je to jen trénink a nikdy se nikam
+  doopravdy nevolá, soukromí ve zkratce a sekce pro rodiče s odkazem
+  na Podporu. Text o soukromí odpovídá skutečnému toku dat podle
+  1.10.1 (vše lokálně; AI dispečer jen s klíčem rodiče a po redakci
+  osobních údajů) — žádné absolutní „nic neopouští zařízení".
+  Klidný tón, bez strašení.
+- Volba tří cest na landingu — tři velké karty: „Učit se přímo na
+  webu" (otevře trénink, dosavadní domov s menu), „Nainstalovat jako
+  aplikaci (PWA)" (nová obrazovka `InstallPwaScreen.tsx`), „Stáhnout
+  APK pro Android" (dosavadní `DownloadApkScreen.tsx`).
+- Návod na instalaci PWA (`src/components/InstallPwaScreen.tsx`):
+  zachytí `beforeinstallprompt` (s `preventDefault()`) a když je
+  k dispozici, ukáže tlačítko „Nainstalovat aplikaci" volající
+  `prompt()`; jinak návody pro Android Chrome (⋮ → Nainstalovat
+  aplikaci / Přidat na plochu), iPhone Safari (Sdílet → Přidat na
+  plochu) a počítač Chrome/Edge (ikona instalace v adresním řádku).
+  Po instalaci se aplikace otevírá jako běžná aplikace s ikonou
+  a funguje i offline.
+- Volba vstupní cesty (`src/lib/entryChoice.ts`): ukládá se lokálně
+  do localStorage pod klíčem `mz_entry_choice` (hodnoty "web" | "pwa"
+  | "apk"). Při první návštěvě se ukáže landing; uložená volba "web"
+  otevře při další návštěvě trénink rovnou, "pwa"/"apk" vedou zase
+  na landing. V menu Více přibyl odkaz „Zpět na úvod" pro návrat
+  na landing.
+- Nové obrazovky `landing` a `installPwa` v `Screen` (`types.ts`).
+  V `App.tsx` je počáteční obrazovka odvozená z uložené volby a
+  `showNav` schovává spodní menu na landingu a na návodu k instalaci
+  PWA stejně jako během číselníku a hovoru. Manifest a service worker
+  beze změny; `start_url` zůstává "/" (landing, první volba).
+- APK: `APK_VERSION` v `DownloadApkScreen.tsx` je nově "1.12.0"
+  (aktuální postavená verze) a text o „novější verzi, která se zatím
+  nepostavila", je pryč; odkaz je `/maly-zachranar-1.12.0.apk`.
+  `APK_VERSION` zůstává jediným místem, odkud se verze APK odvozuje.
+  Postup nasazení v `public/maly-zachranar.apk.README.txt` je
+  aktualizovaný na 1.12.0.
+- Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
+  aplikace" popisuje landing a volbu cesty.
