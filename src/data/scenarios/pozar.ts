@@ -16,7 +16,7 @@ export const POZAR: Scenario = {
       question: "Dobrý den, tísňová linka 150, hasiči. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Hoří nám v kuchyni.", ok: true, reply: "Dobře, rozumím. Hasiči už jedou." },
+        { text: "Hoří nám v kuchyni.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
         { text: "Nevím, co se děje.", ok: false, reply: "To nevadí. Zkus mi říct, co vidíš. Hoří někde oheň?", tip: "Zkus říct, co přesně vidíš — třeba: „Hoří nám v kuchyni." },
         { text: "Chci si jen hrát.", ok: false, reply: "Na tísňovou linku voláme jen když se něco doopravdy stalo.", tip: "Na tísňovou linku voláme jen doopravdy. Při tréninku si ale můžeš všechno v klidu vyzkoušet." },
       ],
@@ -34,7 +34,7 @@ export const POZAR: Scenario = {
       question: "Je v domě ještě někdo?",
       options: [
         { text: "Ne, všichni jsou venku.", ok: true, reply: "Výborně, to je správně." },
-        { text: "Ano, bráška je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Hasiči ho najdou. Ty už dovnitř nechoď." },
+        { text: "Ano, bráška je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Kdyby to bylo doopravdy, hasiči by ho našli. Ty už dovnitř nechoď." },
         { text: "Nevím.", ok: false, reply: "Zkus se podívat, jestli je někdo venku s tebou.", tip: "Zkus zjistit, jestli je někdo ještě uvnitř — hasiči to potřebují vědět." },
       ],
     },
@@ -43,10 +43,10 @@ export const POZAR: Scenario = {
       skill: "sel-do-bezpeci",
       options: [
         { text: "Ano, jsem venku.", ok: true, reply: "Skvěle. Zůstaň venku a nechoď dovnitř." },
-        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň venku, hasiči už jedou." },
+        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň venku — pomoc bys úspěšně přivolal/a. Tohle je trénink, nikdo doopravdy nejel." },
       ],
     },
   ],
   closing:
-    "Hasiči už jedou. Zůstaň venku, nechoď dovnitř a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň venku, nechoď dovnitř a nech telefon zapnutý. Tohle byl trénink.",
 };

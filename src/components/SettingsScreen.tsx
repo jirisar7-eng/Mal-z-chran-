@@ -279,7 +279,8 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp }: Pro
       </p>
       <p className="hint-text">
         Později půjde zapnout i serverový AI dispečer — zatím není k dispozici,
-        klíč zadáváte jen tady v telefonu.
+        klíč zadáváte jen tady v telefonu. Klíč je uložený v tomto zařízení
+        a není tajný před nikým, kdo má telefon v ruce.
       </p>
 
       <DeleteAllData />

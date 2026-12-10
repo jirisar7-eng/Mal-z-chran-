@@ -170,7 +170,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         id="ce-closing"
         type="text"
         value={closing}
-        placeholder="např. Pomoc už jede. Zůstaň, kde jsi."
+        placeholder="např. Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi."
         onChange={(e) => setClosing(e.target.value)}
       />
 

@@ -236,9 +236,25 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk }: Props
 
       <h3>Soukromí</h3>
       <p>
-        Nic neopouští zařízení. Žádná data se nikam neposílají, nejsou tu
-        reklamy a nic se nesynchronizuje. Pokrok a nastavení zůstávají jen
-        v tomto prohlížeči na tomto zařízení.
+        Pokrok, nastavení, profily a krizová karta zůstávají jen v tomto
+        prohlížeči na tomto zařízení. Nejsou tu reklamy a nic se
+        nesynchronizuje.
+      </p>
+      <p>Jsou dvě výjimky, o kterých máte vědět:</p>
+      <ul>
+        <li>
+          <b>AI dispečer:</b> když ho rodič zapne, posílá se zredigovaná
+          historie hovoru — bez jména a adresy — na Google Gemini.
+        </li>
+        <li>
+          <b>Hlasový vstup:</b> používá Web Speech API prohlížeče, které
+          může posílat audio externímu poskytovateli podle prohlížeče.
+        </li>
+      </ul>
+      <p>
+        Gemini klíč je uložený jen v tomto zařízení, ale není před jeho
+        uživatelem tajný — kdokoli, kdo má telefon v ruce, ho může
+        v nastavení přečíst.
       </p>
 
       <h3>Cvičné osobnosti</h3>

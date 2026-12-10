@@ -9,6 +9,9 @@
  *   STT běží jen během hovoru; po skončení se rozpoznávání zastaví.
  * - Žádné ukládání nahrávek: přepis se nikam neukládá, neposílá
  *   na server ani do localStorage. Po potvrzení se zahodí.
+ *   Pozor: samotné Web Speech API může audio posílat externímu
+ *   poskytovateli podle prohlížeče (v Chromu Googlu) — to aplikace
+ *   neovlivní.
  * - Když prohlížeč STT neumí (Safari/Firefox), tlačítko mikrofonu
  *   se vůbec nezobrazí — aplikace dál funguje textově.
  */

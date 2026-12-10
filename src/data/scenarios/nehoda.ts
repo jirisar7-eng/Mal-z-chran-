@@ -16,7 +16,7 @@ export const NEHODA: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Srazilo se auto s kolem, cyklista leží na silnici.", ok: true, reply: "Dobře, rozumím. Sanitka i policie už jedou." },
+        { text: "Srazilo se auto s kolem, cyklista leží na silnici.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
         { text: "Stala se nehoda.", ok: false, reply: "Dobře. A co se stalo přesně? Je někdo zraněný?", tip: "Řekni rovnou, co se stalo a jestli je někdo zraněný." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se kolem sebe a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — co se srazilo a jestli někdo leží." },
       ],
@@ -49,5 +49,5 @@ export const NEHODA: Scenario = {
     },
   ],
   closing:
-    "Sanitka už jede. Zůstaň na chodníku, dávej na sebe pozor a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň na chodníku, dávej na sebe pozor a nech telefon zapnutý. Tohle byl trénink.",
 };

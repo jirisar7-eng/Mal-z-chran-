@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { askGemini, buildSystemPrompt, isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
+import { validateAiReply } from "../lib/aiSafety";
 import { personaForScenario } from "../lib/personas";
+import { redactForAI } from "../lib/privacyGuard";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
 import { speak } from "../lib/tts";
@@ -49,7 +51,10 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
 
   const step = scenario.steps[stepIndex];
   const askedRef = useRef(-1);
-  /** Historie pro AI: jen texty dispečera a odpovědi dítěte v tomto hovoru. Nikdy jméno ani adresa. */
+  /** Historie pro AI: jen ZREDIGOVANÉ texty dispečera a odpovědi dítěte
+      v tomto hovoru (privacyGuard.redactForAI) — adresa, jméno, telefon
+      ani e-mail se do AI nikdy nedostanou. Zobrazení (messages) dál
+      používá plný text. */
   const historyRef = useRef<ChatMessage[]>([]);
   /** Pořadové číslo odpovědi — zastaralé asynchronní AI odpovědi se zahodí. */
   const callSeqRef = useRef(0);
@@ -77,7 +82,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         ? `${persona.intro} ${persona.greeting}`
         : fillAddress(step.question, settings);
     setMessages((m) => [...m, { who: persona.name, text: q, cls: "disp" }]);
-    historyRef.current.push({ role: "model", text: q });
+    historyRef.current.push({ role: "model", text: redactForAI(q, settings) });
     speak(q, settings.tts && !settings.calmMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
@@ -119,33 +124,39 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     setAnswering(true);
     setShowRescue(false);
     setMessages((m) => [...m, { who: "Ty", text: optionText, cls: "me" }]);
-    historyRef.current.push({ role: "user", text: optionText });
+    historyRef.current.push({ role: "user", text: redactForAI(optionText, settings) });
     const nextResults = [...results, { ok: option.ok, tip: option.tip, skill: step.skill }];
     setResults(nextResults);
 
     const ai = settings.ai;
     if (isAiReady(ai)) {
-      /* AI dispečer: odpověď generuje Gemini. Při jakékoli chybě (síť,
-         timeout, limit 429, neplatný klíč) TIŠE spadneme na předpřipravený
-         text — dítě nic nepozná, žádná chybová hláška. */
+      /* AI dispečer: odpověď generuje Gemini. AI smí jen přeformulovat
+         schválenou předpřipravenou odpověď (approvedReply v system promptu)
+         a její odpověď se před zobrazením zvaliduje. Při jakékoli chybě
+         (síť, timeout, limit 429, neplatný klíč) i při neplatné odpovědi
+         AI TIŠE spadneme na předpřipravený text — dítě nic nepozná,
+         žádná chybová hláška. */
       const systemPrompt = buildSystemPrompt(
         scenario.title,
         scenario.description,
         scenario.numberName,
         scenario.number,
         persona,
+        option.reply,
       );
       const history = [...historyRef.current];
-      askGemini(ai.apiKey, ai.model, systemPrompt, history)
+      askGemini(ai.apiKey, ai.model, systemPrompt, history, settings)
         .then((replyText) => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;
-          historyRef.current.push({ role: "model", text: replyText });
-          postReplyAndAdvance(replyText, nextResults);
+          const check = validateAiReply(replyText, option.reply);
+          const safeReply = check.ok ? replyText : fillAddress(option.reply, settings);
+          historyRef.current.push({ role: "model", text: redactForAI(safeReply, settings) });
+          postReplyAndAdvance(safeReply, nextResults);
         })
         .catch(() => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;
           const fallback = fillAddress(option.reply, settings);
-          historyRef.current.push({ role: "model", text: fallback });
+          historyRef.current.push({ role: "model", text: redactForAI(fallback, settings) });
           postReplyAndAdvance(fallback, nextResults);
         });
       return;
@@ -155,7 +166,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     window.setTimeout(() => {
       if (seq !== callSeqRef.current || !aliveRef.current) return;
       const reply = fillAddress(option.reply, settings);
-      historyRef.current.push({ role: "model", text: reply });
+      historyRef.current.push({ role: "model", text: redactForAI(reply, settings) });
       postReplyAndAdvance(reply, nextResults);
     }, 600);
   };

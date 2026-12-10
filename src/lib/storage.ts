@@ -1,6 +1,8 @@
 import type { Progress, Scenario, Settings } from "../types";
 import { DEFAULT_AI_SETTINGS } from "./ai";
-import { DEFAULT_THEME, normalizeTheme } from "./theme";
+import { DEFAULT_THEME } from "./theme";
+import { validateScenario } from "./scenarioValidator";
+import { BUILT_IN_SCENARIO_IDS, validateProgress, validateSettings } from "./storageValidator";
 
 const SETTINGS_KEY = "mz_settings";
 const PROGRESS_KEY = "mz_progress";
@@ -24,8 +26,14 @@ export function loadCustomScenarios(): Scenario[] {
   try {
     const raw = localStorage.getItem(CUSTOM_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Scenario[];
-    return Array.isArray(parsed) ? parsed.filter((s) => s && s.custom) : [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    // Vlastní scénáře od rodičů projdou stejnou validací jako vestavěné
+    // (1.10.1): neplatný scénář se přeskočí, aplikace nespadne.
+    return parsed.filter(
+      (s): s is Scenario =>
+        !!s && typeof s === "object" && (s as Scenario).custom === true && validateScenario(s).length === 0,
+    );
   } catch {
     return [];
   }
@@ -63,22 +71,13 @@ export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_AI_SETTINGS }, access: { ...DEFAULT_SETTINGS.access }, theme: { ...DEFAULT_THEME } };
-    const parsed = JSON.parse(raw) as Partial<Settings>;
-    // Migrace: staré nastavení bez ai = AI vypnuté; částečné ai se doplní výchozími hodnotami.
-    // Stejně se doplní nová pole pro krizovou kartu (1.4.0) a záchrannou brzdu.
+    const parsed = JSON.parse(raw) as unknown;
+    // Validace (1.10.1): jen známé klíče a správné typy, jinak výchozí.
+    // Migrace je součástí validace: staré nastavení bez ai = AI vypnuté,
+    // částečné ai se doplní výchozími hodnotami, nová pole pro krizovou
+    // kartu (1.4.0), záchrannou brzdu a motiv (1.6.0) se doplní.
     // Když je opt-in zdravotních poznámek vypnutý, text poznámek se nesmí obnovit.
-    const healthNotesAllowed = parsed.healthNotesAllowed ?? false;
-    return {
-      ...DEFAULT_SETTINGS,
-      ...parsed,
-      childAge: parsed.childAge ?? null,
-      access: { ...DEFAULT_SETTINGS.access, ...(parsed.access ?? {}) },
-      healthNotes: healthNotesAllowed ? (parsed.healthNotes ?? "") : "",
-      healthNotesAllowed,
-      ai: { ...DEFAULT_AI_SETTINGS, ...(parsed.ai ?? {}) },
-      // Migrace 1.6.0: staré nastavení bez motivu = světlý modrý.
-      theme: normalizeTheme(parsed.theme),
-    };
+    return validateSettings(parsed, DEFAULT_SETTINGS);
   } catch {
     return { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_AI_SETTINGS }, access: { ...DEFAULT_SETTINGS.access }, theme: { ...DEFAULT_THEME } };
   }
@@ -92,18 +91,19 @@ export function saveSettings(settings: Settings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(toSave));
 }
 
+/** Id scénářů, jejichž pokrok se smí načíst: vestavěné + vlastní od rodičů. */
+export function knownProgressIds(): string[] {
+  return [...BUILT_IN_SCENARIO_IDS, ...loadCustomScenarios().map((s) => s.id)];
+}
+
 export function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as Progress;
+    const parsed = JSON.parse(raw) as unknown;
+    // Validace (1.10.1): jen známá id scénářů, hvězdy 0–3, pokusy ≥ 0.
     // Migrace 1.4.0: starý pokrok nemá skills — doplní se prázdným objektem.
-    const out: Progress = {};
-    for (const [id, p] of Object.entries(parsed)) {
-      if (!p) continue;
-      out[id] = { stars: p.stars ?? 0, count: p.count ?? 0, skills: p.skills ?? {} };
-    }
-    return out;
+    return validateProgress(parsed, knownProgressIds());
   } catch {
     return {};
   }

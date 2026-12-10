@@ -1,13 +1,13 @@
-import { loadProgress, loadSettings } from "./storage";
+import { knownProgressIds, loadProgress, loadSettings } from "./storage";
 import { DEFAULT_THEME, normalizeTheme } from "./theme";
-import { isValidAudience } from "./audience";
 import type { AvatarId, ChildProfile, ProfilesState, Progress, Settings } from "../types";
+import { validateProfile, validateProgress } from "./storageValidator";
 
 /**
  * Více dětských profilů (1.5.0).
  *
  * - Profily se ukládají do `mz_profiles`, pokrok per profil do
- *   `mz_progress_profiles`. Vše lokálně, nic neopouští zařízení.
+ *   `mz_progress_profiles`. Vše lokálně v localStorage — tento modul sám nic neodesílá.
  * - Migrace: když `mz_profiles` chybí, převede se dosavadní jediné
  *   nastavení (a pokrok) na výchozí profil „p1" — nic se neztratí.
  * - Globální nastavení zařízení (předčítání, klidný režim, AI, STT,
@@ -67,24 +67,14 @@ export function profileFromSettings(s: Settings, id: string, avatar: AvatarId = 
   };
 }
 
-/** Doplní chybějící pole profilu výchozími hodnotami (obrana proti starým/ručním datům). */
+/**
+ * Doplní chybějící pole profilu výchozími hodnotami (obrana proti
+ * starým/ručním datům). Validace (1.10.1): jméno neprázdný string,
+ * věk 3–18 (nebo null), avatar jen z povoleného seznamu, typ profilu
+ * jen kluk/holka/dospělý, jinak neurčeno (neutrální oslovení).
+ */
 function normalizeProfile(p: Partial<ChildProfile>): ChildProfile {
-  const blank = blankProfile();
-  return {
-    ...blank,
-    ...p,
-    id: typeof p.id === "string" && p.id ? p.id : newProfileId(),
-    name: typeof p.name === "string" && p.name ? p.name : "Dítě",
-    age: typeof p.age === "number" ? p.age : null,
-    avatar: (p.avatar as AvatarId) ?? "sam",
-    // Typ profilu (1.7.0): staré profily ho nemají — zůstane neurčený,
-    // oslovení je pak neutrální („zvládl/a"), rodič ho zvolí v editoru.
-    audience: isValidAudience(p.audience) ? p.audience : undefined,
-    access: { ...blank.access, ...(p.access ?? {}) },
-    healthNotes: p.healthNotesAllowed ? (p.healthNotes ?? "") : "",
-    healthNotesAllowed: p.healthNotesAllowed ?? false,
-    theme: normalizeTheme(p.theme),
-  };
+  return validateProfile(p);
 }
 
 /** Aktivní profil ze stavu (vždy existuje aspoň jeden). */
@@ -165,14 +155,9 @@ export function loadProfilesAndSettings(): { profiles: ProfilesState; settings: 
   return { profiles: state, settings: profileToSettings(first, global) };
 }
 
-/** Normalizace pokroku jednoho profilu (stejná jako v loadProgress). */
+/** Normalizace pokroku jednoho profilu — validace (1.10.1), stejná jako v loadProgress. */
 function normalizeProgress(progress: Progress): Progress {
-  const out: Progress = {};
-  for (const [id, p] of Object.entries(progress)) {
-    if (!p) continue;
-    out[id] = { stars: p.stars ?? 0, count: p.count ?? 0, skills: p.skills ?? {} };
-  }
-  return out;
+  return validateProgress(progress, knownProgressIds());
 }
 
 export function saveProgressByProfile(map: Record<string, Progress>): void {

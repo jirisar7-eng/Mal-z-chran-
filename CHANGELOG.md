@@ -1,5 +1,23 @@
 # Malý záchranář — seznam změn
 
+## 1.10.1 — 2026-12-10
+
+- AI Privacy Guard — redakce osobních údajů před odesláním do Gemini
+- AI Safety Guard — deterministický protokol a validace AI odpovědí
+- Oprava simulačních replik, které předstíraly skutečné volání, a slibu zavolání rodičům
+- Validace scénářů a lokálních dat
+- Gemini klíč přes hlavičku
+- PWA aktualizace až po dokončení tréninku
+- Oprava textů o soukromí podle skutečného toku dat
+- Testy a GitHub Actions
+
+> **Větev:** audit požadoval samostatnou pracovní větev; v našem prostředí (snapshot-push přes GitHub API bez lokálního Git repozitáře) to technicky nejde — změny jdou na main s kontrolou diffu před pushem.
+
+## Čeká na odborné schválení (není součástí této verze)
+
+Zdravotnické scénáře plyn, bezvědomí, krvácení, popáleniny a úrazy musí před publikací schválit kvalifikovaný odborník na první pomoc / tísňové volání.
+
+
 ## 1.10.0 — 2026-12-10
 
 - Stránka „Stáhnout aplikaci pro Android" — odkaz na APK (verze 1.9.0, asi 10 MB), návod na instalaci krok za krokem a vysvětlení, proč je aplikace bezpečná i mimo Google Play

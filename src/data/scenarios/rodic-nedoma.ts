@@ -16,7 +16,7 @@ export const RODIC_NEDOMA: Scenario = {
       question: "Dobrý den, tísňová linka 112. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Jsem doma sám/sama a praskla trubka, teče voda.", ok: true, reply: "Dobře, rozumím. Pomoc už jede." },
+        { text: "Jsem doma sám/sama a praskla trubka, teče voda.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
         { text: "Něco se rozbilo.", ok: false, reply: "Dobře. A co se rozbilo? Teče někde voda?", tip: "Řekni rovnou, co se stalo — třeba: „Praskla trubka a teče voda." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — co se rozbilo a jestli teče voda." },
       ],
@@ -42,11 +42,11 @@ export const RODIC_NEDOMA: Scenario = {
     {
       question: "Máš telefon na mamku nebo taťku?",
       options: [
-        { text: "Ano.", ok: true, reply: "Výborně. Po hovoru jim zavoláme spolu." },
-        { text: "Ne, nevím číslo.", ok: true, reply: "To nevadí, já jim zavolám. Zůstaň u telefonu." },
+        { text: "Ano.", ok: true, reply: "Výborně. Po tréninku to řekni rodičům sám/sama — ukaž jim, co ses naučil/a." },
+        { text: "Ne, nevím číslo.", ok: true, reply: "To nevadí. Po tréninku jim to řekni sám/sama." },
       ],
     },
   ],
   closing:
-    "Pomoc už jede. Zůstaň, kde jsi, nechoď do vody a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi, nechoď do vody a nech telefon zapnutý. Tohle byl trénink.",
 };

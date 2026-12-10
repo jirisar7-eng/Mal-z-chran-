@@ -1,4 +1,5 @@
 import type { Progress } from "../types";
+import { validateBadgesByProfile } from "./storageValidator";
 
 /**
  * Odznaky za odvahu a trénink (1.8.0) — jemná motivace bez stresu.
@@ -7,7 +8,7 @@ import type { Progress } from "../types";
  *   žádné tresty za chyby, žádné „selhal jsi". Záchranná brzda je
  *   odměněná, ne trestená.
  * - Odznaky se ukládají per profil dítěte (klíč `mz_badges_profiles`),
- *   vše lokálně, nic neopouští zařízení.
+ *   Vše lokálně v localStorage — tento modul sám nic neodesílá.
  * - Ikony jsou vlastní SVG v `public/badges/`, stejný plochý styl
  *   jako avatary a ilustrace.
  */
@@ -88,14 +89,9 @@ export function loadBadgesByProfile(): Record<string, BadgeId[]> {
   try {
     const raw = localStorage.getItem(BADGES_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, BadgeId[]>;
-    if (!parsed || typeof parsed !== "object") return {};
-    const out: Record<string, BadgeId[]> = {};
-    for (const [id, list] of Object.entries(parsed)) {
-      if (!Array.isArray(list)) continue;
-      out[id] = list.filter((b): b is BadgeId => BADGE_IDS.includes(b));
-    }
-    return out;
+    const parsed = JSON.parse(raw) as unknown;
+    // Validace (1.10.1): jen známé id odznaků, bez duplicit, jen pole.
+    return validateBadgesByProfile(parsed, BADGE_IDS);
   } catch {
     return {};
   }

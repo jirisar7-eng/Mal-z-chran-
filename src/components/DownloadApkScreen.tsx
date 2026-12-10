@@ -1,9 +1,11 @@
 /**
- * Stránka ke stažení aplikace pro Android (1.10.0) — APK, návod
+ * Stránka ke stažení aplikace pro Android (1.10.1) — APK, návod
  * na instalaci a vysvětlení, proč je aplikace bezpečná i mimo
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  */
+
+import { APP_VERSION } from "../data/changelog";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
 export const APK_VERSION = "1.9.0";
@@ -17,8 +19,11 @@ export default function DownloadApkScreen({ onBack }: Props) {
     <div className="card help">
       <h2>📱 Stáhnout aplikaci pro Android</h2>
       <p className="sub">
-        Malý záchranář jako aplikace do telefonu — verze {APK_VERSION}, soubor
-        má asi 10&nbsp;MB.
+        Malý záchranář jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
+      </p>
+      <p>
+        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — novější
+        verze APK se zatím nepostavila, ke stažení je verze 1.9.0.
       </p>
 
       <a className="btn blue" href="/maly-zachranar.apk" download>
@@ -58,8 +63,11 @@ export default function DownloadApkScreen({ onBack }: Props) {
         </li>
         <li>Neobsahuje reklamy a nesbírá žádná data o dítěti.</li>
         <li>
-          Nic neodesílá na server — pokrok, nastavení i krizová karta
-          zůstávají jen v telefonu.
+          Sama aplikace nic neodesílá — výjimka je jen AI dispečer, když
+          ho rodič zapne (zredigovaná historie hovoru na Google Gemini),
+          a hlasový vstup (audio může jít přes Web Speech API
+          prohlížeče). Pokrok, nastavení i krizová karta zůstávají jen
+          v telefonu.
         </li>
         <li>
           Nepotřebuje žádná zbytečná oprávnění. Internet používá jen pro

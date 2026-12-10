@@ -48,5 +48,5 @@ export const CIZINEC: Scenario = {
     },
   ],
   closing:
-    "Policisté už jedou. Neotvírej nikomu, koho neznáš, a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Neotvírej nikomu, koho neznáš, a nech telefon zapnutý. Tohle byl trénink.",
 };

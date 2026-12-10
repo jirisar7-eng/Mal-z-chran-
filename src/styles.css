@@ -409,6 +409,12 @@ input[type="password"] {
   margin-bottom: 14px;
 }
 
+/* --- Banner nové verze PWA (1.10.1) — jen na domovské obrazovce --- */
+.update-banner { margin-bottom: 12px; }
+.update-banner p { margin-bottom: 12px; }
+.update-banner-actions { display: flex; gap: 12px; }
+.update-banner-actions .btn { flex: 1; }
+
 /* --- Patička s verzí (jen na domovské obrazovce) --- */
 .app-footer {
   text-align: center;

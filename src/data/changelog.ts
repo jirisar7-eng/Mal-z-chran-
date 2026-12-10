@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.10.0";
+export const APP_VERSION = "1.10.1";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,21 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.10.1",
+    date: "2026-12-10",
+    changes: [
+      "AI Privacy Guard — redakce osobních údajů před odesláním do Gemini",
+      "AI Safety Guard — deterministický protokol a validace AI odpovědí",
+      "Oprava simulačních replik, které předstíraly skutečné volání, a slibu zavolání rodičům",
+      "Validace scénářů a lokálních dat",
+      "Gemini klíč přes hlavičku",
+      "PWA aktualizace až po dokončení tréninku",
+      "Oprava textů o soukromí podle skutečného toku dat",
+      "Testy a GitHub Actions",
+      "Zdravotnické scénáře (plyn, bezvědomí, krvácení, popáleniny, úrazy) čekají na odborné schválení — není součástí této verze",
+    ],
+  },
   {
     version: "1.10.0",
     date: "2026-12-10",

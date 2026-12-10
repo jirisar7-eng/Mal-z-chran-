@@ -34,7 +34,7 @@ export const ZTRACENY: Scenario = {
       question: "Máš u sebe telefon?",
       options: [
         { text: "Ano.", ok: true, reply: "Výborně. Nech ho zapnutý, ať ti můžeme zavolat." },
-        { text: "Ne.", ok: false, reply: "To nevadí. Zůstaň na místě a počkej. Policisté tě hledají.", tip: "Když nemáš telefon, zůstaň na místě a počkej na pomoc." },
+        { text: "Ne.", ok: false, reply: "To nevadí. Zůstaň na místě a počkej. Kdybys volal doopravdy, policisté by tě hledali.", tip: "Když nemáš telefon, zůstaň na místě a počkej na pomoc." },
       ],
     },
     {
@@ -47,5 +47,5 @@ export const ZTRACENY: Scenario = {
     },
   ],
   closing:
-    "Policisté tě hledají. Zůstaň, kde jsi, a když někoho uvidíš, zamávej. Zavolal/a jsi moc dobře.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi, a když někoho uvidíš, zamávej. Tohle byl trénink.",
 };

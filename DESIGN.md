@@ -190,3 +190,74 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
   parametr) — do promptu nikdy jméno ani adresa dítěte.
   Předpřipravený dispečer mluví ve stejném tónu i bez AI klíče.
 - Nová kapitola „Cvičné osobnosti" v nápovědě.
+
+## Verze 1.10.1 (Security & Reliability)
+
+Bezpečnostní a spolehlivostní verze podle auditu repozitáře (kapitola 36
+v Notion knize, 16 nálezů). Žádné nové funkce pro děti — jen opravy toho,
+co slibujeme, co kam teče a jak se aktualizuje.
+
+1. **AI Privacy Guard** (`src/lib/privacyGuard.ts`): před odesláním
+   čehokoliv do Gemini se z historie hovoru vyredigují osobní údaje —
+   jméno a adresa dítěte, telefon, přesná adresa a zdravotní poznámky.
+   Do Gemini jde jen zredigovaný text hovoru, nikdy surová data
+   z nastavení. Redakce běží vždy, když je AI dispečer zapnutý.
+2. **AI Safety Guard** (`src/lib/aiSafety.ts`): deterministický protokol
+   — AI smí odpovídat jen v rámci kroků scénáře; každá AI odpověď se
+   před zobrazením zvaliduje (krátké věty, žádná tvrzení o skutečném
+   volání, žádný pokyn k nebezpečné akci). Nevalidní odpověď se zahodí
+   a nahradí předpřipraveným textem — dítě nic nepozná.
+3. **Oprava simulačních replik:** scénáře už nikde netvrdí „Hasiči už
+   jedou" / „Sanitka už jede" a neslibují, že dispečer po hovoru zavolá
+   rodičům. Aplikace nic doopravdy nevolá a po hovoru nikomu nevolá —
+   texty to teď říkají pravdivě.
+4. **Scenario Validator** (`src/lib/scenarioValidator.ts`): každý
+   scénář (vestavěný i vlastní od rodičů) se při načtení zkontroluje —
+   číslo linky, otázky, správné a špatné odpovědi, závěr. Neplatný
+   scénář se nespustí, místo něj se ukáže klidná hláška.
+5. **Storage Validator** (`src/lib/storageValidator.ts`): data
+   v localStorage se při načtení zkontrolují (tvar, typy, rozsahy);
+   poškozená nebo zastaralá data se zahodí a nahradí výchozími —
+   aplikace nikdy nespadne na rozbitém uloženém stavu.
+6. **Test suite + GitHub Actions** (`scripts/run-tests.mjs`,
+   `tests/*.test.ts`, `.github/workflows/test.yml` — jen PWA, repo
+   obsahuje PWA): `npm test` zbundluje testy esbuildem a spustí je
+   přes `node --test`. CI na push/pull_request do mainu pustí
+   `npm ci`, `npm test` a `npm run build` (Node 20).
+7. **PWA Update Manager** (jen PWA): `registerType: "prompt"` místo
+   `"autoUpdate"` — nová verze se nikdy nevnucuje během tréninku.
+   Banner „Je k dispozici nová verze. Aktualizovat?" se ukáže jen na
+   domovské obrazovce, nikdy během hovoru, číselníku ani hodnocení.
+   „Aktualizovat teď" přenačte aplikaci, „Později" banner schová do
+   příští návštěvy.
+8. **Gemini klíč přes hlavičku** (`src/lib/ai.ts`): API klíč se posílá
+   v hlavičce `x-goog-api-key` místo v URL — klíč se pak neobjeví
+   v logu URL ani v historii prohlížeče.
+9. **Oprava textů o soukromí:** nápověda, stránka ke stažení APK
+   i karta pro rodiče teď říkají pravdu o toku dat — viz datová mapa
+   níže. Tvrzení „nic neopouští zařízení" platí jen bez zapnutého AI
+   dispečera a bez hlasového vstupu.
+10. **Sjednocení verzí:** `package.json`, `APP_VERSION`
+    (`src/data/changelog.ts`) i patička ukazují stejnou verzi 1.10.1
+    v obou webových projektech i v Android aplikaci.
+
+### Datová mapa soukromí (1.10.1)
+
+| Data | Kam tečou | Kdy |
+| --- | --- | --- |
+| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | Jen localStorage v tomto prohlížeči na tomto zařízení | Vždy, nikdy se neodesílají |
+| Gemini API klíč rodiče | Jen localStorage (`Settings.ai`), v hlavičce na Google Gemini | Jen když rodič zapne AI dispečera |
+| Historie hovoru (otázky a odpovědi dítěte) | Na Google Gemini, **po redakci osobních údajů** (AI Privacy Guard) | Jen když je AI dispečer zapnutý; jinak zůstává jen v paměti stránky |
+| Jméno a adresa dítěte | Nikam — do Gemini se neposílají, AI je nedostane | Nikdy (do 1.10.1 se adresa do AI promptu dostávala — opraveno) |
+| Hlasový vstup (STT) | Audio může jít přes Web Speech API prohlížeče (Chrome/Edge) ke zpracování poskytovatelem prohlížeče | Jen když rodič STT zapne a dítě stiskne mikrofon; žádná nahrávka se neukládá |
+| Předčítání (TTS) | Jen Web Speech API v zařízení, text neopouští zařízení | Když je předčítání zapnuté |
+| Nic dalšího | Žádný backend, žádná analytika, žádné reklamy, žádná synchronizace s Android aplikací | — |
+
+### Co 1.10.1 neřeší
+
+- Odborná revize zdravotnických scénářů (plyn, bezvědomí, krvácení,
+  popáleniny, úrazy) — čeká na schválení kvalifikovaným odborníkem na
+  první pomoc / tísňové volání, není součástí této verze.
+- Reálný test v prohlížeči — build a testy běží v CI, ale chování
+  v reálném prohlížeči (hlasový vstup, PWA instalace, aktualizace
+  service workeru) je pořád neověřené ručním testem.

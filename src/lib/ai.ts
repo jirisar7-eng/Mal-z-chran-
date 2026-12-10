@@ -9,10 +9,16 @@
  * Serverový AI dispečer (varianta B, backend na VPS) je jen volitelná možnost
  * do budoucna — teď není implementovaný, aplikace ho nepotřebuje.
  *
- * Bezpečnost: do promptu se NIKDY neposílá jméno ani adresa dítěte, jen text
- * cvičného hovoru v tomto jednom hovoru. Když klíč chybí, AI je vypnuté,
- * volání selže nebo dojde limit (429), volající kód TIŠE spadne na
- * předpřipraveného dispečera podle scénáře — dítě nic nepozná.
+ * Bezpečnost (1.10.1, nálezy 1, 2, 7, 9 z auditu): do Gemini jde JEN
+ * zredigovaná historie (privacyGuard.redactHistory — adresa, jméno,
+ * telefon a e-mail se nahradí tokeny [ADRESA]/[JMÉNO]/[TELEFON]/[E-MAIL])
+ * a API klíč se posílá v hlavičce x-goog-api-key, nikdy v URL.
+ * Volající navíc ukládá do historie jen zredigované texty. AI smí jen
+ * přeformulovat schválenou předpřipravenou odpověď (approvedReply)
+ * a její odpověď se před zobrazením validuje (aiSafety.validateAiReply).
+ * Když klíč chybí, AI je vypnuté, volání selže nebo dojde limit (429),
+ * volající kód TIŠE spadne na předpřipraveného dispečera podle scénáře
+ * — dítě nic nepozná.
  */
 
 export interface AiSettings {
@@ -45,12 +51,19 @@ export interface ChatMessage {
 }
 
 import type { Persona } from "./personas";
+import { redactHistory } from "./privacyGuard";
+import type { PrivacySettings } from "./privacyGuard";
 
 /**
  * System prompt pro cvičného dispečera. {scenario} se nahradí popisem
  * aktuální situace (název, popis, číslo). Žádné osobní údaje se sem
  * nikdy nedostanou — volající předává jen tyto parametry.
  * Volitelná `persona` (1.9.0) říká AI, jakou roli dispečera hraje.
+ * Volitelná `approvedReply` (1.10.1) je schválená předpřipravená
+ * odpověď — AI ji smí jen přirozeně přeformulovat, nic k ní nepřidávat.
+ * Tón je věcný, klidný a profesionální jako u skutečného dispečera —
+ * přeformulování nesmí zlehčovat postup, zdětinšťovat ho ani měnit
+ * věcné pokyny.
  */
 export function buildSystemPrompt(
   scenarioTitle: string,
@@ -58,17 +71,23 @@ export function buildSystemPrompt(
   numberName: string,
   number: string,
   persona?: Persona,
+  approvedReply?: string,
 ): string {
   const scenario = `${scenarioTitle} — ${scenarioDescription} (správné číslo: ${number} ${numberName}; 112 funguje vždy)`;
   const personaText = persona
     ? `Hraješ roli: ${persona.name}, ${persona.title} (linka ${persona.number}). ${persona.systemPrompt} ` +
       `Tvoje uvítací hláška je: „${persona.greeting}" `
     : "";
+  const approvedText = approvedReply
+    ? `Odpověz POUZE přirozeným přeformulováním této schválené odpovědi, nic k ní nepřidávej a neměň její význam ani věcné pokyny, nezlehčuj ji a nezdětinšťuj ji: „${approvedReply}" `
+    : "";
   return (
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
+    "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj postup, nezdětinšťuj ho a neměň věcné pokyny. " +
     `Situace: ${scenario}. ` +
     personaText +
+    approvedText +
     "Nikdy neříkej, že voláš doopravdy. " +
     "Neptej se na jméno, adresu ani nic osobního. " +
     "Když dítě neví, uklidni ho a naveď ho. " +
@@ -80,8 +99,8 @@ const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 function timeoutSignal(timeoutMs: number): { signal: AbortSignal; clear: () => void } {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-  return { signal: controller.signal, clear: () => window.clearTimeout(timer) };
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  return { signal: controller.signal, clear: () => globalThis.clearTimeout(timer) };
 }
 
 interface GeminiResponse {
@@ -99,22 +118,23 @@ async function geminiGenerate(
 ): Promise<string | null> {
   const { signal, clear } = timeoutSignal(timeoutMs);
   try {
-    const res = await fetch(
-      `${API_BASE}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: history.map((m) => ({
-            role: m.role,
-            parts: [{ text: m.text }],
-          })),
-          generationConfig: { temperature: 0.7, maxOutputTokens: 120 },
-        }),
-        signal,
+    const res = await fetch(`${API_BASE}/${model}:generateContent`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        /* Klíč v hlavičce (1.10.1, nález 9) — nikdy v URL, aby neunikl do logů. */
+        "x-goog-api-key": apiKey,
       },
-    );
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: history.map((m) => ({
+          role: m.role,
+          parts: [{ text: m.text }],
+        })),
+        generationConfig: { temperature: 0.7, maxOutputTokens: 120 },
+      }),
+      signal,
+    });
     if (res.status === 404) return null;
     if (!res.ok) {
       const err = new Error(`Gemini API: HTTP ${res.status}`) as Error & { httpStatus: number };
@@ -133,18 +153,23 @@ async function geminiGenerate(
  * Zeptá se Gemini. Zkusí zadaný model, při 404 náhradní model.
  * Při jakékoli jiné chybě (síť, timeout, 429 limit, neplatný klíč) vyhodí
  * výjimku — volající pak tiše použije předpřipravený text.
+ * Historie se před odesláním vždy zrediguje (privacyGuard.redactHistory,
+ * obrana do hloubky — i kdyby volající zapomněl, osobní údaje do Gemini
+ * nepůjdou). Volitelný `settings` umožní zredigovat i adresu a jméno.
  */
 export async function askGemini(
   apiKey: string,
   model: string,
   systemPrompt: string,
   history: ChatMessage[],
+  settings?: PrivacySettings,
 ): Promise<string> {
   const key = apiKey.trim();
   if (!key) throw new Error("Chybí API klíč");
-  let text = await geminiGenerate(key, model, systemPrompt, history, 10000);
+  const safeHistory = redactHistory(history, settings);
+  let text = await geminiGenerate(key, model, systemPrompt, safeHistory, 10000);
   if (text === null && model !== GEMINI_FALLBACK_MODEL) {
-    text = await geminiGenerate(key, GEMINI_FALLBACK_MODEL, systemPrompt, history, 10000);
+    text = await geminiGenerate(key, GEMINI_FALLBACK_MODEL, systemPrompt, safeHistory, 10000);
   }
   if (text === null || text.length === 0) throw new Error("Gemini nevrátilo odpověď");
   return text;

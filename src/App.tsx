@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRegisterSW } from "virtual:pwa-register/react";
 import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
 import BadgesScreen from "./components/BadgesScreen";
@@ -45,6 +46,30 @@ import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings,
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
+  /* PWA aktualizace (1.10.1, nález 10): nová verze se nikdy nevnucuje
+     během tréninku — banner se ukáže jen na domovské obrazovce.
+     „Později" banner schová do příští návštěvy (sessionStorage). */
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW();
+  const [updateDismissed, setUpdateDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem("mz-update-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const showUpdateBanner =
+    needRefresh && screen.name === "home" && !updateDismissed;
+  const dismissUpdateBanner = () => {
+    try {
+      sessionStorage.setItem("mz-update-dismissed", "1");
+    } catch {
+      /* úložiště nedostupné — banner se prostě schová do příštího renderu */
+    }
+    setUpdateDismissed(true);
+  };
   /* Profily dětí (1.5.0): při prvním spuštění se dosavadní nastavení
      převede na výchozí profil — nic se neztratí. */
   const [initialProfiles] = useState(loadProfilesAndSettings);
@@ -217,6 +242,27 @@ export default function App() {
 
   return (
     <div className="wrap">
+      {showUpdateBanner && (
+        <div className="card update-banner" role="status">
+          <p>Je k dispozici nová verze. Aktualizovat?</p>
+          <div className="update-banner-actions">
+            <button
+              type="button"
+              className="btn blue small"
+              onClick={() => void updateServiceWorker(true)}
+            >
+              Aktualizovat teď
+            </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={dismissUpdateBanner}
+            >
+              Později
+            </button>
+          </div>
+        </div>
+      )}
       <StepsBar active={activeStep} />
       {screen.name === "home" && (
         <ScenarioList

@@ -16,7 +16,7 @@ export const PLYN: Scenario = {
       question: "Dobrý den, tísňová linka 150, hasiči. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "V kuchyni je cítit plyn.", ok: true, reply: "Dobře, rozumím. Hasiči už jedou." },
+        { text: "V kuchyni je cítit plyn.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
         { text: "Něco tu smrdí.", ok: false, reply: "Dobře. A co to je za zápach? Je to jako plyn ze sporáku?", tip: "Řekni rovnou, že je cítit plyn — hasiči hned ví, co se děje." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Jsi venku? Cítíš v kuchyni divný zápach?", tip: "Zkus říct, co cítíš — třeba že je v kuchyni cítit plyn." },
       ],
@@ -50,5 +50,5 @@ export const PLYN: Scenario = {
     },
   ],
   closing:
-    "Hasiči už jedou. Zůstaň venku, nechoď dovnitř a nech telefon zapnutý. Zavolal/a jsi moc dobře.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň venku, nechoď dovnitř a nech telefon zapnutý. Tohle byl trénink.",
 };
