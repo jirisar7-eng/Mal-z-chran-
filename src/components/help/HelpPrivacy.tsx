@@ -5,7 +5,7 @@
 export default function HelpPrivacy() {
   return (
     <div className="card help">
-      <h2>🔒 Soukromí</h2>
+      <h2>Soukromí</h2>
       <p className="sub">Co zůstává v zařízení a co se odesílá.</p>
 
       <p>
@@ -47,6 +47,15 @@ export default function HelpPrivacy() {
         uživatelem tajný — kdokoli, kdo má telefon v ruce, ho může
         v nastavení přečíst.
       </p>
+      <h3>Rodičovský PIN</h3>
+      <p>
+        PIN na sekci „Více" se ukládá jen v tomto zařízení jako hash se
+        solí — nikdy jako čitelný text a nikam se neposílá. Zapomenutý PIN
+        jde resetovat jen přes přihlášení k rodičovskému účtu (identitu
+        ověří server). Bez účtu reset nejde — jediná cesta je vymazání
+        dat aplikace, které smaže i všechna lokální data.
+      </p>
+
     </div>
   );
 }

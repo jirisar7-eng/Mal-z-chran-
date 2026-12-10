@@ -2,10 +2,15 @@
  * Nápověda — Začínáme (1.15.5, dřív část jedné dlouhé nápovědy).
  * Co je Malý záchranář, jak hrát, tísňová čísla, menu a tři cesty.
  */
-export default function HelpStart() {
+interface Props {
+  /** Znovu ukáže úvodní obrazovku při prvním spuštění (1.18.0). */
+  onShowIntro: () => void;
+}
+
+export default function HelpStart({ onShowIntro }: Props) {
   return (
     <div className="card help">
-      <h2>🚀 Začínáme</h2>
+      <h2>Začínáme</h2>
       <p className="sub">Co je Malý záchranář a jak s ním začít.</p>
 
       <h3>Co je Malý záchranář</h3>
@@ -99,6 +104,20 @@ export default function HelpStart() {
         další návštěvě se trénink otevře rovnou. Z menu Více jde kdykoliv
         „Zpět na úvod".
       </p>
+
+      <h3>Úvodní informace</h3>
+      <p>
+        Při prvním spuštění se ukázala úvodní obrazovka pro rodiče — co je
+        beta verze, na co si dát pozor a co funguje a co zatím ne. Kdykoliv
+        si ji můžete přečíst znovu:
+      </p>
+      <button type="button" className="menu-row" onClick={onShowIntro}>
+        <span className="menu-text">
+          Úvodní informace
+          <small className="menu-sub">Beta verze, rizika a co funguje / nefunguje</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
 
       <h3>Instalace jako aplikace</h3>
       <p>

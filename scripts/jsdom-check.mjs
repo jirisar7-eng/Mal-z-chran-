@@ -105,6 +105,17 @@ async function waitForText(dom, text, timeout = 10000) {
   return false;
 }
 
+/**
+ * Potvrzení trénování (1.17.0): výchozí poskytovatel Gemini může
+ * trénovat na datech — bez tohoto potvrzení je test připojení
+ * vypnutý a stav ukazuje „nejdřív potvrďte", ne „klíč není vložený".
+ */
+async function ackTraining(doc) {
+  const ack = doc.querySelector('button[aria-label="Rozumím trénování"]');
+  ack?.click();
+  await sleep(300);
+}
+
 function clickButton(dom, label) {
   const buttons = [...dom.window.document.querySelectorAll("button")];
   const btn = buttons.find((b) => b.textContent.trim().includes(label));
@@ -146,6 +157,10 @@ function buildTestHtml() {
   );
   const bundle = readFileSync(join(dist, "assets", jsFile), "utf8");
   return html
+    // Google Fonts (1.18.0) se v jsdom nenačítají — externí fetch
+    // přes egress proxy v tomto VM visí; vzhled se ověřuje staticky.
+    .replace(/<link rel="preconnect"[^>]*>/g, "")
+    .replace(/<link[^>]*fonts\.googleapis\.com[^>]*>/g, "")
     .replace(/<script type="module"[^>]*><\/script>/, "")
     .replace("</body>", () => `<script>${bundle}</script></body>`);
 }
@@ -162,6 +177,14 @@ async function makeDom(presetChoice) {
       // jsdom neumí scrollIntoView (reálný prohlížeč ano) — CallScreen
       // ho volá po každé nové bublině; bez shim by hovor v jsdom spadl.
       window.Element.prototype.scrollIntoView = function () {};
+      // Úvodní obrazovka 1.18.0 je v jsdom-checku potvrzená předem,
+      // jinak by blokovala celý průchod landing → trénink.
+      window.localStorage.setItem("mz_intro_acknowledged", "1.18.0");
+      // Rodičovský PIN 1.18.0 je v jsdom-checku odemčený předem:
+      // testovací PIN 1234 (hash SHA-256 "sůl:PIN") + odemčení relace,
+      // jinak by „Více" (nastavení, AI, nápověda) vůbec nešlo projít.
+      window.localStorage.setItem("mz_parent_pin", JSON.stringify({ salt: "jsdom-test-salt", hash: "6424fdb0850430102a8b4026f0b4d144909bc509cb2a0fc4c9d4765bc439c020" }));
+      window.sessionStorage.setItem("mz_pin_unlocked", "1");
       if (presetChoice) {
         window.localStorage.setItem("mz_entry_choice", presetChoice);
       }
@@ -186,6 +209,12 @@ async function makeDomWithGeminiMock(geminiMock, presetSettings) {
     virtualConsole,
     beforeParse(window) {
       window.Element.prototype.scrollIntoView = function () {};
+      window.localStorage.setItem("mz_intro_acknowledged", "1.18.0");
+      // Rodičovský PIN 1.18.0 je v jsdom-checku odemčený předem:
+      // testovací PIN 1234 (hash SHA-256 "sůl:PIN") + odemčení relace,
+      // jinak by „Více" (nastavení, AI, nápověda) vůbec nešlo projít.
+      window.localStorage.setItem("mz_parent_pin", JSON.stringify({ salt: "jsdom-test-salt", hash: "6424fdb0850430102a8b4026f0b4d144909bc509cb2a0fc4c9d4765bc439c020" }));
+      window.sessionStorage.setItem("mz_pin_unlocked", "1");
       window.localStorage.setItem("mz_entry_choice", "web");
       if (presetSettings) {
         window.localStorage.setItem("mz_settings", JSON.stringify(presetSettings));
@@ -291,8 +320,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.17.0 beta v patičce",
-    rootText(dom).includes("verze 1.17.0 beta"),
+    "Více: verze 1.18.0 beta v patičce",
+    rootText(dom).includes("verze 1.18.0 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -491,6 +520,7 @@ try {
   check("nastavení (AI): přepínač AI existuje", aiToggle !== null);
   aiToggle?.click();
   await sleep(300);
+  await ackTraining(doc4);
   check(
     "nastavení (AI): zapnutá AI bez klíče ukazuje klíč není vložený",
     rootText(dom4).includes("Zapnuto, klíč není vložený"),
@@ -572,6 +602,7 @@ try {
   const toggle5 = doc5.querySelector('button[aria-label="AI dispečer"]');
   toggle5?.click();
   await sleep(300);
+  await ackTraining(doc5);
   check(
     "mock 400: zapnutá AI bez klíče ukazuje klíč není vložený",
     rootText(dom5).includes("Zapnuto, klíč není vložený"),
@@ -610,6 +641,7 @@ try {
   const toggle6 = doc6.querySelector('button[aria-label="AI dispečer"]');
   toggle6?.click();
   await sleep(300);
+  await ackTraining(doc6);
   const keyInput6 = doc6.querySelector("#set-apikey");
   if (keyInput6) {
     setInputValue(dom6, keyInput6, "test");
@@ -733,7 +765,7 @@ try {
   const versionRes = await fetch(`${base}version.json`);
   check("version.json se načte (200)", versionRes.status === 200, `status=${versionRes.status}`);
   const versionInfo = versionRes.status === 200 ? await versionRes.json() : {};
-  check("version.json má verzi 1.17.0", versionInfo.version === "1.17.0", `version=${versionInfo.version}`);
+  check("version.json má verzi 1.18.0", versionInfo.version === "1.18.0", `version=${versionInfo.version}`);
   check("version.json má označení buildu", typeof versionInfo.build === "string" && versionInfo.build.length > 0);
   // Ilustrace situací: všech 10 SVG se z buildu opravdu načte.
   check("nav: Trénink (ilustrace)", clickButton(dom, "Trénink"));
@@ -751,7 +783,7 @@ try {
   // Landing: hero, tři vizuální karty, upoutávky, žádná zeď textu.
   const domLanding = await makeDom(null);
   const docLanding = domLanding.window.document;
-  check("landing (1.15.5): hero se Samem", docLanding.querySelector("img.landing-hero-mascot") !== null);
+  check("landing (1.18.0): hero se Samem (SVG)", docLanding.querySelector(".hero-sam svg") !== null);
   check(
     "landing (1.15.5): výzva k akci Začít trénovat",
     [...docLanding.querySelectorAll("button")].some((b) => b.textContent.includes("Začít trénovat")),

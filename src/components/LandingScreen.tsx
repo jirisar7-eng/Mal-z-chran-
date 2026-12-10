@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
+import SamMascot from "./SamMascot";
 import { LandingAbout, LandingHow, LandingParents, LandingWho } from "./LandingInfo";
 
 /**
@@ -48,8 +49,18 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
 
   return (
     <div>
+      <div className="hero-sam">
+        <SamMascot width={120} />
+        <h2>Ahoj! Já jsem Sam.</h2>
+        <p>
+          Naučím tě, jak zavolat pomoc.
+          <br />V klidu a krok za krokem.
+        </p>
+        <p>
+          <span className="train-badge">TRÉNINK</span>
+        </p>
+      </div>
       <header className="landing-hero">
-        <img className="landing-hero-mascot" src="/mascot.svg" alt="Sam Záchranář" width="120" height="120" />
         <div>
           <h1>Malý záchranář</h1>
           <p className="sub">

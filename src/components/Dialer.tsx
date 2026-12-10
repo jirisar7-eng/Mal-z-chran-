@@ -78,7 +78,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
             ))}
           </div>
           <button className="btn red" disabled={dialed.length < 3} onClick={call}>
-            📞 Zavolat
+            Zavolat
           </button>
           <p className="hint-text" style={{ marginTop: 12 }}>
             Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj,

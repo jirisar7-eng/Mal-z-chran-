@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
+import { IconFamily, IconLock, IconMobile, IconRobot, IconRocket, IconTarget } from "./MenuIcons";
 import { scrollToId } from "../lib/scrollTo";
 import HelpStart from "./help/HelpStart";
 import HelpTraining from "./help/HelpTraining";
@@ -17,6 +18,8 @@ interface Props {
   onAiSettings: () => void;
   /** Podmínky užití (1.15.4) — obrazovka jen ke čtení. */
   onTerms: () => void;
+  /** Znovu ukáže úvodní obrazovku při prvním spuštění (1.18.0). */
+  onShowIntro: () => void;
   /**
    * Přímý vstup do kategorie (1.15.1, 1.15.5, rozšířeno 1.17.0):
    * "gemini-key" otevře kategorii AI dispečer rovnou na návodu na
@@ -41,7 +44,7 @@ type HelpPage = "start" | "training" | "parents" | "ai" | "privacy" | "app";
  * vším, teď šest kategorií. Podmínky užití zůstávají samostatnou
  * obrazovkou s odkazem odsud.
  */
-export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, onTerms, initialSection }: Props) {
+export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, onTerms, onShowIntro, initialSection }: Props) {
   const [page, setPage] = useState<HelpPage | null>(() => {
     if (
       initialSection === "gemini-key" ||
@@ -72,7 +75,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
   if (page === "start") {
     return (
       <div>
-        <HelpStart />
+        <HelpStart onShowIntro={onShowIntro} />
         <button className="btn ghost" onClick={backToHub}>
           ← Zpět na nápovědu
         </button>
@@ -132,11 +135,11 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
 
   return (
     <div className="card help">
-      <h2>❓ Nápověda</h2>
+      <h2>Nápověda</h2>
       <p className="sub">Jak Malý záchranář funguje — pro děti i rodiče. Vyber kategorii.</p>
 
       <button type="button" className="menu-row" onClick={() => setPage("start")}>
-        <span className="menu-ico" aria-hidden="true">🚀</span>
+        <span className="menu-ico" aria-hidden="true"><IconRocket size={22} /></span>
         <span className="menu-text">
           Začínáme
           <small className="menu-sub">Co je Záchranář, jak hrát, tísňová čísla</small>
@@ -144,7 +147,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={() => setPage("training")}>
-        <span className="menu-ico" aria-hidden="true">🎯</span>
+        <span className="menu-ico" aria-hidden="true"><IconTarget size={22} /></span>
         <span className="menu-text">
           Trénink
           <small className="menu-sub">Situace, tahák, odznaky, záchranná brzda</small>
@@ -152,7 +155,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={() => setPage("parents")}>
-        <span className="menu-ico" aria-hidden="true">👨‍👩‍👧</span>
+        <span className="menu-ico" aria-hidden="true"><IconFamily size={22} /></span>
         <span className="menu-text">
           Pro rodiče
           <small className="menu-sub">Přehled pokroku, nastavení, profily</small>
@@ -160,7 +163,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={() => setPage("ai")}>
-        <span className="menu-ico" aria-hidden="true">🤖</span>
+        <span className="menu-ico" aria-hidden="true"><IconRobot size={22} /></span>
         <span className="menu-text">
           AI dispečer
           <small className="menu-sub">Živé odpovědi a klíč Gemini zdarma</small>
@@ -168,7 +171,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={() => setPage("privacy")}>
-        <span className="menu-ico" aria-hidden="true">🔒</span>
+        <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
         <span className="menu-text">
           Soukromí
           <small className="menu-sub">Co zůstává v zařízení a co se odesílá</small>
@@ -176,7 +179,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={() => setPage("app")}>
-        <span className="menu-ico" aria-hidden="true">📱</span>
+        <span className="menu-ico" aria-hidden="true"><IconMobile size={22} /></span>
         <span className="menu-text">
           Aplikace
           <small className="menu-sub">O aplikaci, APK, podpora a verze</small>

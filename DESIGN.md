@@ -18,19 +18,24 @@ nebude — zařízení Apple používají webovou verzi (Safari, případně
 
 | Token | Hex | Použití |
 | --- | --- | --- |
-| `--bg` | #F4F8FC | pozadí stránky |
+| `--bg` | #EEF6F3 | pozadí stránky |
 | `--surface` | #FFFFFF | karty, tlačítka |
-| `--surface-soft` | #EDF3F8 | moje bublina, jemné plochy |
-| `--ink` | #1F2E3D | text (tmavá modrošedá, ne čistá černá) |
-| `--muted` | #5A6B7A | vedlejší text |
-| `--border` | #D8E4EF | ohraničení |
-| `--blue` | #2B6CB0 | hlavní klidná modrá barva (tlačítka, logo, aktivní krok) |
-| `--blue-dark` | #1E4E7E | tmavší modrá (aktivní stavy, hotové kroky) |
-| `--blue-soft` | #E3EEF9 | bublina dispečera, nápovědy |
-| `--accent` | #E9A13B | jen hvězdičky a tlačítko Zavolat, s tmavým textem #1F2E3D |
-| `--accent-soft` | #FDF3DC | jemné teplé plochy |
-| `--warn-bg` / `--warn-ink` | #FFF3C4 / #6B4E00 | upozornění „jen trénink", špatné číslo |
-| `--danger` | #B3261E | červená JEN varování a „Ukončit test", nikde jinde |
+| `--surface-soft` | #F4FAF7 | moje bublina, jemné plochy |
+| `--ink` | #18332E | text (tmavá zelená, ne čistá černá) |
+| `--muted` | #5A726B | vedlejší text |
+| `--border` | #D9E8E2 | ohraničení |
+| `--blue` | #1F7A68 | hlavní lesní zelená (tlačítka, logo, aktivní krok) |
+| `--blue-dark` | #14594C | tmavší zelená (aktivní stavy, hotové kroky) |
+| `--blue-soft` | #DFF2EC | bublina dispečera, nápovědy |
+| `--sky` / `--sky-soft` | #3E7FB8 / #E1EEF9 | klidná modrá (info, policie 158) |
+| `--coral` / `--coral-soft` | #D96A4E / #FDEBE6 | měkká korálová (hasiči 150) |
+| `--accent` | #E9A820 | sluneční žlutá — jen hvězdičky a pochvaly, s tmavým textem #18332E |
+| `--accent-soft` | #FEF3D3 | jemné žluté plochy |
+| `--lilac` / `--lilac-soft` | #7A6FC2 / #EBE8FA | lila (doplňková) |
+| `--warn-bg` / `--warn-ink` | #FEF3D3 / #7A5800 | upozornění „jen trénink", špatné číslo |
+| `--danger` | #C23B4E | červená JEN varování a „Ukončit test", nikde jinde |
+
+Stálé barvy linek (1.18.0, `LINE_COLORS` v `src/lib/theme.ts`): 112 #18332E, 150 #D96A4E, 155 #C23B4E, 158 #3E7FB8 — stejné v tréninku, taháku i profilech. Tmavý režim (1.18.0): pozadí #0F1F1B, karty #162A25, primární teal zesvětlený na #4FBFA5 pro kontrast bílého textu na tlačítku.
 
 Všechny barvy v kódu jen přes proměnné z `:root` — žádný hardcoded hex jinde. Žádné tmavé plochy, žádné syté křiklavé barvy na velkých plochách.
 
@@ -783,6 +788,44 @@ v kódu, ne odhadem.
       ilustrace situací, výraznější ikony spodního menu s plnou
       výplní aktivní položky, teplejší domov s větším Samem,
       SVG ikony kategorií místo emoji.
+
+## Verze 1.18.0 beta (nový vzhled, úvodní obrazovka, rodičovský PIN)
+
+- Nový vzhled podle schváleného návrhu (Jiří 10. 12. 2026 18:58): design
+  tokeny v `src/lib/theme.ts` (`DESIGN_TOKENS_180`, `LINE_COLORS` — text
+  min. 17 px, tlačítka min. 56 px, radius 22 px, přechody max. 0,15 s),
+  paleta v `src/styles.css`, písmo Nunito + Nunito Sans (Google Fonts
+  v `index.html`, fallback system-ui). Tmavý režim v nové paletě,
+  vlastní barvy rodiče fungují dál (nová paleta je výchozí, ne náhrada).
+- Sam jako SVG symbol z návrhu (`src/components/SamMascot.tsx`, přesný
+  markup) na landingu a na úvodní obrazovce; starý maskot
+  (`public/mascot.svg`) zůstává tam, kde byl. Ikony v rozcestnících,
+  taháku a brzdách hovoru jsou vlastní SVG (`src/components/MenuIcons.tsx`)
+  místo emoji. Texty, pravidla o „už jede", pojistky AI ani logika se
+  nemění — mění se jen vzhled.
+- Trénink: `StepsBar` jako proužek kroků, odpovědi s písmeny A / B / C
+  (`.opt-key`), „✕ Ukončit test" jako viditelný pilulkový knoflík vpravo
+  nahoře. Tahák: dlaždice čísel (`.number-tiles`) se stálými barvami
+  linek. Profily: cesta pokroku (`.profile-journey`) z reálného pokroku,
+  dětský režim (jen přepnutí) vs. rodičovský režim (správa). Nastavení:
+  klidný režim první v rozcestníku (přepínač rovnou v hubu).
+- Úvodní obrazovka (`src/components/IntroScreen.tsx`, `src/lib/intro.ts`,
+  klíč `mz_intro_acknowledged` s verzí 1.18.0): jen při prvním spuštění,
+  bez potvrzení se dál nejde; potvrzení jen lokálně (backend nemá vhodný
+  mechanismus pro poznámku k účtu — při přihlášení jinde se ukáže znovu);
+  znovu v nápovědě (Začínáme → „Úvodní informace").
+- Rodičovský PIN (`src/lib/parentPin.ts`, `src/components/ParentPinScreen.tsx`):
+  „Více" a vše pod ním je za PINem (4 číslice, SHA-256 + sůl, jen
+  v zařízení); po 5 špatných pokusech pauza 30 s; odemčení jen do zavření
+  aplikace (sessionStorage); zapomenutý PIN jen přes přihlášení
+  k rodičovskému účtu (ověření přes `GET /api/auth/me`), bez účtu jen
+  vymazání dat aplikace. Trénink, tahák a profily v dětském režimu bez PINu.
+- Verze 1.18.0 beta: `package.json`, `src/data/changelog.ts`,
+  `CHANGELOG.md`, `DESIGN.md`, `version.json` (APK 1.18.0, versionCode 16).
+  APK 1.18.0 zatím není postavená — `APK_PROVENANCE.fileSha256` je prázdný
+  a doplní se po buildu; stránka APK to říká na rovinu. Nasazení na VPS
+  se nedělá — čeká se na 1.18.0, pak se nasadí 1.17.0 + 1.18.0 najednou
+  (viz `DEPLOY-1.18.0.md`).
 
 ## Verze 1.17.0 beta (BYOAI endpoint, všichni free poskytovatelé, tabulka modelů)
 

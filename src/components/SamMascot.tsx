@@ -1,0 +1,48 @@
+/**
+ * Sam — maskot Malého záchranáře (1.18.0).
+ *
+ * Přesný SVG symbol ze schváleného návrhu vzhledu 1.18.0
+ * (~/workspace/ts-spaces/novy-vzhled-maleho-zachranare-navrh/),
+ * jen jako samostatná komponenta. Nepřekreslovat, neměnit barvy.
+ * Starý celoplošný maskot (public/mascot.svg, dispečer v uniformě)
+ * zůstává tam, kde se používá (hodnocení apod.).
+ */
+
+interface Props {
+  /** Šířka v px (výška se dopočítá z viewBox 200×190). */
+  width?: number;
+  /** Popisek pro čtečku obrazovky; prázdný = dekorativní. */
+  label?: string;
+}
+
+export default function SamMascot({ width = 120, label = "Sam, maskot Malého záchranáře" }: Props) {
+  return (
+    <svg
+      width={width}
+      height={Math.round((width * 190) / 200)}
+      viewBox="0 0 200 190"
+      role="img"
+      aria-label={label}
+    >
+      <ellipse cx="42" cy="78" rx="22" ry="38" fill="#8a5a33" transform="rotate(14 42 78)" />
+      <ellipse cx="158" cy="78" rx="22" ry="38" fill="#8a5a33" transform="rotate(-14 158 78)" />
+      <circle cx="100" cy="92" r="62" fill="#c98d54" />
+      <ellipse cx="100" cy="118" rx="34" ry="26" fill="#f3ddba" />
+      <ellipse cx="100" cy="106" rx="13" ry="9" fill="#263238" />
+      <path
+        d="M100 115 v10 M100 125 q-10 10 -20 4 M100 125 q10 10 20 4"
+        stroke="#263238"
+        strokeWidth="4"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <circle cx="76" cy="86" r="7" fill="#263238" />
+      <circle cx="124" cy="86" r="7" fill="#263238" />
+      <circle cx="78.5" cy="83.5" r="2.4" fill="#fff" />
+      <circle cx="126.5" cy="83.5" r="2.4" fill="#fff" />
+      <path d="M52 168 q48 -26 96 0 l-6 16 q-42 -18 -84 0 z" fill="#d94f30" />
+      <rect x="86" y="152" width="28" height="22" rx="6" fill="#f6c945" stroke="#c9930a" strokeWidth="2" />
+      <path d="M100 158 v10 M93 163 h14" stroke="#7a5800" strokeWidth="3.5" strokeLinecap="round" />
+    </svg>
+  );
+}

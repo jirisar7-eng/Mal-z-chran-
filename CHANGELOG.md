@@ -1,5 +1,15 @@
 # Malý záchranář — seznam změn
 
+## 1.18.0 beta — 2026-12-10
+
+- Nový vzhled celé aplikace podle schváleného návrhu: klidná paleta (lesní zelená, klidná modrá, korálová, sluneční žlutá, lila), písmo Nunito + Nunito Sans, zaoblení 22 px, Sam jako SVG symbol z návrhu
+- Tmavý režim v nové paletě (pozadí #0F1F1B, karty #162A25); vlastní barvy rodiče fungují dál
+- Trénink: proužek kroků, odpovědi A / B / C, brzdy a „✕ Ukončit test" jako viditelný knoflík; tahák: dlaždice čísel se stálými barvami linek; profily: cesta pokroku; nastavení: klidný režim první
+- Úvodní obrazovka při prvním spuštění pro rodiče — bez potvrzení se dál nejde; potvrzení jen lokálně; znovu v nápovědě (Začínáme → Úvodní informace)
+- Rodičovský PIN na sekci „Více": 4 číslice, hash SHA-256 se solí jen v zařízení; po 5 špatných pokusech pauza 30 s; zapomenutý PIN jen přes účet, bez účtu jen vymazání dat aplikace; trénink ani tahák se nezamykají
+- Ikony v rozcestnících, taháku a brzdách jsou vlastní SVG místo emoji; texty, pojistky AI ani logika se nemění
+- APK 1.18.0 zatím není postavená — APK_VERSION zvednuta na 1.18.0 (versionCode 16), SHA-256 souboru se doplní po buildu
+
 ## 1.17.0 beta — 2026-12-10
 
 - Obecný vlastní endpoint BYOAI: libovolný OpenAI-kompatibilní poskytovatel — adresa (base URL) + klíč + model; klíč zůstává jen v zařízení, nikdy se neposílá na server

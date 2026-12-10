@@ -1,5 +1,5 @@
 /**
- * Motiv aplikace (1.6.0) — tmavý režim a vlastní barvy.
+ * Motiv aplikace (1.6.0, paleta 1.18.0) — tmavý režim a vlastní barvy.
  *
  * - Motiv se ukládá PER PROFIL dítěte (ChildProfile.theme), vše lokálně.
  * - Přepínání: atribut `data-theme` ("light" | "dark") na <html>,
@@ -7,7 +7,8 @@
  *   navíc zapíšou jako inline proměnné na rootu (přebijí vestavěnou paletu).
  * - Rozložení, velikosti a chování jsou v obou režimech STEJNÉ
  *   (předvídatelnost pro PAS), žádné blikání.
- * - Výchozí motiv je světlý modrý.
+ * - Výchozí motiv je světlý zelený (1.18.0, schválený návrh Jiřího
+ *   10. 12. 2026): lesní zelená místo modré, viz DESIGN_TOKENS_180.
  */
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -40,56 +41,98 @@ export const DEFAULT_THEME: ThemeSettings = {
   textSize: "normal",
 };
 
-/** Vestavěná světlá paleta — stejné hodnoty jako styles.css :root. */
-export const LIGHT_COLORS: Record<string, string> = {
-  bg: "#F4F8FC",
-  surface: "#FFFFFF",
-  surfaceSoft: "#EDF3F8",
-  ink: "#1F2E3D",
-  muted: "#5A6B7A",
-  border: "#D8E4EF",
-  blue: "#2B6CB0",
-  blueDark: "#1E4E7E",
-  blueSoft: "#E3EEF9",
-  blueLight: "#3E8FD0",
-  accent: "#E9A13B",
-  accentSoft: "#FDF3DC",
-  warnBg: "#FFF3C4",
-  warnInk: "#6B4E00",
-  danger: "#B3261E",
-  gradientTop: "#FBEEDC", /* 1.15.2: jemný teplý nádech, stejně jako styles.css :root */
+/** Design tokeny 1.18.0 — jediný zdroj pravdy pro paletu (návrh schválený Jiřím 10. 12. 2026). */
+export const DESIGN_TOKENS_180 = {
+  /** Minimální velikost textu (trvalé pravidlo PAS/ADHD — návrh psal 14 px, platí 17 px). */
+  minTextPx: 17,
+  /** Minimální výška tlačítek (trvalé pravidlo — návrh psal 48 px, platí 56 px). */
+  minButtonPx: 56,
+  /** Zaoblení karet a tlačítek z návrhu. */
+  radiusPx: 22,
+  /** Maximální délka přechodu (klidný režim: žádné přechody vůbec). */
+  maxTransitionSec: 0.15,
+  /** Písmo nadpisů / textu z návrhu (Google Fonts, fallback system-ui). */
+  fontDisplay: "Nunito",
+  fontBody: "Nunito Sans",
+} as const;
+
+/**
+ * Stálé barvy tísňových linek (1.18.0) — stejné v tréninku, taháku
+ * i profilech, ve světlém i tmavém režimu.
+ */
+export const LINE_COLORS: Record<"112" | "150" | "155" | "158", string> = {
+  "112": "#18332E",
+  "150": "#D96A4E",
+  "155": "#C23B4E",
+  "158": "#3E7FB8",
 };
 
-/** Vestavěná tmavá paleta — úplně černé pozadí (OLED). */
+/** Vestavěná světlá paleta 1.18.0 — stejné hodnoty jako styles.css :root. */
+export const LIGHT_COLORS: Record<string, string> = {
+  bg: "#EEF6F3",
+  surface: "#FFFFFF",
+  surfaceSoft: "#F4FAF7",
+  ink: "#18332E",
+  muted: "#5A726B",
+  border: "#D9E8E2",
+  blue: "#1F7A68",
+  blueDark: "#14594C",
+  blueSoft: "#DFF2EC",
+  blueLight: "#3E7FB8",
+  accent: "#E9A820",
+  accentSoft: "#FEF3D3",
+  warnBg: "#FEF3D3",
+  warnInk: "#7A5800",
+  danger: "#C23B4E",
+  gradientTop: "#F7FBF9",
+  sky: "#3E7FB8",
+  skySoft: "#E1EEF9",
+  coral: "#D96A4E",
+  coralSoft: "#FDEBE6",
+  sun: "#E9A820",
+  sunSoft: "#FEF3D3",
+  lilac: "#7A6FC2",
+  lilacSoft: "#EBE8FA",
+};
+
+/** Vestavěná tmavá paleta 1.18.0 — pozadí #0F1F1B, karty #162A25 (návrh). */
 export const DARK_COLORS: Record<string, string> = {
-  bg: "#000000",
-  surface: "#121212",
-  surfaceSoft: "#1E1E1E",
-  ink: "#F2F5F7",
-  muted: "#A8B8C4",
-  border: "#2A3540",
-  blue: "#5B9BD5",
-  blueDark: "#9CC3E5",
-  blueSoft: "#16222E",
+  bg: "#0F1F1B",
+  surface: "#162A25",
+  surfaceSoft: "#1A322C",
+  ink: "#E6F2EE",
+  muted: "#A7C2BA",
+  border: "#2A463E",
+  blue: "#4FBFA5",
+  blueDark: "#8FD8C4",
+  blueSoft: "#1D3D35",
   blueLight: "#7FB3D9",
-  accent: "#E9A13B",
-  accentSoft: "#2A2113",
-  warnBg: "#3A2E00",
-  warnInk: "#FFE08A",
+  accent: "#F6C945",
+  accentSoft: "#3A3118",
+  warnBg: "#3A3118",
+  warnInk: "#F6C945",
   danger: "#F28B82",
-  gradientTop: "#000000",
+  gradientTop: "#0F1F1B",
+  sky: "#7FB3D9",
+  skySoft: "#1C3348",
+  coral: "#E88A6D",
+  coralSoft: "#3D2A24",
+  sun: "#F6C945",
+  sunSoft: "#3A3118",
+  lilac: "#A99EE0",
+  lilacSoft: "#2C2947",
 };
 
 /** Předvolby v editoru motivu (id, popisek, celé ThemeSettings). */
 export const PRESETS: { id: string; label: string; theme: ThemeSettings }[] = [
-  { id: "blue", label: "Světlý modrý", theme: { mode: "light", custom: null, textSize: "normal" } },
-  { id: "dark", label: "Tmavý černý", theme: { mode: "dark", custom: null, textSize: "normal" } },
+  { id: "green", label: "Světlý zelený", theme: { mode: "light", custom: null, textSize: "normal" } },
+  { id: "dark", label: "Tmavý zelený", theme: { mode: "dark", custom: null, textSize: "normal" } },
   {
     id: "teal",
     label: "Teal",
     theme: {
       mode: "light",
-      custom: { primary: "#2E7D74", accent: "#E9A13B", bg: "#FAFBFC", surface: "#FFFFFF", ink: "#22333F" },
+      custom: { primary: "#1F7A68", accent: "#E9A820", bg: "#EEF6F3", surface: "#FFFFFF", ink: "#18332E" },
       textSize: "normal",
     },
   },
@@ -222,6 +265,14 @@ export const COLOR_VAR_NAMES = [
   "warnInk",
   "danger",
   "gradientTop",
+  "sky",
+  "skySoft",
+  "coral",
+  "coralSoft",
+  "sun",
+  "sunSoft",
+  "lilac",
+  "lilacSoft",
 ] as const;
 
 export function varName(key: string): string {
@@ -254,6 +305,14 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
     warnInk: base.warnInk,
     danger: base.danger,
     gradientTop: mode === "dark" ? c.bg : mix(c.primary, c.surface, 0.9),
+    sky: base.sky,
+    skySoft: base.skySoft,
+    coral: base.coral,
+    coralSoft: base.coralSoft,
+    sun: base.sun,
+    sunSoft: base.sunSoft,
+    lilac: base.lilac,
+    lilacSoft: base.lilacSoft,
   };
 }
 

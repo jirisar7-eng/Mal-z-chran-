@@ -1,51 +1,73 @@
 /* Malý záchranář — světlý klidný design pro děti (PAS + ADHD).
    Všechny barvy jen přes proměnné, žádné hardcoded hex jinde.
    Motiv se přepíná atributem data-theme na <html> (1.6.0):
-   světlý = výchozí, tmavý = úplně černé pozadí (OLED). */
+   světlý = výchozí zelený (1.18.0), tmavý = tmavě zelený.
+   Paleta 1.18.0 ze schváleného návrhu (Jiří 10. 12. 2026):
+   lesní zelená #1F7A68, klidná modrá #3E7FB8, korálová #D96A4E,
+   sluneční žlutá #E9A820, lila #7A6FC2; radius 22 px. */
 :root,
 :root[data-theme="light"] {
-  --bg: #F4F8FC;
+  --bg: #EEF6F3;
   --surface: #FFFFFF;
-  --surface-soft: #EDF3F8;
-  --ink: #1F2E3D;
-  --muted: #5A6B7A;
-  --border: #D8E4EF;
-  --blue: #2B6CB0;
-  --blue-dark: #1E4E7E;
-  --blue-soft: #E3EEF9;
-  --blue-light: #3E8FD0;
-  --accent: #E9A13B;
-  --accent-soft: #FDF3DC;
-  --warn-bg: #FFF3C4;
-  --warn-ink: #6B4E00;
-  --danger: #B3261E;
-  --gradient-top: #FBEEDC; /* 1.15.2: jemný teplý nádech místo studené modré */
-  --shadow: 0 4px 16px rgba(43, 108, 176, 0.08);
-  --shadow-sm: 0 1px 4px rgba(34, 51, 63, 0.05);
+  --surface-soft: #F4FAF7;
+  --ink: #18332E;
+  --muted: #5A726B;
+  --border: #D9E8E2;
+  --blue: #1F7A68;
+  --blue-dark: #14594C;
+  --blue-soft: #DFF2EC;
+  --blue-light: #3E7FB8;
+  --accent: #E9A820;
+  --accent-soft: #FEF3D3;
+  --warn-bg: #FEF3D3;
+  --warn-ink: #7A5800;
+  --danger: #C23B4E;
+  --gradient-top: #F7FBF9;
+  --sky: #3E7FB8;
+  --sky-soft: #E1EEF9;
+  --coral: #D96A4E;
+  --coral-soft: #FDEBE6;
+  --sun: #E9A820;
+  --sun-soft: #FEF3D3;
+  --lilac: #7A6FC2;
+  --lilac-soft: #EBE8FA;
+  --radius: 22px;
+  --shadow: 0 10px 30px rgba(20, 70, 58, 0.10);
+  --shadow-sm: 0 1px 4px rgba(24, 51, 46, 0.06);
   --font-base: 17px;
 }
 
-/* Tmavý režim (1.6.0): pozadí úplně černé #000000, karty #121212,
-   text #F2F5F7, primární modrá světlejší #5B9BD5 pro čitelnost na černé.
+/* Tmavý režim (1.6.0, paleta 1.18.0): pozadí #0F1F1B, karty #162A25,
+   text #E6F2EE, primární teal světlejší #4FBFA5 pro čitelnost na
+   tmavém (návrh uvádí jen jemné varianty — hlavní teal se pro
+   tmavý režim zesvětluje, aby bílý text na tlačítku měl kontrast).
    Rozložení a velikosti stejné jako ve světlém režimu. */
 :root[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #121212;
-  --surface-soft: #1E1E1E;
-  --ink: #F2F5F7;
-  --muted: #A8B8C4;
-  --border: #2A3540;
-  --blue: #5B9BD5;
-  --blue-dark: #9CC3E5;
-  --blue-soft: #16222E;
+  --bg: #0F1F1B;
+  --surface: #162A25;
+  --surface-soft: #1A322C;
+  --ink: #E6F2EE;
+  --muted: #A7C2BA;
+  --border: #2A463E;
+  --blue: #4FBFA5;
+  --blue-dark: #8FD8C4;
+  --blue-soft: #1D3D35;
   --blue-light: #7FB3D9;
-  --accent: #E9A13B;
-  --accent-soft: #2A2113;
-  --warn-bg: #3A2E00;
-  --warn-ink: #FFE08A;
+  --accent: #F6C945;
+  --accent-soft: #3A3118;
+  --warn-bg: #3A3118;
+  --warn-ink: #F6C945;
   --danger: #F28B82;
-  --gradient-top: #000000;
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --gradient-top: #0F1F1B;
+  --sky: #7FB3D9;
+  --sky-soft: #1C3348;
+  --coral: #E88A6D;
+  --coral-soft: #3D2A24;
+  --sun: #F6C945;
+  --sun-soft: #3A3118;
+  --lilac: #A99EE0;
+  --lilac-soft: #2C2947;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -59,13 +81,14 @@ html[data-text-size="large"] .quiz-q { font-size: 22px; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: "Nunito Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   background: linear-gradient(180deg, var(--gradient-top) 0%, var(--bg) 220px, var(--bg) 100%);
   color: var(--ink);
   font-size: var(--font-base);
   line-height: 1.5;
   padding: 16px;
 }
+h1, h2, h3 { font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; }
 /* Klidný režim: žádné animace ani přechody vůbec. */
 body.calm * { transition: none !important; animation: none !important; }
 
@@ -85,7 +108,7 @@ body.calm * { transition: none !important; animation: none !important; }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius);
   padding: 24px 20px;
   margin-bottom: 16px;
   box-shadow: var(--shadow);
@@ -125,37 +148,35 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 }
 .notice b { color: var(--warn-ink); }
 
-/* --- Ukazatel kroků: vždy nahoře, všechny 3 kroky s popisky --- */
-.steps { display: flex; gap: 4px; margin-bottom: 18px; }
+/* --- Ukazatel kroků (1.18.0): klidný proužek kroků nahoře — tenké
+   segmenty s popisky pod nimi, žádná časomíra. Vždy všechny 3 kroky. --- */
+.steps { display: flex; gap: 6px; margin-bottom: 18px; }
 .step {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
-  padding: 4px 2px;
+  padding: 0;
 }
 .step .step-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--surface-soft);
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--border);
+  color: transparent;
+  display: block;
+  font-size: 0;
   flex-shrink: 0;
 }
-.step .step-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step .step-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .step.on { color: var(--blue-dark); font-weight: 700; }
-.step.on .step-dot { background: var(--blue); color: var(--surface); }
+.step.on .step-dot { background: var(--blue); color: transparent; }
 .step.done { color: var(--blue-dark); }
-.step.done .step-dot { background: var(--blue-dark); color: var(--surface); }
+.step.done .step-dot { background: var(--blue-dark); color: transparent; }
 
 /* --- Řádek s "Ukončit test": pod kroky, vpravo nahoře --- */
 .quit-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
@@ -220,21 +241,23 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .btn.small { font-size: 16px; padding: 12px; min-height: 56px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
-/* Tiché textové tlačítko "Ukončit test" — červené, bez pozadí, vpravo nahoře.
-   Jeden klik = konec bez uložení a bez hodnocení, bez potvrzovacího dialogu. */
+/* Tiché tlačítko "Ukončit test" (1.18.0) — viditelný pilulkový
+   knoflík vpravo nahoře, ne jen text. Jeden klik = konec bez
+   uložení a bez hodnocení, bez potvrzovacího dialogu. */
 .quit {
-  background: none;
-  border: none;
+  background: var(--coral-soft);
+  border: 2px solid var(--coral);
   cursor: pointer;
   color: var(--danger);
-  font-size: 16px;
+  font-size: 17px;
   font-family: inherit;
-  font-weight: 700;
-  padding: 12px 4px;
-  min-height: 44px;
+  font-weight: 800;
+  padding: 12px 18px;
+  min-height: 56px;
+  border-radius: 999px;
   text-align: right;
 }
-.quit:active { color: var(--danger); }
+.quit:active { background: var(--coral-soft); }
 
 /* --- Odpovědi v hovoru: max. 3, hned pod poslední bublinou --- */
 .opt {
@@ -255,6 +278,23 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 }
 .opt:active { background: var(--surface-soft); border-color: var(--blue); }
 .opt:last-child { margin-bottom: 0; }
+/* Písmeno odpovědi A / B / C (1.18.0, návrh tréninku) — kroužek vlevo v odpovědi. */
+.opt .opt-key {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 800;
+  font-family: "Nunito", "Nunito Sans", system-ui, sans-serif;
+  margin-right: 10px;
+  vertical-align: middle;
+}
 
 /* --- Chat: bubliny --- */
 .bubble {
@@ -755,8 +795,8 @@ input[type="number"] {
 .landing-hero-mascot {
   width: 120px;
   height: 120px;
-  border-radius: 24px;
-  background: var(--accent-soft);
+  border-radius: var(--radius);
+  background: var(--blue-soft);
   flex-shrink: 0;
 }
 .landing-hero h1 { margin-bottom: 4px; }
@@ -767,7 +807,7 @@ input[type="number"] {
   display: flex; align-items: center; gap: 12px; width: 100%;
   padding: 16px 14px; min-height: 72px; text-align: left;
   background: var(--surface); color: var(--ink);
-  border: 2px solid var(--blue); border-radius: 16px; cursor: pointer;
+  border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer;
   font: inherit;
 }
 .choice-card:active { background: var(--surface-soft); }
@@ -796,3 +836,95 @@ input[type="number"] {
 .provider-table th, .provider-table td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
 .provider-table th { background: var(--surface-soft); }
 .provider-table code { font-size: 12px; word-break: break-all; }
+
+/* --- Nový vzhled 1.18.0: odznak TRÉNINK, hero se Samem, dlaždice čísel --- */
+
+/* Odznak „TRÉNINK" / „BETA" (1.18.0) — vidět hned, ne až v patičce. */
+.train-badge {
+  display: inline-block;
+  background: var(--sun-soft);
+  color: var(--warn-ink);
+  font-weight: 800;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: "Nunito", "Nunito Sans", system-ui, sans-serif;
+}
+
+/* Hero se Samem (1.18.0): jemné zelené pozadí, Sam uprostřed, radius 22 px. */
+.hero-sam {
+  background: linear-gradient(180deg, var(--blue-soft), var(--surface-soft));
+  border-radius: var(--radius);
+  padding: 18px 12px 12px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.hero-sam h2 { margin: 8px 0 4px; }
+.hero-sam p { margin: 0; color: var(--muted); }
+
+/* Dlaždice tísňových čísel (1.18.0) — stálé barvy linek ze
+   src/lib/theme.ts (LINE_COLORS): 112 tmavá, 150 korálová,
+   155 červená, 158 modrá. Barva je inline style, třída jen tvar. */
+.number-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.number-tile {
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  color: #fff;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.number-tile b { font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-size: 22px; }
+.number-tile span { font-size: 14px; font-weight: 700; }
+
+/* Ikona v řádku menu je SVG (1.18.0), ne emoji — barva se dědí. */
+.menu-row .menu-ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--blue-dark); }
+.menu-row .menu-ico svg { display: block; }
+/* Ikona v řádku krizové karty (1.18.0) — SVG místo emoji. */
+.crisis-ico { display: inline-flex; align-items: center; justify-content: center; color: var(--blue-dark); flex-shrink: 0; margin-top: 2px; }
+.crisis-ico svg { display: block; }
+
+/* Cesta pokroku profilu (1.18.0): zastávky na cestě, ne tabulka s pořadím. */
+.profile-journey { display: flex; align-items: center; gap: 0; margin-top: 12px; }
+.profile-journey .journey-dot {
+  width: 28px; height: 28px; border-radius: 50%; flex: 0 0 28px;
+  display: grid; place-items: center; font-size: 15px; font-weight: 800;
+  background: var(--surface-soft); color: var(--muted); border: 2px solid var(--border);
+}
+.profile-journey .journey-dot.done { background: var(--blue); border-color: var(--blue); color: var(--surface); }
+.profile-journey .journey-dot.next { background: var(--sun-soft); border-color: var(--accent); color: var(--warn-ink); }
+.profile-journey .journey-line { flex: 1; height: 4px; background: var(--border); }
+.profile-journey .journey-line.done { background: var(--blue); }
+
+/* --- Úvodní obrazovka při prvním spuštění (1.18.0) --- */
+.intro-card h3 { margin-top: 20px; }
+.intro-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.intro-hero .train-badge { margin-bottom: 6px; }
+.intro-list { padding-left: 20px; margin: 8px 0 4px; }
+.intro-list li { margin-bottom: 6px; }
+.intro-list.intro-works li::marker { content: "✓  "; color: var(--blue-dark); font-weight: 800; }
+.intro-list.intro-not-working li::marker { content: "–  "; color: var(--coral); font-weight: 800; }
+
+/* --- Rodičovský PIN (1.18.0) --- */
+.pin-card h3 { margin-top: 20px; }
+.pin-dots { display: flex; gap: 12px; justify-content: center; margin: 16px 0; }
+.pin-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border); background: var(--surface);
+}
+.pin-dot.filled { background: var(--blue); border-color: var(--blue); }
+.pin-pad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-width: 320px; margin: 0 auto 16px;
+}
+.pin-key {
+  min-height: 56px; border-radius: 16px; border: 2px solid var(--border);
+  background: var(--surface); color: var(--ink); font-family: "Nunito", "Nunito Sans", system-ui, sans-serif;
+  font-size: 22px; font-weight: 800; cursor: pointer;
+}
+.pin-key:active { background: var(--surface-soft); border-color: var(--blue); }
+.pin-key:disabled { opacity: 0.45; cursor: default; }

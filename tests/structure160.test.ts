@@ -91,13 +91,14 @@ test("1.16.0: podmínky popisují serverovou cestu a poctivý reset hesla", () =
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.17.0: backend 1.17.0 — moduly, endpointy a zrcadlo v PWA backend/", () => {
+test("1.18.0: backend 1.18.0 — moduly, endpointy a zrcadlo v PWA backend/", () => {
   assert.ok(existsSync(join(root, "backend", "server.mjs")), "chybí backend/server.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "auth.mjs")), "chybí backend/server/auth.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "aiServer.mjs")), "chybí backend/server/aiServer.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "chatgpt.mjs")), "chybí backend/server/chatgpt.mjs");
   assert.ok(existsSync(join(root, "backend", "test-ai160.mjs")), "chybí backend/test-ai160.mjs");
-  assert.ok(existsSync(join(root, "backend", "DEPLOY-1.17.0.md")), "chybí backend/DEPLOY-1.17.0.md");
+  assert.ok(existsSync(join(root, "backend", "DEPLOY-1.18.0.md")), "chybí backend/DEPLOY-1.18.0.md");
+  assert.ok(existsSync(join(root, "backend", "DEPLOY-1.17.0.md")), "historie: backend/DEPLOY-1.17.0.md zůstává");
   assert.ok(existsSync(join(root, "backend", "test-ai170.mjs")), "chybí backend/test-ai170.mjs");
   assert.ok(!existsSync(join(root, "backend", "DEPLOY-1.16.0.md")), "starý backend/DEPLOY-1.16.0.md měl být přejmenovaný");
   const server = read("backend/server.mjs");
@@ -131,7 +132,7 @@ test("1.17.0: backend 1.17.0 — moduly, endpointy a zrcadlo v PWA backend/", ()
   assert.ok(chatgpt.includes("dynamic_agent_client"), "chatgpt.mjs: chybí dynamic_agent_client");
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
-  assert.equal(pkg.version, "1.17.0", "backend package.json není 1.17.0");
+  assert.equal(pkg.version, "1.18.0", "backend package.json není 1.18.0");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);
@@ -139,7 +140,10 @@ test("1.17.0: backend 1.17.0 — moduly, endpointy a zrcadlo v PWA backend/", ()
   // V .env.example nesmí být žádná skutečná hodnota klíče.
   assert.ok(!env.includes("gsk_"), ".env.example: obsahuje hodnotu klíče Groq");
   assert.ok(!env.includes("sk-or-"), ".env.example: obsahuje hodnotu klíče OpenRouter");
-  const deploy = read("backend/DEPLOY-1.17.0.md");
+  const deploy = read("backend/DEPLOY-1.18.0.md");
+  assert.ok(deploy.includes("1.17.0 + 1.18.0"), "DEPLOY-1.18.0: chybí nasazení obou verzí najednou");
+  assert.ok(deploy.includes("versionCode 16"), "DEPLOY-1.18.0: chybí versionCode 16");
+  assert.ok(deploy.includes("Navazující krok"), "DEPLOY-1.18.0: chybí navazující krok e-maily");
   assert.ok(deploy.includes('test "$(hostname -s)" = "tatovacesta"'), "DEPLOY: chybí host guard");
   assert.ok(deploy.includes("Caddy"), "DEPLOY: chybí Caddy");
   assert.ok(deploy.includes("rollback"), "DEPLOY: chybí rollback");

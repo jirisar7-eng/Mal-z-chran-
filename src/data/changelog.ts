@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.17.0";
+export const APP_VERSION = "1.18.0";
 
-/** Verze, jak se ukazuje uživateli — 1.17.0 je BYOAI endpoint, všichni free poskytovatelé a tabulka modelů. */
-export const APP_VERSION_LABEL = "1.17.0 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.0 je nový vzhled, úvodní obrazovka a rodičovský PIN. */
+export const APP_VERSION_LABEL = "1.18.0 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.0 beta",
+    date: "2026-12-10",
+    changes: [
+      "Nový vzhled celé aplikace podle schváleného návrhu: klidná paleta (lesní zelená #1F7A68, klidná modrá #3E7FB8, korálová #D96A4E, sluneční žlutá #E9A820, lila #7A6FC2), písmo Nunito + Nunito Sans, zaoblení 22 px, Sam jako SVG symbol z návrhu na landingu",
+      "Tmavý režim v nové paletě (pozadí #0F1F1B, karty #162A25); vlastní barvy rodiče fungují dál, nová paleta je jen výchozí",
+      "Trénink: proužek kroků místo číslovaných koleček, odpovědi s písmeny A / B / C, brzdy a „✕ Ukončit test“ jako viditelný knoflík vpravo nahoře; tahák: dlaždice čísel se stálými barvami linek (112 / 150 / 155 / 158); profily: cesta pokroku; nastavení: klidný režim první v rozcestníku",
+      "Úvodní obrazovka při prvním spuštění pro rodiče (beta verze, rizika, co funguje a co nefunguje / není ověřené) — bez potvrzení „Přečetl jsem, rozumím“ se dál nejde; potvrzení jen lokálně; znovu k nalezení v nápovědě (Začínáme → Úvodní informace)",
+      "Rodičovský PIN na sekci „Více“ (nastavení, AI dispečer, adresa a tahák, profily, účet, data): 4 číslice, hash SHA-256 se solí jen v zařízení; po 5 špatných pokusech pauza 30 s; zapomenutý PIN jen přes přihlášení k rodičovskému účtu, bez účtu jen vymazání dat aplikace; trénink ani tahák se nezamykají",
+      "Ikony v rozcestnících, taháku a brzdách hovoru jsou vlastní SVG místo emoji; texty, pravidla o „už jede“, pojistky AI ani logika se nemění — mění se jen vzhled",
+    ],
+  },
   {
     version: "1.17.0 beta",
     date: "2026-12-10",

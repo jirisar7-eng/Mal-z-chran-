@@ -1,0 +1,180 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  COLOR_VAR_NAMES,
+  DARK_COLORS,
+  DESIGN_TOKENS_180,
+  LIGHT_COLORS,
+  LINE_COLORS,
+  PRESETS,
+  contrastRatio,
+  matchingPreset,
+  resolveColors,
+} from "../src/lib/theme";
+import { DEFAULT_THEME } from "../src/lib/theme";
+import { APP_VERSION, APP_VERSION_LABEL } from "../src/data/changelog";
+
+/**
+ * Design 1.18.0 — statické kontroly nad tokeny, paletou a zdroji.
+ * Vizuální kontrola na reálném zařízení udělat nelze — viz
+ * DESIGN.md, sekce „Verze 1.18.0 beta".
+ */
+
+const candidates = [
+  process.cwd(),
+  join(dirname(fileURLToPath(import.meta.url)), ".."),
+];
+const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog.ts")));
+assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+
+test("1.18.0: design tokeny — text min. 17 px, tlačítka min. 56 px, radius 22 px", () => {
+  assert.equal(DESIGN_TOKENS_180.minTextPx, 17);
+  assert.equal(DESIGN_TOKENS_180.minButtonPx, 56);
+  assert.equal(DESIGN_TOKENS_180.radiusPx, 22);
+  assert.equal(DESIGN_TOKENS_180.fontDisplay, "Nunito");
+  assert.equal(DESIGN_TOKENS_180.fontBody, "Nunito Sans");
+  assert.ok(DESIGN_TOKENS_180.maxTransitionSec <= 0.15);
+});
+
+test("1.18.0: stálé barvy linek 112 / 150 / 155 / 158", () => {
+  assert.deepEqual(LINE_COLORS, {
+    "112": "#18332E",
+    "150": "#D96A4E",
+    "155": "#C23B4E",
+    "158": "#3E7FB8",
+  });
+});
+
+test("1.18.0: světlá paleta ze schváleného návrhu", () => {
+  assert.equal(LIGHT_COLORS.bg, "#EEF6F3");
+  assert.equal(LIGHT_COLORS.surface, "#FFFFFF");
+  assert.equal(LIGHT_COLORS.ink, "#18332E");
+  assert.equal(LIGHT_COLORS.muted, "#5A726B");
+  assert.equal(LIGHT_COLORS.border, "#D9E8E2");
+  assert.equal(LIGHT_COLORS.blue, "#1F7A68");
+  assert.equal(LIGHT_COLORS.blueDark, "#14594C");
+  assert.equal(LIGHT_COLORS.blueSoft, "#DFF2EC");
+  assert.equal(LIGHT_COLORS.sky, "#3E7FB8");
+  assert.equal(LIGHT_COLORS.coral, "#D96A4E");
+  assert.equal(LIGHT_COLORS.sun, "#E9A820");
+  assert.equal(LIGHT_COLORS.lilac, "#7A6FC2");
+  assert.equal(LIGHT_COLORS.gradientTop, "#F7FBF9");
+});
+
+test("1.18.0: tmavá paleta ze schváleného návrhu", () => {
+  assert.equal(DARK_COLORS.bg, "#0F1F1B");
+  assert.equal(DARK_COLORS.surface, "#162A25");
+  assert.equal(DARK_COLORS.surfaceSoft, "#1A322C");
+  assert.equal(DARK_COLORS.ink, "#E6F2EE");
+  assert.equal(DARK_COLORS.muted, "#A7C2BA");
+  assert.equal(DARK_COLORS.border, "#2A463E");
+  assert.equal(DARK_COLORS.skySoft, "#1C3348");
+  assert.equal(DARK_COLORS.coralSoft, "#3D2A24");
+  assert.equal(DARK_COLORS.sunSoft, "#3A3118");
+  assert.equal(DARK_COLORS.lilacSoft, "#2C2947");
+});
+
+test("1.18.0: paleta v theme.ts souhlasí s styles.css", () => {
+  const css = read("src/styles.css");
+  for (const [key, value] of [
+    ["--bg", LIGHT_COLORS.bg],
+    ["--ink", LIGHT_COLORS.ink],
+    ["--blue", LIGHT_COLORS.blue],
+    ["--blue-dark", LIGHT_COLORS.blueDark],
+    ["--accent", LIGHT_COLORS.accent],
+  ] as const) {
+    assert.ok(css.includes(`${key}: ${value}`), `styles.css: ${key} není ${value}`);
+  }
+  assert.ok(css.includes("--bg: #0F1F1B"), "styles.css: tmavé pozadí není #0F1F1B");
+  assert.ok(css.includes("--surface: #162A25"), "styles.css: tmavá karta není #162A25");
+  assert.ok(css.includes("--radius: 22px"), "styles.css: radius není 22 px");
+  assert.ok(css.includes('"Nunito Sans"'), "styles.css: chybí Nunito Sans");
+  assert.ok(css.includes('"Nunito"'), "styles.css: chybí Nunito");
+});
+
+test("1.18.0: kontrast textu na pozadí je aspoň WCAG AA (4.5) v obou režimech", () => {
+  assert.ok(contrastRatio(LIGHT_COLORS.ink, LIGHT_COLORS.bg) >= 4.5, "světlý režim: kontrast textu");
+  assert.ok(contrastRatio(DARK_COLORS.ink, DARK_COLORS.bg) >= 4.5, "tmavý režim: kontrast textu");
+  assert.ok(contrastRatio("#FFFFFF", LIGHT_COLORS.blue) >= 4.5, "bílý text na hlavním tlačítku");
+  assert.ok(contrastRatio(LIGHT_COLORS.ink, LIGHT_COLORS.surface) >= 4.5, "text na kartě");
+});
+
+test("1.18.0: předvolby motivu — výchozí je světlý zelený", () => {
+  assert.equal(PRESETS[0].id, "green");
+  assert.equal(PRESETS[0].label, "Světlý zelený");
+  assert.ok(PRESETS.some((p) => p.id === "dark"), "chybí tmavá předvolba");
+  assert.equal(matchingPreset(DEFAULT_THEME), "green");
+});
+
+test("1.18.0: vlastní barvy pořád fungují (nové klíče se dopočítají)", () => {
+  for (const key of COLOR_VAR_NAMES) {
+    assert.ok(key in resolveColors({ ...DEFAULT_THEME, custom: { primary: "#1F7A68", accent: "#E9A820", bg: "#EEF6F3", surface: "#FFFFFF", ink: "#18332E" } }, "light"), `resolveColors: chybí ${key}`);
+  }
+  assert.equal(resolveColors(DEFAULT_THEME, "light").sky, "#3E7FB8");
+  assert.equal(resolveColors(DEFAULT_THEME, "dark").sky, "#7FB3D9");
+});
+
+test("1.18.0: Sam je přesný SVG symbol z návrhu", () => {
+  const sam = read("src/components/SamMascot.tsx");
+  assert.ok(sam.includes('viewBox="0 0 200 190"'), "Sam: viewBox");
+  for (const frag of ['cx="42" cy="78"', 'fill="#8a5a33"', 'fill="#c98d54"', 'fill="#f3ddba"', 'fill="#d94f30"', 'fill="#f6c945"', 'M52 168 q48 -26 96 0', 'M100 158 v10 M93 163 h14']) {
+    assert.ok(sam.includes(frag), `Sam: chybí ${frag}`);
+  }
+  const landing = read("src/components/LandingScreen.tsx");
+  assert.ok(landing.includes("SamMascot"), "landing: Sam se nepoužívá");
+  assert.ok(landing.includes("train-badge"), "landing: chybí odznak TRÉNINK");
+  assert.ok(landing.includes("Ahoj! Já jsem Sam."), "landing: chybí uvítání Sama");
+});
+
+test("1.18.0: index.html načítá Nunito a má zelený theme-color", () => {
+  const html = read("index.html");
+  assert.ok(html.includes("family=Nunito"), "index.html: chybí Nunito");
+  assert.ok(html.includes("family=Nunito+Sans"), "index.html: chybí Nunito Sans");
+  assert.ok(html.includes('#1F7A68'), "index.html: theme-color není #1F7A68");
+});
+
+test("1.18.0: trénink má A/B/C, proužek kroků a pilulku Ukončit test", () => {
+  const call = read("src/components/CallScreen.tsx");
+  assert.ok(call.includes("opt-key"), "CallScreen: chybí písmena A/B/C");
+  assert.ok(call.includes("String.fromCharCode(65 + i)"), "CallScreen: písmena nejsou A/B/C");
+  const css = read("src/styles.css");
+  assert.ok(css.includes(".step .step-dot"), "styles.css: chybí proužek kroků");
+  assert.ok(css.includes(".quit {"), "styles.css: chybí styl Ukončit test");
+  assert.ok(css.includes("border-radius: 999px"), "styles.css: Ukončit test není pilulka");
+  assert.ok(css.includes(".number-tile"), "styles.css: chybí dlaždice čísel");
+  const crisis = read("src/components/CrisisCardContent.tsx");
+  assert.ok(crisis.includes("number-tiles"), "tahák: chybí dlaždice čísel");
+  assert.ok(crisis.includes("LINE_COLORS"), "tahák: čísla nemají stálé barvy linek");
+});
+
+test("1.18.0: v přepracovaných obrazovkách nejsou emoji jako ikony", () => {
+  const banned = ["📋", "😟", "🔊", "👧", "👦", "🤖", "🏠", "🎨", "🔒", "🚀", "🎯", "📱", "🖨", "🗣", "📞", "➕", "👨‍👩‍👧", "⚙️", "❓", "💊", "🔑", "🧒", "📍"];
+  for (const p of [
+    "src/components/LandingScreen.tsx",
+    "src/components/CallScreen.tsx",
+    "src/components/FreeCallScreen.tsx",
+    "src/components/CrisisCardScreen.tsx",
+    "src/components/CrisisCardContent.tsx",
+    "src/components/ProfilesScreen.tsx",
+    "src/components/SettingsScreen.tsx",
+    "src/components/HelpScreen.tsx",
+    "src/components/help/HelpStart.tsx",
+    "src/components/help/HelpParents.tsx",
+    "src/components/help/HelpPrivacy.tsx",
+    "src/components/Dialer.tsx",
+  ]) {
+    const src = read(p);
+    for (const e of banned) {
+      assert.ok(!src.includes(e), `${p}: emoji ${e} jako ikona`);
+    }
+  }
+});
+
+test("1.18.0: verze 1.18.0 beta", () => {
+  assert.equal(APP_VERSION, "1.18.0");
+  assert.equal(APP_VERSION_LABEL, "1.18.0 beta");
+});

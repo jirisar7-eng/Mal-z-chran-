@@ -71,7 +71,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <h3>Záchranná brzda „Nevím, co říct"</h3>
       <p>
         Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru tlačítko
-        „😟 Nevím, co říct". Ukáže klidnou kartu s jednoduchou větou, kterou
+        „Nevím, co říct“. Ukáže klidnou kartu s jednoduchou větou, kterou
         může dispečerovi říct, a krátkým uklidněním s nádechem. Použití
         záchranné brzdy se nepočítá jako chyba a neubírá hvězdičku.
       </p>

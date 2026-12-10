@@ -52,19 +52,23 @@ function contrast(a: string, b: string): number {
 
 const CATEGORIES: CategoryKey[] = ["pozar", "zdravi", "bezpecnost", "jine"];
 
-test("1.17.0: verze 1.17.0 beta všude, 1.16.0 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.17.0");
-  assert.equal(APP_VERSION_LABEL, "1.17.0 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.17.0"), "první záznam changelogu není 1.17.0");
+test("1.18.0: verze 1.18.0 beta všude, 1.17.0 zůstává v historii", () => {
+  assert.equal(APP_VERSION, "1.18.0");
+  assert.equal(APP_VERSION_LABEL, "1.18.0 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.0"), "první záznam changelogu není 1.18.0");
   assert.ok(
-    CHANGELOG[0].changes.some((c) => c.includes("Groq")),
-    "changelog 1.17.0 nepopisuje Groq/Cloudflare",
+    CHANGELOG[0].changes.some((c) => c.includes("PIN")),
+    "changelog 1.18.0 nepopisuje PIN",
+  );
+  assert.ok(
+    CHANGELOG.some((e) => e.version.startsWith("1.17.0")),
+    "changelog nemá záznam 1.17.0",
   );
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.15.6")), "changelog nemá záznam 1.15.6");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.17.0");
-  assert.ok(read("CHANGELOG.md").includes("## 1.17.0 beta"), "CHANGELOG.md nemá 1.17.0 beta");
-  assert.ok(read("DESIGN.md").includes("## Verze 1.17.0 beta"), "DESIGN.md nemá sekci 1.17.0");
+  assert.equal(pkg.version, "1.18.0");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.0 beta"), "CHANGELOG.md nemá 1.18.0 beta");
+  assert.ok(read("DESIGN.md").includes("## Verze 1.18.0 beta"), "DESIGN.md nemá sekci 1.18.0");
 });
 
 test("1.15.2: záznam 1.15.2 beta zůstává v changelogu", () => {
@@ -155,14 +159,14 @@ test("1.15.5: spodní menu má větší plné ikony", () => {
   assert.ok(css.includes(".bottom-nav button.on"), "scenarios.css: chybí styl aktivní položky");
 });
 
-test("1.15.2: teplý nádech pozadí a načtení nového stylu", () => {
+test("1.18.0: světlý nádech pozadí z nové palety a načtení nového stylu", () => {
   assert.ok(
-    read("src/styles.css").includes("--gradient-top: #FBEEDC"),
-    "styles.css: teplý --gradient-top chybí",
+    read("src/styles.css").includes("--gradient-top: #F7FBF9"),
+    "styles.css: --gradient-top není #F7FBF9 (1.18.0)",
   );
   assert.ok(
-    read("src/lib/theme.ts").includes('gradientTop: "#FBEEDC"'),
-    "theme.ts: LIGHT_COLORS.gradientTop není teplý",
+    read("src/lib/theme.ts").includes('gradientTop: "#F7FBF9"'),
+    "theme.ts: LIGHT_COLORS.gradientTop není #F7FBF9",
   );
   const main = read("src/main.tsx");
   assert.ok(main.includes("styles/scenarios.css"), "main.tsx: scenarios.css se nenačítá");

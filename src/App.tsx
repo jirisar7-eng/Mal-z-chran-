@@ -14,6 +14,9 @@ import Dialer from "./components/Dialer";
 import DownloadApkScreen from "./components/DownloadApkScreen";
 import InstallPwaScreen from "./components/InstallPwaScreen";
 import LandingScreen from "./components/LandingScreen";
+import IntroScreen from "./components/IntroScreen";
+import ParentPinScreen from "./components/ParentPinScreen";
+import type { PinMode } from "./components/ParentPinScreen";
 import SupportScreen from "./components/SupportScreen";
 import BottomNav from "./components/BottomNav";
 import type { NavTab } from "./components/BottomNav";
@@ -43,6 +46,8 @@ import {
   saveProgressByProfile,
 } from "./lib/profiles";
 import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
+import { acknowledgeIntro, hasAcknowledgedIntro } from "./lib/intro";
+import { isPinSet, isSessionUnlocked } from "./lib/parentPin";
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
 import {
   checkVersionJson,
@@ -69,6 +74,13 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     loadEntryChoice() === "web" ? { name: "home" } : { name: "landing" },
   );
+  /* Úvodní obrazovka (1.18.0): jen při prvním spuštění; bez potvrzení
+     se dál nejde. Znovu k nalezení v nápovědě (revisit = jen ke čtení). */
+  const [introOpen, setIntroOpen] = useState(() => !hasAcknowledgedIntro());
+  const [introRevisit, setIntroRevisit] = useState(false);
+  /* Rodičovský PIN na „Více" (1.18.0): kam se mířilo + v jakém režimu
+     se PIN zadává (setup při prvním vstupu, unlock, change ze nastavení). */
+  const [pinScreen, setPinScreen] = useState<{ mode: PinMode; pending: Screen } | null>(null);
   /* PWA aktualizace (1.10.1, nález 10; logika v lib/updateManager,
      1.15.4; kontrola version.json 1.15.5): nová verze se nikdy
      nevnucuje během tréninku — banner se ukáže jen na domovské
@@ -190,14 +202,6 @@ export default function App() {
     setScreen({ name: "downloadApk" });
   };
 
-  /** Přímý vstup do AI nastavení z landingu (1.15.1): volba „web" se
-      uloží a otevře se Nastavení rovnou na sekci AI dispečera. */
-  const openGeminiSettingsFromLanding = () => {
-    stopSpeaking();
-    saveEntryChoice("web");
-    setScreen({ name: "settings", section: "ai" });
-  };
-
   /**
    * Spodní navigace (1.12.0): která záložka je aktivní podle obrazovky.
    * Trénink = domov + číselník + hovor + hodnocení; Profily = profily,
@@ -232,17 +236,39 @@ export default function App() {
      k instalaci PWA (1.13.0) — to je vstup, ne trénink; navTab pro ně
      proto nemá záložku. */
   const showNav =
+    !introOpen &&
+    !introRevisit &&
+    !pinScreen &&
     screen.name !== "dial" &&
     screen.name !== "call" &&
     screen.name !== "freeCall" &&
     screen.name !== "landing" &&
     screen.name !== "installPwa";
+  /**
+   * Vstup do rodičovské části (1.18.0): „Více" a všechno pod ním
+   * (nastavení, AI, adresa, profily, účet, data) je za PINem.
+   * Bez PINu = nastavení při prvním vstupu; s PINem = odemčení
+   * na tuhle relaci. Trénink, tahák ani profily v dětském režimu
+   * se nezamykají — tudy se sem nikdy nejde.
+   */
+  const goParent = (target: Screen) => {
+    stopSpeaking();
+    if (!isPinSet()) {
+      setPinScreen({ mode: "setup", pending: target });
+      return;
+    }
+    if (!isSessionUnlocked()) {
+      setPinScreen({ mode: "unlock", pending: target });
+      return;
+    }
+    setScreen(target);
+  };
   const handleTab = (tab: NavTab) => {
     stopSpeaking();
     if (tab === "training") setScreen({ name: "home" });
     else if (tab === "crisisCard") setScreen({ name: "crisisCard", returnTo: { name: "home" } });
-    else if (tab === "profiles") setScreen({ name: "profiles" });
-    else setScreen({ name: "more" });
+    else if (tab === "profiles") setScreen({ name: "profiles", mode: "child" });
+    else goParent({ name: "more" });
   };
 
   const handleSaveSettings = (next: Settings) => {
@@ -369,6 +395,37 @@ export default function App() {
     saveBadgesByProfile(nextBadges);
   };
 
+  if (introOpen || introRevisit) {
+    return (
+      <div className="wrap" ref={mainRef} tabIndex={-1}>
+        <IntroScreen
+          mode={introRevisit ? "revisit" : "firstRun"}
+          onDone={() => {
+            if (!introRevisit) acknowledgeIntro();
+            setIntroOpen(false);
+            setIntroRevisit(false);
+          }}
+        />
+      </div>
+    );
+  }
+  if (pinScreen) {
+    return (
+      <div className="wrap" ref={mainRef} tabIndex={-1}>
+        <ParentPinScreen
+          mode={pinScreen.mode}
+          apiBase={settings.ai?.apiBase ?? ""}
+          onSuccess={() => {
+            const target = pinScreen.pending;
+            setPinScreen(null);
+            setScreen(target);
+          }}
+          onBack={() => setPinScreen(null)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="wrap" ref={mainRef} tabIndex={-1}>
       {showUpdateBanner && (
@@ -401,13 +458,16 @@ export default function App() {
           onWeb={chooseWeb}
           onPwa={choosePwa}
           onApk={chooseApk}
-          onSupport={() => setScreen({ name: "support" })}
-          onAiSettings={openGeminiSettingsFromLanding}
-          onTerms={() => setScreen({ name: "terms" })}
-          onPrivacy={() => setScreen({ name: "help", section: "privacy" })}
+          onSupport={() => goParent({ name: "support" })}
+          onAiSettings={() => {
+            saveEntryChoice("web");
+            goParent({ name: "settings", section: "ai" });
+          }}
+          onTerms={() => goParent({ name: "terms" })}
+          onPrivacy={() => goParent({ name: "help", section: "privacy" })}
           onParents={() => {
             saveEntryChoice("web");
-            setScreen({ name: "parents" });
+            goParent({ name: "parents" });
           }}
         />
       )}
@@ -431,25 +491,25 @@ export default function App() {
           }
           aiReady={isAiReady(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
-          onAiSettings={() => setScreen({ name: "settings", section: "ai" })}
+          onAiSettings={() => goParent({ name: "settings", section: "ai" })}
         />
       )}
       {screen.name === "more" && (
         <MoreScreen
-          onSettings={() => setScreen({ name: "settings" })}
-          onAiSettings={() => setScreen({ name: "settings", section: "ai" })}
-          onCustom={() => setScreen({ name: "custom" })}
-          onParents={() => setScreen({ name: "parents" })}
-          onAddress={() => setScreen({ name: "address" })}
-          onBadges={() => setScreen({ name: "badges" })}
-          onDownloadApk={() => setScreen({ name: "downloadApk" })}
-          onSupport={() => setScreen({ name: "support" })}
-          onStats={() => setScreen({ name: "stats" })}
-          onFeedback={() => setScreen({ name: "feedback" })}
-          onHelp={() => setScreen({ name: "help" })}
-          onChangelog={() => setScreen({ name: "changelog" })}
+          onSettings={() => goParent({ name: "settings" })}
+          onAiSettings={() => goParent({ name: "settings", section: "ai" })}
+          onCustom={() => goParent({ name: "custom" })}
+          onParents={() => goParent({ name: "parents" })}
+          onAddress={() => goParent({ name: "address" })}
+          onBadges={() => goParent({ name: "badges" })}
+          onDownloadApk={() => goParent({ name: "downloadApk" })}
+          onSupport={() => goParent({ name: "support" })}
+          onStats={() => goParent({ name: "stats" })}
+          onFeedback={() => goParent({ name: "feedback" })}
+          onHelp={() => goParent({ name: "help" })}
+          onChangelog={() => goParent({ name: "changelog" })}
           onLanding={() => setScreen({ name: "landing" })}
-          onTerms={() => setScreen({ name: "terms" })}
+          onTerms={() => goParent({ name: "terms" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -460,6 +520,9 @@ export default function App() {
           onCreate={() => setScreen({ name: "profileEditor", existing: null })}
           onDelete={handleDeleteProfile}
           onBack={goHome}
+          parentMode={screen.mode !== "child"}
+          progress={progress}
+          scenarios={allScenarios}
         />
       )}
       {screen.name === "profileEditor" && (
@@ -488,7 +551,7 @@ export default function App() {
           progress={progress}
           profileName={profile.name}
           onBack={goHome}
-          onSettings={() => setScreen({ name: "settings" })}
+          onSettings={() => goParent({ name: "settings" })}
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "parents" } })}
         />
       )}
@@ -498,7 +561,7 @@ export default function App() {
       {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} initialSection={screen.section} onAiSettings={() => setScreen({ name: "settings", section: "ai" })} onTerms={() => setScreen({ name: "terms" })} />
+        <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} />
       )}
       {screen.name === "terms" && <TermsScreen onBack={goHome} />}
       {screen.name === "settings" && (
@@ -507,7 +570,8 @@ export default function App() {
           onSave={handleSaveSettings}
           onBack={goHome}
           onHelp={(section) => setScreen({ name: "help", section })}
-          onProfiles={() => setScreen({ name: "profiles" })}
+          onProfiles={() => goParent({ name: "profiles", mode: "parent" })}
+          onPinChange={() => setPinScreen({ mode: "change", pending: { name: "settings" } })}
           initialSection={screen.section}
         />
       )}

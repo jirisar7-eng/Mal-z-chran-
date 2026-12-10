@@ -6,7 +6,7 @@
 export default function HelpParents() {
   return (
     <div className="card help">
-      <h2>👨‍👩‍👧 Pro rodiče</h2>
+      <h2>Pro rodiče</h2>
       <p className="sub">Přehled pokroku, nastavení a co aplikace umí pro rodiče.</p>
 
       <h3>Pro rodiče — přehled pokroku</h3>
@@ -33,7 +33,7 @@ export default function HelpParents() {
       <h3>Vzhled — tmavý režim a vlastní barvy</h3>
       <p>
         V nastavení pro rodiče jde zvolit motiv: světlý, tmavý, nebo podle
-        systému (podle nastavení telefonu). Tmavý režim má úplně černé
+        systému (podle nastavení telefonu). Tmavý režim má tmavě zelené
         pozadí — šetří oči i baterii.
       </p>
       <p>
@@ -55,6 +55,28 @@ export default function HelpParents() {
         vlastní pokrok. Na domově vidíte, kdo zrovna hraje, a v „Profilech
         dětí" profil přepnete, přidáte nebo upravíte. Dosavadní nastavení
         se při aktualizaci převede na první profil, nic se neztratí.
+      </p>
+
+      <h3>Rodičovský PIN na sekci „Více"</h3>
+      <p>
+        Sekce „Více" v dolním menu — nastavení, AI dispečer, adresa a
+        tahák, profily, účet a data — je zamčená rodičovským PINem
+        (4 číslice). PIN si nastaví rodič při prvním vstupu do „Více".
+        Trénink ani tahák se nezamykají — dítě se ke cvičení dostane
+        vždy bez PINu.
+      </p>
+      <p>
+        PIN se ukládá jen v tomto zařízení jako hash se solí, nikdy jako
+        čitelný text. Špatný PIN nevadí — po 5 špatných pokusech je
+        jen krátká pauza 30 sekund a pak jde zkoušet znovu.
+      </p>
+      <p>
+        <b>Zapomenutý PIN:</b> reset jde jen přes přihlášení
+        k rodičovskému účtu (server ověří, že jste to vy) — na obrazovce
+        PINu zvolte „Zapomněl jsem PIN" a přihlaste se. Když účet nemáte,
+        PIN jinak smazat nejde: jediná cesta je odinstalovat aplikaci
+        (nebo vymazat její data) — PIN zmizí, ale smažou se i všechna
+        lokální data (profily dětí, pokrok, nastavení i krizová karta).
       </p>
 
       <h3>Varianty — pro kluky, holky a dospělé</h3>

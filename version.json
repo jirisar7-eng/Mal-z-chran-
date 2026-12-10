@@ -1,6 +1,6 @@
 {
-  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.17.0.apk",
-  "changelog": "Vlastní BYOAI endpoint, všichni free poskytovatelé AI a tabulka modelů s trénováním.",
-  "version": "1.17.0",
-  "versionCode": 15
+  "apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.18.0.apk",
+  "changelog": "Nový vzhled 1.18.0, úvodní obrazovka a rodičovský PIN na sekci Více.",
+  "version": "1.18.0",
+  "versionCode": 16
 }

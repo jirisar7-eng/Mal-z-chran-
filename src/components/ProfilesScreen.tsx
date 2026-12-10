@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AVATARS } from "../types";
-import type { ChildProfile, ProfilesState } from "../types";
+import type { ChildProfile, ProfilesState, Progress, Scenario } from "../types";
 
 interface Props {
   profiles: ProfilesState;
@@ -9,6 +9,18 @@ interface Props {
   onCreate: () => void;
   onDelete: (id: string) => void;
   onBack: () => void;
+  /**
+   * Rodičovský režim (1.18.0): true = správa profilů (upravit,
+   * smazat, přidat) — jen po odemčení PINem ze „Více" / nastavení.
+   * false = dětský režim (jen přepnutí, kdo hraje) — vstup ze
+   * spodního menu „Profily", bez PINu, aby se dítě vždy dostalo
+   * ke cvičení. Výchozí true (staré chování pro ostatní volající).
+   */
+  parentMode?: boolean;
+  /** Pokrok aktivního profilu pro cestu pokroku (1.18.0). */
+  progress?: Progress;
+  /** Všechny situace (vestavěné + vlastní) pro cestu pokroku. */
+  scenarios?: Scenario[];
 }
 
 /**
@@ -16,12 +28,16 @@ interface Props {
  * Potvrzení smazání je druhá obrazovka v rámci stejného místa, ne
  * vyskakovací okno. Poslední profil smazat nejde.
  */
-export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate, onDelete, onBack }: Props) {
+function activeProfileName(profiles: ProfilesState): string {
+  return profiles.profiles.find((p) => p.id === profiles.activeId)?.name ?? "";
+}
+
+export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate, onDelete, onBack, parentMode = true, progress = {}, scenarios = [] }: Props) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   return (
     <div className="card">
-      <h2>👧👦 Profily dětí</h2>
+      <h2>Profily dětí</h2>
       <p className="sub">
         Každé dítě má svůj profil — jméno, avatara, adresu a svůj pokrok.
         Hraje vždycky jen aktivní profil. Všechno zůstává jen v tomto zařízení.
@@ -47,10 +63,12 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
                   Hrát jako {p.name}
                 </button>
               )}
-              <button type="button" className="btn ghost small" onClick={() => onEdit(p)}>
-                Upravit
-              </button>
-              {profiles.profiles.length > 1 &&
+              {parentMode && (
+                <button type="button" className="btn ghost small" onClick={() => onEdit(p)}>
+                  Upravit
+                </button>
+              )}
+              {parentMode && profiles.profiles.length > 1 &&
                 (confirmDeleteId === p.id ? (
                   <button
                     type="button"
@@ -72,9 +90,40 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
         );
       })}
 
-      <button className="btn blue" onClick={onCreate}>
-        ➕ Přidat dítě
-      </button>
+      {scenarios.length > 0 && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <b>Cesta pokroku — {activeProfileName(profiles)}</b>
+          <div className="profile-journey" aria-label="Cesta pokroku">
+            {scenarios.map((s, i) => {
+              const done = (progress[s.id]?.count ?? 0) > 0;
+              const isNext = !done && scenarios.slice(0, i).every((x) => (progress[x.id]?.count ?? 0) > 0);
+              return (
+                <span key={s.id} style={{ display: "contents" }}>
+                  {i > 0 && <span className={`journey-line${done ? " done" : ""}`} />}
+                  <span className={`journey-dot${done ? " done" : isNext ? " next" : ""}`} aria-label={s.title}>
+                    {done ? "✓" : isNext ? "★" : "·"}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+          <p className="small-note" style={{ textAlign: "left", marginTop: 10 }}>
+            Zvládnuto {scenarios.filter((s) => (progress[s.id]?.count ?? 0) > 0).length} z {scenarios.length} situací.
+            Hvězdičky se nikdy neberou zpět.
+          </p>
+        </div>
+      )}
+      {parentMode && (
+        <button className="btn blue" onClick={onCreate}>
+          Přidat dítě
+        </button>
+      )}
+      {!parentMode && (
+        <p className="hint-text">
+          Profily přidává, upravuje a maže jen rodič — po odemčení PINem
+          v nastavení.
+        </p>
+      )}
       <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>

@@ -36,7 +36,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           aria-label="Záchranná brzda v hovoru"
           onClick={() => setRescueButton((v) => !v)}
         />
-        <span>😟 Záchranná brzda „Nevím, co říct" v hovoru</span>
+        <span>Záchranná brzda „Nevím, co říct" v hovoru</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Když dítě v hovoru zamrzne, tlačítko mu nabídne jednoduchou větu a

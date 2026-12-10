@@ -11,6 +11,7 @@ import { speak } from "../lib/tts";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
 import { PictogramIcon, pictogramForOption } from "./Pictograms";
+import { IconSound } from "./MenuIcons";
 import RescueCard, { RESCUE_REPLY, RESCUE_SENTENCE } from "./RescueCard";
 import VoiceAnswer from "./VoiceAnswer";
 import type { ChildProfile, Scenario, Settings, StepResult } from "../types";
@@ -250,7 +251,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
 
       {showCard ? (
         <div>
-          <h2>📋 Můj tahák — co říct dispečerovi</h2>
+          <h2>Můj tahák — co říct dispečerovi</h2>
           <CrisisCardContent settings={settings} />
           <button className="btn" onClick={() => setShowCard(false)}>
             Zpátky k hovoru
@@ -265,7 +266,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
                 {m.text}
                 {m.cls === "disp" && settings.calmMode && settings.tts && (
                   <button className="read-btn" onClick={() => speak(m.text, true)}>
-                    🔊 Přečíst
+                    <IconSound size={18} /> Přečíst
                   </button>
                 )}
               </div>
@@ -289,6 +290,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
                     const pictogram = settings.pictograms !== false ? pictogramForOption(o, text) : null;
                     return (
                       <button key={i} className="opt" onClick={() => answer(i)}>
+                        <span className="opt-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
                         {pictogram && <PictogramIcon kind={pictogram} />}
                         {text}
                       </button>
@@ -303,11 +305,11 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
                 <div className="call-tools">
                   {settings.rescueButton !== false && (
                     <button className="btn ghost small" onClick={() => setShowRescue(true)}>
-                      😟 Nevím, co říct
+                      Nevím, co říct
                     </button>
                   )}
                   <button className="btn ghost small" onClick={() => setShowCard(true)}>
-                    📋 Můj tahák
+                    Můj tahák
                   </button>
                 </div>
               )}

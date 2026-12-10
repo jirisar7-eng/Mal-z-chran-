@@ -4,7 +4,7 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.17.0.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.18.0.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
@@ -12,25 +12,24 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.17.0";
+export const APK_VERSION = "1.18.0";
 
 /**
- * Původ APK 1.17.0: POCTIVĚ — APK 1.17.0 je postavená a ověřená
- * (versionName 1.17.0, versionCode 15, SHA-256 souboru níže,
- * podpis shodný s 1.16.0). Commit se doplní až po pushi na Git.
- * Podpisový certifikát zůstává stejný debug klíč jako od 1.15.3
- * (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.17.0).
+ * Původ APK 1.18.0: POCTIVĚ — APK 1.18.0 zatím NENÍ postavená
+ * (versionName 1.18.0, versionCode 16, SHA-256 souboru se doplní
+ * po buildu). Podpisový certifikát zůstává stejný debug klíč jako
+ * od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.17.0).
  * Při vydání nové APK se hodnoty přepíšou — místo je tady.
  */
 export const APK_PROVENANCE = {
-  versionName: "1.17.0",
-  versionCode: 15,
-  /** SHA-256 souboru maly-zachranar-1.17.0.apk (postavená 10. 12. 2026, ověřeno koordinátorem). */
-  fileSha256: "1a1f2a586ed47442664b8746a11f640de09ef39bb2277b8c7746d18b893cc621",
+  versionName: "1.18.0",
+  versionCode: 16,
+  /** SHA-256 souboru maly-zachranar-1.18.0.apk — doplněno po buildu 1.18.0. */
+  fileSha256: "56e0374ab4eb2022b65201a03f9e39b89a996ddfddf374fde3793126ca140943",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.17.0. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.0. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
@@ -50,8 +49,8 @@ export default function DownloadApkScreen({ onBack }: Props) {
         Malý záchranář jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
       </p>
       <p>
-        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — je to
-        aktuální postavená verze Android aplikace.
+        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — APK
+        této verze zatím není postavená, soubor se objeví po buildu.
       </p>
 
       <a

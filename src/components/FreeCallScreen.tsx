@@ -15,6 +15,7 @@ import { sttSupported } from "../lib/stt";
 import { speak } from "../lib/tts";
 import { AVATARS } from "../types";
 import VoiceAnswer from "./VoiceAnswer";
+import { IconSound } from "./MenuIcons";
 import type { ChildProfile, Settings } from "../types";
 
 interface Message {
@@ -193,7 +194,7 @@ export default function FreeCallScreen({ settings, profile, onEnd }: Props) {
                 {m.text}
                 {m.cls === "disp" && settings.calmMode && settings.tts && (
                   <button className="read-btn" onClick={() => speak(m.text, true)}>
-                    🔊 Přečíst
+                    <IconSound size={18} /> Přečíst
                   </button>
                 )}
               </div>

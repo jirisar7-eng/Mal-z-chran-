@@ -1,5 +1,5 @@
 /**
- * Podmínky užití (1.17.0, upraveno z 1.16.0) — jen ke čtení.
+ * Podmínky užití (1.18.0, upraveno z 1.17.0) — jen ke čtení.
  *
  * Textově podle prezentačního webu (podminky.html): poskytovatel
  * Jiří Šár, fyzická osoba, nepodnikatel, bez IČO; jen trénink,
@@ -33,7 +33,7 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.17.0 beta.</p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.18.0 beta.</p>
 
       <h3>1. Úvodní ustanovení</h3>
       <p>
