@@ -21,7 +21,11 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props)
         Trénink volání tísňových linek pro děti — klidně, bez spěchu a bez
         známek.
       </p>
+      <p className="sub">
+        Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
+      </p>
 
+      <div className="landing-cards">
       <div className="card">
         <h3>Co je Malý záchranář</h3>
         <p>
@@ -66,10 +70,12 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props)
           dispečer vždycky chce vědět.
         </p>
       </div>
+      </div>
 
       <h3>Jak chceš trénovat?</h3>
       <p className="sub">Vyber si jednu cestu — kdykoliv ji můžeš změnit.</p>
 
+      <div className="landing-choices">
       <button type="button" className="menu-row" onClick={onWeb}>
         <span className="menu-ico" aria-hidden="true">🌐</span>
         <span className="menu-text">
@@ -94,6 +100,13 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport }: Props)
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
+      </div>
+
+      <p className="hint-text" style={{ marginTop: 12 }}>
+        Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze: otevřete tuto stránku v Safari a trénujte přímo na webu,
+        nebo si ji přes „Sdílet → Přidat na plochu" dejte na plochu jako
+        zástupce.
+      </p>
 
       <div className="card">
         <h3>Soukromí ve zkratce</h3>

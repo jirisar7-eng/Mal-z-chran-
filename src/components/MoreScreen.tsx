@@ -139,6 +139,9 @@ export default function MoreScreen({
       </div>
 
       <p className="menu-version">Malý záchranář • verze {APP_VERSION}</p>
+      <p className="menu-version">
+        Práce studia Synthesis, součást projektu Táta má právo.
+      </p>
     </div>
   );
 }

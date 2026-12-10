@@ -2,6 +2,16 @@
 
 Světlý, klidný design pro děti, především s PAS a ADHD. Stejné tokeny jako původní web i (později) Android aplikace.
 
+Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
+
+## Trvalé pravidlo (Jiří, 10. 12. 2026)
+
+**Web, PWA i APK musí být totožné — stejný obsah a funkce všude.**
+Mění se jen rozložení podle zařízení: desktop, telefon a tablet,
+a ještě rozdělení na výšku a šířku podle rozlišení. Aplikace pro iOS
+nebude — zařízení Apple používají webovou verzi (Safari, případně
+„Přidat na plochu" jako zástupce webu).
+
 ## Paleta
 
 | Token | Hex | Použití |
@@ -342,3 +352,114 @@ co slibujeme, co kam teče a jak se aktualizuje.
   aktualizovaný na 1.12.0.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
+
+## Verze 1.14.0 (responzivní rozložení)
+
+- Nový malý modul `src/styles/responsive.css`, naimportovaný z `main.tsx`
+  hned po `styles.css`. Základ v `styles.css` je mobilní na výšku
+  (< 600 px) a zůstává beze změny; responzivní soubor jen přidává
+  větší šířky a orientaci.
+- Breakpointy: **< 600 px** telefon na výšku (jeden sloupec, spodní
+  navigace, karty pod sebou); **600–900 px** telefon na šířku / malý
+  tablet (situace ve 2 sloupcích, avatar picker 4 vedle sebe);
+  **900–1200 px** tablet (obsah max. 720 px na výšku; na šířku max.
+  1080 px, landing karty a volba tří cest ve 2 sloupcích);
+  **> 1200 px** desktop (obsah centrovaný, max. 960 px, landing karty
+  i volba tří cest ve 3 sloupcích vedle sebe).
+- Orientace: `@media (orientation: landscape) and (max-width: 899px)`
+  zmenšuje na telefonu na šířku jen hlavičku, okraje a mezery —
+  hovor a číselník chtějí méně rolování. Dotykové cíle (min. 56 px)
+  se nikde nemění.
+- Trénink zůstává ve všech šířkách v jednom centrovaném sloupci
+  (dětská aplikace — žádný roztažený text přes celou obrazovku).
+  Dvousloupcové jsou jen seznamy. Skutečný master-detail layout
+  (seznam vlevo, detail vpravo) aplikace nemá, protože žádná
+  obrazovka neukazuje seznam a detail zároveň — proto se
+  dvousloupcovost týká seznamů situací, voleb a karet landingu.
+- Žádné horizontální rolování: `overflow-x: hidden` na html/body,
+  `max-width: 100%` na obrázky; žádný pevný `width` v px nad 360 px
+  (ověřeno programově nad sestaveným CSS v `dist/`, viz testy).
+- iOS: na landingu (`LandingScreen.tsx`) a v návodu na instalaci PWA
+  (`InstallPwaScreen.tsx`) je jasně napsané, že aplikace pro iOS
+  nebude a zařízení Apple používají webovou verzi.
+- Branding (doplnění Jiřího 10. 12. 2026 08:11, platí pro všechny
+  další verze): textová zmínka „Malý záchranář je práce studia
+  Synthesis, součást projektu Táta má právo." — patička pod verzí
+  (`MoreScreen.tsx`, `HelpScreen.tsx`), landing, nápověda (kapitola
+  „O aplikaci"), `README.md` a tento soubor. Bez loga, jen text.
+
+### Co je ověřeno a co zůstává na vizuální kontrolu (1.14.0)
+
+- Ověřeno staticky nad sestaveným CSS v `dist/`: breakpointy 600 /
+  900 / 1200 px i `orientation: landscape` existují; žádný pevný
+  `width` v px nad 360 px; dotykové cíle min. 56 px
+  (`.btn`, `.scen`, `.opt`, `.key`, `.menu-row`).
+- Ověřeno v jsdom nad skutečným buildem (`scripts/jsdom-check.mjs`):
+  všechny obrazovky se vykreslí, spodní navigace přepíná Trénink /
+  Můj tahák / Profily / Více a volba tří cest na landingu funguje.
+- Na vizuální kontrolu v reálném zařízení zůstává: jak dvousloupcové
+  seznamy a landing vypadají na tabletu na šířku a na desktopu,
+  jestli se na telefonu na šířku hovor opravdu vejde bez zbytečného
+  rolování a jestli nic nepřekrývá spodní navigaci (jsdom neumí
+  skutečný layout — šířky a překryvy se dají ověřit jen naživo).
+
+## Parita web / PWA / APK — kontrolní seznam pro příští Android port
+
+Porovnáno 10. 12. 2026: web/PWA 1.14.0 proti Androidu 1.12.0
+(`maly-zachranar-android`, jen čteno). Shoda je ověřená přímo
+v kódu, ne odhadem.
+
+### Shoda (ověřeno)
+
+- 10 vestavěných scénářů se stejnými id a čísly linek; vlastní
+  situace rodičů (vytvořit / upravit / smazat) na obou stranách.
+- 4 cvičné osobnosti (Hasič Tom 150, Zdravotnice Lucka 155,
+  Policistka Ema 158, Operátor Sam 112) včetně mapování podle čísla.
+- 6 odznaků za odvahu se stejnými id (`first-training`,
+  `three-trainings`, `all-situations`, `no-mistakes`, `calm-head`,
+  `knows-address`), per profil.
+- Tahák (krizová karta), profily dětí s avatary, STT (opt-in,
+  potvrzení přepisu), tmavý režim + vlastní barvy per profil,
+  velikost textu, podpora (IBAN), spodní menu (Trénink / Můj tahák /
+  Profily / Více), číselník, hovor, hodnocení, kvíz na adresu
+  včetně „Najdi a řekni", denní tip pro rodiče, záchranná brzda,
+  bezpečnostní kroky, klidný režim, varianty kluk / holka / dospělý.
+- Bezpečnost 1.10.1 na obou stranách: PrivacyGuard, AiSafety,
+  validátory scénářů a úložiště, Gemini klíč přes hlavičku,
+  pravdivé texty o soukromí.
+- Nápověda: stejné kapitoly (co je, jak hrát, menu, čísla, situace,
+  tahák, brzda, bezpečnost, přehled, odznaky, kvíz, nastavení,
+  vzhled, profily, varianty, hlas, piktogramy, ukončit, podpora,
+  soukromí, osobnosti, AI dispečer, získání klíče).
+
+### Očekávané rozdíly podle platformy (zachovat, ne „opravovat")
+
+- Web 1.13.0: landing + volba tří cest + návod na instalaci PWA —
+  Android nemá a nemá mít (nativní aplikace, vstup je rovnou domov).
+- Tisk taháku: web `window.print` + `@media print`; Android sdílení
+  přes Sharesheet („Sdílet tahák").
+- PWA update banner: jen web. Obrazovka „Stáhnout APK": na webu
+  odkaz ke stažení, v Androidu jen informace („už máte
+  nainstalováno") + odkaz na web.
+- Nápověda na webu má navíc kapitoly „Tři cesty", „Instalace jako
+  aplikace", „Aplikace pro Android (APK)" a „Tisk karty" — v Androidu
+  správně nejsou.
+- STT/TTS: web Web Speech API, Android SpeechRecognizer / TTS —
+  chování stejné (opt-in, potvrzení, nic se neukládá).
+
+### K dodělání při příštím Android portu (1.13.0–1.14.0)
+
+- [ ] Zmínka „Práce studia Synthesis, součást projektu Táta má
+      právo." do patičky (MoreScreen) a nápovědy (kapitola O aplikaci)
+      v Androidu + do Android README.
+- [ ] Responzivita: ověřit, jak se Android aplikace chová na tabletu
+      a na šířku (Compose je zatím jeden sloupec); případně přidat
+      dvousloupcové seznamy situací podle webu. Trénink i tam jeden
+      sloupec.
+- [ ] Sjednotit umístění „Ukončit test": web vpravo nahoře, Android
+      dole — rozhodnout jedno místo pro obě platformy.
+- [ ] Verze: po portu sjednotit `APP_VERSION` (Android 1.12.0 → 1.14.0)
+      a changelog.
+- [ ] Drobnost (jen web, ne parita): třídy `.profile-chip` a
+      `.badges-row` v `styles.css` se nikde nepoužívají — profily
+      a odznaky se otevírají ze spodního menu. Při úklidu smazat.

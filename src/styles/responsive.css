@@ -1,0 +1,104 @@
+/* Malý záchranář — responzivní rozložení (1.14.0).
+ *
+ * Základ v `styles.css` je mobilní na výšku (< 600 px, jeden sloupec,
+ * max. šířka obsahu 560 px). Tento soubor jen přidává větší šířky
+ * a orientaci na šířku — nic z mobilního základu nepřepisuje jinak
+ * než šířkou kontejneru a mřížkami seznamů.
+ *
+ * Trvalé pravidlo: web, PWA i APK mají stejný obsah a funkce —
+ * mění se jen rozložení podle zařízení a orientace. Trénink zůstává
+ * vždy v jednom centrovaném sloupci (dětská aplikace — žádný
+ * roztažený text přes celou obrazovku); dvousloupcové jsou jen
+ * seznamy (situace, volby na landingu, karty landingu).
+ *
+ * Dotykové cíle: tlačítka a odpovědi min. 56 px na výšku platí
+ * ve všech šířkách (viz styles.css); tady se jen zmenšují okraje
+ * a hlavičky, nikdy dotykové cíle. Žádné horizontální rolování:
+ * `overflow-x: hidden` na html/body a `max-width: 100%` na obrázky.
+ */
+
+html, body { overflow-x: hidden; }
+img, svg { max-width: 100%; }
+
+/* --- Malé telefony (< 360 px): o kousek menší okraje, nic jiného --- */
+@media (max-width: 359px) {
+  body { padding: 12px; }
+  .card { padding: 20px 16px; }
+  h1 { font-size: 24px; }
+}
+
+/* --- Telefon na šířku / malý tablet (600–900 px) ---
+   Širší karty, situace ve 2 sloupcích, volby na landingu pod sebou. */
+@media (min-width: 600px) {
+  .wrap { max-width: 680px; }
+  .bottom-nav { max-width: 680px; }
+  /* Cesta pokroku: situace vedle sebe, tečka + karta v každém sloupci. */
+  .path {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .path-step .scen { flex: 1; }
+  /* Výběr avatara: 4 vedle sebe místo 3. */
+  .avatar-picker { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* --- Tablet (900–1200 px) ---
+   Na výšku obsah max. 720 px; na šířku širší kontejner a seznamy
+   ve 2 sloupcích. Trénink pořád jeden centrovaný sloupec. */
+@media (min-width: 900px) {
+  .wrap { max-width: 720px; }
+  .bottom-nav { max-width: 720px; }
+  /* Landing: informační karty ve 2 sloupcích. */
+  .landing-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .landing-cards .card { margin-bottom: 0; }
+  /* Volba tří cest: 2 sloupce, třetí volba přes celou šířku. */
+  .landing-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .landing-choices .menu-row { margin-bottom: 0; }
+  .landing-choices .menu-row:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .wrap { max-width: 1080px; }
+  .bottom-nav { max-width: 1080px; }
+}
+
+/* --- Desktop (> 1200 px) ---
+   Obsah centrovaný, max. 960 px. Landing s kartami vedle sebe
+   (3 sloupce) a volbou tří cest vedle sebe. Trénink pořád jeden
+   sloupec — žádný roztažený text přes celou obrazovku. */
+@media (min-width: 1200px) {
+  .wrap { max-width: 960px; }
+  .bottom-nav { max-width: 960px; }
+  .landing-cards { grid-template-columns: repeat(3, 1fr); }
+  .landing-choices { grid-template-columns: repeat(3, 1fr); }
+  .landing-choices .menu-row:last-child { grid-column: auto; }
+}
+
+/* --- Telefon na šířku: kompaktnější hlavička a karty ---
+   Platí jen pro telefony (do 899 px) na šířku, kde je výška
+   obrazovky malá — hovor a číselník pak chtějí méně rolování.
+   Dotykové cíle (min. 56 px) se nemění, jen okraje a mezery. */
+@media (orientation: landscape) and (max-width: 899px) {
+  body { padding: 12px 16px; }
+  .home-head { margin: 2px 0 10px; }
+  .home-head .mascot { width: 56px; height: 56px; }
+  .home-head .logo { width: 48px; height: 48px; font-size: 26px; }
+  .card { padding: 16px; margin-bottom: 12px; }
+  .notice { margin-bottom: 12px; padding: 10px 12px; }
+  .scen { margin-bottom: 8px; padding: 10px 14px; }
+  .bubble { margin-bottom: 8px; padding: 10px 12px; }
+  .phone-display { padding: 10px; margin-bottom: 10px; min-height: 60px; }
+  .pad { gap: 8px; }
+  .steps { margin-bottom: 10px; }
+  .call-head { margin-bottom: 10px; }
+  .call-head .avatar,
+  .call-head .avatar-img { width: 44px; height: 44px; font-size: 22px; }
+}

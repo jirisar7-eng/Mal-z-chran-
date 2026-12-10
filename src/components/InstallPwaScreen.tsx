@@ -89,6 +89,10 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
         <li>Zvolte „Přidat na plochu".</li>
         <li>Potvrďte „Přidat".</li>
       </ol>
+      <p>
+        Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze. „Přidat na plochu" v Safari vytvoří zástupce webu: ikona
+        na ploše otevře trénink v prohlížeči, stejně jako tady.
+      </p>
 
       <h3>Počítač — Chrome nebo Edge</h3>
       <ol>

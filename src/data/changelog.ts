@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.13.0";
+export const APP_VERSION = "1.14.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.14.0",
+    date: "2026-12-10",
+    changes: [
+      "Responzivní rozložení pro všechna zařízení — telefon na výšku i na šířku, tablet i počítač (nový modul src/styles/responsive.css)",
+      "Na tabletu a počítači širší obsah, situace a volby na landingu ve 2–3 sloupcích; trénink zůstává v jednom centrovaném sloupci",
+      "Na telefonu na šířku kompaktnější hlavička a karty, aby hovor chtěl méně rolování; dotykové cíle pořád min. 56 px",
+      "Na landingu a v návodu na instalaci PWA je jasně napsané, že aplikace pro iOS nebude a zařízení Apple používají webovou verzi",
+      "Patička, landing, nápověda (kapitola O aplikaci), README a DESIGN: Malý záchranář je práce studia Synthesis, součást projektu Táta má právo",
+      "Paritní kontrolní seznam web / PWA / APK v DESIGN.md pro příští Android port",
+    ],
+  },
   {
     version: "1.13.0",
     date: "2026-12-10",

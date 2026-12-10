@@ -405,11 +405,25 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         Studio a vytvoř nový.
       </p>
 
+      <h3>O aplikaci</h3>
+      <p>
+        Malý záchranář je práce studia Synthesis, součást projektu Táta má právo. Web, aplikace pro Android i tato webová verze mají stejný
+        obsah a funkce — liší se jen rozložení podle zařízení: telefon,
+        tablet nebo počítač, na výšku nebo na šířku.
+      </p>
+      <p>
+        Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze v Safari (případně přes „Sdílet → Přidat na plochu" jako
+        zástupce na ploše).
+      </p>
+
       <p className="help-version">
         Malý záchranář • verze {APP_VERSION} •{" "}
         <button type="button" className="footer-link" onClick={onChangelog}>
           Co je nového
         </button>
+      </p>
+      <p className="help-version">
+        Práce studia Synthesis, součást projektu Táta má právo.
       </p>
       <button className="btn ghost" onClick={onBack}>
         ← Zpět

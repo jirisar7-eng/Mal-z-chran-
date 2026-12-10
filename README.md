@@ -7,6 +7,8 @@ až po poslech dispečera — v klidu a bez stresu.
 > ⚠️ **Jen trénink.** Aplikace nikam doopravdy nevolá. Když se něco
 > stane doopravdy, volej **112**.
 
+Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
+
 ## Funkce
 
 - **10 situací:** požár (150), úraz kamaráda (155), někdo nereaguje (155),
@@ -46,6 +48,10 @@ až po poslech dispečera — v klidu a bez stresu.
   jako vestavěné.
 - **Stránka „Stáhnout aplikaci pro Android"** — návod na instalaci APK
   a vysvětlení, proč je bezpečná i mimo Google Play.
+- **Responzivní rozložení** — telefon na výšku i na šířku, tablet
+  i počítač; trénink vždy v jednom centrovaném sloupci, seznamy
+  ve 2–3 sloupcích (`src/styles/responsive.css`). Aplikace pro iOS
+  nebude — zařízení Apple používají webovou verzi.
 - Klidný design bez časového tlaku — vhodný i pro děti s PAS a ADHD:
   předvídatelné rozložení, jedna otázka najednou, max. 3 odpovědi,
   žádné blikání.
@@ -78,6 +84,8 @@ src/
   main.tsx            vstupní bod
   App.tsx             přepínání obrazovek, stav aplikace, banner aktualizace PWA
   types.ts            typy (scénář, nastavení, pokrok, obrazovky)
+  styles.css          základní (mobilní) styly, tokeny, tmavý režim
+  styles/responsive.css  breakpointy 600 / 900 / 1200 px + orientace (1.14.0)
   data/scenarios/     10 scénářů, každý vlastní soubor; index.ts je spojuje
   data/changelog.ts   APP_VERSION + seznam změn (patička bere verzi odsud)
   lib/storage.ts      localStorage (nastavení, pokrok, adresa)
