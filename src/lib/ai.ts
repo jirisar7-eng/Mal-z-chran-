@@ -9,10 +9,14 @@
  * Serverový AI dispečer (varianta B, backend na VPS) je jen volitelná možnost
  * do budoucna — teď není implementovaný, aplikace ho nepotřebuje.
  *
- * Bezpečnost (1.10.1, nálezy 1, 2, 7, 9 z auditu): do Gemini jde JEN
- * zredigovaná historie (privacyGuard.redactHistory — adresa, jméno,
- * telefon a e-mail se nahradí tokeny [ADRESA]/[JMÉNO]/[TELEFON]/[E-MAIL])
- * a API klíč se posílá v hlavičce x-goog-api-key, nikdy v URL.
+ * Bezpečnost (1.10.1, nálezy 1, 2, 7, 9 z auditu; zpřísněno 1.15.4,
+ * nález P0): do Gemini jde JEN zredigovaný payload — system prompt,
+ * metadata scénáře, schválená odpověď, všechna kontextová pole
+ * i historie (privacyGuard.redactForAI). Jméno, telefon a e-mail se
+ * redigují VŽDY. Adresa smí do Gemini jen když je AI zapnuté
+ * (rozhodnutí Jiřího 10. 12. 2026) — volající předá
+ * `settings.allowAddress === true`. API klíč se posílá v hlavičce
+ * x-goog-api-key, nikdy v URL.
  * Volající navíc ukládá do historie jen zredigované texty. AI smí jen
  * přeformulovat schválenou předpřipravenou odpověď (approvedReply)
  * a její odpověď se před zobrazením validuje (aiSafety.validateAiReply).
@@ -59,13 +63,17 @@ export interface ChatMessage {
 }
 
 import type { Persona } from "./personas";
-import { redactHistory } from "./privacyGuard";
+import { redactForAI, redactHistory } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
 
 /**
  * System prompt pro cvičného dispečera. {scenario} se nahradí popisem
- * aktuální situace (název, popis, číslo). Žádné osobní údaje se sem
- * nikdy nedostanou — volající předává jen tyto parametry.
+ * aktuální situace (název, popis, číslo). Všechny vstupy — název,
+ * popis, schválená odpověď i texty osobnosti — se před vložením
+ * zredigují (1.15.4, nález P0): vlastní scénář rodiče může nést
+ * osobní údaje v libovolném poli. Jméno, telefon a e-mail se redigují
+ * vždy; adresa jen když `settings.allowAddress === true` (AI zapnuté,
+ * rozhodnutí Jiřího 10. 12. 2026).
  * Volitelná `persona` (1.9.0) říká AI, jakou roli dispečera hraje.
  * Volitelná `approvedReply` (1.10.1) je schválená předpřipravená
  * odpověď — AI ji smí jen přirozeně přeformulovat, nic k ní nepřidávat.
@@ -80,14 +88,16 @@ export function buildSystemPrompt(
   number: string,
   persona?: Persona,
   approvedReply?: string,
+  settings?: PrivacySettings,
 ): string {
-  const scenario = `${scenarioTitle} — ${scenarioDescription} (správné číslo: ${number} ${numberName}; 112 funguje vždy)`;
+  const redact = (text: string): string => redactForAI(text, settings);
+  const scenario = `${redact(scenarioTitle)} — ${redact(scenarioDescription)} (správné číslo: ${redact(number)} ${redact(numberName)}; 112 funguje vždy)`;
   const personaText = persona
-    ? `Hraješ roli: ${persona.name}, ${persona.title} (linka ${persona.number}). ${persona.systemPrompt} ` +
-      `Tvoje uvítací hláška je: „${persona.greeting}" `
+    ? `Hraješ roli: ${redact(persona.name)}, ${redact(persona.title)} (linka ${redact(persona.number)}). ${redact(persona.systemPrompt)} ` +
+      `Tvoje uvítací hláška je: „${redact(persona.greeting)}" `
     : "";
   const approvedText = approvedReply
-    ? `Odpověz POUZE přirozeným přeformulováním této schválené odpovědi, nic k ní nepřidávej a neměň její význam ani věcné pokyny, nezlehčuj ji a nezdětinšťuj ji: „${approvedReply}" `
+    ? `Odpověz POUZE přirozeným přeformulováním této schválené odpovědi, nic k ní nepřidávej a neměň její význam ani věcné pokyny, nezlehčuj ji a nezdětinšťuj ji: „${redact(approvedReply)}" `
     : "";
   return (
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
@@ -161,9 +171,10 @@ async function geminiGenerate(
  * Zeptá se Gemini. Zkusí zadaný model, při 404 náhradní model.
  * Při jakékoli jiné chybě (síť, timeout, 429 limit, neplatný klíč) vyhodí
  * výjimku — volající pak tiše použije předpřipravený text.
- * Historie se před odesláním vždy zrediguje (privacyGuard.redactHistory,
- * obrana do hloubky — i kdyby volající zapomněl, osobní údaje do Gemini
- * nepůjdou). Volitelný `settings` umožní zredigovat i adresu a jméno.
+ * Historie i system prompt se před odesláním vždy zredigují
+ * (privacyGuard — obrana do hloubky, i kdyby volající zapomněl,
+ * osobní údaje do Gemini nepůjdou). S `settings.allowAddress === true`
+ * projde adresa (AI zapnuté); jméno, telefon a e-mail se redigují vždy.
  */
 export async function askGemini(
   apiKey: string,
@@ -174,10 +185,11 @@ export async function askGemini(
 ): Promise<string> {
   const key = apiKey.trim();
   if (!key) throw new Error("Chybí API klíč");
+  const safeSystemPrompt = redactForAI(systemPrompt, settings);
   const safeHistory = redactHistory(history, settings);
-  let text = await geminiGenerate(key, model, systemPrompt, safeHistory, 10000);
+  let text = await geminiGenerate(key, model, safeSystemPrompt, safeHistory, 10000);
   if (text === null && model !== GEMINI_FALLBACK_MODEL) {
-    text = await geminiGenerate(key, GEMINI_FALLBACK_MODEL, systemPrompt, safeHistory, 10000);
+    text = await geminiGenerate(key, GEMINI_FALLBACK_MODEL, safeSystemPrompt, safeHistory, 10000);
   }
   if (text === null || text.length === 0) throw new Error("Gemini nevrátilo odpověď");
   return text;

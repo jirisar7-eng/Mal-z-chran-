@@ -45,6 +45,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
   const [calmMode, setCalmMode] = useState(settings.calmMode ?? true);
   const [sttEnabled, setSttEnabled] = useState(settings.sttEnabled ?? false);
   const [pictograms, setPictograms] = useState(settings.pictograms ?? true);
+  const [statsEnabled, setStatsEnabled] = useState(settings.statsEnabled ?? true);
   const [aiEnabled, setAiEnabled] = useState(settings.ai?.enabled ?? false);
   const [apiKey, setApiKey] = useState(settings.ai?.apiKey ?? "");
   const [showKey, setShowKey] = useState(false);
@@ -113,6 +114,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
       calmMode,
       sttEnabled,
       pictograms,
+      statsEnabled,
       theme,
       ai: {
         provider: "gemini",
@@ -284,6 +286,13 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
         klíč zadáváte jen tady v telefonu. Klíč je uložený v tomto zařízení
         a není tajný před nikým, kdo má telefon v ruce.
       </p>
+      <p className="hint-text">
+        <b>Soukromí:</b> jméno, telefon a e-mail dítěte se do Gemini nikdy
+        neposílají. Adresa z krizové karty se Gemini předat může, ale jen
+        když je AI dispečer zapnutý — aby dispečer vedl trénink věrněji.
+        Když AI vypnete, adresa se nikam neodesílá. Podrobnosti jsou
+        v podmínkách užití (nápověda → Podmínky užití).
+      </p>
 
       <div className="row">
         <button
@@ -341,6 +350,22 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, initi
       <p className="hint-text" style={{ marginTop: 4 }}>
         U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
         Text je vidět vždycky.
+      </p>
+      <div className="row">
+        <button
+          className={`toggle${statsEnabled ? " on" : ""}`}
+          aria-label="Anonymní statistiky"
+          onClick={() => setStatsEnabled((v) => !v)}
+        />
+        <span>📊 Anonymní statistiky</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Když je zapnuto, aplikace pošle na náš server jen anonymní počty —
+        typ události (návštěva, zahájení a dokončení tréninku, stažení APK),
+        id situace a verzi aplikace. Žádná jména, adresy ani údaje o dítěti.
+        Události se na serveru uchovávají nejvýš 2 roky. Když vypnete,
+        nic se neodesílá — ani dřív uložená fronta. Lokální počítadlo
+        na tomto zařízení běží dál, to nikam nejde.
       </p>
 
       <ThemeSettingsPanel value={theme} onChange={setTheme} />

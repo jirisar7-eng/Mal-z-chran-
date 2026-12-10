@@ -169,11 +169,15 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 - Stránka ke stažení (`src/components/DownloadApkScreen.tsx`): odkaz
   na `/maly-zachranar.apk` (APK verze 1.9.0, asi 10 MB), co je APK a proč
   zatím není v Google Play, proč je bezpečná (veřejný zdrojový kód na
-  GitHubu, žádné reklamy, žádná data, nic neodesílá, jen internet pro
-  AI a mikrofon pro hlasový vstup — obojí jen když to rodič zapne),
-  návod na instalaci krok za krokem (včetně povolení instalace
-  z neznámých zdrojů) a co dělat, když telefon varuje. Klidný tón,
-  bez strašení, stejný design jako zbytek aplikace.
+  GitHubu, žádné reklamy, žádná osobní data dítěte — pokrok, nastavení
+  i krizová karta zůstávají jen v zařízení; výjimky: AI dispečer jen
+  když ho rodič zapne, hlasový vstup přes Web Speech API a anonymní
+  statistiky — viz 1.15.4), návod na instalaci krok za krokem (včetně
+  povolení instalace z neznámých zdrojů) a co dělat, když telefon
+  varuje. Klidný tón, bez strašení, stejný design jako zbytek aplikace.
+  Poznámka (1.15.4): původní věta „žádná data, nic neodesílá" byla
+  nepravdivá — aplikace data odesílá (AI → Gemini, statistiky, podněty),
+  jen žádná osobní. Opraveno v textech i tady.
 - Tlačítko „Stáhnout aplikaci (APK)" na domově (`ScenarioList.tsx`,
   prop `onDownloadApk`) a nová kapitola „Aplikace pro Android (APK)"
   v nápovědě; nová obrazovka `downloadApk` v `Screen` (`types.ts`).
@@ -354,6 +358,58 @@ co slibujeme, co kam teče a jak se aktualizuje.
   aktualizovaný na 1.12.0.
 - Nová kapitola o třech cestách v nápovědě; kapitola „Instalace jako
   aplikace" popisuje landing a volbu cesty.
+
+## Verze 1.15.4 beta (bezpečnostní a soukromý hotfix podle auditu 1.15.1)
+
+- Audit (ChatGPT, Notion kniha projektu, kapitola 51, audit verze
+  1.15.1, HEAD 76e8909e, 16 nálezů). P0 ověřeny přímo v kódu a opraveny;
+  P1 opraveny; P2 zapracovány v rozsahu zadání.
+- P0 — redakce AI payloadu: `buildSystemPrompt` se stavěl z dat scénáře
+  bez redakce (redigovala se jen historie). Teď se rediguje CELÝ
+  payload: system prompt, metadata scénáře, schválená odpověď,
+  texty osobnosti i historie (`src/lib/ai.ts`, `src/lib/privacyGuard.ts`).
+  `PrivacySettings.allowAddress`: adresa smí k Gemini jen když je AI
+  zapnuté (rozhodnutí Jiřího 10. 12. 2026); jméno, telefon a e-mail se
+  redigují vždy a všude. `CallScreen` používá `aiPrivacy`
+  (allowAddress jen když `isAiReady`), `askGemini` rediguje i system
+  prompt (obrana do hloubky).
+- P0 — AI Safety Guard: kontrola byla jen jedno sdílené slovo. Teď
+  `holdsApprovedMeaning` (`src/lib/aiSafety.ts`): aspoň polovina
+  obsahových slov schválené odpovědi musí zůstat, nová obsahová slova
+  (mimo allowlist zdvořilostních slov) nejvýš o 2 víc než sdílených,
+  žádná negace schváleného pokynu, žádné nové číslo, žádné nové
+  nebezpečné sloveso; nové zakázané vzory pro prompt injection.
+  Při jakékoli nejistotě tichý fallback na schválený text.
+- P1 — backend: `trust proxy` jen pro důvěryhodnou proxy (funkce:
+  loopback a privátní sítě, tj. Caddy); retence a mazání podnětů
+  (admin DELETE, kontakt se po vyřízení smaže, schválený 1 rok,
+  zamítnutý 30 dnů, události 2 roky, admin purge); záloha přes SQLite
+  online backup (`scripts/backup.mjs` + test obnovy); Caddy upstream
+  opraven na sdílenou Docker síť (`zachranar-api:3001`, viz DEPLOY.md);
+  pravdivé texty o datech (DESIGN.md, README, nápověda, landing,
+  DownloadApkScreen, prezentační web, podmínky); CI workflow lokálně
+  + návod na ruční přidání přes GitHub web (CI-NAVOD.md); vypínač
+  statistik v nastavení s ověřením, že fronta po vypnutí nic neodešle;
+  APK_VERSION = 1.15.3 s původem (SHA-256 souboru i certifikátu,
+  versionCode 10, commit) v `APK_PROVENANCE` a CHANGELOG.md.
+- Podmínky užití v aplikaci: nová obrazovka `TermsScreen.tsx` (jen ke
+  čtení, text podle podminky.html včetně 8.3 a 9.8), odkaz z nápovědy
+  a z patičky menu Více; nová obrazovka `terms` ve `Screen`.
+- P2 — testy přes celý tok (vlastní scénář → redakce → payload →
+  validace → fallback; statistiky a feedback přes backend → SQLite;
+  offline/online fronta; migrace a obnova DB); přístupnost (aria-live
+  v hovoru, fokus po změně obrazovky, `:focus-visible`,
+  `prefers-reduced-motion`); hlasový vstup popsán v nápovědě
+  (poskytovatel Web Speech API, potvrzení přepisu, nerozpoznaná věta
+  se nikdy nebere jako odpověď); PWA update manager: logika vyčleněna
+  do `src/lib/updateManager.ts` (`shouldShowUpdateBanner` — jen domov),
+  otestována.
+- Verze 1.15.4 beta: `package.json`, `src/data/changelog.ts`,
+  `CHANGELOG.md`, patička a landing (verze s „beta").
+- Parita pro příští Android port: redakce celého payloadu s výjimkou
+  adresy při zapnutém AI, zpřísněný Safety Guard, podmínky užití,
+  vypínač statistik, retence podnětů a APK provenance patří do
+  paritního seznamu web / PWA / APK.
 
 ## Verze 1.15.3 beta (poctivý stav AI dispečera a diagnostika testu)
 

@@ -40,6 +40,15 @@ export default function StatsScreen({ onBack }: Props) {
     <div className="card help">
       <h2>📊 Statistiky</h2>
       <p className="sub">Kolik se trénuje — anonymně, bez jmen a adres.</p>
+      <p className="hint-text">
+        Co se odesílá: jen typ události (návštěva, zahájení a dokončení
+        tréninku, stažení APK), id situace a verze aplikace. Žádná jména,
+        adresy, telefony, e-maily ani údaje, podle kterých by šlo někoho
+        poznat. Události se na serveru uchovávají nejvýš 2 roky. Odesílání
+        jde vypnout v nastavení (Anonymní statistiky) — pak se neodešle
+        nic, ani dřív uložená fronta. Lokální počítadlo na tomto zařízení
+        běží dál a nikam nejde.
+      </p>
 
       {!loaded && <p>Načítám statistiky…</p>}
 

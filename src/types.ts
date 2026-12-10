@@ -174,6 +174,14 @@ export interface Settings {
   sttEnabled: boolean;
   /** Piktogramy u odpovědí v hovoru (1.5.0, výchozí zapnuto). */
   pictograms: boolean;
+  /**
+   * Anonymní statistiky (1.15.4) — odesílání anonymních událostí
+   * (návštěva, trénink, stažení APK) na backend. Výchozí zapnuto;
+   * rodič může vypnout v nastavení. Vypnutí zastaví veškeré
+   * odesílání (fronta se neodesílá), lokální počítadlo na zařízení
+   * běží dál. Migrace: staré nastavení bez pole = zapnuto.
+   */
+  statsEnabled: boolean;
   /** Motiv (1.6.0) — v Settings je to motiv aktivního profilu. */
   theme: ThemeSettings;
 }
@@ -209,6 +217,7 @@ export type Screen =
   | { name: "support" }
   | { name: "stats" }
   | { name: "feedback" }
+  | { name: "terms" }
   | { name: "profileEditor"; existing: ChildProfile | null };
 
 export interface StepResult {

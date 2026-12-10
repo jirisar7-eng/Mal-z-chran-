@@ -6,6 +6,12 @@
  * tréninku, stažení APK), id scénáře a verze aplikace. Žádná jména,
  * adresy ani nic o dítěti, žádné sledování jednotlivce.
  *
+ * Vypínač pro rodiče (1.15.4): `statsEnabled` v nastavení (mz_settings).
+ * Když je vypnutý, NIC se neodesílá — ani fronta neodeslaných událostí
+ * se nevyprázdní (zůstane uložená a odešle se až po případném znovu
+ * zapnutí). Lokální počítadlo na zařízení běží dál, to nikam nejde.
+ * Události na serveru se uchovávají nejvýš 2 roky (retence backendu).
+ *
  * Backend je volitelný: když není dostupný (nebo fetch selže), událost
  * se uloží do fronty v localStorage (max. 50 položek) a odešle se při
  * příští návštěvě. Aplikace funguje dál bez chyby uživateli.
@@ -58,8 +64,28 @@ export interface StatsSummary {
 
 export const LOCAL_STATS_KEY = "mz_local_stats";
 export const STATS_QUEUE_KEY = "mz_stats_queue";
+export const SETTINGS_KEY = "mz_settings";
 export const MAX_QUEUE_ITEMS = 50;
 export const STATS_TIMEOUT_MS = 5000;
+
+/**
+ * Jsou anonymní statistiky zapnuté? Čte `statsEnabled` z uloženého
+ * nastavení (mz_settings). Výchozí (chybí/poškozeno) = zapnuto —
+ * migrace ze starších verzí bez tohoto pole. Vypnuto = jen explicitní
+ * `statsEnabled: false` od rodiče.
+ */
+export function statsEnabled(): boolean {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return true;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return true;
+    const value = (parsed as Record<string, unknown>).statsEnabled;
+    return value !== false;
+  } catch {
+    return true;
+  }
+}
 
 const EVENT_TYPES: StatsEventType[] = [
   "visit",
@@ -201,12 +227,15 @@ async function fetchWithTimeout(
 
 /**
  * Odešle jednu událost na backend. Při nedostupnosti backendu se událost
- * uloží do fronty. Nikdy nehází a nikdy neukazuje chybu uživateli.
+ * uloží do fronty. Když jsou statistiky vypnuté (1.15.4), neodešle se
+ * nic a událost se ani nezařadí do fronty. Nikdy nehází a nikdy
+ * neukazuje chybu uživateli.
  */
 export async function sendStatsEvent(
   event: StatsEvent,
   fetchImpl: FetchFn | undefined = typeof fetch === "function" ? fetch : undefined,
 ): Promise<boolean> {
+  if (!statsEnabled()) return false;
   const res = await fetchWithTimeout(`${apiBase()}/api/stats/event`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -219,11 +248,13 @@ export async function sendStatsEvent(
 
 /**
  * Odešle frontu neodeslaných událostí. Při první neodeslané události
- * přestane — zbytek zůstane ve frontě na příště.
+ * přestane — zbytek zůstane ve frontě na příště. Když jsou statistiky
+ * vypnuté (1.15.4), neodešle se nic a fronta zůstane nedotčená.
  */
 export async function flushStatsQueue(
   fetchImpl: FetchFn | undefined = typeof fetch === "function" ? fetch : undefined,
 ): Promise<number> {
+  if (!statsEnabled()) return 0;
   const queue = loadStatsQueue();
   let sent = 0;
   for (const event of queue) {

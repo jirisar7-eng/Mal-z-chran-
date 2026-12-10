@@ -1,5 +1,27 @@
 # Malý záchranář — seznam změn
 
+## 1.15.4 beta — 2026-12-10
+
+- Bezpečnostní a soukromý hotfix podle statického auditu verze 1.15.1 — opraveny nálezy P0 i P1
+- AI dispečer: rediguje se CELÝ payload pro Gemini — system prompt, metadata scénáře, schválená odpověď i historie; jméno, telefon a e-mail nikdy, adresa jen když je AI zapnuté
+- AI Safety Guard zpřísněn: odpověď AI musí držet aspoň polovinu obsahových slov schválené odpovědi, nesmí přidávat nová slova, negovat pokyn, měnit číslo ani přidávat novou akci — při nejistotě tichý fallback na schválený text
+- Podmínky užití přímo v aplikaci (menu Více a nápověda) — jen ke čtení, včetně adresy k AI a ukládání na server se souhlasem
+- Anonymní statistiky jdou vypnout v nastavení — po vypnutí se neodešle nic, ani dřív uložená fronta; na serveru se události uchovávají nejvýš 2 roky
+- Podněty: mazání administrátorem, kontakt se po vyřízení smaže, schválený podnět se uchovává nejvýš 1 rok, zamítnutý se maže do 30 dnů
+- Backend: rate limiting za proxy jen pro důvěryhodnou proxy (Caddy), záloha databáze přes SQLite online backup, opravený postup Caddy → backend
+- Pravdivé texty o datech všude — žádná „žádná data, nic neodesílá"; popsány skutečné toky (AI → Gemini včetně adresy při zapnutém AI, anonymní statistiky, podněty)
+- Přístupnost: aria-live v hovoru, fokus po změně obrazovky, viditelný fokus pro klávesnici, redukce animací podle systému
+- Hlasové odpovídání: v nápovědě jasně popsán poskytovatel (Web Speech API) a že nerozpoznaná věta se nikdy nebere jako odpověď
+- PWA aktualizace: výzva jen na domovské obrazovce, nikdy během tréninku — logika vyčleněna a otestována
+- APK ke stažení je teď 1.15.3 (versionCode 10) s uvedeným SHA-256 souboru i podpisového certifikátu
+
+### APK 1.15.3 — původ a ověření (pro stažení z webu)
+
+- versionName 1.15.3, versionCode 10, commit webu 4ec1ad384ac68e891032261f835f51ef5b652491
+- SHA-256 souboru `maly-zachranar-1.15.3.apk`: `efbe48abf30f17584ffaff747e84528cad15e76af7a7d82cb39fcb236a6cdc7c`
+- SHA-256 podpisového certifikátu: `5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef`
+- Od 1.15.3 nový podpisový klíč — aktualizace z 1.15.2 nejde, starou verzi je potřeba odinstalovat. Při vydání nové APK se hodnoty přepíšou (místo je v `DownloadApkScreen.tsx`, `APK_PROVENANCE`).
+
 ## 1.15.3 beta — 2026-12-10
 
 - Stav AI dispečera v Nastavení ukazuje jen ověřenou skutečnost — Vypnuto, Zapnuto bez klíče, Klíč vložený bez ověření, nebo Připojení ověřeno s časem posledního úspěšného testu

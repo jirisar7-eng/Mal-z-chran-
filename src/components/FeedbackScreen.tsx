@@ -127,6 +127,10 @@ export default function FeedbackScreen({ onBack }: Props) {
             Bez souhlasu se zveřejněním podnět nejde odeslat: schválené
             podněty se ukazují veřejně na této stránce, aby ostatní rodiče
             viděli, co se chystá. Kontakt se veřejně nikdy neukáže.
+            Schválený podnět se na serveru uchovává nejvýš 1 rok, zamítnutý
+            se maže do 30 dnů a kontakt se po vyřízení podnětu smaže.
+            Souhlas se zveřejněním jde odvolat — napište nám přes nový
+            podnět nebo kontaktem v podmínkách užití.
           </p>
           {errors.length > 0 && (
             <div role="alert" style={{ marginBottom: 12 }}>

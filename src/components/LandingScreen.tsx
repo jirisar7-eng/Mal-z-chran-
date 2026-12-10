@@ -121,11 +121,13 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
         </p>
         <p>
           Jsou tři výjimky, o kterých mají rodiče vědět: když rodič zapne
-          AI dispečera, posílá se zredigovaná historie hovoru — bez jména
-          a adresy — na Google Gemini. Hlasový vstup používá Web Speech API
-          prohlížeče, které může posílat audio externímu poskytovateli
-          podle prohlížeče. A aplikace anonymně počítá, kolikrát se
-          trénovalo — žádná jména ani adresy, jen souhrnná čísla.
+          AI dispečera, posílá se zredigovaná historie hovoru — bez jména,
+          telefonu a e-mailu — na Google Gemini; adresa z krizové karty se
+          Gemini předat může, ale jen když je AI zapnuté. Hlasový vstup
+          používá Web Speech API prohlížeče, které může posílat audio
+          externímu poskytovateli podle prohlížeče. A aplikace anonymně
+          počítá, kolikrát se trénovalo — žádná jména ani adresy, jen
+          souhrnná čísla. Podrobnosti jsou v nápovědě a v podmínkách užití.
         </p>
       </div>
 
@@ -145,7 +147,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
           </button>
         </p>
         <p style={{ marginTop: 8 }}>
-          Malý záchranář je zdarma, bez reklam a bez sběru dat. Když vám
+          Malý záchranář je zdarma, bez reklam a bez sběru osobních údajů. Když vám
           pomáhá, můžete podpořit jeho další vývoj.
         </p>
         <button type="button" className="btn blue small" onClick={onSupport}>

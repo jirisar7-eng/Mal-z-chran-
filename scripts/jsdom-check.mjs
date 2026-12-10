@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * jsdom kontrola nad skutečným buildem (1.15.3).
+ * jsdom kontrola nad skutečným buildem (1.15.4).
  *
  * Spustí se po `npm run build`: naservíruje `dist/` přes lokální HTTP
  * server, načte aplikaci do jsdom, prokliká landing → trénink →
@@ -262,8 +262,8 @@ try {
   check("nav: Více", clickButton(dom, "Více"));
   check("Více se vykreslí", await waitForText(dom, "Nastavení pro rodiče"));
   check(
-    "Více: verze 1.15.3 beta v patičce",
-    rootText(dom).includes("verze 1.15.3 beta"),
+    "Více: verze 1.15.4 beta v patičce",
+    rootText(dom).includes("verze 1.15.4 beta"),
   );
   check(
     "Více: patička Synthesis / Táta má právo",
@@ -282,7 +282,7 @@ try {
     rootText(dom).includes("práce studia Synthesis"),
   );
   check("klik Co je nového", clickButton(dom, "Co je nového"));
-  check("changelog se vykreslí", await waitForText(dom, "1.15.3 beta"));
+  check("changelog se vykreslí", await waitForText(dom, "1.15.4 beta"));
 
   // 4b) Statistiky a podněty z Více — bez backendu (fetch na /api tu
   // vrací index.html, takže se musí ukázat lokální náhrada, ne pád).
@@ -365,6 +365,16 @@ try {
   check(
     "hovor se vykreslí (Hasič Tom, 150)",
     await waitForText(dom, "Hasič Tom", 15000),
+  );
+  // 5a) Přístupnost 1.15.4: log hovoru má aria-live a během hovoru
+  // se nesmí ukázat výzva k aktualizaci.
+  check(
+    "hovor: log má aria-live=polite",
+    doc.querySelector('[aria-live="polite"]') !== null,
+  );
+  check(
+    "hovor: žádná výzva k aktualizaci během tréninku",
+    doc.querySelector(".update-banner") === null,
   );
   // 5b) Projít celý trénink (Požár, 4 kroky) až na hodnocení s tipy.
   // Každá odpověď má zpoždění dispečera (~600 ms) + přechod (~900 ms),
@@ -608,6 +618,53 @@ try {
   check(
     "mock 200: po změně klíče stav pořád neověřeno",
     await waitForText(dom6, "Klíč vložený, připojení zatím neověřeno", 15000),
+  );
+
+  // 10) Podmínky užití, vypínač statistik a poctivé texty (1.15.4).
+  // Z nápovědy (patička) do podmínek a zpět.
+  check("nav: Více (podmínky)", clickButton(dom, "Více"));
+  await waitForText(dom, "Nastavení pro rodiče");
+  check("klik Nápověda (podmínky)", clickButton(dom, "Nápověda"));
+  check("nápověda se vykreslí (podmínky)", await waitForText(dom, "O aplikaci"));
+  check("klik Podmínky užití (nápověda)", clickButton(dom, "Podmínky užití"));
+  check(
+    "podmínky se vykreslí",
+    await waitForText(dom, "Podmínky užití — Malý záchranář"),
+  );
+  check(
+    "podmínky: oddíl 8.3 o adrese k AI",
+    rootText(dom).includes("8.3") && rootText(dom).includes("Adresa dítěte"),
+  );
+  check(
+    "podmínky: oddíl 9.8 o ukládání na server se souhlasem",
+    rootText(dom).includes("9.8") && rootText(dom).includes("Ukládání na server se souhlasem"),
+  );
+  check("podmínky: žádný tel: odkaz", !rootText(dom).includes("tel:"));
+  check("klik Zpět (podmínky)", clickButton(dom, "Zpět"));
+  // Z menu Více (řádek + patička) do podmínek.
+  check("nav: Více (podmínky 2)", clickButton(dom, "Více"));
+  await waitForText(dom, "Nastavení pro rodiče");
+  check("klik Podmínky užití (Více)", clickButton(dom, "Podmínky užití"));
+  check(
+    "podmínky se vykreslí z Více",
+    await waitForText(dom, "Podmínky užití — Malý záchranář"),
+  );
+  check("klik Zpět (podmínky 2)", clickButton(dom, "Zpět"));
+  // Nastavení pro rodiče: přepínač statistik a poctivý text o adrese u AI.
+  check("nav: Více (nastavení 1.15.4)", clickButton(dom, "Více"));
+  await waitForText(dom, "Nastavení pro rodiče");
+  check("klik Nastavení pro rodiče", clickButton(dom, "Nastavení pro rodiče"));
+  check(
+    "nastavení: přepínač Anonymní statistiky",
+    await waitForText(dom, "Anonymní statistiky"),
+  );
+  check(
+    "nastavení: pravdivý text o adrese u AI",
+    rootText(dom).includes("Adresa z krizové karty se Gemini předat může"),
+  );
+  check(
+    "nastavení: žádné absolutní tvrzení o datech",
+    !rootText(dom).includes("nic neodesílá"),
   );
 
   check("žádné JS chyby při běhu", jsErrors.length === 0, jsErrors.slice(0, 3).join(" | "));

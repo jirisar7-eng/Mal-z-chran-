@@ -118,3 +118,63 @@ test("neznámá cesta vrátí 404 JSON", async () => {
   assert.equal(r.status, 404);
   assert.equal(r.body.ok, false);
 });
+
+test("rate limit za proxy: počítá se podle skutečné IP klienta (X-Forwarded-For)", async () => {
+  // 30 zápisů z jedné klientské IP projde, 31. je 429.
+  const ip = "203.0.113.1";
+  for (let i = 0; i < 30; i += 1) {
+    const r = await req("/api/stats/event", {
+      method: "POST",
+      body: JSON.stringify({ type: "visit", appVersion: "1.15.4" }),
+      headers: { "x-forwarded-for": ip },
+    });
+    assert.equal(r.status, 202, `zápis ${i + 1} z ${ip} má projít`);
+  }
+  const limited = await req("/api/stats/event", {
+    method: "POST",
+    body: JSON.stringify({ type: "visit", appVersion: "1.15.4" }),
+    headers: { "x-forwarded-for": ip },
+  });
+  assert.equal(limited.status, 429);
+
+  // Jiná klientská IP má vlastní limit — není omezená s tou první.
+  const other = await req("/api/stats/event", {
+    method: "POST",
+    body: JSON.stringify({ type: "visit", appVersion: "1.15.4" }),
+    headers: { "x-forwarded-for": "203.0.113.2" },
+  });
+  assert.equal(other.status, 202);
+
+  // Bez X-Forwarded-For se počítá IP socketu (127.0.0.1) — ta má
+  // zatím jen pár zápisů z předchozích testů, takže projde.
+  const direct = await req("/api/stats/event", {
+    method: "POST",
+    body: JSON.stringify({ type: "visit", appVersion: "1.15.4" }),
+  });
+  assert.equal(direct.status, 202);
+});
+
+test("admin mazání podnětu: bez tokenu 401, s tokenem smaže, opakovaně 404", async () => {
+  const created = await req("/api/feedback", {
+    method: "POST",
+    body: JSON.stringify({ text: "Podnět ke smazání, dostatečně dlouhý text.", publishConsent: true }),
+  });
+  assert.equal(created.status, 201);
+  const id = created.body.id;
+
+  const noToken = await req(`/api/feedback/${id}`, { method: "DELETE" });
+  assert.equal(noToken.status, 401);
+
+  const deleted = await req(`/api/feedback/${id}`, {
+    method: "DELETE",
+    headers: { "x-admin-token": "test-token-123" },
+  });
+  assert.equal(deleted.status, 200);
+  assert.equal(deleted.body.ok, true);
+
+  const again = await req(`/api/feedback/${id}`, {
+    method: "DELETE",
+    headers: { "x-admin-token": "test-token-123" },
+  });
+  assert.equal(again.status, 404);
+});

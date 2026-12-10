@@ -1,5 +1,6 @@
 /**
- * Malý záchranář — backend pro anonymní statistiky a podněty rodičů (1.15.0).
+ * Malý záchranář — backend pro anonymní statistiky a podněty rodičů (1.15.0,
+ * bezpečnostní hotfix 1.15.4).
  *
  * Malý projekt: Node + Express + SQLite (vestavěný node:sqlite, žádná
  * nativní závislost). Žádná placená služba, žádná data třetích stran.
@@ -8,9 +9,12 @@
  * - Anonymní události: typ (visit / training_started / training_completed /
  *   apk_download), volitelně id scénáře, verze aplikace. Žádná jména,
  *   adresy, IP adresy ani identifikátory zařízení se neukládají.
+ *   Retence: nejvýš 2 roky, pak se mažou (purge).
  * - Podněty rodičů: text, nepovinný kontakt, souhlas se zveřejněním,
  *   stav (pending / approved / rejected). Kontakt se NIKDY nevrací
- *   ve veřejném výpisu. Veřejně se ukáže jen schválený podnět.
+ *   ve veřejném výpisu a po vyřízení podnětu (schválení/zamítnutí)
+ *   se smaže. Schválený podnět se uchovává nejvýš 1 rok, zamítnutý
+ *   se maže do 30 dnů. Veřejně se ukáže jen schválený podnět.
  *
  * Prostředí (.env, nikdy do Gitu):
  *   PORT        port, na kterém backend poslouchá (výchozí 3001)
@@ -18,6 +22,10 @@
  *   DATA_DIR    adresář pro SQLite soubor (výchozí ./data)
  *   ADMIN_TOKEN token pro schvalování podnětů (hlavička x-admin-token);
  *               když není nastavený, jsou admin endpointy vypnuté (503)
+ *
+ * Za proxy (Caddy v Dockeru, 1.15.4): `trust proxy` platí jen pro
+ * důvěryhodnou proxy — loopback a privátní sítě. Rate limit pak vidí
+ * skutečnou IP klienta z X-Forwarded-For, ne IP proxy.
  */
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
@@ -65,12 +73,59 @@ db.exec(`
     contact TEXT,
     publish_consent INTEGER NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    decided_at TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_events_type ON events(type);
   CREATE INDEX IF NOT EXISTS idx_events_scenario ON events(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback(status);
 `);
+// Migrace pro starší databáze (před 1.15.4 neměla feedback.decided_at).
+try {
+  db.exec("ALTER TABLE feedback ADD COLUMN decided_at TEXT");
+} catch {
+  // Sloupec už existuje — migrace proběhla dřív.
+}
+
+/**
+ * Retence (1.15.4) — jak dlouho se co uchovává, pak se maže:
+ * - schválený podnět: 365 dnů od odeslání,
+ * - zamítnutý podnět: 30 dnů od odeslání,
+ * - anonymní událost: 730 dnů (2 roky) od vzniku.
+ * Čekající podněty (pending) se automaticky nemažou — rozhoduje o nich
+ * člověk. Kontakt se maže hned při vyřízení podnětu (viz approve/reject).
+ */
+export const RETENTION_DAYS = {
+  feedbackApproved: 365,
+  feedbackRejected: 30,
+  events: 730,
+};
+
+/** Smaže prošlé záznamy podle retence; vrátí počty smazaných. */
+export function purgeExpired(database = db, now = new Date()) {
+  const iso = (daysAgo) =>
+    new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", " ");
+  const approved = database
+    .prepare("DELETE FROM feedback WHERE status = 'approved' AND created_at < ?")
+    .run(iso(RETENTION_DAYS.feedbackApproved));
+  const rejected = database
+    .prepare("DELETE FROM feedback WHERE status = 'rejected' AND created_at < ?")
+    .run(iso(RETENTION_DAYS.feedbackRejected));
+  const events = database
+    .prepare("DELETE FROM events WHERE created_at < ?")
+    .run(iso(RETENTION_DAYS.events));
+  return {
+    feedbackApproved: Number(approved.changes),
+    feedbackRejected: Number(rejected.changes),
+    events: Number(events.changes),
+  };
+}
+
+// Retence se vymáhá při každém startu serveru (1.15.4).
+purgeExpired();
 
 export const EVENT_TYPES = ["visit", "training_started", "training_completed", "apk_download"];
 export const SCENARIO_IDS = [
@@ -127,9 +182,30 @@ function rateLimit(req, res, next) {
   next();
 }
 
+/**
+ * Důvěryhodná proxy (1.15.4, nález P1): Caddy v Dockeru je jediná
+ * proxy před backendem. Důvěřujeme jen jí — tj. jen když je přímý
+ * protějšek spojení na loopbacku nebo v privátní síti (Docker bridge,
+ * Tailscale, LAN). Cizí X-Forwarded-For z internetu se pak ignoruje
+ * a rate limit neomezuje všechny uživatele najednou ani nejde obejít
+ * podvrženou hlavičkou.
+ */
+function isTrustedProxy(ip) {
+  if (!ip || typeof ip !== "string") return false;
+  const clean = ip.replace(/^::ffff:/, "");
+  if (clean === "127.0.0.1" || clean === "::1") return true;
+  if (/^10\./.test(clean)) return true;
+  if (/^192\.168\./.test(clean)) return true;
+  const m172 = clean.match(/^172\.(\d+)\./);
+  if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
+  if (/^100\.(6[4-9]|[7-9]\d|1[0-1]\d|12[0-7])\./.test(clean)) return true; // CGNAT (Tailscale)
+  return false;
+}
+
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", isTrustedProxy);
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
@@ -199,15 +275,39 @@ export function createApp() {
   }
 
   app.post("/api/feedback/:id/approve", requireAdmin, (req, res) => {
-    const result = db.prepare("UPDATE feedback SET status = 'approved' WHERE id = ? AND status = 'pending'").run(req.params.id);
+    const result = db
+      .prepare(
+        "UPDATE feedback SET status = 'approved', decided_at = datetime('now'), contact = NULL WHERE id = ? AND status = 'pending'",
+      )
+      .run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen nebo už vyřízený." });
     res.json({ ok: true });
   });
 
   app.post("/api/feedback/:id/reject", requireAdmin, (req, res) => {
-    const result = db.prepare("UPDATE feedback SET status = 'rejected' WHERE id = ? AND status = 'pending'").run(req.params.id);
+    const result = db
+      .prepare(
+        "UPDATE feedback SET status = 'rejected', decided_at = datetime('now'), contact = NULL WHERE id = ? AND status = 'pending'",
+      )
+      .run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen nebo už vyřízený." });
     res.json({ ok: true });
+  });
+
+  /**
+   * Smazání podnětu (1.15.4, retence) — jen pro Jiřího. Maže celý
+   * záznam včetně kontaktu, bez ohledu na stav. Slouží i k výmazu
+   * na žádost (právo na výmaz, GDPR čl. 17) a k odvolání souhlasu.
+   */
+  app.delete("/api/feedback/:id", requireAdmin, (req, res) => {
+    const result = db.prepare("DELETE FROM feedback WHERE id = ?").run(req.params.id);
+    if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen." });
+    res.json({ ok: true });
+  });
+
+  /** Ruční spuštění retence (1.15.4) — smaže prošlé záznamy, vrátí počty. */
+  app.post("/api/admin/purge", requireAdmin, (_req, res) => {
+    res.json({ ok: true, purged: purgeExpired() });
   });
 
   /** Čekající podněty — jen pro Jiřího (moderace z Termuxu). */
@@ -233,7 +333,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.15.0 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.15.4 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
   });

@@ -68,6 +68,18 @@ body {
 }
 /* Klidný režim: žádné animace ani přechody vůbec. */
 body.calm * { transition: none !important; animation: none !important; }
+
+/* Přístupnost (1.15.4): kdo má v systému zapnutou redukci pohybu,
+   nedostane animace ani přechody — i když je klidný režim vypnutý. */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* Přístupnost (1.15.4): fokus musí být vidět i při ovládání klávesnicí. */
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+/* Hlavní kontejner dostává fokus programově po změně obrazovky —
+   jeho vlastní obrys se nezobrazuje, aby nerušil. */
+.wrap:focus { outline: none; }
 /* Spodní mezera, aby obsah nikdy nezajel pod pevnou spodní navigaci (1.12.0). */
 .wrap { max-width: 560px; margin: 0 auto; padding-bottom: 92px; }
 .card {

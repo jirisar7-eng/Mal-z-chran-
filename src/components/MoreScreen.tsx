@@ -21,6 +21,8 @@ interface Props {
   onHelp: () => void;
   onChangelog: () => void;
   onLanding: () => void;
+  /** Podmínky užití (1.15.4) — obrazovka jen ke čtení. */
+  onTerms: () => void;
 }
 
 export default function MoreScreen({
@@ -37,6 +39,7 @@ export default function MoreScreen({
   onHelp,
   onChangelog,
   onLanding,
+  onTerms,
 }: Props) {
   return (
     <div>
@@ -146,6 +149,14 @@ export default function MoreScreen({
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
+      <button type="button" className="menu-row" onClick={onTerms}>
+        <span className="menu-ico" aria-hidden="true">📜</span>
+        <span className="menu-text">
+          Podmínky užití
+          <small className="menu-sub">Jen trénink, soukromí, AI dispečer, odpovědnost</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
       <button type="button" className="menu-row" onClick={onLanding}>
         <span className="menu-ico" aria-hidden="true">🏠</span>
         <span className="menu-text">
@@ -173,7 +184,10 @@ export default function MoreScreen({
 
       <p className="menu-version">Malý záchranář • verze {APP_VERSION_LABEL}</p>
       <p className="menu-version">
-        Práce studia Synthesis, součást projektu Táta má právo.
+        Práce studia Synthesis, součást projektu Táta má právo.{" "}
+        <button type="button" className="footer-link" onClick={onTerms}>
+          Podmínky užití
+        </button>
       </p>
     </div>
   );

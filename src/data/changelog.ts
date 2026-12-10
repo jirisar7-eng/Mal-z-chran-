@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.15.3";
+export const APP_VERSION = "1.15.4";
 
-/** Verze, jak se ukazuje uživateli — 1.15.3 je další beta po 1.15.2. */
-export const APP_VERSION_LABEL = "1.15.3 beta";
+/** Verze, jak se ukazuje uživateli — 1.15.4 je bezpečnostní hotfix po auditu. */
+export const APP_VERSION_LABEL = "1.15.4 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,24 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.15.4 beta",
+    date: "2026-12-10",
+    changes: [
+      "Bezpečnostní a soukromý hotfix podle statického auditu verze 1.15.1 — opraveny nálezy P0 i P1",
+      "AI dispečer: rediguje se CELÝ payload pro Gemini — system prompt, metadata scénáře, schválená odpověď i historie; jméno, telefon a e-mail nikdy, adresa jen když je AI zapnuté",
+      "AI Safety Guard zpřísněn: odpověď AI musí držet aspoň polovinu obsahových slov schválené odpovědi, nesmí přidávat nová slova, negovat pokyn, měnit číslo ani přidávat novou akci — při nejistotě tichý fallback na schválený text",
+      "Podmínky užití přímo v aplikaci (menu Více a nápověda) — jen ke čtení, včetně adresy k AI a ukládání na server se souhlasem",
+      "Anonymní statistiky jdou vypnout v nastavení — po vypnutí se neodešle nic, ani dřív uložená fronta; na serveru se události uchovávají nejvýš 2 roky",
+      "Podněty: mazání administrátorem, kontakt se po vyřízení smaže, schválený podnět se uchovává nejvýš 1 rok, zamítnutý se maže do 30 dnů",
+      "Backend: rate limiting za proxy jen pro důvěryhodnou proxy (Caddy), záloha databáze přes SQLite online backup, opravený postup Caddy → backend",
+      "Pravdivé texty o datech všude — žádná „žádná data, nic neodesílá\"; popsány skutečné toky (AI → Gemini včetně adresy při zapnutém AI, anonymní statistiky, podněty)",
+      "Přístupnost: aria-live v hovoru, fokus po změně obrazovky, viditelný fokus pro klávesnici, redukce animací podle systému",
+      "Hlasové odpovídání: v nápovědě jasně popsán poskytovatel (Web Speech API) a že nerozpoznaná věta se nikdy nebere jako odpověď",
+      "PWA aktualizace: výzva jen na domovské obrazovce, nikdy během tréninku — logika vyčleněna a otestována",
+      "APK ke stažení je teď 1.15.3 (versionCode 10) s uvedeným SHA-256 souboru i podpisového certifikátu",
+    ],
+  },
   {
     version: "1.15.3 beta",
     date: "2026-12-10",

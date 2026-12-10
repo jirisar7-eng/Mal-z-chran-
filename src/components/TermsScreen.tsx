@@ -1,0 +1,413 @@
+/**
+ * Podmínky užití (1.15.4) — jen ke čtení, žádná interaktivní
+ * souhlasová obrazovka (ta přijde až s účty a synchronizací).
+ *
+ * Textově podle prezentačního webu (podminky.html): poskytovatel
+ * Jiří Šár, fyzická osoba, nepodnikatel, bez IČO; jen trénink,
+ * nikdy skutečné volání; zdravotnický obsah bez odborné revize;
+ * AI dispečer (8.3 — adresa smí k Gemini jen při zapnutém AI),
+ * GDPR (9.8 — ukládání na server jen se souhlasem).
+ * Před zveřejněním finální verze zbývá doplnit korespondenční
+ * adresu poskytovatele a nechat znění zkontrolovat advokátem —
+ * text nenahrazuje právní poradenství.
+ */
+
+interface Props {
+  onBack: () => void;
+}
+
+export default function TermsScreen({ onBack }: Props) {
+  return (
+    <div className="card">
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+      <h2>Podmínky užití — Malý záchranář</h2>
+      <p className="sub">
+        Přečtěte si prosím celé podmínky, než aplikaci pustíte dítěti. Jsou
+        napsané srozumitelně, ale podrobně, jak to vyžadují právní předpisy
+        České republiky a Evropské unie. Používáním aplikace nebo webu
+        s nimi souhlasíte.
+      </p>
+      <p>Poslední aktualizace: 10. prosince 2026. Verze aplikace: 1.15.4 beta.</p>
+
+      <h3>1. Úvodní ustanovení</h3>
+      <p>
+        1.1. Tyto podmínky užití (dále jen „Podmínky&quot;) upravují používání
+        aplikace Malý záchranář — webové verze, verze PWA i aplikace pro
+        Android (dále společně jen „Aplikace&quot;) a webové prezentace na
+        adrese zachranar.tatovacesta.cz (dále jen „Web&quot;).
+      </p>
+      <p>
+        1.2. Aplikace i Web jsou poskytovány <strong>zdarma</strong>. Mezi
+        poskytovatelem a uživatelem nevzniká kupní smlouva ani jiná úplatná
+        smlouva; služba je poskytována jako bezplatná služba informační
+        společnosti ve smyslu zákona č. 480/2004 Sb., o některých službách
+        informační společnosti.
+      </p>
+      <p>
+        1.3. Používáním Aplikace nebo Webu uživatel potvrzuje, že se s těmito
+        Podmínkami seznámil, rozumí jim a <strong>souhlasí se vším, co je
+        v nich uvedeno</strong>. Pokud s Podmínkami nesouhlasíte, Aplikaci
+        ani Web nepoužívejte.
+      </p>
+      <p>
+        1.4. Pokud Aplikaci používá dítě, souhlas s Podmínkami za něj uděluje
+        jeho zákonný zástupce (rodič), který zároveň odpovídá za dohled nad
+        dítětem při používání Aplikace (viz oddíl 4).
+      </p>
+
+      <h3>2. Identifikace poskytovatele</h3>
+      <p>
+        2.1. Poskytovatelem Aplikace a Webu je <strong>Jiří Šár, fyzická
+        osoba, nepodnikatel</strong> — samouk a nadšenec, který Aplikaci
+        tvoří ve volném čase v rámci studia Synthesis a projektu „Táta má
+        právo&quot;. Poskytovatel <strong>nemá IČO</strong>, protože
+        nepodniká; IČO se přiděluje jen podnikatelům a pro nepodnikající
+        fyzickou osobu se nevyžaduje.
+      </p>
+      <p>
+        2.2. Poskytovatel uvádí tyto údaje podle § 5 zákona č. 480/2004 Sb.,
+        o některých službách informační společnosti. Kontaktní údaje:
+        prostřednictvím Aplikace (menu Více → Podnět pro nás) a Webu.
+        Korespondenční adresa poskytovatele bude na tomto místě doplněna
+        před zveřejněním finální verze Podmínek.
+      </p>
+      <p>
+        2.3. Zdrojový kód Aplikace je veřejně dostupný v repozitáři
+        jirisar7-eng/Mal-z-chran- na GitHubu.
+      </p>
+
+      <h3>3. Povaha služby — jen trénink, nikdy skutečné volání</h3>
+      <p>
+        3.1. Malý záchranář je pouze <strong>tréninková pomůcka a simulace
+        pro děti</strong>. Hovor v Aplikaci nikam doopravdy nevede, z Aplikace
+        se nikdy nikam doopravdy nevolá a Aplikace sama neodesílá žádnou
+        zprávu žádné záchranné složce.
+      </p>
+      <p>
+        3.2. Aplikace <strong>nenahrazuje skutečné volání</strong> na
+        tísňová čísla 112, 150, 155 a 158, <strong>nenahrazuje odbornou
+        první pomoc</strong> ani nenahrazuje nácvik s dospělým. Když se něco
+        stane doopravdy, volejte <strong>112</strong>.
+      </p>
+      <p>
+        3.3. Aplikace učí děti postup volání pomoci: vytočit správné číslo,
+        říct, co se stalo, říct, kde jsou, a poslouchat dispečera. Nenahrazuje
+        výuku první pomoci ani zdravotnické vzdělávání.
+      </p>
+
+      <h3>4. Zdravotnický obsah — zatím bez odborné revize</h3>
+      <p>
+        4.1. Zdravotnické scénáře a tipy v Aplikaci — zápach plynu,
+        bezvědomí, krvácení, popáleniny a úrazy — zatím <strong>nebyly
+        odborně revidovány</strong> a <strong>nejsou návodem k poskytování
+        první pomoci</strong> ani zdravotnickým doporučením.
+      </p>
+      <p>
+        4.2. Tyto scénáře a tipy slouží výhradně jako nácvik toho, jak
+        zavolat pomoc. V Aplikaci jsou viditelně označené „Čeká na odborné
+        schválení&quot;. Po odborné revizi bude označení aktualizováno.
+      </p>
+      <p>
+        4.3. Postupujte vždy podle pokynů skutečného dispečera tísňové linky
+        a podle platných zásad první pomoci. V případě pochybností volejte
+        112.
+      </p>
+
+      <h3>5. Uživatelé a děti, dohled rodiče</h3>
+      <p>
+        5.1. Aplikace je určena dětem přibližně 6–12 let, především dětem
+        s poruchou autistického spektra a ADHD, a jejich rodičům. Používat
+        ji mohou i dospělí (režim pro dospělé v nastavení profilu).
+      </p>
+      <p>
+        5.2. Dítě smí Aplikaci používat jen <strong>se souhlasem a pod
+        dohledem zákonného zástupce</strong>. Zákonný zástupce odpovídá za
+        to, že dítě rozumí, že jde jen o trénink a hru, a že v reálné
+        situaci musí zavolat pomoc doopravdy.
+      </p>
+      <p>
+        5.3. Nabízení služeb informační společnosti dítěti a zpracování jeho
+        osobních údajů se řídí čl. 8 nařízení (EU) 2016/679 (GDPR) a § 7
+        zákona č. 110/2019 Sb., o zpracování osobních údajů. Souhlas se
+        zpracováním osobních údajů dítěte mladšího 15 let uděluje zákonný
+        zástupce. Aplikace přitom nevyžaduje registraci ani účet a bez
+        souhlasu zákonného zástupce neukládá osobní údaje dětí na server
+        (viz oddíl 9).
+      </p>
+
+      <h3>6. Práva a povinnosti uživatele</h3>
+      <p>
+        6.1. Uživatel se zavazuje používat Aplikaci a Web pouze k účelu, ke
+        kterému slouží, a neporušovat právní předpisy České republiky
+        a Evropské unie.
+      </p>
+      <p>
+        6.2. Uživatel nesmí Aplikaci zneužívat k uvádění nepravdivých
+        tísňových volání, k obtěžování, k rozesílání nevyžádaných sdělení ani
+        k jinému jednání, které by mohlo ohrozit bezpečnost osob nebo provoz
+        záchranných složek.
+      </p>
+      <p>
+        6.3. Uživatel nesmí do Aplikace (například do podnětů pro rodiče nebo
+        do vlastních situací) vkládat obsah, který je protiprávní, urážlivý,
+        diskriminační nebo porušuje práva třetích osob. Takový obsah může
+        poskytovatel bez náhrady odstranit (viz oddíl 10).
+      </p>
+      <p>
+        6.4. Uživatel bere na vědomí, že Aplikace je poskytována zdarma a že
+        poskytovatel může její funkce měnit, omezit nebo ukončit bez náhrady
+        (viz oddíl 11).
+      </p>
+
+      <h3>7. Odpovědnost poskytovatele a její omezení</h3>
+      <p>
+        7.1. Aplikace a Web jsou poskytovány ve stavu „jak stojí&quot; (as
+        is), bez záruky jakéhokoli druhu, výslovné ani konkludentní, včetně
+        záruky vhodnosti pro konkrétní účel nebo neporušování práv třetích
+        osob.
+      </p>
+      <p>
+        7.2. Poskytovatel <strong>nenese odpovědnost za škody</strong>
+        vzniklé používáním nebo nemožností používání Aplikace či Webu, za
+        nesprávné použití informací v nich uvedených, za rozhodnutí učiněná
+        na základě obsahu Aplikace, ani za to, že dítě v reálné situaci
+        nezavolá pomoc správně, včas nebo vůbec. To platí v nejširším
+        rozsahu, který připouští zákon.
+      </p>
+      <p>
+        7.3. Omezení odpovědnosti podle bodu 7.2 se <strong>nevztahuje na
+        škodu způsobenou úmyslně nebo hrubou nedbalostí</strong> a na
+        případy, kdy vyloučení nebo omezení odpovědnosti zakazuje zákon —
+        zejména § 2898 zákona č. 89/2012 Sb., občanský zákoník.
+        Odpovědnost za škodu způsobenou vadou výrobku se řídí zákonem
+        č. 59/1998 Sb., o odpovědnosti za škodu způsobenou vadou výrobku,
+        a dalšími kogentními ustanoveními právních předpisů.
+      </p>
+      <p>
+        7.4. Poskytovatel neodpovídá za obsah a dostupnost služeb třetích
+        stran, na které Aplikace nebo Web odkazují nebo které Aplikace
+        volitelně využívá (například Google Gemini, obchody s aplikacemi,
+        hosting). Za jejich služby odpovídají jejich provozovatelé podle
+        vlastních podmínek.
+      </p>
+      <p>
+        7.5. Poskytovatel neodpovídá za škodu vzniklou tím, že uživatel zadal
+        do Aplikace nesprávné údaje (například špatnou adresu do krizové
+        karty) nebo že se spolehl na zastaralou verzi Aplikace.
+      </p>
+
+      <h3>8. AI dispečer (Google Gemini)</h3>
+      <p>
+        8.1. Volitelná funkce AI dispečera využívá službu Google Gemini
+        (free tier). Zapnutí AI dispečera je dobrovolné a ve výchozím stavu
+        vypnuté.
+      </p>
+      <p>
+        8.2. Klíč pro přístup ke službě Gemini (API klíč) získává a vkládá
+        rodič sám, klíč zůstává pouze v jeho zařízení a poskytovateli se
+        neodesílá. Rodič odpovídá za to, že klíč získal a používá v souladu
+        s podmínkami společnosti Google.
+      </p>
+      <p>
+        8.3. Před odesláním do služby Gemini se z hovoru automaticky
+        odstraňují osobní údaje dítěte (jméno, telefon, e-mail) a nahrazují
+        se zástupnými značkami. Tísňová čísla se neodstraňují.{" "}
+        <strong>
+          Adresa dítěte z krizové karty může být službě Gemini předána
+        </strong>
+        , a to pouze pokud rodič AI dispečera zapne — aby dispečer mohl
+        trénink vést věrněji a kvalitněji (například aby dokázal navést
+        dítě, jak adresu správně říct). Rodič může AI dispečera kdykoli
+        vypnout nebo adresu z krizové karty smazat; bez zapnutého AI
+        dispečera se adresa nikam neodesílá. Část hovoru včetně případně
+        předané adresy může být zpracována společností Google podle jejích
+        vlastních podmínek a zásad ochrany soukromí — poskytovatel za
+        zpracování společností Google neodpovídá.
+      </p>
+      <p>
+        8.4. Výstupy AI dispečera jsou generované strojově, mohou být
+        nepřesné nebo neúplné a <strong>nejsou odborným doporučením</strong>.
+        Rozhodující je vždy protokol Aplikace a pokyny skutečného
+        dispečera. Při selhání, chybě nebo limitu služby Gemini Aplikace
+        tiše přepne na předpřipraveného dispečera.
+      </p>
+
+      <h3>9. Ochrana osobních údajů (GDPR)</h3>
+      <p>
+        9.1. Správcem osobních údajů je poskytovatel podle oddílu 2.
+        Zpracování osobních údajů se řídí nařízením Evropského parlamentu
+        a Rady (EU) 2016/679 (obecné nařízení o ochraně osobních údajů,
+        GDPR) a zákonem č. 110/2019 Sb., o zpracování osobních údajů.
+      </p>
+      <p>
+        9.2. Aplikace <strong>nevyžaduje registraci ani účet</strong>. Pokrok,
+        nastavení, profily dětí, krizová karta a adresa zůstávají{" "}
+        <strong>pouze v zařízení uživatele</strong> a na server poskytovatele
+        se neodesílají — s výjimkami podle bodu 8.3 (adresa službě Google
+        Gemini při zapnutém AI dispečerovi) a bodu 9.8 (ukládání na server
+        se souhlasem uživatele).
+      </p>
+      <p>
+        9.3. <strong>Anonymní statistiky:</strong> Aplikace může odesílat na
+        server poskytovatele pouze anonymní souhrnné údaje (například počet
+        spuštěných a dokončených tréninků podle situace a počet stažení
+        APK). Tyto údaje neobsahují jména, adresy, telefonní čísla,
+        e-mailové adresy ani jiné údaje, podle kterých by šlo uživatele
+        nebo dítě identifikovat. Odesílání jde v nastavení vypnout (po
+        vypnutí se neodešle nic, ani dříve uložené události) a události
+        se na serveru uchovávají nejvýš 2 roky.
+        Právním základem je oprávněný zájem poskytovatele na zlepšování
+        Aplikace (čl. 6 odst. 1 písm. f) GDPR). Bez dostupného serveru
+        statistiky zůstávají jen v zařízení.
+      </p>
+      <p>
+        9.4. <strong>Podněty od rodičů:</strong> text podnětu a nepovinný
+        kontakt na rodiče se odesílají na server poskytovatele pouze tehdy,
+        když je rodič sám odešle, a pouze za účelem vyřízení podnětu.
+        Kontaktní údaj se nikdy nezveřejňuje. Podnět se veřejně zobrazí až
+        po schválení poskytovatelem. Právním základem je souhlas uživatele
+        (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat.
+      </p>
+      <p>
+        9.5. Web ani Aplikace <strong>nepoužívají soubory cookies třetích
+        stran ani sledovací nástroje</strong> (žádná reklama, žádná
+        analytika třetích stran). Technické uložení nastavení v zařízení
+        (localStorage, SharedPreferences) je nutné pro fungování Aplikace.
+      </p>
+      <p>
+        9.6. <strong>Práva subjektu údajů:</strong> každý, jehož osobní údaje
+        poskytovatel zpracovává, má právo na přístup k údajům, jejich
+        opravu, výmaz, omezení zpracování, přenositelnost a právo vznést
+        námitku proti zpracování, a to podle čl. 12–22 GDPR. Žádost lze
+        podat kontaktem podle oddílu 2. Pokud se domníváte, že zpracování
+        porušuje GDPR, máte právo podat stížnost u Úřadu pro ochranu
+        osobních údajů (www.uoou.cz).
+      </p>
+      <p>
+        9.7. Osobní údaje se uchovávají jen po dobu nezbytnou k účelu, ke
+        kterému byly poskytnuty: podnět do jeho vyřízení a případného
+        zveřejnění (schválený podnět nejvýš 1 rok, zamítnutý se maže do 30
+        dnů, kontakt se po vyřízení smaže); anonymní statistiky nejvýš
+        2 roky. Po uplynutí této doby jsou údaje vymazány.
+      </p>
+      <p>
+        9.8. <strong>Ukládání na server se souhlasem:</strong> se souhlasem
+        uživatele — u dítěte se souhlasem zákonného zástupce — se údaje
+        Aplikace (profily dětí, pokrok, nastavení, krizová karta včetně
+        adresy) mohou ukládat také do databáze poskytovatele na jeho
+        serveru (VPS), aby Aplikace fungovala stejně na všech zařízeních
+        uživatele jako jedna platforma. Bez souhlasu zůstávají údaje pouze
+        v zařízení. Souhlas lze kdykoli odvolat; po odvolání poskytovatel
+        údaje ze serveru vymaže. Právním základem je souhlas uživatele
+        (čl. 6 odst. 1 písm. a) GDPR).
+      </p>
+
+      <h3>10. Podněty od uživatelů a jejich moderování</h3>
+      <p>
+        10.1. Odesláním podnětu uživatel poskytovateli uděluje bezúplatnou
+        nevýhradní licenci podnět zveřejnit na Webu a v Aplikaci, a to po
+        jeho schválení.
+      </p>
+      <p>
+        10.2. Poskytovatel podněty před zveřejněním schvaluje. Neschválené
+        podněty se nezveřejňují. Poskytovatel může podnět upravit (například
+        odstranit osobní údaje) nebo odmítnout bez udání důvodu.
+      </p>
+      <p>
+        10.3. Moderování obsahu od uživatelů se řídí nařízením Evropského
+        parlamentu a Rady (EU) 2022/2065 (akt o digitálních službách, DSA).
+        Proti rozhodnutí o nezveřejnění nebo odstranění obsahu se lze
+        odvolat kontaktem podle oddílu 2.
+      </p>
+
+      <h3>11. Dostupnost, změny a ukončení služby</h3>
+      <p>
+        11.1. Poskytovatel usiluje o to, aby Aplikace a Web byly dostupné,
+        ale <strong>nezaručuje nepřetržitou ani bezchybnou dostupnost</strong>.
+        Může provádět údržbu, aktualizace a změny funkcí, a to i bez
+        předchozího upozornění.
+      </p>
+      <p>
+        11.2. Poskytovatel může Aplikaci nebo Web kdykoli změnit, omezit nebo
+        ukončit, a to bez náhrady. O podstatných změnách informuje na Webu
+        a v Aplikaci (sekce „Co je nového&quot;).
+      </p>
+      <p>
+        11.3. Starší verze Aplikace mohou přestat fungovat se serverovými
+        funkcemi (statistiky, podněty). Základní trénink funguje i bez
+        serveru, pouze v zařízení.
+      </p>
+
+      <h3>12. Duševní vlastnictví</h3>
+      <p>
+        12.1. Aplikace, Web, jejich texty, ilustrace, loga a další obsah jsou
+        chráněny autorským právem podle zákona č. 121/2000 Sb., autorský
+        zákon, a dalších předpisů. Práva vykonává poskytovatel,
+        nestanoví-li licence zdrojového kódu jinak.
+      </p>
+      <p>
+        12.2. Uživatel smí Aplikaci a Web používat pro osobní, nekomerční
+        účely. Bez souhlasu poskytovatele nesmí obsah kopírovat, šířit ani
+        používat ke komerčním účelům nad rámec toho, co dovoluje zákon nebo
+        licence zdrojového kódu.
+      </p>
+
+      <h3>13. Změny Podmínek</h3>
+      <p>
+        13.1. Poskytovatel může Podmínky měnit. Aktuální znění je vždy
+        zveřejněno na této stránce a v Aplikaci (nápověda). O podstatné
+        změně informuje na Webu a v Aplikaci.
+      </p>
+      <p>
+        13.2. Dalším používáním Aplikace nebo Webu po změně Podmínek uživatel
+        se změnou souhlasí. Pokud se změnou nesouhlasí, má Aplikaci a Web
+        přestat používat.
+      </p>
+
+      <h3>14. Rozhodné právo, řešení sporů</h3>
+      <p>
+        14.1. Tyto Podmínky a vztahy z nich vyplývající se řídí{" "}
+        <strong>právem České republiky</strong>, zejména zákonem
+        č. 89/2012 Sb., občanský zákoník, zákonem č. 634/1992 Sb.,
+        o ochraně spotřebitele, a předpisy Evropské unie.
+      </p>
+      <p>
+        14.2. Spory budou řešeny před soudy České republiky. Protože
+        poskytovatel není podnikatel a služba je poskytována zdarma jako
+        nekomerční projekt, <strong>nevzniká mezi poskytovatelem
+        a uživatelem spotřebitelský vztah</strong> ve smyslu zákona
+        č. 634/1992 Sb., o ochraně spotřebitele, a mimosoudní řešení
+        spotřebitelských sporů u České obchodní inspekce ani platforma ODR
+        Evropské komise se na tento vztah nevztahují. Pokud by poskytovatel
+        v budoucnu začal jednat jako podnikatel, budou Podmínky upraveny
+        a uživatel o tom bude informován podle oddílu 13.
+      </p>
+      <p>
+        14.3. Tímto nejsou dotčena práva uživatele, která mu přiznávají
+        kogentní ustanovení právních předpisů.
+      </p>
+
+      <h3>15. Závěrečná ustanovení</h3>
+      <p>
+        15.1. Pokud se některé ustanovení těchto Podmínek ukáže neplatným
+        nebo nevymahatelným, ostatní ustanovení zůstávají v platnosti.
+        Neplatné ustanovení bude nahrazeno ustanovením, které se mu svým
+        smyslem a účelem nejvíce blíží.
+      </p>
+      <p>
+        15.2. Tyto Podmínky jsou vyhotoveny v českém jazyce. V případě
+        rozporu mezi českým zněním a případným překladem je rozhodující
+        české znění.
+      </p>
+      <p>
+        15.3. Dotazy k těmto Podmínkám posílejte kontaktem podle oddílu 2.
+      </p>
+
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

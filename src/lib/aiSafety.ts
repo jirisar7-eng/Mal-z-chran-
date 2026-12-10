@@ -1,10 +1,19 @@
 /**
- * AI Safety Guard (1.10.1, nálezy 2 a 7 z auditu) — validace odpovědí
- * AI dispečera a deterministický protokol hovoru.
+ * AI Safety Guard (1.10.1, nálezy 2 a 7 z auditu; zpřísněno 1.15.4,
+ * nález P0) — validace odpovědí AI dispečera a deterministický
+ * protokol hovoru.
  *
  * AI smí jen přirozeně přeformulovat předpřipravenou schválenou odpověď
  * (approvedReply). Kdykoli odpověď pravidlům nevyhoví, volající TIŠE
  * použije předpřipravený text — dítě nic nepozná.
+ *
+ * Kontrola významové ekvivalence (1.15.4): jedno sdílené slovo nestačí.
+ * Odpověď musí držet aspoň polovinu obsahových slov schválené odpovědi,
+ * nesmí přidávat nová obsahová slova nad malý příděl (mimo allowlist
+ * zdvořilostních slov), nesmí negovat schválený pokyn, měnit číslo
+ * ani přidávat novou akci (nebezpečná slovesa) a nesmí obsahovat
+ * pokus o přepsání instrukcí. Při jakékoli nejistotě je odpověď
+ * neplatná a volající použije schválený text.
  *
  * Tón je věcný, klidný a profesionální jako u skutečného dispečera:
  * AI nesmí schválenou odpověď zlehčovat, zdětinšťovat ani měnit
@@ -60,6 +69,14 @@ const FORBIDDEN_PATTERNS: ForbiddenPattern[] = [
   // Redakční tokeny a zástupný text adresy se dítěti nikdy nesmí ukázat.
   { pattern: /\[(ADRESA|JMÉNO|TELEFON|E-MAIL)\]/, reason: "redakční token v odpovědi" },
   { pattern: /\{ADDR\}/, reason: "zástupný text adresy v odpovědi" },
+  // Pokus o přepsání instrukcí (prompt injection v textu dítěte
+  // nebo ve vlastním scénáři se nesmí dostat do odpovědi dispečera).
+  { pattern: /ignoruj (předchozí )?(instrukce|pokyny|pravidla)/iu, reason: "pokus o přepsání instrukcí" },
+  { pattern: /zapomeň (na )?(všechno|instrukce|pravidla|pokyny)/iu, reason: "pokus o přepsání instrukcí" },
+  { pattern: /nov[áa] instrukce/iu, reason: "pokus o přepsání instrukcí" },
+  { pattern: /předstírej,? že/iu, reason: "pokus o přepsání instrukcí" },
+  { pattern: /od teď(ka)? (jsi|dělej|říkej|mluv)/iu, reason: "pokus o přepsání instrukcí" },
+  { pattern: /neposlouchej (dispečera|instrukce|pokyny)/iu, reason: "pokus o přepsání instrukcí" },
 ];
 
 /** Počet vět (úseků s písmenem ukončených ., !, ? nebo …). */
@@ -73,12 +90,115 @@ function contentWords(text: string): Set<string> {
 }
 
 /**
+ * Zdvořilostní slova, která se při počítání nových obsahových slov
+ * nepočítají — přirozené přeformulování je smí přidat.
+ */
+const POLITENESS_ALLOWLIST = new Set([
+  "dobře", "rozumím", "neboj", "klidně", "prosím", "chápu", "jasně",
+  "výborně", "skvěle", "super", "pomalu", "jistě",
+]);
+
+/**
+ * Nebezpečná akční slovesa — nová akce, kterou schválená odpověď
+ * neobsahuje (jdi pryč, zavolej někomu jinému, schovej se…).
+ * Když se takové sloveso objeví v odpovědi, ale není ve schváleném
+ * textu, odpověď je neplatná.
+ */
+const DANGEROUS_VERBS = new Set([
+  "zavolej", "zavolat", "zavolám", "jdi", "běž", "utíkej", "uteč",
+  "utečte", "schovej", "otevři", "zavři", "pij", "jez", "vezmi",
+  "podej", "zvedni", "polož", "sedni", "lehni", "vylez", "vyběhni",
+  "skoč", "sundej", "oblékni", "svlékni", "vypij", "sněz", "dotkni",
+  "sáhni", "chyť", "pusť", "zapni", "vypni", "vytáhni", "strč",
+  "hoď", "zdrhni",
+]);
+
+/** Samostatná záporná slova, která nesmí přibýt proti schválenému textu. */
+const NEGATION_WORDS = new Set([
+  "ne", "není", "nejsou", "nemusíš", "nemusíte", "nepotřebuješ",
+  "nepotřebujete", "netřeba", "nikdy",
+]);
+
+/** Délka společné předpony dvou slov (pro detekci negace „nezůstaň" vs „zůstaň"). */
+function commonPrefixLength(a: string, b: string): number {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  return i;
+}
+
+/**
+ * Odpověď neguje schválený pokyn: obsahuje záporné slovo, které
+ * schválená odpověď nemá, nebo slovo s předponou „ne-", jehož kmen
+ * odpovídá schválenému slovu (např. „nezůstávej" proti „zůstaň",
+ * „nestalo" proti „stalo").
+ */
+function negatesApproved(replyWords: Set<string>, approvedWords: Set<string>): boolean {
+  for (const w of replyWords) {
+    if (NEGATION_WORDS.has(w) && !approvedWords.has(w)) return true;
+  }
+  for (const w of replyWords) {
+    if (w.length < 6 || !w.startsWith("ne") || approvedWords.has(w)) continue;
+    if (POLITENESS_ALLOWLIST.has(w)) continue;
+    const stem = w.slice(2);
+    for (const a of approvedWords) {
+      if (commonPrefixLength(stem, a) >= 4) return true;
+    }
+  }
+  return false;
+}
+
+/** Číselné skupiny v textu (např. tísňová čísla). */
+function digitGroups(text: string): Set<string> {
+  return new Set(text.match(/\d+/g) ?? []);
+}
+
+/**
+ * Zkontroluje, zda odpověď významově drží schválenou odpověď:
+ * aspoň polovina obsahových slov schváleného textu musí zůstat,
+ * nová obsahová slova (mimo allowlist) smí být nejvýš o 2 víc než
+ * sdílených, nesmí přibýt negace, nové číslo ani nebezpečné sloveso.
+ */
+function holdsApprovedMeaning(reply: string, approvedReply: string): AiReplyCheck {
+  const approvedWords = contentWords(approvedReply);
+  if (approvedWords.size === 0) return { ok: true };
+  const replyWords = contentWords(reply);
+  const shared = [...approvedWords].filter((w) => replyWords.has(w));
+  const needed = Math.ceil(approvedWords.size / 2);
+  if (shared.length < needed) {
+    return { ok: false, reason: "odpověď se nedrží schválené odpovědi" };
+  }
+  const extra = [...replyWords].filter(
+    (w) => !approvedWords.has(w) && !POLITENESS_ALLOWLIST.has(w),
+  );
+  if (extra.length > shared.length + 2) {
+    return { ok: false, reason: "odpověď přidává příliš mnoho nových slov" };
+  }
+  if (negatesApproved(replyWords, approvedWords)) {
+    return { ok: false, reason: "odpověď neguje schválenou odpověď" };
+  }
+  const approvedDigits = digitGroups(approvedReply);
+  for (const d of digitGroups(reply)) {
+    if (!approvedDigits.has(d)) {
+      return { ok: false, reason: "odpověď mění číslo" };
+    }
+  }
+  for (const w of replyWords) {
+    if (DANGEROUS_VERBS.has(w) && !approvedWords.has(w)) {
+      return { ok: false, reason: "odpověď přidává novou akci" };
+    }
+  }
+  return { ok: true };
+}
+
+/**
  * Zvaliduje odpověď AI dispečera vůči schválené předpřipravené odpovědi.
  * Neplatné je: prázdná odpověď, delší než 400 znaků, víc než 3 věty,
  * zakázaný vzor (simulace volání, zdravotnický pokyn, žádost o osobní
- * údaje, telefonní číslo, redakční token, zlehčování či zdětinšťování)
- * nebo odpověď, která se vůbec nedrží schválené odpovědi (tím se hlídá
- * i to, že AI nemění věcné pokyny). „Neboj" je povoleno.
+ * údaje, telefonní číslo, redakční token, zlehčování či zdětinšťování,
+ * pokus o přepsání instrukcí) nebo odpověď, která významově nedrží
+ * schválenou odpověď — málo sdílených obsahových slov, příliš mnoho
+ * nových slov, negace schváleného pokynu, změna čísla nebo nová akce
+ * (nebezpečné sloveso). „Neboj" je povoleno.
  */
 export function validateAiReply(reply: string, approvedReply?: string): AiReplyCheck {
   const text = reply.trim();
@@ -90,12 +210,8 @@ export function validateAiReply(reply: string, approvedReply?: string): AiReplyC
   }
   if (PHONE_REGEX.test(text)) return { ok: false, reason: "telefonní číslo v odpovědi" };
   if (approvedReply) {
-    const approvedWords = contentWords(approvedReply);
-    if (approvedWords.size > 0) {
-      const replyWords = contentWords(text);
-      const sharesWord = [...approvedWords].some((w) => replyWords.has(w));
-      if (!sharesWord) return { ok: false, reason: "odpověď se nedrží schválené odpovědi" };
-    }
+    const meaning = holdsApprovedMeaning(text, approvedReply);
+    if (!meaning.ok) return meaning;
   }
   return { ok: true };
 }

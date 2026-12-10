@@ -3,17 +3,17 @@ Malý záchranář — soubor APK pro Android
 
 Tento textový soubor je jen zástupný. Binární APK do Gitu nepatří
 (snapshot push ho neumí přenést), proto se sem při nasazení na VPS
-nakopíruje skutečný soubor maly-zachranar-1.15.0.apk (verze 1.15.0,
+nakopíruje skutečný soubor maly-zachranar-1.15.3.apk (verze 1.15.3,
 asi 10 MB). Název souboru obsahuje verzi, aby po stažení nevznikalo
 „maly-zachranar-android-debug.apk (1)".
 
 Postup při nasazení na VPS (v /home/uadmin/maly-zachranar):
   1. Zkopírovat hotové APK vedle dist/:
-       cp maly-zachranar-1.15.0.apk ~/maly-zachranar/dist/maly-zachranar-1.15.0.apk
+       cp maly-zachranar-1.15.3.apk ~/maly-zachranar/dist/maly-zachranar-1.15.3.apk
   2. Ověřit, že je soubor na místě a má rozumnou velikost:
-       ls -lh ~/maly-zachranar/dist/maly-zachranar-1.15.0.apk
+       ls -lh ~/maly-zachranar/dist/maly-zachranar-1.15.3.apk
   3. Ověřit zvenku, že se stahuje:
-       curl -I https://zachranar.tatovacesta.cz/maly-zachranar-1.15.0.apk
+       curl -I https://zachranar.tatovacesta.cz/maly-zachranar-1.15.3.apk
 
-Odkaz na stažení na webu je /maly-zachranar-1.15.0.apk — funguje, jakmile je
+Odkaz na stažení na webu je /maly-zachranar-1.15.3.apk — funguje, jakmile je
 soubor v dist/. Tento README soubor se na webu nijak nezobrazuje.

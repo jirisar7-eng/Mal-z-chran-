@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import StepsBar from "./components/StepsBar";
 import AddressQuiz from "./components/AddressQuiz";
@@ -19,6 +19,7 @@ import type { NavTab } from "./components/BottomNav";
 import MoreScreen from "./components/MoreScreen";
 import StatsScreen from "./components/StatsScreen";
 import FeedbackScreen from "./components/FeedbackScreen";
+import TermsScreen from "./components/TermsScreen";
 import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
@@ -42,6 +43,7 @@ import {
 } from "./lib/profiles";
 import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
+import { shouldShowUpdateBanner } from "./lib/updateManager";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -60,9 +62,10 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     loadEntryChoice() === "web" ? { name: "home" } : { name: "landing" },
   );
-  /* PWA aktualizace (1.10.1, nález 10): nová verze se nikdy nevnucuje
-     během tréninku — banner se ukáže jen na domovské obrazovce.
-     „Později" banner schová do příští návštěvy (sessionStorage). */
+  /* PWA aktualizace (1.10.1, nález 10; logika v lib/updateManager,
+     1.15.4): nová verze se nikdy nevnucuje během tréninku — banner
+     se ukáže jen na domovské obrazovce. „Později" banner schová
+     do příští návštěvy (sessionStorage). */
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
@@ -74,8 +77,11 @@ export default function App() {
       return false;
     }
   });
-  const showUpdateBanner =
-    needRefresh && screen.name === "home" && !updateDismissed;
+  const showUpdateBanner = shouldShowUpdateBanner(
+    needRefresh,
+    screen.name,
+    updateDismissed,
+  );
   const dismissUpdateBanner = () => {
     try {
       sessionStorage.setItem("mz-update-dismissed", "1");
@@ -98,6 +104,14 @@ export default function App() {
   /* Odznaky za odvahu (1.8.0): per profil, jen za trénink, ne za výkon. */
   const [badgesByProfile, setBadgesByProfile] = useState<Record<string, BadgeId[]>>(loadBadgesByProfile);
   const [newlyUnlocked, setNewlyUnlocked] = useState<BadgeId[]>([]);
+
+  /* Přístupnost (1.15.4): po změně obrazovky se fokus přesune na
+     hlavní kontejner, aby čtečka obrazovky i klávesnice začínaly na
+     nové obrazovce — ne tam, kde skončila ta předchozí. */
+  const mainRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true });
+  }, [screen.name]);
 
   /* Klidný režim: třída na body vypne všechny animace/přechody (viz styles.css). */
   useEffect(() => {
@@ -185,6 +199,7 @@ export default function App() {
             screen.name === "stats" ||
             screen.name === "feedback" ||
             screen.name === "help" ||
+            screen.name === "terms" ||
             screen.name === "changelog"
           ? "more"
           : "training";
@@ -330,7 +345,7 @@ export default function App() {
   };
 
   return (
-    <div className="wrap">
+    <div className="wrap" ref={mainRef} tabIndex={-1}>
       {showUpdateBanner && (
         <div className="card update-banner" role="status">
           <p>Je k dispozici nová verze. Aktualizovat?</p>
@@ -397,6 +412,7 @@ export default function App() {
           onHelp={() => setScreen({ name: "help" })}
           onChangelog={() => setScreen({ name: "changelog" })}
           onLanding={() => setScreen({ name: "landing" })}
+          onTerms={() => setScreen({ name: "terms" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -445,8 +461,9 @@ export default function App() {
       {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} initialSection={screen.section} onAiSettings={() => setScreen({ name: "settings", section: "ai" })} />
+        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => setScreen({ name: "downloadApk" })} onSupport={() => setScreen({ name: "support" })} initialSection={screen.section} onAiSettings={() => setScreen({ name: "settings", section: "ai" })} onTerms={() => setScreen({ name: "terms" })} />
       )}
+      {screen.name === "terms" && <TermsScreen onBack={goHome} />}
       {screen.name === "settings" && (
         <SettingsScreen
           settings={settings}

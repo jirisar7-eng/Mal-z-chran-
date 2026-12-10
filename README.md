@@ -75,8 +75,10 @@ tréninku; „Později" ho schová do příští návštěvy.
 
 ## Architektura
 
-React 18 + Vite 5 + TypeScript, žádný backend. Každá obrazovka a funkce
-má vlastní malý soubor (`src/components/`, `src/lib/`), scénáře po jednom
+React 18 + Vite 5 + TypeScript, volitelný backend pro statistiky
+a podněty (`backend/`, Node + Express + SQLite — aplikace funguje
+i bez něj, jen lokálně). Každá obrazovka a funkce má vlastní malý
+soubor (`src/components/`, `src/lib/`), scénáře po jednom
 souboru (`src/data/scenarios/<id>.ts`). Stav a pokrok v `localStorage`
 (`src/lib/storage.ts`, validace v `src/lib/storageValidator.ts`).
 Service worker: Workbox přes `vite-plugin-pwa` (`vite.config.ts`).
@@ -121,15 +123,20 @@ Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).
 
 | Data | Kam tečou | Kdy |
 | --- | --- | --- |
-| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | Jen localStorage v tomto prohlížeči na tomto zařízení | Vždy, nikdy se neodesílají |
+| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | Jen localStorage v tomto prohlížeči na tomto zařízení | Vždy, nikdy se neodesílají — s výjimkou bodu 9.8 podmínek (ukládání na server jen se souhlasem, zatím neimplementováno) |
 | Gemini API klíč rodiče | Jen localStorage, v hlavičce na Google Gemini | Jen když rodič zapne AI dispečera |
 | Historie hovoru (otázky a odpovědi dítěte) | Na Google Gemini, **po redakci osobních údajů** (AI Privacy Guard) | Jen když je AI dispečer zapnutý |
-| Jméno a adresa dítěte | Nikam — do Gemini se neposílají | Nikdy |
+| Jméno, telefon a e-mail dítěte | Nikam — do Gemini se neposílají | Nikdy |
+| Adresa dítěte z krizové karty | Na Google Gemini, jen když je AI dispečer zapnutý (jinak se rediguje) | Jen když rodič zapne AI dispečera; bez zapnutého AI se nikam neodesílá |
 | Hlasový vstup (STT) | Audio může jít přes Web Speech API prohlížeče ke zpracování poskytovatelem prohlížeče | Jen když rodič STT zapne a dítě stiskne mikrofon; žádná nahrávka se neukládá |
 | Předčítání (TTS) | Jen Web Speech API v zařízení | Když je předčítání zapnuté |
+| Anonymní statistiky (typ události, id situace, verze aplikace) | Na backend (SQLite na VPS), retence nejvýš 2 roky | Jen když jsou statistiky zapnuté v nastavení (výchozí zapnuto); po vypnutí se neodešle nic |
+| Podnět rodiče (text, nepovinný kontakt) | Na backend, veřejně až po schválení a bez kontaktu | Jen když ho rodič sám odešle se souhlasem; schválený nejvýš 1 rok, zamítnutý do 30 dnů, kontakt se po vyřízení smaže |
 
-Žádný backend, žádná analytika, žádné reklamy, žádná synchronizace
-s Android aplikací. Podrobně viz `DESIGN.md`, sekce „Verze 1.10.1".
+Žádné reklamy, žádná synchronizace s Android aplikací (zatím — sjednocení
+jedné platformy se chystá). Backend pro statistiky a podněty je ve složce
+`backend/` (Node + Express + SQLite). Podrobně viz `DESIGN.md`, sekce
+„Verze 1.10.1" a „Verze 1.15.4", a podmínky užití v aplikaci.
 
 ## Požadavky a build
 
@@ -140,8 +147,11 @@ s Android aplikací. Podrobně viz `DESIGN.md`, sekce „Verze 1.10.1".
 - `npm test` — testy v `tests/*.test.ts` (esbuild bundle + `node --test`).
 - `npm run preview` — náhled produkčního buildu.
 
-Testy běží i v CI: `.github/workflows/test.yml` pustí na push/pull_request
-do mainu `npm ci`, `npm test` a `npm run build` (Node 20).
+Testy běží lokálně (`npm test`); CI workflow je připravené v
+`.github/workflows/test.yml`, ale GitHub App nemá oprávnění Workflows,
+takže ho Jiří musí přidat ručně přes GitHub web — návod je
+v `CI-NAVOD.md`. Dokud tam workflow není, **CI neběží** a nic se
+o něm netvrdí.
 
 ## Limity
 

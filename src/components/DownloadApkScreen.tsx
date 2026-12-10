@@ -4,7 +4,7 @@
  * Google Play. Jen informace pro rodiče, žádné osobní údaje,
  * žádné volání, žádné vyskakovací okno.
  *
- * Název souboru obsahuje verzi (maly-zachranar-1.15.0.apk), aby se
+ * Název souboru obsahuje verzi (maly-zachranar-1.15.3.apk), aby se
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
@@ -12,7 +12,30 @@ import { APP_VERSION } from "../data/changelog";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.15.0";
+export const APK_VERSION = "1.15.3";
+
+/**
+ * Původ APK 1.15.3 (1.15.4): údaje pro ověření, že stažený soubor je
+ * ten pravý. Otisk souboru a certifikátu ověřeny 10. 12. 2026 přímo
+ * z APK ve workspace (sha256sum + podpisový blok v2); versionName
+ * z manifestu APK; versionCode a commit z ověřeného buildu 1.15.3.
+ * Při vydání nové APK se hodnoty přepíšou — místo je tady.
+ */
+export const APK_PROVENANCE = {
+  versionName: "1.15.3",
+  versionCode: 10,
+  /** SHA-256 souboru maly-zachranar-1.15.3.apk. */
+  fileSha256: "efbe48abf30f17584ffaff747e84528cad15e76af7a7d82cb39fcb236a6cdc7c",
+  /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
+  certificateSha256:
+    "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno). */
+  commit: "4ec1ad384ac68e891032261f835f51ef5b652491",
+  /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
+      instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
+  signatureNote:
+    "Od verze 1.15.3 nový podpisový klíč — aktualizace z 1.15.2 nejde, je potřeba odinstalovat starou verzi.",
+};
 
 interface Props {
   onBack: () => void;
@@ -72,16 +95,20 @@ export default function DownloadApkScreen({ onBack }: Props) {
         </li>
         <li>Neobsahuje reklamy a nesbírá žádná data o dítěti.</li>
         <li>
-          Sama aplikace nic neodesílá — výjimka je jen AI dispečer, když
-          ho rodič zapne (zredigovaná historie hovoru na Google Gemini),
-          a hlasový vstup (audio může jít přes Web Speech API
-          prohlížeče). Pokrok, nastavení i krizová karta zůstávají jen
-          v telefonu.
+          Aplikace sama neodesílá žádná osobní data — pokrok, nastavení
+          i krizová karta zůstávají jen v telefonu. Výjimky, o kterých
+          mají rodiče vědět: AI dispečer, když ho rodič zapne (zredigovaná
+          historie hovoru na Google Gemini — bez jména, telefonu
+          a e-mailu; adresa z krizové karty se předat může, jen když je
+          AI zapnuté), hlasový vstup (audio může jít přes Web Speech API
+          prohlížeče) a anonymní statistiky (jen počty, bez jmen a adres;
+          jdou vypnout v nastavení).
         </li>
         <li>
-          Nepotřebuje žádná zbytečná oprávnění. Internet používá jen pro
-          AI dispečera, a jen když ho rodič v nastavení zapne. Mikrofon
-          jen pro hlasové odpovídání, a jen když ho rodič povolí.
+          Nepotřebuje žádná zbytečná oprávnění. Internet používá pro AI
+          dispečera (jen když ho rodič zapne) a pro anonymní statistiky
+          a podněty (statistiky jdou vypnout). Mikrofon jen pro hlasové
+          odpovídání, a jen když ho rodič povolí.
         </li>
         <li>
           Je to jen tréninková aplikace — z ní se doopravdy nikam nevolá.
@@ -117,6 +144,14 @@ export default function DownloadApkScreen({ onBack }: Props) {
         <b>maly-zachranar-{APK_VERSION}.apk</b> a stahujete ho z oficiálního webu{" "}
         <b>zachranar.tatovacesta.cz</b>. Nestahujte ho z jiných stránek
         ani z odkazů, které vám někdo pošle.
+      </p>
+      <p className="hint-text">
+        Původ této APK: verze {APK_PROVENANCE.versionName} (versionCode{" "}
+        {APK_PROVENANCE.versionCode}), SHA-256 souboru{" "}
+        <code>{APK_PROVENANCE.fileSha256}</code>, SHA-256 podpisového
+        certifikátu{" "}
+        <code>{APK_PROVENANCE.certificateSha256}</code>.{" "}
+        {APK_PROVENANCE.signatureNote}
       </p>
 
       <button className="btn ghost" onClick={onBack}>

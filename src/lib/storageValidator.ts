@@ -218,6 +218,7 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
     rescueButton: asBoolean(v.rescueButton, defaults.rescueButton),
     sttEnabled: asBoolean(v.sttEnabled, defaults.sttEnabled),
     pictograms: asBoolean(v.pictograms, defaults.pictograms),
+    statsEnabled: asBoolean(v.statsEnabled, defaults.statsEnabled),
     theme: validateTheme(v.theme),
   };
 }

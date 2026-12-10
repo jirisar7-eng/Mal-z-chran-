@@ -1,10 +1,21 @@
 /**
- * Privacy Guard (1.10.1, nález 1 z auditu) — redakce osobních údajů
- * před odesláním čehokoli do AI (Gemini).
+ * Privacy Guard (1.10.1, nález 1 z auditu; zpřísněno 1.15.4, nález P0)
+ * — redakce osobních údajů před odesláním čehokoli do AI (Gemini).
  *
- * Do AI se nikdy nesmí dostat domácí adresa, jméno dítěte, telefonní
- * číslo ani e-mail. Místo nich se posílají zástupné tokeny, takže AI
- * kontext hovoru chápe, ale osobní údaje nevidí:
+ * Do AI se nikdy nesmí dostat jméno dítěte, telefonní číslo ani e-mail.
+ * Adresa je výjimka (rozhodnutí Jiřího 10. 12. 2026): když rodič AI
+ * dispečera zapne, adresa dítěte z krizové karty MŮŽE být Gemini
+ * předána, aby dispečer vedl trénink věrněji. Bez zapnutého AI se
+ * adresa nikam neodesílá a jméno, telefon ani e-mail se neredigují
+ * nikdy a nikde — ani při zapnutém AI.
+ *
+ * Redakce se proto dělá nad CELÝM payloadem pro AI: system prompt,
+ * metadata scénáře, schválená odpověď, všechna kontextová pole
+ * i historie hovoru (1.15.4). Nastavení `allowAddress: true` smí
+ * nastavit jen cesta, kde je AI prokazatelně zapnuté (CallScreen);
+ * výchozí je adresa vždy zredigovaná.
+ *
+ * Tokeny:
  *   [ADRESA]  domácí adresa (ulice + číslo + město ze settings)
  *   [JMÉNO]   jméno dítěte
  *   [TELEFON] telefonní číslo
@@ -21,6 +32,12 @@ export interface PrivacySettings {
   street?: string;
   houseNumber?: string;
   city?: string;
+  /**
+   * Adresa smí do AI (1.15.4, rozhodnutí Jiřího 10. 12. 2026): jen když
+   * rodič AI dispečera zapnul. Výchozí (chybí/false) = adresa se rediguje
+   * jako dřív. Jméno, telefon a e-mail se redigují VŽDY, i tady.
+   */
+  allowAddress?: boolean;
 }
 
 export const TOKEN_ADDRESS = "[ADRESA]";
@@ -74,16 +91,22 @@ function homeAddressText(settings: PrivacySettings | undefined): string | null {
  * Zrediguje osobní údaje v textu. Bez settings se redigují jen obecné
  * vzory (telefon, e-mail, ukázková adresa) — adresa a jméno ze settings
  * potřebují nastavení, které zná jen volající.
+ *
+ * Jméno, telefon a e-mail se redigují VŽDY. Adresa se rediguje taky —
+ * s jedinou výjimkou: `settings.allowAddress === true` (AI zapnuté,
+ * rozhodnutí Jiřího 10. 12. 2026), pak adresa v textu zůstane.
  */
 export function redactForAI(text: string, settings?: PrivacySettings): string {
   let out = text;
   out = out.replace(EMAIL_GLOBAL, TOKEN_EMAIL);
   out = out.replace(PHONE_GLOBAL, TOKEN_PHONE);
-  const address = homeAddressText(settings);
-  if (address) out = replaceLiteral(out, address, TOKEN_ADDRESS);
-  out = replaceLiteral(out, DEMO_ADDRESS, TOKEN_ADDRESS);
-  if (settings?.street) out = replaceLiteral(out, settings.street, TOKEN_ADDRESS);
-  if (settings?.city) out = replaceLiteral(out, settings.city, TOKEN_ADDRESS);
+  if (settings?.allowAddress !== true) {
+    const address = homeAddressText(settings);
+    if (address) out = replaceLiteral(out, address, TOKEN_ADDRESS);
+    out = replaceLiteral(out, DEMO_ADDRESS, TOKEN_ADDRESS);
+    if (settings?.street) out = replaceLiteral(out, settings.street, TOKEN_ADDRESS);
+    if (settings?.city) out = replaceLiteral(out, settings.city, TOKEN_ADDRESS);
+  }
   const name = settings?.childName?.trim();
   if (name) {
     out = replaceLiteral(out, name, TOKEN_NAME);
@@ -103,6 +126,9 @@ export interface RedactableMessage {
 /**
  * Zrediguje celou historii hovoru. Vrátí nové pole, vstup nemění.
  * Bez settings se redigují jen obecné vzory (telefon, e-mail).
+ * S `settings.allowAddress === true` projde adresa (AI zapnuté,
+ * rozhodnutí Jiřího 10. 12. 2026); jméno, telefon a e-mail se
+ * redigují vždy.
  */
 export function redactHistory(
   history: RedactableMessage[],

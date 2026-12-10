@@ -9,6 +9,8 @@ interface Props {
   onSupport: () => void;
   /** Otevře Nastavení rovnou na sekci AI dispečera (1.15.1). */
   onAiSettings: () => void;
+  /** Podmínky užití (1.15.4) — obrazovka jen ke čtení. */
+  onTerms: () => void;
   /**
    * Přímý vstup do sekce (1.15.1): "gemini-key" posune nápovědu
    * rovnou na návod, jak získat Gemini klíč zdarma.
@@ -16,7 +18,7 @@ interface Props {
   initialSection?: "gemini-key";
 }
 
-export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, initialSection }: Props) {
+export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSupport, onAiSettings, onTerms, initialSection }: Props) {
   /* Přímý vstup do návodu na klíč (1.15.1): z Nastavení se nápověda
      otevře rovnou na sekci „Jak získat Gemini API klíč zdarma". */
   useEffect(() => {
@@ -282,9 +284,19 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         V nastavení jde zapnout hlasové odpovídání: v hovoru přibude
         tlačítko mikrofonu a dítě může odpověď říct nahlas místo klikání.
         Co řekne, se ukáže jako text k potvrzení — teprve potvrzená
-        odpověď se odešle. Když prohlížeč hlasový vstup neumí (funguje
-        v Chrome a Edge), tlačítko se vůbec neukáže. Žádná nahrávka se
-        neukládá a mikrofon se zapíná jen na stisknutí tlačítka.
+        odpověď se odešle, a když se přepis nepovedl, jde ho zkusit znovu
+        nebo odpovědět kliknutím. Když prohlížeč hlasový vstup neumí
+        (funguje v Chrome a Edge), tlačítko se vůbec neukáže. Žádná
+        nahrávka se neukládá a mikrofon se zapíná jen na stisknutí tlačítka.
+      </p>
+      <p>
+        <b>Kdo hlas rozpoznává:</b> hlasový vstup používá Web Speech API
+        prohlížeče — v Chromu a Edge posílá zvuk ke zpracování Googlu,
+        v jiných prohlížečích podle jejich poskytovatele. Aplikace sama
+        zvuk nikam neukládá ani neposílá. <b>Nerozpoznanou větu dispečer
+        nikdy nebere jako odpověď dítěte:</b> když přepis neodpovídá žádné
+        nabízené odpovědi, dispečer klidně požádá o zopakování nebo o
+        kliknutí — není to chyba a neubírá hvězdičku.
       </p>
 
       <h3>Piktogramy u odpovědí</h3>
@@ -351,7 +363,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
 
       <h3>Podpora vývoje</h3>
       <p>
-        Malý záchranář je zdarma, bez reklam a bez sběru dat. Když vám
+        Malý záchranář je zdarma, bez reklam a bez sběru osobních údajů. Když vám
         pomáhá, můžete podpořit jeho další vývoj — nebo vznik dalších
         aplikací pro děti. Podpora je dobrovolná, aplikace zůstane
         zdarma pro všechny.
@@ -368,23 +380,29 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         prohlížeči na tomto zařízení. Nejsou tu reklamy a nic se
         nesynchronizuje.
       </p>
-      <p>Jsou tři výjimky, o kterých máte vědět:</p>
+      <p>Jsou čtyři výjimky, o kterých máte vědět:</p>
       <ul>
         <li>
           <b>Anonymní statistiky:</b> aplikace počítá, kolikrát se
           trénovalo, a když je dostupný server, pošle mu jen anonymní
           souhrn (typ události, situace, verze aplikace) — žádná jména,
-          adresy ani údaje o dětech.
+          adresy ani údaje o dětech. Odesílání jde vypnout v nastavení
+          (Anonymní statistiky); události se na serveru uchovávají
+          nejvýš 2 roky.
         </li>
         <li>
           <b>Podněty:</b> když nám rodič napíše podnět a souhlasí se
           zveřejněním, odešle se jeho text a případný kontakt — jen proto,
           abychom mohli odpovědět. Veřejně se ukáže jen text, až po
-          schválení.
+          schválení. Schválený podnět se na serveru uchovává nejvýš 1 rok,
+          zamítnutý se maže do 30 dnů a kontakt se po vyřízení smaže.
         </li>
         <li>
           <b>AI dispečer:</b> když ho rodič zapne, posílá se zredigovaná
-          historie hovoru — bez jména a adresy — na Google Gemini.
+          historie hovoru na Google Gemini — bez jména, telefonu
+          a e-mailu. Adresa z krizové karty se Gemini předat může, ale
+          jen když je AI zapnuté, aby dispečer vedl trénink věrněji.
+          Když AI vypnete, adresa se nikam neodesílá.
         </li>
         <li>
           <b>Hlasový vstup:</b> používá Web Speech API prohlížeče, které
@@ -498,6 +516,10 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         Malý záchranář • verze {APP_VERSION_LABEL} •{" "}
         <button type="button" className="footer-link" onClick={onChangelog}>
           Co je nového
+        </button>{" "}
+        •{" "}
+        <button type="button" className="footer-link" onClick={onTerms}>
+          Podmínky užití
         </button>
       </p>
       <p className="help-version">

@@ -88,13 +88,14 @@ test("responsive: šířky kontejneru podle breakpointu", () => {
   );
 });
 
-test("1.15.3: verze všude 1.15.3 (beta)", () => {
+test("1.15.4: verze všude 1.15.4 (beta), 1.15.3 zůstává v historii", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.15.3");
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.15.3"'));
-  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.15.3 beta"'));
-  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.3 beta"'));
-  assert.ok(read("CHANGELOG.md").includes("## 1.15.3 beta"));
+  assert.equal(pkg.version, "1.15.4");
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION = "1.15.4"'));
+  assert.ok(read("src/data/changelog.ts").includes('APP_VERSION_LABEL = "1.15.4 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.4 beta"'));
+  assert.ok(read("src/data/changelog.ts").includes('version: "1.15.3 beta"'), "1.15.3 zůstává v changelogu");
+  assert.ok(read("CHANGELOG.md").includes("## 1.15.4 beta"));
 });
 
 test("1.14.0: iOS poznámka na landingu a v PWA návodu", () => {
