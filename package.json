@@ -1,6 +1,7 @@
 {
   "name": "maly-zachranar",
   "private": true,
+  "license": "MIT",
   "version": "1.18.0",
   "type": "module",
   "scripts": {

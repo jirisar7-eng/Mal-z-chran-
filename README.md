@@ -176,3 +176,7 @@ o něm netvrdí.
 3. Verze se sjednocuje na třech místech najednou: `package.json`,
    `APP_VERSION` v `src/data/changelog.ts` a záznam v `CHANGELOG.md`.
    Patička s verzí se bere z `APP_VERSION`.
+
+## Licence
+
+Projekt je vydaný pod licencí MIT — viz soubor `LICENSE` (copyright 2026 Jiří Šár).
