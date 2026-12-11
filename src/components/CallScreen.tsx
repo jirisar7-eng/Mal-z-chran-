@@ -7,7 +7,8 @@ import { personaForScenario } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
-import { shouldAutoSpeak, speak, stopSpeaking } from "../lib/tts";
+import { shouldAutoSpeak } from "../lib/tts";
+import { speakWithVoice, stopVoice } from "../lib/voice";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
 import ReviewBadge from "./learning/ReviewBadge";
@@ -105,7 +106,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       Při vypnutí se hned zastaví i právě mluvená věta. */
   const toggleVoice = () => {
     const next = !settings.tts;
-    if (!next) stopSpeaking();
+    if (!next) stopVoice();
     onSettingsChange({ ...settings, tts: next });
   };
 
@@ -136,7 +137,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     const spoken = stepIndex === 0 ? `${persona.intro} ${question}` : question;
     if (stepIndex === 0) setLastDisp(persona.intro);
     historyRef.current.push({ role: "model", text: redactForAI(spoken, aiPrivacy) });
-    speak(spoken, shouldAutoSpeak(settings.tts, settings.calmMode));
+    shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(spoken, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
 
@@ -148,7 +149,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   const postReplyAndAdvance = (replyText: string, nextResults: StepResult[]) => {
     if (!aliveRef.current) return;
     setLastDisp(replyText);
-    speak(replyText, shouldAutoSpeak(settings.tts, settings.calmMode));
+    shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(replyText, settings);
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setAnswering(false);
@@ -158,7 +159,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
           ? `${closing}\nPo hovoru: ${scenario.safetyAfter}`
           : closing;
         setLastDisp(closingText);
-        speak(closing, shouldAutoSpeak(settings.tts, settings.calmMode));
+        shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(closing, settings);
         setDone(true);
         setResults(nextResults);
       } else {
@@ -238,7 +239,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setLastDisp(RESCUE_REPLY);
-      speak(RESCUE_REPLY, shouldAutoSpeak(settings.tts, settings.calmMode));
+      shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(RESCUE_REPLY, settings);
       setAnswering(false);
       setShowRescue(false);
     }, 600);
@@ -259,7 +260,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setLastDisp(FEAR_REPLY);
-      speak(FEAR_REPLY, shouldAutoSpeak(settings.tts, settings.calmMode));
+      shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(FEAR_REPLY, settings);
       setAnswering(false);
       setShowFear(false);
     }, 600);
@@ -334,7 +335,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
               <span style={{ whiteSpace: "pre-line" }}>{lastDisp}</span>
             )}
             {lastDisp && !answering && readText && (
-              <button className="read-btn" onClick={() => speak(readText, true)}>
+              <button className="read-btn" onClick={() => speakWithVoice(readText, settings)}>
                 <IconSound size={18} /> Přečíst
               </button>
             )}
@@ -351,17 +352,27 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
                     const text = fillAddress(o.text, settings);
                     const pictogram = settings.pictograms !== false ? pictogramForOption(o, text) : null;
                     return (
-                      <button key={i} className="opt" onClick={() => answer(i)}>
-                        <span className="opt-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
-                        {pictogram && <PictogramIcon kind={pictogram} />}
-                        {text}
-                      </button>
+                      <span key={i} className="opt-row">
+                        <button className="opt" onClick={() => answer(i)}>
+                          <span className="opt-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+                          {pictogram && <PictogramIcon kind={pictogram} />}
+                          {text}
+                        </button>
+                        <button
+                          type="button"
+                          className="opt-speaker"
+                          aria-label={`Přečíst odpověď: ${text}`}
+                          onClick={() => speakWithVoice(text, settings)}
+                        >
+                          <IconSound size={26} />
+                        </button>
+                      </span>
                     );
                   })}
                 </div>
               )}
               {voiceEnabled && (
-                <VoiceAnswer onConfirm={handleVoiceConfirm} onBusyChange={setVoiceBusy} audience={profile.audience} />
+                <VoiceAnswer onConfirm={handleVoiceConfirm} onBusyChange={setVoiceBusy} audience={profile.audience} language={settings.language} />
               )}
               {!voiceBusy && (
                 <>

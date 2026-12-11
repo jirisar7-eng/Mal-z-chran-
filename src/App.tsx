@@ -32,6 +32,8 @@ import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
+import WhichNumberScreen from "./components/WhichNumberScreen";
+import LinkaBezpeciScreen from "./components/LinkaBezpeciScreen";
 import SpotDangerList from "./components/learning/SpotDangerList";
 import SpotDangerDetail from "./components/learning/SpotDangerDetail";
 import DecisionStoriesList from "./components/learning/DecisionStoriesList";
@@ -72,7 +74,8 @@ import {
 import { APP_VERSION } from "./data/changelog";
 import { isAiReady } from "./lib/ai";
 import { canStartFreeCall } from "./lib/freeCall";
-import { stopSpeaking } from "./lib/tts";
+import { stopVoice } from "./lib/voice";
+import { applySlovakToDom } from "./lib/i18n";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
   evaluateBadges,
@@ -169,6 +172,21 @@ export default function App() {
     mainRef.current?.focus({ preventScroll: true });
   }, [screen.name]);
 
+  /* Slovenština (1.18.7): překladová vrstva nad zobrazenými texty
+     (lib/i18n). V češtině se nic nepřekládá. Při přepnutí zpět na
+     češtinu se stránka načte znovu, aby se vrátily původní texty. */
+  const prevLanguageRef = useRef(settings.language);
+  useEffect(() => {
+    if (prevLanguageRef.current === "sk" && settings.language !== "sk") {
+      window.location.reload();
+      return;
+    }
+    prevLanguageRef.current = settings.language;
+    if (settings.language !== "sk") return;
+    document.documentElement.lang = "sk";
+    return applySlovakToDom(document.body);
+  }, [settings.language, screen.name]);
+
   /* Klidný režim: třída na body vypne všechny animace/přechody (viz styles.css). */
   useEffect(() => {
     document.body.classList.toggle("calm", settings.calmMode ?? true);
@@ -206,23 +224,23 @@ export default function App() {
   const allScenarios = [...SCENARIOS, ...customScenarios];
 
   const goHome = () => {
-    stopSpeaking();
+    stopVoice();
     setScreen({ name: "home" });
   };
 
   /** Volba vstupní cesty z landingu (1.13.0) — volba se zapamatuje. */
   const chooseWeb = () => {
-    stopSpeaking();
+    stopVoice();
     saveEntryChoice("web");
     setScreen({ name: "home" });
   };
   const choosePwa = () => {
-    stopSpeaking();
+    stopVoice();
     saveEntryChoice("pwa");
     setScreen({ name: "installPwa" });
   };
   const chooseApk = () => {
-    stopSpeaking();
+    stopVoice();
     saveEntryChoice("apk");
     setScreen({ name: "downloadApk" });
   };
@@ -294,7 +312,7 @@ export default function App() {
    * se nezamykají — tudy se sem nikdy nejde.
    */
   const goParent = (target: Screen) => {
-    stopSpeaking();
+    stopVoice();
     if (!isPinSet()) {
       setPinScreen({ mode: "setup", pending: target });
       return;
@@ -306,7 +324,7 @@ export default function App() {
     setScreen(target);
   };
   const handleTab = (tab: NavTab) => {
-    stopSpeaking();
+    stopVoice();
     if (tab === "training") setScreen({ name: "home" });
     else if (tab === "crisisCard") setScreen({ name: "crisisCard", returnTo: { name: "home" } });
     else if (tab === "profiles") setScreen({ name: "profiles", mode: "child" });
@@ -408,7 +426,7 @@ export default function App() {
 
   /** Po ukončení hovoru spočítá hvězdičky a dovednosti, uloží pokrok, vyhodnotí odznaky a ukáže hodnocení. */
   const handleFinishCall = (scenario: Scenario, results: StepResult[], usedRescue: boolean) => {
-    stopSpeaking();
+    stopVoice();
     const badCount = results.filter((r) => !r.ok).length;
     const stars = badCount === 0 ? 3 : badCount === 1 ? 2 : 1;
     setLastStars(stars);
@@ -592,7 +610,7 @@ export default function App() {
           onRandom={() =>
             setScreen({
               name: "dial",
-              scenario: allScenarios[Math.floor(Math.random() * allScenarios.length)],
+              scenario: SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)],
             })
           }
           aiReady={isAiReady(settings.ai)}
@@ -603,7 +621,20 @@ export default function App() {
           onSpotDanger={() => setScreen({ name: "spotDanger" })}
           onDecisionStories={() => setScreen({ name: "decisionStories" })}
           onSocialStories={() => setScreen({ name: "socialStories" })}
+          onWhichNumber={() => setScreen({ name: "whichNumber" })}
+          onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
         />
+      )}
+      {screen.name === "whichNumber" && (
+        <WhichNumberScreen
+          settings={settings}
+          scenarios={SCENARIOS}
+          onSelect={(scenario) => setScreen({ name: "dial", scenario })}
+          onBack={() => setScreen({ name: "train" })}
+        />
+      )}
+      {screen.name === "linkaBezpeci" && (
+        <LinkaBezpeciScreen settings={settings} onBack={() => setScreen({ name: "train" })} />
       )}
       {screen.name === "more" && (
         <MoreScreen
@@ -674,7 +705,7 @@ export default function App() {
       {screen.name === "help" && (
         <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} onShowGuide={() => setGuideOpen(true)} />
       )}
-      {screen.name === "terms" && <TermsScreen onBack={goHome} />}
+      {screen.name === "terms" && <TermsScreen onBack={goHome} language={settings.language} />}
       {screen.name === "settings" && (
         <SettingsScreen
           settings={settings}

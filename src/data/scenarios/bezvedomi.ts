@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const BEZVEDOMI: Scenario = {
   id: "bezvedomi",
+  seq: 3,
   icon: "😴",
   illustration: "illustrations/unresponsive.svg",
   safetyBefore: "Zůstaň u člověka, ale nic mu nedávej jíst ani pít.",

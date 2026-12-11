@@ -65,15 +65,15 @@ export default function CrisisCardSettings({ value, onChange }: Props) {
         id="set-adults"
         value={value.adultsAtHome}
         onChange={(e) => onChange({ adultsAtHome: e.target.value })}
-        placeholder="např. mamka Jana, taťka Petr"
+        placeholder="např. jména dospělých doma"
       />
-      <label htmlFor="set-contact">Kontakt na blízkého (babička, soused)</label>
+      <label htmlFor="set-contact">Kontakt na blízkého dospělého</label>
       <input
         type="text"
         id="set-contact"
         value={value.closeContact}
         onChange={(e) => onChange({ closeContact: e.target.value })}
-        placeholder="např. babička Marie 777 123 456"
+        placeholder="např. jméno a telefon blízkého dospělého"
       />
       <div className="row">
         <button

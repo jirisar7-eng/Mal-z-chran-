@@ -166,7 +166,7 @@ test("1.18.2: hovor používá shouldAutoSpeak, tlačítko „Přečíst\" mluv�
     "CallScreen: automatické mluvení nejde přes shouldAutoSpeak",
   );
   assert.ok(
-    call.includes("speak(readText, true)"),
+    call.includes("speakWithVoice(readText, settings)"),
     "CallScreen: tlačítko „Přečíst\" musí mluvit i při vypnutém předčítání / klidném režimu",
   );
   const free = read("src/components/FreeCallScreen.tsx");
@@ -174,7 +174,7 @@ test("1.18.2: hovor používá shouldAutoSpeak, tlačítko „Přečíst\" mluv�
     free.includes("shouldAutoSpeak(settings.tts, settings.calmMode)"),
     "FreeCallScreen: automatické mluvení nejde přes shouldAutoSpeak",
   );
-  assert.ok(free.includes("speak(m.text, true)"), "FreeCallScreen: chybí „Přečíst\" s speak(m.text, true)");
+  assert.ok(free.includes("speakWithVoice(m.text, settings, { cache: false })"), "FreeCallScreen: chybí „Přečíst\" přes speakWithVoice");
 });
 
 // ---------- český hlas a TTS bez něj ----------
@@ -316,9 +316,9 @@ test("1.18.2: výchozí nastavení — předčítání zapnuté, klidný režim 
 });
 
 test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.6");
-  assert.equal(APP_VERSION_LABEL, "1.18.6 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.6"), "první záznam changelogu není 1.18.6");
+  assert.equal(APP_VERSION, "1.18.7");
+  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.7"), "první záznam changelogu není 1.18.6");
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.5")), "changelog nemá záznam 1.18.5 v historii");
   assert.ok(
     CHANGELOG.some(
@@ -329,7 +329,7 @@ test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.2")), "changelog nemá záznam 1.18.2");
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.3")), "changelog nemá záznam 1.18.3");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.6");
+  assert.equal(pkg.version, "1.18.7");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta"), "CHANGELOG.md nemá 1.18.6 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta"), "CHANGELOG.md nemá 1.18.5 beta v historii");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.4 beta"), "CHANGELOG.md nemá 1.18.4 beta");

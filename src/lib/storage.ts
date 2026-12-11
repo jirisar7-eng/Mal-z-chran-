@@ -72,6 +72,10 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: { ...DEFAULT_THEME },
   /** Preference témat výuky (1.18.5) — prázdné = výchozí viditelnost. */
   topics: {},
+  /** Jazyk aplikace (1.18.7) — výchozí čeština. */
+  language: "cs",
+  /** Hlas předčítání (1.18.7) — výchozí systémový. */
+  voice: { source: "system", gender: "female", geminiVoice: "Kore", speed: "normal", tone: "calm" },
 };
 
 export function loadSettings(): Settings {

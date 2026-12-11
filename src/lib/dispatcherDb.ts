@@ -417,3 +417,23 @@ export const DISPATCHER_REVIEW_TOPIC_IDS: string[] = DISPATCHER_TOPICS.filter(
   (t) => t.needsReview,
 ).map((t) => t.id);
 
+
+import { translateSk } from "./i18n";
+import type { AppLanguage } from "../types";
+
+/**
+ * Databáze otázek dispečera v jazyce aplikace (1.18.7): čeština je
+ * zdroj, slovenština vzniká stejnou překladovou vrstvou jako UI
+ * (lib/i18n) — čísla linek a id témat se nemění.
+ */
+export function dispatcherTopicsFor(language: AppLanguage | undefined): DispatcherTopic[] {
+  if (language !== "sk") return DISPATCHER_TOPICS;
+  return DISPATCHER_TOPICS.map((t) => ({
+    ...t,
+    title: translateSk(t.title),
+    greeting: translateSk(t.greeting),
+    openingQuestion: translateSk(t.openingQuestion),
+    followUpQuestions: t.followUpQuestions.map(translateSk),
+    reactions: t.reactions.map((r) => ({ child: translateSk(r.child), reply: translateSk(r.reply) })),
+  }));
+}

@@ -37,7 +37,7 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 }
 
 test("1.18.4 osoby: v žádném textu scénáře není bráška, babička, mamka, taťka ani kamarád", () => {
-  assert.equal(SCENARIOS.length, 10);
+  assert.equal(SCENARIOS.length, 23);
   for (const s of SCENARIOS) {
     for (const text of collectStrings(s)) {
       assert.ok(!FORBIDDEN.test(text), `${s.id}: zakázaná osoba v textu: „${text}“`);

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Pes opodál, člověk sedí">
+  <!-- Pes opodál, člověk sedí — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="34" y="116" width="86" height="12" rx="5" fill="#B07D4F"/><path d="M46 128 L46 158 M108 128 L108 158" fill="none"/><circle cx="78" cy="44" r="16" fill="#F2C49B"/><path d="M62 40 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M78 60 L78 96 M78 72 L58 88 M78 72 L98 88 M78 96 L62 128 M78 96 L94 128" fill="none" stroke="#3E7FB8" stroke-width="10"/><ellipse cx="182" cy="128" rx="34" ry="20" fill="#E9C48F"/><circle cx="212" cy="112" r="15" fill="#E9C48F"/><path d="M204 100 l-6 -14 M220 100 l8 -12" fill="none" stroke="#B07D4F" stroke-width="7"/><path d="M160 144 L160 160 M200 144 L200 160" fill="none" stroke="#B07D4F" stroke-width="7"/><circle cx="216" cy="110" r="3" fill="#18332E" stroke="none"/>
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

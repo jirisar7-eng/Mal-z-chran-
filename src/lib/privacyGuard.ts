@@ -38,6 +38,8 @@ export interface PrivacySettings {
    * jako dřív. Jméno, telefon a e-mail se redigují VŽDY, i tady.
    */
   allowAddress?: boolean;
+  /** Jazyk aplikace (1.18.7) — AI dispečer odpovídá v něm. */
+  language?: "cs" | "sk";
 }
 
 export const TOKEN_ADDRESS = "[ADRESA]";

@@ -127,3 +127,54 @@ export function stopSpeaking(): void {
     // ignore
   }
 }
+
+/** Vybere hlas zařízení pro jazyk (cs/sk), případně podle jména a pohlaví (1.18.7). */
+export function pickVoiceForLanguage<T extends VoiceLike>(
+  voices: readonly T[],
+  lang: string,
+  voiceName?: string,
+  gender?: "female" | "male",
+): T | null {
+  if (!voices || voices.length === 0) return null;
+  if (voiceName) {
+    const byName = voices.find((v) => v.name === voiceName);
+    if (byName) return byName;
+  }
+  const prefix = lang.slice(0, 2).toLowerCase();
+  const inLang = voices.filter((v) => (v.lang ?? "").toLowerCase().startsWith(prefix));
+  if (inLang.length === 0) return prefix === "cs" ? pickCzechVoice(voices) : null;
+  if (gender) {
+    const femaleHints = /female|žena|zena|woman|iveta|zuzana|kateřina|katerina|vlasta|lenka|petra|jana|mária|maria/i;
+    const maleHints = /male|muž|muz|man|pavel|jakub|martin|tomáš|tomas|jozef|peter/i;
+    const hint = gender === "female" ? femaleHints : maleHints;
+    const byGender = inLang.find((v) => hint.test(v.name ?? ""));
+    if (byGender) return byGender;
+  }
+  return inLang[0];
+}
+
+export interface SpeakSystemOptions {
+  lang: string;
+  rate?: number;
+  pitch?: number;
+  voiceName?: string;
+  gender?: "female" | "male";
+}
+
+/** Systémové předčítání v jazyce aplikace (cs-CZ / sk-SK) s rychlostí a tónem (1.18.7). */
+export function speakSystem(text: string, options: SpeakSystemOptions): void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    if (typeof SpeechSynthesisUtterance === "undefined") return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = options.lang;
+    utterance.rate = options.rate ?? 0.9;
+    utterance.pitch = options.pitch ?? 1;
+    const voice = pickVoiceForLanguage(getVoicesSafe(), options.lang, options.voiceName, options.gender);
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    // TTS není k dispozici — tichý fallback.
+  }
+}

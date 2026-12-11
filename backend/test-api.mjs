@@ -42,12 +42,12 @@ test("health odpoví ok", async () => {
   assert.equal(body.ok, true);
 });
 
-test("version vrátí aktuální vydání pro automatické aktualizace (1.18.6)", async () => {
+test("version vrátí aktuální vydání pro automatické aktualizace (1.18.7)", async () => {
   const { status, body } = await req("/api/version");
   assert.equal(status, 200);
-  assert.equal(body.version, "1.18.6");
-  assert.equal(body.versionCode, 22);
-  assert.match(body.apkUrl, /^https:\/\/zachranar\.tatovacesta\.cz\/maly-zachranar-1.18.6.apk$/);
+  assert.equal(body.version, "1.18.7");
+  assert.equal(body.versionCode, 23);
+  assert.match(body.apkUrl, /^https:\/\/zachranar\.tatovacesta\.cz\/maly-zachranar-1.18.7.apk$/);
   assert.equal(typeof body.changelog, "string");
 });
 

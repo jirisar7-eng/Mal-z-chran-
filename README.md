@@ -13,10 +13,12 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 
 ## Funkce
 
-- **10 situací:** požár (150), úraz kamaráda (155), někdo nereaguje (155),
-  ztratil jsem se (158), dopravní nehoda (155), cizí člověk u dveří (158),
-  popálenina (155), silné krvácení (155), zápach plynu (150),
-  rodič není doma (112). U každé funguje i 112.
+- **23 situací:** nahoře 5 nejčastějších (požár 150, někdo se zranil 155,
+  někdo nereaguje 155, ztratil jsem se 158, dopravní nehoda 155), zbytek
+  za tlačítkem „Více témat scénářů (18)". U každé funguje i 112.
+- **Kdy volat které číslo:** piktogramová mřížka situací podle linek
+  150/155/158/112, ťuknutí dlaždici přečte nahlas.
+- **Jak mluvit s Linkou bezpečí:** simulovaný rozhovor (116 111).
 - **Vytáčení na číselníku** s kontrolou správného čísla.
 - **Simulovaný hovor s dispečerem** — skriptované větvení otázek a odpovědí,
   cvičné osobnosti podle linky: Hasič Tom (150), Zdravotnice Lucka (155),
@@ -90,7 +92,7 @@ src/
   types.ts            typy (scénář, nastavení, pokrok, obrazovky)
   styles.css          základní (mobilní) styly, tokeny, tmavý režim
   styles/responsive.css  breakpointy 600 / 900 / 1200 px + orientace (1.14.0)
-  data/scenarios/     10 scénářů, každý vlastní soubor; index.ts je spojuje
+  data/scenarios/     scénáře (23), index.ts je spojuje
   data/changelog.ts   APP_VERSION + seznam změn (patička bere verzi odsud)
   lib/storage.ts      localStorage (nastavení, pokrok, adresa)
   lib/storageValidator.ts  kontrola uložených dat při načtení

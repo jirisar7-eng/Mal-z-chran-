@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Pořezaný prst a kapesník">
+  <!-- Pořezaný prst a kapesník — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#FDEADB"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="82" cy="52" r="16" fill="#F2C49B"/><path d="M66 48 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M82 68 L82 104 M82 80 L62 96 M82 80 L102 96 M82 104 L66 136 M82 104 L98 136" fill="none" stroke="#3E7FB8" stroke-width="10"/><rect x="30" y="118" width="180" height="14" rx="6" fill="#FFFFFF"/><path d="M48 132 L48 160 M192 132 L192 160" fill="none"/><path d="M146 112 L196 100 L200 108 L154 120 Z" fill="#D9E4EC"/><rect x="196" y="98" width="22" height="10" rx="4" fill="#5B4636"/><rect x="120" y="98" width="30" height="20" rx="5" fill="#FFFFFF"/>
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

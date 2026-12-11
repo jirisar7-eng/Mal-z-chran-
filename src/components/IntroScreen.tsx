@@ -1,5 +1,5 @@
 import SamMascot from "./SamMascot";
-import { APP_VERSION_LABEL } from "../data/changelog";
+import { APP_VERSION, APP_VERSION_LABEL } from "../data/changelog";
 
 /**
  * Úvodní obrazovka při prvním spuštění (1.18.0) — jen pro rodiče.
@@ -52,7 +52,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
       <div className="intro-hero">
         <SamMascot width={96} />
         <div>
-          <span className="train-badge">BETA · {APP_VERSION_LABEL}</span>
+          <span className="train-badge">BETA · {APP_VERSION}</span>
           <h2>Než začnete trénovat</h2>
           <p className="sub">
             Tohle je zkušební verze, ne hotový produkt. Přečtěte si prosím,

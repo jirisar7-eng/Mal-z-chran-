@@ -187,7 +187,7 @@ test("1.18.2 (od 1.18.6: 7 otázek): proužek kroků — vytočení + otázky, p
 });
 
 test("1.18.2: poslední krok každého z 10 scénářů má přesně 3 odpovědi", () => {
-  assert.equal(SCENARIOS.length, 10);
+  assert.equal(SCENARIOS.length, 23);
   for (const s of SCENARIOS) {
     const last = s.steps[s.steps.length - 1];
     assert.equal(last.options.length, 3, `${s.id}: poslední krok nemá 3 odpovědi (má ${last.options.length})`);

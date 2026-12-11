@@ -9,8 +9,8 @@ import {
 } from "../src/data/tips";
 
 /** Všechny vestavěné scénáře mají 2–4 tipy. */
-test("tips: všech 10 scénářů má tipy (2–4 na scénář)", () => {
-  assert.equal(SCENARIOS.length, 10);
+test("tips: všech 23 scénářů má tipy (2–4 na scénář)", () => {
+  assert.equal(SCENARIOS.length, 23);
   for (const scenario of SCENARIOS) {
     const tips = getTipsForScenario(scenario.id);
     assert.ok(tips.length >= 2, `${scenario.id}: málo tipů (${tips.length})`);
@@ -24,11 +24,19 @@ test("tips: všech 10 scénářů má tipy (2–4 na scénář)", () => {
 /** Zdravotnické scénáře mají jen medical tipy s příznakem. */
 test("tips: zdravotnické scénáře (plyn, bezvědomí, krvácení, popálenina, úraz) mají medical tipy", () => {
   assert.deepEqual([...MEDICAL_SCENARIO_IDS].sort(), [
+    "alergie",
     "bezvedomi",
+    "dusi-se",
+    "kousnuti",
     "krvaceni",
+    "otrava",
     "plyn",
     "popalenina",
+    "porezani",
+    "topi-se",
     "uraz",
+    "zachvat",
+    "zlomenina",
   ]);
   for (const id of MEDICAL_SCENARIO_IDS) {
     assert.ok(isMedicalScenario(id), `${id} není zdravotnický`);
@@ -56,7 +64,7 @@ test("tips: neznámý scénář vrátí prázdné pole", () => {
 });
 
 /** Každý tip je v TIPS pod svým scénářem. */
-test("tips: TIPS pokrývá právě 10 vestavěných scénářů", () => {
+test("tips: TIPS pokrývá právě 23 vestavěných scénářů", () => {
   const ids = Object.keys(TIPS).sort();
   assert.deepEqual(ids, SCENARIOS.map((s) => s.id).sort());
 });

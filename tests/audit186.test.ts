@@ -77,7 +77,7 @@ test("audit 1.18.6 (2c): klidný režim v nastavení nelže o zvuku", () => {
 });
 
 test("audit 1.18.6 (2d): verze je vidět v nastavení, oddíl Aplikace", () => {
-  assert.equal(APP_VERSION_LABEL, "1.18.6 beta", "APP_VERSION_LABEL není 1.18.6 beta");
+  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
   const hub = read("src/components/SettingsScreen.tsx");
   assert.ok(hub.includes("Verze aplikace"), "hub nastavení: chybí řádek „Verze aplikace“");
   assert.ok(hub.includes("verze {APP_VERSION_LABEL}"), "hub nastavení: řádek verze neukazuje APP_VERSION_LABEL");

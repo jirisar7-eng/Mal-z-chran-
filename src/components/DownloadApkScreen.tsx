@@ -14,23 +14,23 @@ import { checkApkAvailable } from "../lib/updateManager";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.18.6";
+export const APK_VERSION = "1.18.7";
 
 /**
- * Původ APK 1.18.6: postaví se z Android stromu (versionName 1.18.6,
- * versionCode 22). Podpisový certifikát zůstává stejný
+ * Původ APK 1.18.7: postaví se z Android stromu (versionName 1.18.7,
+ * versionCode 23). Podpisový certifikát zůstává stejný
  * debug klíč jako od 1.15.3 (SHA-256 5e9d6ffb…4cef).
- * SHA-256 souboru APK 1.18.6 — doplněno koordinátorem po buildu.
+ * SHA-256 souboru APK 1.18.7.
  */
 export const APK_PROVENANCE = {
-  versionName: "1.18.6",
-  versionCode: 22,
-  /** SHA-256 souboru maly-zachranar-1.18.6.apk — doplněno koordinátorem po buildu. */
-  fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328",
+  versionName: "1.18.7",
+  versionCode: 23,
+  /** SHA-256 souboru maly-zachranar-1.18.7.apk. */
+  fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.6. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.7. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
@@ -44,7 +44,7 @@ interface Props {
 
 export default function DownloadApkScreen({ onBack }: Props) {
   /**
-   * Dostupnost APK (1.18.6): soubor `/maly-zachranar-<verze>.apk`
+   * Dostupnost APK (1.18.7): soubor `/maly-zachranar-<verze>.apk`
    * se na web nasazuje až s touto verzí — dokud tam není, stránka
    * to poctivě řekne a tlačítko ke stažení se neukáže (místo
    * nefunkčního odkazu a rozporu „soubor se objeví" vs. „stáhněte

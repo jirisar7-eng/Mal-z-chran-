@@ -81,7 +81,7 @@ test("1.18.6 validátor: všech 90 odpovědí dispečera v nových krocích (č�
   // jejich schválené odpovědi patří scénářovému režimu.
   let steps = 0;
   let checked = 0;
-  for (const s of SCENARIOS) {
+  for (const s of SCENARIOS.filter((x) => NEW_STEP_QUESTIONS_BY_SCENARIO[x.id])) {
     const expected = NEW_STEP_QUESTIONS_BY_SCENARIO[s.id];
     assert.ok(expected, `neznámý scénář ${s.id}`);
     for (const idx of [1, 3, 5]) {
@@ -170,5 +170,5 @@ const NEW_STEP_QUESTIONS_BY_SCENARIO: Record<string, string[]> = {
   ],
   krvaceni: ["Odkud teče krev? Z ruky, z nohy, nebo odjinud?", "Kolik lidí je zraněných?", "Dýchá? Hýbe se mu hrudník?"],
   plyn: ["Kde je cítit plyn? V kuchyni, nebo jinde?", "Otevřel/a jsi okno?", "Máš u sebe telefon?"],
-  "rodic-nedoma": ["Je někde voda u zásuvky nebo u elektřiny?", "Jsi v bezpečí? Jsi v suchu?", "Je u tebe ještě někdo doma?"],
+  "rodic-nedoma": ["Co se rozbilo? Řekni mi to.", "Je u toho něco nebezpečného? Třeba voda u elektřiny, nebo střepy na zemi?", "Je u tebe ještě někdo doma?"],
 };

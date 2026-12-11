@@ -12,7 +12,8 @@ import {
 import { PERSONAS } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
 import { sttSupported } from "../lib/stt";
-import { shouldAutoSpeak, speak, stopSpeaking } from "../lib/tts";
+import { shouldAutoSpeak } from "../lib/tts";
+import { speakWithVoice, stopVoice } from "../lib/voice";
 import { AVATARS } from "../types";
 import VoiceAnswer from "./VoiceAnswer";
 import VoiceToggle from "./VoiceToggle";
@@ -71,7 +72,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       Při vypnutí se hned zastaví i právě mluvená věta. */
   const toggleVoice = () => {
     const next = !settings.tts;
-    if (!next) stopSpeaking();
+    if (!next) stopVoice();
     onSettingsChange({ ...settings, tts: next });
   };
 
@@ -109,7 +110,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     const greeting = `${persona.intro} ${persona.greeting}`;
     setMessages([{ who: persona.name, text: greeting, cls: "disp" }]);
     historyRef.current.push({ role: "model", text: redactForAI(greeting, aiPrivacy) });
-    speak(greeting, shouldAutoSpeak(settings.tts, settings.calmMode));
+    shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(greeting, settings, { cache: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -140,7 +141,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       if (seq !== callSeqRef.current || !aliveRef.current) return;
       historyRef.current.push({ role: "model", text: redactForAI(replyText, aiPrivacy) });
       setMessages((m) => [...m, { who: persona.name, text: replyText, cls: "disp" }]);
-      speak(replyText, shouldAutoSpeak(settings.tts, settings.calmMode));
+      shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(replyText, settings, { cache: false });
       setAnswering(false);
     };
 
@@ -208,7 +209,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
                 <div className="who">{m.who}</div>
                 {m.text}
                 {m.cls === "disp" && (
-                  <button className="read-btn" onClick={() => speak(m.text, true)}>
+                  <button className="read-btn" onClick={() => speakWithVoice(m.text, settings, { cache: false })}>
                     <IconSound size={18} /> Přečíst
                   </button>
                 )}
@@ -240,7 +241,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
               <button
                 type="button"
                 className="btn blue"
-                style={{ width: "auto", minHeight: 48, marginTop: 0, padding: "8px 16px" }}
+                style={{ width: "auto", minHeight: 56, marginTop: 0, padding: "8px 16px" }}
                 onClick={() => send(input)}
                 disabled={answering || input.trim().length === 0}
               >
@@ -249,7 +250,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
             </div>
           )}
           {voiceEnabled && (
-            <VoiceAnswer onConfirm={(transcript) => send(transcript)} onBusyChange={setVoiceBusy} audience={profile.audience} />
+            <VoiceAnswer onConfirm={(transcript) => send(transcript)} onBusyChange={setVoiceBusy} audience={profile.audience} language={settings.language} />
           )}
           <p className="hint-text" style={{ marginTop: 12 }}>
             {FREE_CALL_TRAINING_NOTE} Když se něco stane doopravdy, volej 112.

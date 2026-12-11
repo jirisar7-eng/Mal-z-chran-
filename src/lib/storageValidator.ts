@@ -49,6 +49,20 @@ export const BUILT_IN_SCENARIO_IDS = [
   "krvaceni",
   "plyn",
   "rodic-nedoma",
+  // Nové scénáře 1.18.7 (11–23).
+  "dusi-se",
+  "topi-se",
+  "alergie",
+  "zlomenina",
+  "zachvat",
+  "otrava",
+  "kousnuti",
+  "porezani",
+  "vloupani",
+  "cizinec-odvoz",
+  "sikana",
+  "bourka",
+  "dite-samo-doma",
 ];
 
 let profileIdCounter = 0;
@@ -308,6 +322,28 @@ export function validateTopics(value: unknown): TopicPreferences {
  * z `defaults` (stejný objekt jako DEFAULT_SETTINGS ve storage.ts).
  * Když je opt-in zdravotních poznámek vypnutý, text poznámek se neobnoví.
  */
+
+/** Hlas předčítání (1.18.7): jen známé hodnoty, jinak výchozí. */
+function validateVoice(value: unknown): Settings["voice"] {
+  const fallback = {
+    source: "system" as const,
+    gender: "female" as const,
+    geminiVoice: "Kore",
+    speed: "normal" as const,
+    tone: "calm" as const,
+  };
+  if (!value || typeof value !== "object") return fallback;
+  const v = value as Partial<NonNullable<Settings["voice"]>>;
+  return {
+    source: v.source === "ai" ? "ai" : "system",
+    gender: v.gender === "male" ? "male" : "female",
+    geminiVoice: asString(v.geminiVoice, fallback.geminiVoice),
+    ...(typeof v.systemVoiceName === "string" ? { systemVoiceName: v.systemVoiceName } : {}),
+    speed: v.speed === "slow" || v.speed === "fast" ? v.speed : "normal",
+    tone: v.tone === "cheerful" || v.tone === "serious" ? v.tone : "calm",
+  };
+}
+
 export function validateSettings(value: unknown, defaults: Settings): Settings {
   if (!value || typeof value !== "object") {
     return {
@@ -352,6 +388,9 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
     statsEnabled: asBoolean(v.statsEnabled, defaults.statsEnabled),
     theme: validateTheme(v.theme),
     topics: validateTopics(v.topics),
+    // Jazyk a hlas předčítání (1.18.7) — jen známé hodnoty.
+    language: v.language === "sk" ? "sk" : "cs",
+    voice: validateVoice(v.voice),
   };
 }
 

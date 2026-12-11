@@ -7,6 +7,8 @@ import SettingsAppearance from "./settings/SettingsAppearance";
 import SettingsPrivacy from "./settings/SettingsPrivacy";
 import SettingsSound from "./settings/SettingsSound";
 import SettingsTopics from "./settings/SettingsTopics";
+import SettingsVoice from "./settings/SettingsVoice";
+import SettingsLanguage from "./settings/SettingsLanguage";
 import { APP_VERSION_LABEL } from "../data/changelog";
 import type { Settings } from "../types";
 
@@ -35,8 +37,8 @@ interface Props {
    * ostatní hodnoty na stejnojmenné podstránce — volá se z menu Více,
    * z landingu a z průvodce pro rodiče.
    */
-  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account";
-  /** Otevře vlastní situace (jen PWA — plain web je nemá). */
+  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language";
+  /** Otevře vlastní situace. */
   onCustom?: () => void;
   /** Otevře seznam změn (verze aplikace). */
   onChangelog?: () => void;
@@ -51,7 +53,7 @@ interface Props {
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5, 1.18.6). */
-type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account";
+type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language";
 
 /**
  * Rozcestník „Nastavení pro rodiče" (1.15.5, přeskupeno 1.18.6):
@@ -68,7 +70,7 @@ type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "top
  * - Vzhled → oddíl Vzhled (stejná stránka)
  * - Zvuk a hovor → oddíl Zvuk a hovor (stejná stránka)
  * - Témata výuky → oddíl Výuka (stejná stránka); vlastní situace
- *   jsou ve stejném oddílu (jen PWA, dřív ve Více)
+ *   jsou ve stejném oddílu (dřív ve Více)
  * - Profily → oddíl Dítě a rodina (stejná obrazovka)
  * - Soukromí a data → oddíl Data a soukromí (stejná stránka)
  * - Rodičovský PIN → oddíl Rodič a účet (stejná změna PINu)
@@ -101,6 +103,12 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
   }
   if (page === "topics") {
     return <SettingsTopics settings={settings} onSave={onSave} onBack={backToHub} />;
+  }
+  if (page === "voice") {
+    return <SettingsVoice settings={settings} onSave={onSave} onBack={backToHub} />;
+  }
+  if (page === "language") {
+    return <SettingsLanguage settings={settings} onSave={onSave} onBack={backToHub} />;
   }
 
   return (
@@ -144,6 +152,23 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
         <span className="menu-text">
           Zvuk a hovor
           <small className="menu-sub">Předčítání, klidný režim, hlasové odpovídání</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" className="menu-row" onClick={() => setPage("voice")}>
+        <span className="menu-ico" aria-hidden="true"><IconSound size={22} /></span>
+        <span className="menu-text">
+          Hlas předčítání
+          <small className="menu-sub">Systémový nebo AI hlas, rychlost a tón</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={() => setPage("language")}>
+        <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
+        <span className="menu-text">
+          Jazyk
+          <small className="menu-sub">Čeština / slovenština celé aplikace</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

@@ -276,8 +276,8 @@ test("textfix 1.18.6 (8b): stránka APK renderuje větu podle skutečné dostupn
     "DownloadApkScreen: tlačítko není jen ve větvi pro dostupný soubor",
   );
   // Původ APK se neměnil (SHA doplňuje koordinátor po rebuildu).
-  assert.ok(apk.includes('APK_VERSION = "1.18.6"'), "DownloadApkScreen: APK_VERSION se změnila");
-  assert.ok(apk.includes("versionCode: 22"), "DownloadApkScreen: versionCode se změnil");
+  assert.ok(apk.includes('APK_VERSION = "1.18.7"'), "DownloadApkScreen: APK_VERSION se změnila");
+  assert.ok(apk.includes("versionCode: 23"), "DownloadApkScreen: versionCode se změnil");
 });
 
 test("textfix 1.18.6 (9): odznaky zvýrazňují v menu Trénink, ne Profily", () => {

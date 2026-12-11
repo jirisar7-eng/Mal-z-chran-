@@ -1,5 +1,16 @@
 # Malý záchranář — seznam změn
 
+## 1.18.7 beta — 2026-12-11
+
+- 13 nových scénářů (11–23): Dusí se, Topí se, Alergická reakce, Zlomenina / pád z výšky, Epileptický záchvat, Otrava, Kousnutí zvířetem, Pořezání, Vloupání, Cizí člověk nabízí odvoz, Šikana, Bouřka / povodeň a Dítě samo doma — každý 7 kroků × 3 odpovědi, s ilustrací a tipy; zdravotnické čekají na odborné schválení. Výpadek proudu mezi scénáře nepatří (není to tísňová situace)
+- Seznam Tréninku: nahoře 5 nejčastějších scénářů, zbytek za tlačítkem „Více témat scénářů (18)" seskupený podle kategorií; pevné číslování 1–23 na kartách, náhodná situace losuje ze všech 23; scénář „Rodič není doma" přepsaný do obecné podoby
+- Nová obrazovka „Kdy volat které číslo" v Tréninku — piktogramové dlaždice situací podle linek 150/155/158/112, ťuknutí dlaždici přečte nahlas, tlačítko pod ní otevře scénář
+- Nový modul „Jak mluvit s Linkou bezpečí" — simulovaný rozhovor s konzultantem (116 111 pro děti a studenty do 26 let, zdarma, nonstop, anonymní), pro dospělé informace o Rodičovské lince 606 021 021; mimo tísňový číselník
+- Předčítání: reproduktor u každé odpovědi v hovoru; nastavení „Hlas předčítání" (systémový hlas, nebo AI hlas Gemini TTS se stejným klíčem jako AI dispečer; ženský/mužský hlas, konkrétní hlas, rychlost, tón; pevné texty se ukládají do mezipaměti, při chybě fallback na systémový hlas)
+- Slovenština: nastavení Jazyka (čeština/slovenština) a překlad celé aplikace včetně scénářů, výuky, nápovědy a podmínek; AI dispečer, předčítání i hlasové odpovídání slovensky; čísla 112/150/155/158 beze změny. Slovenský překlad čeká na kontrolu rodilým mluvčím a podmínky na právní kontrolu
+- Opravy z živého testu: větší písmo (text pro dítě min. 17 px, vedlejší popisky min. 15 px), odznak verze bez zdvojeného „beta", tlačítko Odeslat ve volném hovoru 56 px, ilustrace scénáře v poměru 4:3 bez ořezu
+- APK 1.18.7 (versionCode 23, SHA-256 904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b)
+
 ## 1.18.6 beta — 2026-12-11
 
 - Volný hovor s AI dispečerem je teď hlavní režim — velká karta „Zavolat dispečerovi" na domově; scénáře jsou pod ní jako „Trénovat podle scénáře". Bez zapnuté AI se na domově nabídne zapnutí v nastavení, scénáře fungují offline dál

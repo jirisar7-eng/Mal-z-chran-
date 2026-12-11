@@ -127,12 +127,12 @@ test("1.18.6: version.json v kořeni repa je aktuální vydání 1.18.6, APK je 
   // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.6 — SHA-256
   // souboru je zatím prázdné, doplní se po buildu APK.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.18.6", "version.json: verze není 1.18.6");
-  assert.equal(v.versionCode, 22, "version.json: versionCode není 22");
+  assert.equal(v.version, "1.18.7", "version.json: verze není 1.18.7");
+  assert.equal(v.versionCode, 23, "version.json: versionCode není 23");
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.6"'), "APK_VERSION není 1.18.6");
-  assert.ok(screen.includes("versionCode: 22"), "versionCode APK 1.18.6 není 22");
-  assert.ok(screen.includes('fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328"'), "SHA-256 APK 1.18.6 je doplněné");
+  assert.ok(screen.includes('APK_VERSION = "1.18.7"'), "APK_VERSION není 1.18.6");
+  assert.ok(screen.includes("versionCode: 23"), "versionCode APK 1.18.6 není 22");
+  assert.ok(screen.includes('fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"'), "SHA-256 APK 1.18.6 je doplněné");
   assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
 });

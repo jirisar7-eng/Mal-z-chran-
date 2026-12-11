@@ -21,9 +21,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.18.6");
-  assert.equal(APP_VERSION_LABEL, "1.18.6 beta");
-  assert.ok(read("package.json").includes('"version": "1.18.6"'));
+  assert.equal(APP_VERSION, "1.18.7");
+  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
+  assert.ok(read("package.json").includes('"version": "1.18.7"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -32,7 +32,7 @@ test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
   assert.ok(changelog.includes("1.17.0 beta"), "historie 1.17.0 zůstává v changelogu");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.3 beta"));
   assert.ok(read("CHANGELOG.md").includes("## 1.18.2 beta"));
-  assert.ok(read("src/components/TermsScreen.tsx").includes("1.18.6 beta"), "podmínky: verze");
+  assert.ok(read("src/components/TermsScreen.tsx").includes("1.18.7 beta"), "podmínky: verze");
 });
 
 test("1.15.6: volný hovor má vlastní modul, obrazovku a validaci", () => {
@@ -110,9 +110,9 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
 
 test("1.18.6: APK je 1.18.6 — SHA-256 až po buildu", () => {
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.6"'), "APK_VERSION není 1.18.6");
-  assert.ok(screen.includes("versionCode: 22"), "versionCode APK 1.18.6 není 22");
-  assert.ok(screen.includes('fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328"'), "SHA-256 APK 1.18.6 je doplněné");
+  assert.ok(screen.includes('APK_VERSION = "1.18.7"'), "APK_VERSION není 1.18.6");
+  assert.ok(screen.includes("versionCode: 23"), "versionCode APK 1.18.6 není 22");
+  assert.ok(screen.includes('fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"'), "SHA-256 APK 1.18.6 je doplněné");
   assert.ok(screen.includes("soubor APK se objeví po nasazení této verze na web."), "stránka APK nemá větu pro soubor po nasazení");
   assert.ok(screen.includes("soubor APK je k dispozici ke stažení."), "stránka APK nemá větu pro dostupný soubor");
   assert.ok(screen.includes("checkApkAvailable"), "stránka APK nekontroluje dostupnost souboru");

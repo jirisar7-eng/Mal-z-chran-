@@ -1,0 +1,161 @@
+import { useEffect, useState } from "react";
+import {
+  GEMINI_VOICES,
+  hasGeminiKey,
+  speakWithVoice,
+  systemVoicesFor,
+  voiceSettingsOf,
+} from "../../lib/voice";
+import type { Settings, VoiceSettings } from "../../types";
+
+interface Props {
+  settings: Settings;
+  onSave: (settings: Settings) => void;
+  onBack: () => void;
+}
+
+/**
+ * Nastavení pro rodiče — Hlas předčítání (1.18.7). Právě jedno téma:
+ * zdroj hlasu (systémový / AI hlas Gemini TTS), ženský/mužský hlas,
+ * konkrétní hlas, rychlost a tón. AI hlas jen s nastaveným Gemini
+ * klíčem (stejný jako AI dispečer); bez klíče je volba zašedlá
+ * s vysvětlením. Groq TTS česky neumí, proto se nenabízí.
+ */
+export default function SettingsVoice({ settings, onSave, onBack }: Props) {
+  const [voice, setVoice] = useState<VoiceSettings>(voiceSettingsOf(settings));
+  const [systemVoices, setSystemVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const geminiKey = hasGeminiKey(settings);
+
+  useEffect(() => {
+    const load = () => setSystemVoices(systemVoicesFor(settings.language));
+    load();
+    try {
+      window.speechSynthesis?.addEventListener?.("voiceschanged", load);
+      return () => window.speechSynthesis?.removeEventListener?.("voiceschanged", load);
+    } catch {
+      return undefined;
+    }
+  }, [settings.language]);
+
+  const patch = (p: Partial<VoiceSettings>) => setVoice((v) => ({ ...v, ...p }));
+  const save = () => onSave({ ...settings, voice });
+  const preview = () =>
+    speakWithVoice("Dobrý den, tísňová linka. Co se stalo?", { ...settings, voice });
+
+  const choice = (
+    label: string,
+    selected: boolean,
+    onClick: () => void,
+    disabled = false,
+  ) => (
+    <button
+      type="button"
+      className={`btn ${selected ? "" : "ghost"}`}
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onClick}
+      style={{ minHeight: 56 }}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="card">
+      <h2>Hlas předčítání</h2>
+      <p className="sub">Jaký hlas čte otázky, odpovědi a dlaždice nahlas.</p>
+
+      <h3 className="section-title">Zdroj hlasu</h3>
+      {choice("Systémový hlas", voice.source === "system", () => patch({ source: "system" }))}
+      {choice(
+        "AI hlas (Gemini)",
+        voice.source === "ai",
+        () => patch({ source: "ai" }),
+        !geminiKey,
+      )}
+      {!geminiKey && (
+        <p className="hint-text">
+          AI hlas potřebuje nastavený Gemini klíč — stejný jako AI dispečer
+          (Nastavení → AI dispečer). Bez klíče se používá systémový hlas
+          zařízení. Při výpadku sítě nebo limitu AI hlasu se předčítání
+          samo vrátí k systémovému hlasu.
+        </p>
+      )}
+      {geminiKey && (
+        <p className="hint-text">
+          Zvuky pevných textů se vygenerují jednou a uloží do mezipaměti
+          v zařízení; živě se generuje jen volný hovor.
+        </p>
+      )}
+
+      <h3 className="section-title">Hlas</h3>
+      {choice("Ženský hlas", voice.gender === "female", () =>
+        patch({ gender: "female", geminiVoice: GEMINI_VOICES.female[0].name }),
+      )}
+      {choice("Mužský hlas", voice.gender === "male", () =>
+        patch({ gender: "male", geminiVoice: GEMINI_VOICES.male[0].name }),
+      )}
+
+      {voice.source === "ai" && geminiKey ? (
+        <>
+          <label htmlFor="gemini-voice">Konkrétní AI hlas</label>
+          <select
+            id="gemini-voice"
+            value={voice.geminiVoice}
+            onChange={(e) => patch({ geminiVoice: e.target.value })}
+            style={{ minHeight: 56, fontSize: 17 }}
+          >
+            {GEMINI_VOICES[voice.gender].map((v) => (
+              <option key={v.name} value={v.name}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </>
+      ) : (
+        <>
+          <label htmlFor="system-voice">Konkrétní systémový hlas</label>
+          <select
+            id="system-voice"
+            value={voice.systemVoiceName ?? ""}
+            onChange={(e) => patch({ systemVoiceName: e.target.value || undefined })}
+            style={{ minHeight: 56, fontSize: 17 }}
+          >
+            <option value="">Výchozí hlas zařízení pro jazyk aplikace</option>
+            {systemVoices.map((v) => (
+              <option key={v.name} value={v.name}>
+                {v.name} ({v.lang})
+              </option>
+            ))}
+          </select>
+          {systemVoices.length === 0 && (
+            <p className="hint-text">
+              V tomto zařízení zatím není vidět žádný hlas pro jazyk aplikace —
+              použije se výchozí hlas zařízení, text zůstane vždy vidět.
+            </p>
+          )}
+        </>
+      )}
+
+      <h3 className="section-title">Rychlost</h3>
+      {choice("Pomalá", voice.speed === "slow", () => patch({ speed: "slow" }))}
+      {choice("Normální", voice.speed === "normal", () => patch({ speed: "normal" }))}
+      {choice("Rychlá", voice.speed === "fast", () => patch({ speed: "fast" }))}
+
+      <h3 className="section-title">Tón</h3>
+      {choice("Klidný", voice.tone === "calm", () => patch({ tone: "calm" }))}
+      {choice("Veselý", voice.tone === "cheerful", () => patch({ tone: "cheerful" }))}
+      {choice("Vážný", voice.tone === "serious", () => patch({ tone: "serious" }))}
+
+      <button className="btn ghost" onClick={preview} style={{ minHeight: 56 }}>
+        Poslechnout ukázku hlasu
+      </button>
+      <button className="btn" onClick={save}>
+        Uložit
+      </button>
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

@@ -271,6 +271,7 @@ export interface ChatMessage {
 import type { Persona } from "./personas";
 import { redactForAI, redactHistory } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
+import { translateSk } from "./i18n";
 
 /**
  * System prompt pro cvičného dispečera. {scenario} se nahradí popisem
@@ -305,7 +306,7 @@ export function buildSystemPrompt(
   const approvedText = approvedReply
     ? `Odpověz POUZE přirozeným přeformulováním této schválené odpovědi, nic k ní nepřidávej a neměň její význam ani věcné pokyny, nezlehčuj ji a nezdětinšťuj ji: „${redact(approvedReply)}" `
     : "";
-  return (
+  const prompt =
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
     "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj postup, nezdětinšťuj ho a neměň věcné pokyny. " +
@@ -315,8 +316,11 @@ export function buildSystemPrompt(
     "Nikdy neříkej, že voláš doopravdy. " +
     "Neptej se na jméno, adresu ani nic osobního. " +
     "Když dítě neví, uklidni ho a naveď ho. " +
-    "Když dítě řekne, že si jen hraje, klidně mu řekni, že trénink je hra a může pokračovat."
-  );
+    "Když dítě řekne, že si jen hraje, klidně mu řekni, že trénink je hra a může pokračovat.";
+  // Slovenština (1.18.7): celý prompt i schválená odpověď slovensky.
+  return settings?.language === "sk"
+    ? translateSk(prompt).replace("Hovor česky", "Hovor slovensky")
+    : prompt;
 }
 
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";

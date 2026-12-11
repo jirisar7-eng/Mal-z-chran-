@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const POZAR: Scenario = {
   id: "pozar",
+  seq: 1,
   icon: "🔥",
   illustration: "illustrations/fire.svg",
   safetyBefore: "Nejdřív jdi ven a zavři za sebou dveře. Nechoď zpátky dovnitř.",

@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const PLYN: Scenario = {
   id: "plyn",
+  seq: 9,
   icon: "💨",
   title: "Zápach plynu",
   description: "V kuchyni je cítit plyn.",

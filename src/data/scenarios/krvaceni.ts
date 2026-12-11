@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const KRVACENI: Scenario = {
   id: "krvaceni",
+  seq: 8,
   icon: "🩸",
   title: "Silné krvácení",
   description: "Někdo se řízl a teče mu hodně krve.",

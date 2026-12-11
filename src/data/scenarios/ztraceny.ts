@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const ZTRACENY: Scenario = {
   id: "ztraceny",
+  seq: 4,
   icon: "🧭",
   illustration: "illustrations/lost.svg",
   safetyBefore: "Zůstaň, kde jsi. Nikam nechoď.",

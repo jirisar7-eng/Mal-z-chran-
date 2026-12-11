@@ -38,7 +38,7 @@ const ORIGINAL_QUESTIONS: Record<string, string[]> = {
   popalenina: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde jste? Řekni mi adresu.", "Kde ho to pálí? Je to na ruce, nebo jinde?", "Chlaď mu to studenou vodou a zůstaň u něj. Zvládneš to?"],
   krvaceni: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde jste? Řekni mi adresu nebo místo.", "Přitlač mu na ránu kapesník a drž ho tam. Teče krev pořád hodně?", "Je ten člověk při vědomí? Mluví s tebou?"],
   plyn: ["Dobrý den, tísňová linka 150, hasiči. Co se stalo?", "Kde to je? Řekni mi adresu.", "Jsi venku? Nezůstávej uvnitř.", "Je v domě ještě někdo?"],
-  "rodic-nedoma": ["Dobrý den, tísňová linka 112. Co se stalo?", "Kde bydlíš? Řekni mi adresu.", "Teče voda hodně? Je někde elektřina ve vodě?", "Máš telefon na někoho dospělého?"],
+  "rodic-nedoma": ["Dobrý den, tísňová linka 112. Co se stalo?", "Kde bydlíš? Řekni mi adresu.", "Nesahej na to. Jsi v bezpečí?", "Máš telefon na někoho dospělého?"],
 };
 
 const ALLOWED_SKILLS = new Set(["popsal-situaci", "uvedl-adresu", "overil-dech-vedomi", "sel-do-bezpeci"]);
@@ -47,8 +47,8 @@ const ALLOWED_SKILLS = new Set(["popsal-situaci", "uvedl-adresu", "overil-dech-v
 const REVIEW_SCENARIOS = ["pozar", "uraz", "bezvedomi", "nehoda", "popalenina", "krvaceni", "plyn"];
 
 test("1.18.6 scénáře: každý má 7 kroků, původní 4 kroky ve stejném pořadí", () => {
-  assert.equal(SCENARIOS.length, 10);
-  for (const s of SCENARIOS) {
+  assert.equal(SCENARIOS.length, 23);
+  for (const s of SCENARIOS.filter((x) => ORIGINAL_QUESTIONS[x.id])) {
     assert.equal(s.steps.length, 7, `${s.id}: nemá 7 kroků (má ${s.steps.length})`);
     const original = ORIGINAL_QUESTIONS[s.id];
     assert.ok(original, `neznámý scénář ${s.id}`);
@@ -76,6 +76,7 @@ test("1.18.6 scénáře: krok 3 „Ztratil jsem se“ se nemění (pořád 2 odp
 });
 
 test("1.18.6 odznaky: 21 nových kroků čeká na odborné schválení, zbytek ne", () => {
+  const NEW_MEDICAL = ["dusi-se", "topi-se", "alergie", "zlomenina", "zachvat", "otrava", "kousnuti", "porezani"];
   let pending = 0;
   for (const s of SCENARIOS) {
     const pendingInScenario = s.steps.filter((step) => step.pendingReview === true);
@@ -85,12 +86,14 @@ test("1.18.6 odznaky: 21 nových kroků čeká na odborné schválení, zbytek n
       for (const idx of [1, 3, 5]) {
         assert.equal(s.steps[idx].pendingReview, true, `${s.id}: nový krok na indexu ${idx} není označený`);
       }
+    } else if (NEW_MEDICAL.includes(s.id)) {
+      assert.ok(pendingInScenario.length > 0, `${s.id}: nový zdravotnický scénář nemá označené kroky`);
     } else {
       assert.equal(pendingInScenario.length, 0, `${s.id}: nemá mít žádný krok čekající na schválení`);
     }
     pending += pendingInScenario.length;
   }
-  assert.equal(pending, 21, `celkem nemá být 21 označených kroků (je ${pending})`);
+  assert.equal(pending, 52, `celkem nemá být 52 označených kroků (21 z 1.18.6 + 31 nových, je ${pending})`);
 });
 
 test("1.18.6 odznaky: seznam situací i hovor ukazují odznak u označených kroků", () => {
@@ -151,24 +154,24 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
 });
 
 test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)", () => {
-  assert.equal(APP_VERSION, "1.18.6");
-  assert.equal(APP_VERSION_LABEL, "1.18.6 beta");
+  assert.equal(APP_VERSION, "1.18.7");
+  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
   assert.ok(CHANGELOG.some((e) => e.version === "1.18.6 beta"), "changelog.ts: chybí záznam 1.18.6 beta");
   const entry = CHANGELOG.find((e) => e.version === "1.18.6 beta");
   assert.equal(entry?.date, "2026-12-11");
   assert.ok(entry && entry.changes.length >= 5, "changelog.ts: záznam 1.18.6 má málo položek");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.6");
+  assert.equal(pkg.version, "1.18.7");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number };
-  assert.equal(versionJson.version, "1.18.6");
-  assert.equal(versionJson.versionCode, 22);
+  assert.equal(versionJson.version, "1.18.7");
+  assert.equal(versionJson.versionCode, 23);
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes('APK_VERSION = "1.18.6"'), "DownloadApkScreen: chybí APK_VERSION 1.18.6");
-  assert.ok(apk.includes('versionName: "1.18.6"'), "DownloadApkScreen: chybí versionName 1.18.6");
-  assert.ok(apk.includes("versionCode: 22"), "DownloadApkScreen: chybí versionCode 22");
-  assert.ok(apk.includes('fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328"'), "DownloadApkScreen: fileSha256 je SHA-256 APK 1.18.6");
+  assert.ok(apk.includes('APK_VERSION = "1.18.7"'), "DownloadApkScreen: chybí APK_VERSION 1.18.6");
+  assert.ok(apk.includes('versionName: "1.18.7"'), "DownloadApkScreen: chybí versionName 1.18.6");
+  assert.ok(apk.includes("versionCode: 23"), "DownloadApkScreen: chybí versionCode 22");
+  assert.ok(apk.includes('fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"'), "DownloadApkScreen: fileSha256 je SHA-256 APK 1.18.6");
   const terms = read("src/components/TermsScreen.tsx");
-  assert.ok(terms.includes("1.18.6 beta"), "TermsScreen: chybí verze 1.18.6 beta");
+  assert.ok(terms.includes("1.18.7 beta"), "TermsScreen: chybí verze 1.18.6 beta");
   const md = read("CHANGELOG.md");
   assert.ok(md.includes("## 1.18.6 beta"), "CHANGELOG.md: chybí sekce 1.18.6 beta");
 });

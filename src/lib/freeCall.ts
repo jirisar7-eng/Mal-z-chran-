@@ -28,7 +28,8 @@ import type { AiSettings } from "./ai";
 import { redactForAI } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
 import type { Persona } from "./personas";
-import { DISPATCHER_TOPICS } from "./dispatcherDb";
+import { dispatcherTopicsFor } from "./dispatcherDb";
+import { translateSk } from "./i18n";
 
 /**
  * Věta, která je v hovoru vidět na začátku i na konci: jde jen
@@ -71,7 +72,7 @@ export function buildFreeCallSystemPrompt(
   settings?: PrivacySettings,
 ): string {
   const redact = (text: string): string => redactForAI(text, settings);
-  const database = DISPATCHER_TOPICS.map((t) => {
+  const database = dispatcherTopicsFor(settings?.language).map((t) => {
     const questions = [t.openingQuestion, ...t.followUpQuestions].join(" ");
     const reactions = t.reactions
       .map((r) => `Když dítě řekne „${r.child}", reaguj: „${r.reply}"`)
@@ -84,7 +85,7 @@ export function buildFreeCallSystemPrompt(
       `${reactions}`
     );
   }).join("\n");
-  return (
+  const prompt =
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
     "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj situaci, nezdětinšťuj ji a neměň věcné pokyny. " +
@@ -103,8 +104,10 @@ export function buildFreeCallSystemPrompt(
     "Nikdy nedávej zdravotnické pokyny ani postupy první pomoci — jen uklidňuj, ptej se a veď dítě k podstatnému. " +
     "Neptej se na jméno, telefon ani e-mail. Neptej se na adresu domova; když dítě samo řekne, kde je, přijmi to. " +
     "Když dítě neví, uklidni ho a naveď ho. " +
-    "Když dítě řekne, že si jen hraje, klidně mu řekni, že trénink je hra a může pokračovat."
-  );
+    "Když dítě řekne, že si jen hraje, klidně mu řekni, že trénink je hra a může pokračovat.";
+  return settings?.language === "sk"
+    ? translateSk(prompt).replace("Hovor česky", "Hovor slovensky")
+    : prompt;
 }
 
 const WHAT_HAPPENED =

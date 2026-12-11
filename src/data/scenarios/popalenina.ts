@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const POPALENINA: Scenario = {
   id: "popalenina",
+  seq: 7,
   icon: "🔥",
   title: "Popálenina",
   description: "Někdo se opařil horkou vodou z konvice.",
@@ -17,7 +18,7 @@ export const POPALENINA: Scenario = {
       skill: "popsal-situaci",
       options: [
         { text: "Někdo se opařil horkou vodou z konvice.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
-        { text: "Někdo je nemocný.", ok: false, reply: "Dobře. A co se mu stalo? Opařil se? Bolí ho něco?", tip: "Řekni rovnou, co se stalo: „Někdo se opařil horkou vodou." },
+        { text: "Někdo je nemocný.", ok: false, reply: "Dobře. A co se mu stalo — opařil se, nebo ho něco bolí?", tip: "Řekni rovnou, co se stalo: „Někdo se opařil horkou vodou." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],
     },

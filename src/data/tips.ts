@@ -26,6 +26,15 @@ export const MEDICAL_SCENARIO_IDS = [
   "krvaceni",
   "popalenina",
   "uraz",
+  // Nové zdravotnické scénáře 1.18.7 (11–18) — čekají na odborné schválení.
+  "dusi-se",
+  "topi-se",
+  "alergie",
+  "zlomenina",
+  "zachvat",
+  "otrava",
+  "kousnuti",
+  "porezani",
 ] as const;
 
 export type MedicalScenarioId = (typeof MEDICAL_SCENARIO_IDS)[number];
@@ -34,7 +43,7 @@ export function isMedicalScenario(scenarioId: string): boolean {
   return (MEDICAL_SCENARIO_IDS as readonly string[]).includes(scenarioId);
 }
 
-/** Tipy pro každý z 10 vestavěných scénářů (2–4 na scénář). */
+/** Tipy pro každý z 23 vestavěných scénářů (2–4 na scénář). */
 export const TIPS: Record<string, ScenarioTip[]> = {
   pozar: [
     { text: "Nejdřív jdi ven a zavři za sebou dveře. Nikdy se nevracej dovnitř pro věci.", medical: false },
@@ -82,8 +91,82 @@ export const TIPS: Record<string, ScenarioTip[]> = {
     { text: "Zůstaň venku a nechoď dovnitř, dokud hasiči neřeknou, že je to bezpečné.", medical: true },
     { text: "Nech telefon zapnutý.", medical: true },
   ],
+  "dusi-se": [
+    { text: "Zůstaň u něj a mluv na něj.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Zkus zjistit, jestli dýchá — poslouchej u jeho úst.", medical: true },
+    { text: "Nech telefon zapnutý — dispečer může volat zpátky.", medical: true },
+  ],
+  "topi-se": [
+    { text: "Do vody za ním nechoď. Zůstaň na břehu.", medical: true },
+    { text: "Zůstaň u něj na břehu a mluv na něj.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Nech telefon zapnutý — dispečer může volat zpátky.", medical: true },
+  ],
+  alergie: [
+    { text: "Zůstaň u něj a zavolej na někoho dospělého.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Zkus zjistit, jestli dýchá — poslouchej u jeho úst.", medical: true },
+    { text: "Nech telefon zapnutý — dispečer může volat zpátky.", medical: true },
+  ],
+  zlomenina: [
+    { text: "Nejdřív se podívej, jestli je kolem tebe bezpečno.", medical: true },
+    { text: "Řekni mu, ať se nehýbe, a zůstaň u něj.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Nech telefon zapnutý.", medical: true },
+  ],
+  zachvat: [
+    { text: "Nic mu nedávej do úst.", medical: true },
+    { text: "Zůstaň u něj a zavolej na někoho dospělého.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Nech telefon zapnutý — dispečer může volat zpátky.", medical: true },
+  ],
+  otrava: [
+    { text: "Nic mu nedávej jíst ani pít.", medical: true },
+    { text: "Zůstaň u něj a zavolej na někoho dospělého.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Nech telefon zapnutý — dispečer může volat zpátky.", medical: true },
+  ],
+  kousnuti: [
+    { text: "Odejdi od zvířete kousek dál, kde je bezpečno.", medical: true },
+    { text: "Přitlač mu na ránu kapesník a nepouštěj.", medical: true },
+    { text: "Dispečerovi řekni, co se stalo a kde jste — celou adresu.", medical: true },
+    { text: "Nech telefon zapnutý — dispečer může volat zpátky.", medical: true },
+  ],
+  porezani: [
+    { text: "Nesahej do rány. Přitlač na ni čistý kapesník.", medical: true },
+    { text: "Nepouštěj kapesník z rány a nech telefon zapnutý.", medical: true },
+    { text: "Dispečerovi řekni, kde jste a že ten člověk krvácí.", medical: true },
+  ],
+  vloupani: [
+    { text: "Když je u vás doma někdo cizí, zůstaň, kde jsi, a nechoď k němu.", medical: false },
+    { text: "Zamkni se, kde jsi, a nechoď ven, když je u dveří.", medical: false },
+    { text: "Dispečerovi řekni celou adresu a nech telefon zapnutý.", medical: false },
+  ],
+  "cizinec-odvoz": [
+    { text: "K cizímu autu nechoď a nikdy si nesedej.", medical: false },
+    { text: "Jdi pryč, k lidem nebo do obchodu, a řekni to někomu dospělému.", medical: false },
+    { text: "Dispečerovi popiš auto a člověka a řekni, kde jsi.", medical: false },
+  ],
+  sikana: [
+    { text: "Když ti někdo ubližuje nebo vyhrožuje, řekni to hned někomu dospělému.", medical: false },
+    { text: "Jdi pryč od něj, k lidem, a zůstaň u nich.", medical: false },
+    { text: "Když jsi v nebezpečí právě teď, zavolej 158 a řekni, kde jsi.", medical: false },
+    { text: "Linka bezpečí 116 111: bezplatná linka pro děti a studenty do 26 let, zdarma, nonstop, anonymní. Není to tísňové číslo — když ti někdo ubližuje právě teď, volej 158.", medical: false },
+  ],
+  bourka: [
+    { text: "Při bouřce jdi dovnitř a nechoď pod stromy.", medical: false },
+    { text: "Do vody nikdy nechoď a zůstaň na suchém místě.", medical: false },
+    { text: "Dispečerovi řekni, kde jsi — adresu nebo místo — a nech telefon zapnutý.", medical: false },
+    { text: "112 funguje vždy — když si nejsi jistý/á, kterou složku volat, volej 112.", medical: false },
+  ],
+  "dite-samo-doma": [
+    { text: "Když jsi doma sám nebo sama a bojíš se, zůstaň uvnitř.", medical: false },
+    { text: "Neotvírej nikomu cizímu.", medical: false },
+    { text: "Zavolej 112 nebo někomu dospělému a řekni, kde jsi.", medical: false },
+  ],
   "rodic-nedoma": [
-    { text: "Zůstaň, kde jsi. Nesahej na rozbité věci ani na vodu, když teče.", medical: false },
+    { text: "Zůstaň, kde jsi. Nesahej na rozbité věci — ani na vodu, když teče.", medical: false },
     { text: "Když nevíš, co dělat, zavolej 112 a zeptej se dispečera.", medical: false },
     { text: "Nech telefon u sebe. Když ti dispečer řekne, zavolej někomu dospělému.", medical: false },
   ],

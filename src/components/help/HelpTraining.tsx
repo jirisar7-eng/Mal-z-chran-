@@ -92,6 +92,23 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         otázky.
       </p>
 
+      <h3>Linka bezpečí 116 111</h3>
+      <p>
+        Linka bezpečí 116 111: bezplatná linka pro děti a studenty do 26
+        let, zdarma, nonstop, anonymní. Není to tísňové číslo a nevysílá
+        záchranné složky — v číselníku aplikace proto není. V Tréninku je
+        modul „Jak mluvit s Linkou bezpečí", kde si dítě rozhovor
+        s konzultantem nacvičí. Pro dospělé je Rodičovská linka
+        606 021 021 (linkabezpeci.cz). Když dítěti někdo ubližuje právě
+        teď a je v nebezpečí, volá se 158.
+      </p>
+      <h3>Kdy volat které číslo</h3>
+      <p>
+        V Tréninku je obrazovka „Kdy volat které číslo" — obrázky situací
+        podle linek 150, 155, 158 a 112. Ťuknutí na obrázek situaci přečte
+        nahlas, tlačítko pod ním otevře odpovídající scénář.
+      </p>
+
       <h3>Krizová karta „Tahák"</h3>
       <p>
         Na domovské obrazovce je tlačítko „Můj tahák" — jedna obrazovka s tím,

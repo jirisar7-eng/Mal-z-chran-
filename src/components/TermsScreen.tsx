@@ -20,6 +20,8 @@ import AiProviderTable from "./AiProviderTable";
 
 interface Props {
   onBack: () => void;
+  /** Jazyk aplikace (1.18.7) — ve slovenštině poznámka o právní kontrole. */
+  language?: "cs" | "sk";
 }
 
 type TermsCategoryId = "about" | "usage" | "privacy" | "ai" | "liability";
@@ -519,7 +521,7 @@ function TermsCategory({ title, onBack, children }: {
  * Znění textů se nemění — jen členění a formátování; čísla
  * bodů zůstávají, takže křížové odkazy („viz oddíl 5") platí dál.
  */
-export default function TermsScreen({ onBack }: Props) {
+export default function TermsScreen({ onBack, language }: Props) {
   const [category, setCategory] = useState<TermsCategoryId | null>(null);
   const backToHub = () => setCategory(null);
 
@@ -541,7 +543,14 @@ export default function TermsScreen({ onBack }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 11. prosince 2026. Verze aplikace: 1.18.6 beta.</p>
+      <p>Poslední aktualizace: 11. prosince 2026. Verze aplikace: 1.18.7 beta.</p>
+      {language === "sk" && (
+        <p className="hint-text" data-no-translate>
+          Slovenské znenie týchto podmienok čaká na právnu kontrolu.
+          Do jej dokončenia je záväzné české znenie; slovenský preklad
+          slúži len na uľahčenie porozumenia.
+        </p>
+      )}
       <p className="hint-text">
         Podmínky jsou rozdělené do pěti kategorií — otevřete jen tu,
         kterou potřebujete. Číslování bodů zůstává stejné jako dřív.

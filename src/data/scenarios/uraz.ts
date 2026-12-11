@@ -2,6 +2,7 @@ import type { Scenario } from "../../types";
 
 export const URAZ: Scenario = {
   id: "uraz",
+  seq: 2,
   icon: "🤕",
   illustration: "illustrations/injury.svg",
   safetyBefore: "Nejdřív se podívej, jestli je kolem tebe bezpečno.",
@@ -17,7 +18,7 @@ export const URAZ: Scenario = {
       skill: "popsal-situaci",
       options: [
         { text: "Někdo spadl z kola a teče mu krev z kolena.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
-        { text: "Někdo spadl.", ok: false, reply: "Dobře. A co se mu stalo? Krvácí? Bolí ho něco?", tip: "Řekni rovnou i co se stalo: „Spadl z kola a teče mu krev." },
+        { text: "Někdo spadl.", ok: false, reply: "Dobře. A co se mu stalo — krvácí, nebo ho něco bolí?", tip: "Řekni rovnou i co se stalo: „Spadl z kola a teče mu krev." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],
     },

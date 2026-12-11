@@ -26,9 +26,9 @@ export interface DialogueStep {
   /** Dovednost, kterou tento krok trénuje (pro detailní zpětnou vazbu, 1.4.0). */
   skill?: SkillId;
   /**
-   * true = krok čeká na odborné schválení (1.18.6, nové kroky
-   * v B01, B02, B03, B05, B07, B08, B09) — v seznamu i v hovoru
-   * nese odznak „Čeká na odborné schválení".
+   * true = krok čeká na odborné schválení (zdraví / požární
+   * bezpečnost) — v seznamu i v hovoru nese odznak „Čeká na
+   * odborné schválení".
    */
   pendingReview?: boolean;
 }
@@ -72,6 +72,8 @@ export const ACCESS_LABELS: Record<AccessInfo["state"], string> = {
 
 export interface Scenario {
   id: string;
+  /** Pevné pořadové číslo 1–23 na kartě v seznamu Tréninku (1.18.7); vlastní situace ho nemají. */
+  seq?: number;
   icon: string;
   title: string;
   description: string;
@@ -144,7 +146,38 @@ export interface ProfilesState {
   activeId: string;
 }
 
+/** Jazyk aplikace (1.18.7): čeština / slovenština. Čísla 112/150/155/158 se nemění. */
+export type AppLanguage = "cs" | "sk";
+
+/** Nastavení hlasu předčítání (1.18.7) — stránka „Hlas předčítání" v Nastavení. */
+export interface VoiceSettings {
+  /** Zdroj hlasu: systémový TTS zařízení, nebo AI hlas (Gemini TTS). */
+  source: "system" | "ai";
+  /** Ženský / mužský hlas. */
+  gender: "female" | "male";
+  /** Konkrétní hlas Gemini (jméno z nabídky v lib/voice). */
+  geminiVoice: string;
+  /** Konkrétní systémový hlas zařízení (jméno hlasu, prázdné = výchozí pro jazyk). */
+  systemVoiceName?: string;
+  /** Rychlost předčítání. */
+  speed: "slow" | "normal" | "fast";
+  /** Tón: klidný / veselý / vážný. */
+  tone: "calm" | "cheerful" | "serious";
+}
+
+export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
+  source: "system",
+  gender: "female",
+  geminiVoice: "Kore",
+  speed: "normal",
+  tone: "calm",
+};
+
 export interface Settings {
+  /** Jazyk aplikace (1.18.7); chybí = čeština. */
+  language?: AppLanguage;
+  /** Hlas předčítání (1.18.7); chybí = výchozí systémový hlas. */
+  voice?: VoiceSettings;
   childName: string;
   /** Věk dítěte v letech — volitelné, vyplní rodič, když chce. */
   childAge: number | null;
@@ -225,7 +258,9 @@ export type Screen =
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
-  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" }
+  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" }
+  | { name: "whichNumber" }
+  | { name: "linkaBezpeci" }
   | { name: "address" }
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }

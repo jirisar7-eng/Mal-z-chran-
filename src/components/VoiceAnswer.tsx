@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { listenOnce } from "../lib/stt";
 import { youSaid } from "../lib/addressing";
-import type { Audience } from "../types";
+import type { AppLanguage, Audience } from "../types";
+import { speechLang } from "../lib/i18n";
 
 type VoiceState = "idle" | "listening" | "confirm" | "error";
 
@@ -12,6 +13,8 @@ interface Props {
   onBusyChange: (busy: boolean) => void;
   /** Typ profilu (1.7.0) — oslovení v potvrzení přepisu. */
   audience?: Audience;
+  /** Jazyk aplikace (1.18.7) — STT cs-CZ / sk-SK. */
+  language?: AppLanguage;
 }
 
 /**
@@ -20,7 +23,7 @@ interface Props {
  * tak?") a teprve potvrzený přepis se odešle. Mikrofon se zapíná jen
  * na stisknutí tlačítka, nikdy sám od sebe. Žádná nahrávka se neukládá.
  */
-export default function VoiceAnswer({ onConfirm, onBusyChange, audience }: Props) {
+export default function VoiceAnswer({ onConfirm, onBusyChange, audience, language }: Props) {
   const [state, setState] = useState<VoiceState>("idle");
   const [transcript, setTranscript] = useState("");
   const [errorText, setErrorText] = useState("");
@@ -44,7 +47,7 @@ export default function VoiceAnswer({ onConfirm, onBusyChange, audience }: Props
     setErrorText("");
     setBusyState("listening");
     try {
-      const text = await listenOnce(controller.signal);
+      const text = await listenOnce(controller.signal, speechLang(language));
       setTranscript(text);
       setBusyState("confirm");
     } catch (e) {

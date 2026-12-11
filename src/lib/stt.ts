@@ -47,7 +47,7 @@ export function sttSupported(): boolean {
  * Při chybě, zamítnutí mikrofonu nebo tichu promise selže — volající
  * ukáže klidnou hlášku, nikdy chybu pro dítě. `signal` rozpoznávání zruší.
  */
-export function listenOnce(signal?: AbortSignal): Promise<string> {
+export function listenOnce(signal?: AbortSignal, lang: string = "cs-CZ"): Promise<string> {
   return new Promise((resolve, reject) => {
     const Ctor = recognitionCtor();
     if (!Ctor) {
@@ -55,7 +55,7 @@ export function listenOnce(signal?: AbortSignal): Promise<string> {
       return;
     }
     const rec = new Ctor();
-    rec.lang = "cs-CZ";
+    rec.lang = lang;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     let settled = false;

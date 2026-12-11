@@ -236,7 +236,7 @@ export const AI_PROVIDER_CATALOG: AiProviderInfo[] = [
     label: "OVHcloud",
     baseUrl: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
     defaultModel: "gpt-oss-120b",
-    models: ["gpt-oss-120b", "gpt-oss-20b", "Qwen3.8-27B"],
+    models: ["gpt-oss-120b", "gpt-oss-20b", "qwen3.8-27b"],
     training: "no",
     production: "no",
     limits: "anonymně 2/min na IP na model (bez klíče)",

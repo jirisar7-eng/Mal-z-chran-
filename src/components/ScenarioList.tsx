@@ -1,4 +1,6 @@
+import { useRef, useState } from "react";
 import { homeGreeting } from "../lib/addressing";
+import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
 import ReviewBadge from "./learning/ReviewBadge";
@@ -39,10 +41,60 @@ interface Props {
   onSpotDanger: () => void;
   onDecisionStories: () => void;
   onSocialStories: () => void;
+  /** „Kdy volat které číslo" — piktogramové dlaždice podle linek (1.18.7). */
+  onWhichNumber: () => void;
+  /** „Jak mluvit s Linkou bezpečí" — simulovaný rozhovor 116 111 (1.18.7). */
+  onLinkaBezpeci: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
   const adult = profile.audience === "adult";
+  /* 1.18.7: nahoře 5 nejčastějších, zbytek (18 vestavěných) za
+     tlačítkem „Více témat scénářů (18)", seskupený podle 4 kategorií.
+     Stav rozbalení se neukládá — pokaždé sbalený start. Vlastní
+     situace rodiče jsou v rozbalené části za vestavěnými své
+     kategorie, nikdy mezi horních 5 a nepočítají se do čísla 18.
+     Číslo na kartě je pevné pořadové číslo scénáře (seq 1–23). */
+  const [expanded, setExpanded] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const builtIn = scenarios.filter((s) => !s.custom);
+  const custom = scenarios.filter((s) => s.custom);
+  const topScenarios = TOP_SCENARIO_IDS.map((id) => builtIn.find((s) => s.id === id)).filter(
+    (s): s is Scenario => Boolean(s),
+  );
+  const hiddenBuiltIn = builtIn.filter((s) => !(TOP_SCENARIO_IDS as readonly string[]).includes(s.id));
+  const hiddenScenarios = [...hiddenBuiltIn, ...custom];
+  const CATEGORY_ORDER = ["pozar", "zdravi", "bezpecnost", "jine"] as const;
+  const renderCard = (s: Scenario) => {
+    const p = progress[s.id];
+    const stars = p?.stars ? "★".repeat(p.stars) + "☆".repeat(3 - p.stars) : "";
+    const cat = categoryKey(s.category);
+    return (
+      <button key={s.id} className={`scen cat-${cat}`} onClick={() => onSelect(s)}>
+        {s.illustration ? (
+          <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
+        ) : (
+          <span className="scen-cat-ico" aria-hidden="true">
+            <CategoryIcon category={cat} size={56} />
+          </span>
+        )}
+        <span className="scen-text">
+          <span className="scen-title">
+            {s.seq !== undefined && <span className="scen-num">{s.seq}.</span>}
+            {s.title}
+          </span>
+          <small>{s.description}</small>
+          {s.steps.some((step) => step.pendingReview) && <ReviewBadge />}
+          <span className="scen-cat">
+            <CategoryIcon category={cat} size={16} />
+            {CATEGORY_LABELS[cat]}
+          </span>
+        </span>
+        {stars && <span className="stars">{stars}</span>}
+        <span className="chev">›</span>
+      </button>
+    );
+  };
   return (
     <>
       <header className="home-head">
@@ -58,41 +110,58 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       </div>
       <h2 className="section-title">Vyber, co se stalo:</h2>
       <div className="path">
-        {scenarios.map((s, idx) => {
-          const p = progress[s.id];
-          const stars = p?.stars ? "★".repeat(p.stars) + "☆".repeat(3 - p.stars) : "";
-          const cat = categoryKey(s.category);
+        {topScenarios.map((s) => renderCard(s))}
+      </div>
+      <button
+        type="button"
+        className="btn ghost"
+        ref={toggleRef}
+        aria-expanded={expanded}
+        onClick={() => {
+          setExpanded((v) => !v);
+          // Po sbalení zůstat u tlačítka (žádný skok scrollu).
+          toggleRef.current?.scrollIntoView({ block: "nearest" });
+        }}
+      >
+        {expanded ? "Méně témat" : `Více témat scénářů (${HIDDEN_SCENARIO_COUNT})`}
+      </button>
+      {expanded &&
+        CATEGORY_ORDER.map((cat) => {
+          const inCategory = hiddenScenarios.filter((s) => categoryKey(s.category) === cat);
+          if (inCategory.length === 0) return null;
           return (
-            <button key={s.id} className={`scen cat-${cat}`} onClick={() => onSelect(s)}>
-              {s.illustration ? (
-                <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
-              ) : (
-                <span className="scen-cat-ico" aria-hidden="true">
-                  <CategoryIcon category={cat} size={56} />
-                </span>
-              )}
-              <span className="scen-text">
-                <span className="scen-title">
-                  <span className="scen-num">{idx + 1}.</span>
-                  {s.title}
-                </span>
-                <small>{s.description}</small>
-                {s.steps.some((step) => step.pendingReview) && <ReviewBadge />}
-                <span className="scen-cat">
-                  <CategoryIcon category={cat} size={16} />
-                  {CATEGORY_LABELS[cat]}
-                </span>
-              </span>
-              {stars && <span className="stars">{stars}</span>}
-              <span className="chev">›</span>
-            </button>
+            <section key={cat} aria-label={CATEGORY_LABELS[cat]}>
+              <h3 className="section-title">
+                <CategoryIcon category={cat} size={20} /> {CATEGORY_LABELS[cat]}
+              </h3>
+              <div className="path">{inCategory.map((s) => renderCard(s))}</div>
+            </section>
           );
         })}
-      </div>
       <button className="btn blue" onClick={onRandom}>
         <DiceIcon size={24} /> Náhodná situace
       </button>
       <h2 className="section-title">Další trénink:</h2>
+      <button type="button" className="menu-row" onClick={onWhichNumber}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconTarget size={22} />
+        </span>
+        <span className="menu-text">
+          Kdy volat které číslo
+          <small className="menu-sub">Obrázky situací podle čísel 150, 155, 158 a 112</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onLinkaBezpeci}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconFamily size={22} />
+        </span>
+        <span className="menu-text">
+          Jak mluvit s Linkou bezpečí
+          <small className="menu-sub">Trénink rozhovoru na 116 111 — zdarma, nonstop, anonymní</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
       <button type="button" className="menu-row" onClick={onAddress}>
         <span className="menu-ico" aria-hidden="true">
           <IconHome size={22} />

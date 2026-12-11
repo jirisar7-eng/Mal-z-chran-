@@ -149,7 +149,7 @@ test("1.18.6: backend zrcadlo 1.18.6 — moduly, endpointy a zrcadlo v PWA backe
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
   // Backend zrcadlo patří jinému pracovníkovi (ten ho na 1.18.6 už bumpnul).
-  assert.equal(pkg.version, "1.18.6", "backend package.json není 1.18.6");
+  assert.equal(pkg.version, "1.18.7");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);

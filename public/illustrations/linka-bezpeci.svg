@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Telefon a srdce">
+  <!-- Telefon a srdce — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="92" y="30" width="56" height="110" rx="14" fill="#18332E"/><rect x="102" y="44" width="36" height="72" rx="6" fill="#FFFFFF"/><path d="M120 102 C104 88 98 78 104 68 C110 60 120 64 120 72 C120 64 130 60 136 68 C142 78 136 88 120 102 Z" fill="#C23B4E"/><circle cx="56" cy="58" r="16" fill="#F2C49B"/><path d="M40 54 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M56 74 L56 110 M56 86 L36 102 M56 86 L76 102 M56 110 L40 142 M56 110 L72 142" fill="none" stroke="#1F7A68" stroke-width="10"/>
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

@@ -170,7 +170,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
   padding: 0;
 }
@@ -216,7 +216,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .scen:active { background: var(--surface-soft); }
 .scen .scen-text { flex: 1; min-width: 0; }
 .scen .scen-title { display: block; font-weight: 700; font-size: var(--font-base); }
-.scen small { display: block; font-size: 14px; color: var(--muted); }
+.scen small { display: block; font-size: 17px; color: var(--muted); }
 .scen .stars { font-size: 16px; color: var(--accent); white-space: nowrap; letter-spacing: 1px; }
 .scen .chev { font-size: 26px; color: var(--muted); line-height: 1; }
 
@@ -383,13 +383,13 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 6px 12px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink);
 }
 .numbers span.selected { background: var(--blue); color: var(--surface); }
 .check { font-size: var(--font-base); padding: 8px 0; border-bottom: 1px solid var(--border); }
 .check:last-child { border-bottom: none; }
-.parents { font-size: 14px; color: var(--muted); }
+.parents { font-size: 15px; color: var(--muted); }
 .parents h3 { color: var(--ink); }
 
 /* --- Hlavička hovoru --- */
@@ -407,7 +407,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   flex-shrink: 0;
 }
 .call-head .name { font-weight: bold; font-size: 18px; }
-.call-head .state { color: var(--blue-dark); font-size: 14px; }
+.call-head .state { color: var(--blue-dark); font-size: 15px; }
 
 /*
  * Chat (.log) nemá žádnou pevnou ani maximální výšku a žádný vnitřní
@@ -430,7 +430,7 @@ input[type="password"] {
 }
 .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
 .row span { font-size: 16px; }
-.hint-text { font-size: 14px; color: var(--muted); }
+.hint-text { font-size: 15px; color: var(--muted); }
 .toggle {
   width: 56px;
   height: 32px;
@@ -475,7 +475,7 @@ input[type="password"] {
 .app-footer {
   text-align: center;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   padding: 8px 4px 20px;
 }
 .footer-link {
@@ -483,7 +483,7 @@ input[type="password"] {
   border: none;
   cursor: pointer;
   color: var(--blue-dark);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   font-family: inherit;
   text-decoration: underline;
@@ -502,7 +502,7 @@ input[type="password"] {
 .help ol, .help ul { padding-left: 20px; margin-bottom: 8px; }
 .help li { margin-bottom: 4px; }
 .help a:not(.btn) { color: var(--blue-dark); }
-.help-version { margin-top: 20px; text-align: center; color: var(--muted); font-size: 14px; }
+.help-version { margin-top: 20px; text-align: center; color: var(--muted); font-size: 15px; }
 
 /* --- 1.4.0: maskot, ilustrace, cesta pokroku --- */
 .home-head .mascot { width: 72px; height: 72px; flex-shrink: 0; border-radius: 16px; background: var(--blue-soft); }
@@ -645,7 +645,7 @@ input[type="number"] {
   background: var(--surface);
   padding: 8px 4px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ink);
   cursor: pointer;
 }
@@ -704,7 +704,7 @@ input[type="number"] {
   cursor: pointer;
   flex-shrink: 0;
 }
-.color-hex { font-size: 14px; color: var(--muted); font-family: monospace; min-width: 72px; text-align: right; }
+.color-hex { font-size: 15px; color: var(--muted); font-family: monospace; min-width: 72px; text-align: right; }
 
 /* Volba typu profilu (1.7.0) — jeden řádek na možnost, velké dotykové cíle. */
 .radio-row {
@@ -787,7 +787,7 @@ input[type="number"] {
   border: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -823,9 +823,9 @@ input[type="number"] {
 .menu-row:active { background: var(--surface-soft); }
 .menu-row .menu-ico { font-size: 22px; flex-shrink: 0; }
 .menu-row .menu-text { flex: 1; min-width: 0; font-weight: 700; }
-.menu-row .menu-sub { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.menu-row .menu-sub { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
 .menu-row .chev { font-size: 26px; color: var(--muted); line-height: 1; }
-.menu-version { text-align: center; color: var(--muted); font-size: 14px; padding: 8px 4px 4px; }
+.menu-version { text-align: center; color: var(--muted); font-size: 15px; padding: 8px 4px 4px; }
 
 /* --- Landing (1.15.5): hero se Samem, velké vizuální karty tří cest --- */
 .landing-hero {
@@ -860,7 +860,7 @@ input[type="number"] {
   flex-shrink: 0;
 }
 .choice-text { flex: 1; min-width: 0; font-weight: 700; }
-.choice-sub { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.choice-sub { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
 .landing-privacy { color: var(--muted); font-size: 15px; margin: 16px 0; }
 
 /* Tisk krizové karty (1.8.0): na papír jen tahák, bez navigace,
@@ -874,10 +874,10 @@ input[type="number"] {
 }
 
 /* Tabulka poskytovatelů AI (1.17.0) — nastavení, nápověda, podmínky. */
-.provider-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
+.provider-table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
 .provider-table th, .provider-table td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
 .provider-table th { background: var(--surface-soft); }
-.provider-table code { font-size: 12px; word-break: break-all; }
+.provider-table code { font-size: 15px; word-break: break-all; }
 
 /* --- Nový vzhled 1.18.0: odznak TRÉNINK, hero se Samem, dlaždice čísel --- */
 
@@ -887,7 +887,7 @@ input[type="number"] {
   background: var(--sun-soft);
   color: var(--warn-ink);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
   padding: 6px 12px;
   border-radius: 999px;
   font-family: "Nunito", "Nunito Sans", system-ui, sans-serif;
@@ -921,7 +921,7 @@ input[type="number"] {
   gap: 2px;
 }
 .number-tile b { font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-size: 22px; }
-.number-tile span { font-size: 14px; font-weight: 700; }
+.number-tile span { font-size: 15px; font-weight: 700; }
 
 /* Ikona v řádku menu je SVG (1.18.0), ne emoji — barva se dědí. */
 .menu-row .menu-ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--blue-dark); }
@@ -1004,7 +1004,7 @@ input[type="number"] {
 /* --- Nová výuka 1.18.5: odznak odborné revize a SVG schémata --- */
 .review-badge {
   display: inline-block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.3;
   color: #6b4e00;
@@ -1030,3 +1030,33 @@ input[type="number"] {
   width: 64px;
   height: 48px;
 }
+
+/* 1.18.7: reproduktor u odpovědi, dlaždice „Kdy volat které číslo".
+   Text pro dítě min. 17 px, vedlejší/rodičovské popisky min. 15 px
+   (pravidlo zapsané i v DESIGN.md). Tlačítka min. 56 px. */
+.opt-row { display: flex; gap: 8px; align-items: stretch; }
+.opt-row .opt { flex: 1; }
+.opt-speaker {
+  min-width: 56px; min-height: 56px; border-radius: 14px;
+  border: 2px solid var(--border); background: var(--card, #fff);
+  color: var(--blue-dark); cursor: pointer; flex-shrink: 0;
+}
+.number-section-title {
+  color: #fff; border-radius: 12px; padding: 10px 14px;
+  font-size: 20px; margin: 18px 0 10px;
+}
+.tile-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.number-tile-wrap { display: flex; flex-direction: column; gap: 6px; }
+.number-tile-btn {
+  min-height: 56px; border-radius: 16px; border: 2px solid var(--border);
+  background: var(--card, #fff); cursor: pointer; padding: 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font: inherit; color: inherit;
+}
+.number-tile-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.number-tile-btn span { font-size: 17px; font-weight: 700; text-align: center; }
+.tile-open { min-height: 56px; font-size: 15px; }
+.scen-illustration { aspect-ratio: 4 / 3; object-fit: contain; }
