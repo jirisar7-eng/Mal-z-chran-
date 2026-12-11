@@ -53,9 +53,9 @@ function contrast(a: string, b: string): number {
 const CATEGORIES: CategoryKey[] = ["pozar", "zdravi", "bezpecnost", "jine"];
 
 test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.7");
-  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.7"), "první záznam changelogu není 1.18.6");
+  assert.equal(APP_VERSION, "1.18.8");
+  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.8"), "první záznam changelogu není 1.18.6");
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.5")), "changelog nemá záznam 1.18.5 v historii");
   assert.ok(
     CHANGELOG.some(
@@ -81,7 +81,7 @@ test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
   );
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.15.6")), "changelog nemá záznam 1.15.6");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.7");
+  assert.equal(pkg.version, "1.18.8");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta"), "CHANGELOG.md nemá 1.18.6 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta"), "CHANGELOG.md nemá 1.18.5 beta v historii");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.4 beta"), "CHANGELOG.md nemá 1.18.4 beta");
@@ -157,9 +157,9 @@ test("1.15.2: domov používá SVG místo emoji, žádný šedý kroužek", () =
   assert.ok(list.includes("DiceIcon"), "ScenarioList.tsx: chybí DiceIcon");
   assert.ok(list.includes("WarningIcon"), "ScenarioList.tsx: chybí WarningIcon");
   assert.ok(list.includes('width="96"'), "ScenarioList.tsx: Sam nemá 96 px");
-  const safety = read("src/components/SafetyCard.tsx");
-  assert.ok(!safety.includes("🛡️"), "SafetyCard.tsx: emoji štítu zůstalo");
-  assert.ok(safety.includes("CategoryIcon"), "SafetyCard.tsx: chybí CategoryIcon");
+  const safety = read("src/components/SafetyTeachingCard.tsx");
+  assert.ok(!safety.includes("🛡️"), "SafetyTeachingCard.tsx: emoji štítu zůstalo");
+  assert.ok(safety.includes("CategoryIcon"), "SafetyTeachingCard.tsx: chybí CategoryIcon");
   if (existsSync(join(root, "src", "components", "CustomList.tsx"))) {
     const custom = read("src/components/CustomList.tsx");
     assert.ok(!custom.includes("✏️"), "CustomList.tsx: emoji tužky zůstalo");

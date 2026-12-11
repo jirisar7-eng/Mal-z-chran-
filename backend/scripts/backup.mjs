@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Záloha a obnova databáze Malého záchranáře (1.15.4).
+ * Záloha a obnova databáze Bezpečně se Samem (1.15.4).
  *
  * Proč ne prostá kopie .db souboru: databáze běží v režimu WAL
  * a kopie souboru může minout transakce, které jsou zatím jen

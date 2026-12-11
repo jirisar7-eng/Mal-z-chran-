@@ -1,6 +1,6 @@
 /**
  * Nápověda — Začínáme (1.15.5, dřív část jedné dlouhé nápovědy).
- * Co je Malý záchranář, jak hrát, tísňová čísla, menu a tři cesty.
+ * Co je Bezpečně se Samem, jak hrát, tísňová čísla, menu a tři cesty.
  */
 interface Props {
   /** Znovu ukáže úvodní obrazovku při prvním spuštění (1.18.0). */
@@ -13,11 +13,11 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
   return (
     <div className="card help">
       <h2>Začínáme</h2>
-      <p className="sub">Co je Malý záchranář a jak s ním začít.</p>
+      <p className="sub">Co je Bezpečně se Samem a jak s ním začít.</p>
 
-      <h3>Co je Malý záchranář</h3>
+      <h3>Co je Bezpečně se Samem</h3>
       <p>
-        Malý záchranář učí děti, jak zavolat pomoc, když se něco stane. Dítě si
+        Bezpečně se Samem učí děti, jak zavolat pomoc, když se něco stane. Dítě si
         vybere situaci, vytočí číslo a popovídá si s cvičným dispečerem.
       </p>
       <p>

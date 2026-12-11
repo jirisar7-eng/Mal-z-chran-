@@ -1,5 +1,5 @@
 /**
- * Malý záchranář — backend pro anonymní statistiky a podněty rodičů (1.15.0,
+ * Bezpečně se Samem — backend pro anonymní statistiky a podněty rodičů (1.15.0,
  * bezpečnostní hotfix 1.15.4) + účty rodičů a serverová cesta AI (1.16.0).
  *
  * Malý projekt: Node + Express + SQLite (vestavěný node:sqlite, žádná
@@ -873,7 +873,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.18.7 běží na http://${HOST}:${PORT}`);
+    console.log(`Bezpečně se Samem — backend 1.18.7 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
   });

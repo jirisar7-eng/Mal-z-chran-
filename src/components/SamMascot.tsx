@@ -1,5 +1,5 @@
 /**
- * Sam — maskot Malého záchranáře (1.18.0).
+ * Sam — maskot programu Bezpečně se Samem (1.18.0).
  *
  * Přesný SVG symbol ze schváleného návrhu vzhledu 1.18.0
  * (~/workspace/ts-spaces/novy-vzhled-maleho-zachranare-navrh/),
@@ -15,7 +15,7 @@ interface Props {
   label?: string;
 }
 
-export default function SamMascot({ width = 120, label = "Sam, maskot Malého záchranáře" }: Props) {
+export default function SamMascot({ width = 120, label = "Sam, maskot programu Bezpečně se Samem" }: Props) {
   return (
     <svg
       width={width}

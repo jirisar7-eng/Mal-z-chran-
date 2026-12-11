@@ -1,5 +1,5 @@
 import { useState } from "react";
-import SafetyCard from "./SafetyCard";
+import SafetyTeachingCard from "./SafetyTeachingCard";
 import { dialedWrongNumber } from "../lib/addressing";
 import { playDialBeep } from "../lib/beep";
 import type { Audience, Scenario } from "../types";
@@ -18,8 +18,6 @@ const EMERGENCY_NUMBERS = ["112", "150", "155", "158"];
 export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
   const [dialed, setDialed] = useState("");
   const [hint, setHint] = useState<{ bad: boolean; text: string } | null>(null);
-  /** Bezpečnostní krok před voláním — dokud ho dítě nepotvrdí, číselník se neukáže. */
-  const [safetyConfirmed, setSafetyConfirmed] = useState(!scenario.safetyBefore);
 
   const press = (key: string) => {
     if (key === "⌫") setDialed((d) => d.slice(0, -1));
@@ -69,31 +67,29 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
         {scenario.description} Vytoč číslo, na které zavoláš.
       </p>
 
-      {!safetyConfirmed && scenario.safetyBefore ? (
-        <SafetyCard text={scenario.safetyBefore} onConfirm={() => setSafetyConfirmed(true)} />
-      ) : (
-        <>
-          <div className="phone-display">{dialed ? dialed.split("").join(" ") : "_ _ _"}</div>
-          <div className="pad">
-            {KEYS.map((k) => (
-              <button key={k} className="key" onClick={() => press(k)}>
-                {k}
-              </button>
-            ))}
-          </div>
-          <button className="btn red" disabled={dialed.length < 3} onClick={call}>
-            Zavolat
+      {/* Výuková karta (1.18.8) místo dřívější bezpečnostní brány:
+          jen informace, číselník je hned pod ní. */}
+      <SafetyTeachingCard scenarioText={scenario.safetyBefore} />
+
+      <div className="phone-display">{dialed ? dialed.split("").join(" ") : "_ _ _"}</div>
+      <div className="pad">
+        {KEYS.map((k) => (
+          <button key={k} className="key" onClick={() => press(k)}>
+            {k}
           </button>
-          <p className="hint-text" style={{ marginTop: 12 }}>
-            Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj,
-            dokud ti to neřekne. Tohle je jen trénink, nic se doopravdy nevolá.
-          </p>
-          {hint && (
-            <div className={`hint${hint.bad ? " bad" : ""}`}>
-              <span dangerouslySetInnerHTML={{ __html: hint.text }} />
-            </div>
-          )}
-        </>
+        ))}
+      </div>
+      <button className="btn red" disabled={dialed.length < 3} onClick={call}>
+        Zavolat
+      </button>
+      <p className="hint-text" style={{ marginTop: 12 }}>
+        Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj,
+        dokud ti to neřekne. Tohle je jen trénink, nic se doopravdy nevolá.
+      </p>
+      {hint && (
+        <div className={`hint${hint.bad ? " bad" : ""}`}>
+          <span dangerouslySetInnerHTML={{ __html: hint.text }} />
+        </div>
       )}
     </div>
   );

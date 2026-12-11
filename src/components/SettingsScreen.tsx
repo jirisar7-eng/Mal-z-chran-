@@ -250,7 +250,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
           <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>
           <span className="menu-text">
             Verze aplikace
-            <small className="menu-sub">Malý záchranář • verze {APP_VERSION_LABEL} — seznam změn</small>
+            <small className="menu-sub">Bezpečně se Samem • verze {APP_VERSION_LABEL} — seznam změn</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

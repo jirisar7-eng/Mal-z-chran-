@@ -1,4 +1,12 @@
-# Malý záchranář — seznam změn
+# Bezpečně se Samem — seznam změn
+
+## 1.18.8 beta — 2026-12-11
+
+- Nový název programu: Bezpečně se Samem (dříve Malý záchranář). Trénink volání pomoci je první část programu, Sam zůstává maskotem. Adresa webu se zatím nemění
+- Volný hovor s AI dispečerem vypadá jako klasický telefonní hovor: dítě mluví mikrofonem a dispečer odpovídá hlasem, s titulky poslední věty. Psaní zůstává jen jako záloha pod tlačítkem „Psát místo mluvení"
+- Bezpečnostní brána „Jsem v bezpečí, chci volat" je pryč — z detailu situace jde dítě rovnou na číselník. Místo brány je výuková karta „Kdy jít do bezpečí" (ven / dovnitř / nahoru + zůstat u zraněného) a tip na konci situace v hodnocení. Obsah čeká na odborné schválení
+- Oprava z auditu na tabletu: zastaralý uložený AI model se při načtení sám nahradí aktuálním výchozím modelem poskytovatele a uloží zpět
+- Drobnosti: odznak „Všechny situace" říká 23 situací, verze v podmínkách z jedné konstanty, rychlejší slovenština (cache překladů)
 
 ## 1.18.7 beta — 2026-12-11
 

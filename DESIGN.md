@@ -1,8 +1,8 @@
-# Malý záchranář (PWA) — design systém
+# Bezpečně se Samem (PWA) — design systém
 
 Světlý, klidný design pro děti, především s PAS a ADHD. Stejné tokeny jako původní web i (později) Android aplikace.
 
-Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
+Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo.
 
 Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini; Jiří každou verzi sám kontroluje, zkouší a rozhoduje, co se vydá.
 
@@ -325,7 +325,7 @@ co slibujeme, co kam teče a jak se aktualizuje.
 ## Verze 1.13.0 (web rozdělený na info a aplikaci)
 
 - Úvodní (landing) obrazovka (`src/components/LandingScreen.tsx`):
-  informační část webu — co je Malý záchranář, pro koho je (děti 6–12,
+  informační část webu — co je Bezpečně se Samem, pro koho je (děti 6–12,
   především PAS/ADHD), jak trénink funguje (vybere situaci, vytočí
   číslo, dispečer ho provede), že je to jen trénink a nikdy se nikam
   doopravdy nevolá, soukromí ve zkratce a sekce pro rodiče s odkazem
@@ -701,7 +701,7 @@ co slibujeme, co kam teče a jak se aktualizuje.
   (`InstallPwaScreen.tsx`) je jasně napsané, že aplikace pro iOS
   nebude a zařízení Apple používají webovou verzi.
 - Branding (doplnění Jiřího 10. 12. 2026 08:11, platí pro všechny
-  další verze): textová zmínka „Malý záchranář je práce studia
+  další verze): textová zmínka „Bezpečně se Samem je práce studia
   Synthesis, součást projektu Táta má právo." — patička pod verzí
   (`MoreScreen.tsx`, `HelpScreen.tsx`), landing, nápověda (kapitola
   „O aplikaci"), `README.md` a tento soubor. Bez loga, jen text.

@@ -11,24 +11,18 @@ import {
 } from "../lib/freeCall";
 import { PERSONAS } from "../lib/personas";
 import { redactForAI } from "../lib/privacyGuard";
-import { sttSupported } from "../lib/stt";
+import { listenOnce, sttSupported } from "../lib/stt";
+import { speechLang } from "../lib/i18n";
 import { shouldAutoSpeak } from "../lib/tts";
 import { speakWithVoice, stopVoice } from "../lib/voice";
 import { AVATARS } from "../types";
-import VoiceAnswer from "./VoiceAnswer";
 import VoiceToggle from "./VoiceToggle";
-import { IconSound } from "./MenuIcons";
+import { IconMic, IconPhone, IconSound } from "./MenuIcons";
 import type { ChildProfile, Settings } from "../types";
-
-interface Message {
-  who: string;
-  text: string;
-  cls: "disp" | "me";
-}
 
 interface Props {
   settings: Settings;
-  /** Aktivní dětský profil (1.5.0) — avatar a jméno v hovoru. */
+  /** Aktivní dětský profil — avatar a jméno v hovoru. */
   profile: ChildProfile;
   /** Návrat na domov (po souhrnu). */
   onEnd: () => void;
@@ -39,123 +33,123 @@ interface Props {
   onSettingsChange: (settings: Settings) => void;
 }
 
+/** Stav hovoru jako u klasického telefonního hovoru (1.18.8). */
+type CallState = "idle" | "listening" | "answering" | "speaking" | "ended";
+
 /**
- * Volný hovor s AI dispečerem (1.15.6) — samostatný režim vedle
- * scénářového tréninku. Dítě si povídá volně (píše nebo mluví),
- * AI dispečer se ptá a reaguje podle toho, co dítě řekne — žádný
- * deterministický protokol kroků, žádné hvězdičky. Hovor končí
- * tlačítkem „Ukončit hovor" a krátkým souhrnem, co se dítěti
- * povedlo říct. Na začátku i na konci je jasně: jen trénink —
- * nikomu se doopravdy nevolá.
+ * Volný hovor s AI dispečerem jako klasický telefonní hovor
+ * (1.18.8, požadavek Jiřího): dítě mluví mikrofonem, AI dispečer
+ * odpovídá hlasem. Žádné chatové bubliny — jen avatar dispečera,
+ * stav hovoru a titulky poslední věty obou stran. Psaní je jen
+ * záloha pod tlačítkem „Psát místo mluvení" (když prohlížeč
+ * hlasový vstup neumí, mikrofon není povolený, nebo dítě nemluví).
  *
- * Bezpečnost (pojistky z 1.15.4): vlastní systémový prompt pro
- * volný režim (lib/freeCall), redakce celého payloadu (jméno,
- * telefon a e-mail vždy; adresa jen při zapnutém AI), validace
- * každé AI odpovědi (aiSafety.validateFreeCallReply) a při
- * jakékoli chybě nebo neplatné odpovědi tichý fallback na
- * bezpečnou neutrální větu — dítě nic nepozná.
+ * Pojistky beze změny: vlastní systémový prompt (lib/freeCall),
+ * redakce celého payloadu (jméno, telefon a e-mail vždy; adresa
+ * jen při zapnutém AI), validace každé AI odpovědi
+ * (aiSafety.validateFreeCallReply) a při jakékoli chybě tichý
+ * fallback na bezpečnou neutrální větu. Na začátku i na konci je
+ * jasně: jen trénink — nikomu se doopravdy nevolá.
  */
 export default function FreeCallScreen({ settings, profile, onEnd, onSettingsChange }: Props) {
-  /** Volný hovor vede univerzální Operátor Sam (112) — není vázaný
-      na žádný scénář ani číslo. */
+  /** Volný hovor vede univerzální Operátor Sam (112). */
   const persona = PERSONAS.operator112;
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [state, setState] = useState<CallState>("idle");
+  const [dispatcherLine, setDispatcherLine] = useState("");
+  const [childLine, setChildLine] = useState("");
   const [input, setInput] = useState("");
-  const [answering, setAnswering] = useState(false);
-  const [ended, setEnded] = useState(false);
+  const [showTyping, setShowTyping] = useState(false);
+  const [micError, setMicError] = useState("");
   const [summary, setSummary] = useState<string[]>([]);
-  /** Hlasové odpovídání zaneprázdněné (poslech/potvrzení) — psaní se skryje. */
-  const [voiceBusy, setVoiceBusy] = useState(false);
-  const logRef = useRef<HTMLDivElement>(null);
 
-  /** Přepínač hlasu dispečera (1.18.2): mění nastavení a platí dál.
-      Při vypnutí se hned zastaví i právě mluvená věta. */
+  /** Přepínač hlasu dispečera (1.18.2): mění nastavení a platí dál. */
   const toggleVoice = () => {
     const next = !settings.tts;
     if (!next) stopVoice();
     onSettingsChange({ ...settings, tts: next });
   };
 
-  /** Historie pro AI: jen ZREDIGOVANÉ texty dispečera a dítěte
-      v tomto hovoru (privacyGuard.redactForAI). Jméno, telefon
-      a e-mail se redigují VŽDY. Adresa smí do AI jen když je AI
-      zapnuté (rozhodnutí Jiřího 10. 12. 2026, 1.15.4) — pak se
-      použije `aiPrivacy` s allowAddress. Zobrazení (messages) dál
-      používá plný text. */
+  /** Historie pro AI: jen ZREDIGOVANÉ texty (privacyGuard.redactForAI).
+      Jméno, telefon a e-mail se redigují VŽDY; adresa smí k AI jen
+      když je AI zapnuté (rozhodnutí Jiřího 10. 12. 2026). */
   const historyRef = useRef<ChatMessage[]>([]);
-  /** Co dítě v hovoru řeklo (plný text, jen pro souhrn na konci). */
   const userTextsRef = useRef<string[]>([]);
-  /** Redakce pro AI cestu: adresa smí k AI jen když je AI
-      prokazatelně zapnuté (přímá cesta s klíčem, nebo serverová
-      cesta s účtem a souhlasem); jinak se rediguje jako dřív. */
   const aiPrivacy = isAiReady(settings.ai) || isServerAiReady(settings.ai)
     ? { ...settings, allowAddress: true }
     : settings;
-  /** Pořadové číslo odpovědi — zastaralé asynchronní AI odpovědi se zahodí. */
   const callSeqRef = useRef(0);
   const aliveRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+  const stateRef = useRef<CallState>("idle");
+  stateRef.current = state;
 
-  /** Hlasový vstup je k dispozici jen když ho rodič zapnul a prohlížeč ho umí. */
-  const voiceEnabled = settings.sttEnabled === true && sttSupported();
+  /** Hlasový vstup: rodič ho zapnul a prohlížeč ho umí. */
+  const sttAvailable = sttSupported();
+  const voiceEnabled = settings.sttEnabled === true && sttAvailable;
 
   useEffect(() => {
     aliveRef.current = true;
     return () => {
       aliveRef.current = false;
+      abortRef.current?.abort();
+      stopVoice();
     };
   }, []);
+
+  /** Dispečer řekne větu nahlas (když je hlas zapnutý) a ukáže ji jako titulek. */
+  const speakLine = (text: string) => {
+    setDispatcherLine(text);
+    if (shouldAutoSpeak(settings.tts, settings.calmMode)) {
+      setState("speaking");
+      speakWithVoice(text, settings, {
+        cache: false,
+        onEnd: () => {
+          if (aliveRef.current && stateRef.current === "speaking") setState("idle");
+        },
+      });
+    } else {
+      setState("idle");
+    }
+  };
 
   /* Uvítání: dispečer se představí a pozve dítě k povídání. */
   useEffect(() => {
     const greeting = `${persona.intro} ${persona.greeting}`;
-    setMessages([{ who: persona.name, text: greeting, cls: "disp" }]);
     historyRef.current.push({ role: "model", text: redactForAI(greeting, aiPrivacy) });
-    shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(greeting, settings, { cache: false });
+    speakLine(greeting);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* Chat nemá vnitřní scroll — stránka sama roste, jen posuneme
-     poslední bublinu do záběru, aby byly odpovědi hned pod ní. */
-  useEffect(() => {
-    logRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
-  }, [messages, answering]);
-
-  /** Ukončení hovoru: souhrn toho, co se dítěti povedlo říct — bez hvězdiček. */
+  /** Zavěšení: souhrn toho, co se dítěti povedlo říct — bez hvězdiček. */
   const endCall = () => {
-    if (ended) return;
-    setEnded(true);
+    if (stateRef.current === "ended") return;
+    abortRef.current?.abort();
+    stopVoice();
+    callSeqRef.current += 1;
+    setState("ended");
     setSummary(summarizeFreeCall(userTextsRef.current));
   };
 
   const send = (rawText: string) => {
     const text = rawText.trim();
-    if (!text || answering || ended) return;
+    if (!text || stateRef.current === "answering" || stateRef.current === "ended") return;
     const seq = ++callSeqRef.current;
-    setAnswering(true);
+    setState("answering");
     setInput("");
-    setMessages((m) => [...m, { who: "Ty", text, cls: "me" }]);
+    setChildLine(text);
     userTextsRef.current.push(text);
     historyRef.current.push({ role: "user", text: redactForAI(text, aiPrivacy) });
 
     const deliver = (replyText: string) => {
       if (seq !== callSeqRef.current || !aliveRef.current) return;
       historyRef.current.push({ role: "model", text: redactForAI(replyText, aiPrivacy) });
-      setMessages((m) => [...m, { who: persona.name, text: replyText, cls: "disp" }]);
-      shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(replyText, settings, { cache: false });
-      setAnswering(false);
+      speakLine(replyText);
     };
 
     const ai = settings.ai;
     if (isAiReady(ai) || isServerAiReady(ai)) {
-      /* AI dispečer: odpověď generuje AI podle volného promptu
-         a celé historie hovoru (1.16.0: serverová cesta, jinak
-         přímá cesta podle poskytovatele). Odpověď se před zobrazením
-         zvaliduje (validateFreeCallReply); při jakékoli chybě (síť,
-         timeout, limit 429, neplatný klíč) i při neplatné odpovědi
-         TIŠE spadneme na bezpečnou neutrální větu — dítě nic
-         nepozná, žádná chybová hláška. Celý payload se rediguje
-         (1.15.4, P0): system prompt i historie; jméno, telefon
-         a e-mail vždy, adresa jen když je AI zapnuté (aiPrivacy). */
+      /* AI dispečer: odpověď podle volného promptu a celé historie;
+         před zobrazením validace, při chybě tichý fallback. */
       const systemPrompt = buildFreeCallSystemPrompt(persona, aiPrivacy);
       const history = [...historyRef.current];
       askAiSmart(ai, systemPrompt, history, aiPrivacy)
@@ -169,111 +163,199 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       return;
     }
 
-    /* Bez AI by se sem nemělo dát dostat (vstup je jen s AI a klíčem);
-       kdyby se to přesto stalo, hovor pokračuje bezpečnou větou. */
+    /* Bez AI by se sem nemělo dát dostat (vstup je jen s AI a klíčem). */
     window.setTimeout(() => deliver(FREE_CALL_FALLBACK_REPLY), 600);
   };
 
-  return (
-    <div className="card">
-      <div className="quit-row">
-        <button className="quit" onClick={endCall}>
-          ✕ Ukončit hovor
+  /** Mikrofon: dítě mluví, přepis se rovnou odešle jako v hovoru. */
+  const startListening = async () => {
+    if (stateRef.current !== "idle") return;
+    stopVoice();
+    setMicError("");
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setState("listening");
+    try {
+      const text = await listenOnce(controller.signal, speechLang(settings.language));
+      if (!aliveRef.current) return;
+      setState("idle");
+      send(text);
+    } catch (e) {
+      if (!aliveRef.current) return;
+      const message = e instanceof Error ? e.message : "Nerozuměl jsem.";
+      setState("idle");
+      if (message !== "Zrušeno.") {
+        setMicError(
+          message === "Mikrofon není povolený."
+            ? "Mikrofon není povolený. Můžeš psát místo mluvení."
+            : "Neslyšel jsem tě. Zkus to znovu, nebo piš místo mluvení.",
+        );
+        setShowTyping(true);
+      }
+    }
+  };
+
+  const cancelListening = () => {
+    abortRef.current?.abort();
+    setState("idle");
+  };
+
+  const stateText =
+    state === "listening"
+      ? "Poslouchám… mluv nahlas."
+      : state === "answering"
+        ? `${persona.name} přemýšlí…`
+        : state === "speaking"
+          ? `${persona.name} mluví…`
+          : "Stiskni mikrofon a mluv.";
+
+  if (state === "ended") {
+    return (
+      <div className="card">
+        <h2>Konec hovoru</h2>
+        <p className="notice">Tréninkový hovor — nikomu se doopravdy nevolalo. {FREE_CALL_TRAINING_NOTE}</p>
+        <p>Co se ti povedlo říct:</p>
+        <ul>
+          {summary.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+        <p className="hint-text">
+          Volný hovor se nehodnotí hvězdičkami — jde o to, že sis to zkusil/a a povídal/a sis s dispečerem.
+        </p>
+        <button className="btn" onClick={onEnd}>
+          Zpátky na trénink
         </button>
       </div>
+    );
+  }
+
+  return (
+    <div className="card phone-call">
+      <div className="quit-row">
+        <button className="quit" onClick={endCall}>
+          ✕ Ukončit trénink
+        </button>
+      </div>
+      <p className="notice phone-training-note">
+        Tréninkový hovor — nikomu se doopravdy nevolá.
+      </p>
       <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} />
-      <div className="call-head">
-        <img className="avatar-img" src={`/${AVATARS[persona.avatar].file}`} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
-        <div>
-          <div className="name">
-            {persona.name} — {persona.title}
-          </div>
-          <div className="state">● Volný hovor s AI dispečerem — {FREE_CALL_TRAINING_NOTE}</div>
-          <div className="call-child">
-            <img src={`/${AVATARS[profile.avatar].file}`} alt={AVATARS[profile.avatar].label} width="36" height="36" />
-            <span>
-              Hraje: <b>{profile.name}</b>
-            </span>
-          </div>
+
+      <div className="phone-head">
+        <img
+          className="phone-avatar"
+          src={`/${AVATARS[persona.avatar].file}`}
+          alt={`${persona.name}, ${persona.title}`}
+          width="120"
+          height="120"
+        />
+        <div className="phone-name">
+          {persona.name} — {persona.title} ({persona.number})
+        </div>
+        <div className="phone-state" aria-live="polite">
+          {stateText}
+        </div>
+        <div className="call-child">
+          <img src={`/${AVATARS[profile.avatar].file}`} alt={AVATARS[profile.avatar].label} width="36" height="36" />
+          <span>
+            Hraje: <b>{profile.name}</b>
+          </span>
         </div>
       </div>
-      <p className="hint-text">
-        Volný AI hovor — hlavní režim tréninku. Povídej si s dispečerem volně, bez scénáře — dispečer se ptá podle toho, co řekneš. Není to scénářový trénink a nehodnotí se hvězdičkami.
-      </p>
 
-      {!ended ? (
-        <>
-          <div className="log" ref={logRef} aria-live="polite" aria-label="Volný hovor s AI dispečerem">
-            {messages.map((m, i) => (
-              <div key={i} className={`bubble ${m.cls}`}>
-                <div className="who">{m.who}</div>
-                {m.text}
-                {m.cls === "disp" && (
-                  <button className="read-btn" onClick={() => speakWithVoice(m.text, settings, { cache: false })}>
-                    <IconSound size={18} /> Přečíst
-                  </button>
-                )}
-              </div>
-            ))}
-            {answering && (
-              <div className="bubble disp typing">
-                <div className="who">{persona.name}</div>
-                {persona.name} píše…
-              </div>
-            )}
-          </div>
-          {!voiceBusy && (
-            <div className="row">
-              <input
-                type="text"
-                id="free-call-input"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") send(input);
-                }}
-                placeholder="Napiš dispečerovi, co se stalo…"
-                aria-label="Zpráva dispečerovi"
-                autoComplete="off"
-                disabled={answering}
-                style={{ flex: 1 }}
-              />
-              <button
-                type="button"
-                className="btn blue"
-                style={{ width: "auto", minHeight: 56, marginTop: 0, padding: "8px 16px" }}
-                onClick={() => send(input)}
-                disabled={answering || input.trim().length === 0}
-              >
-                Odeslat
-              </button>
-            </div>
-          )}
-          {voiceEnabled && (
-            <VoiceAnswer onConfirm={(transcript) => send(transcript)} onBusyChange={setVoiceBusy} audience={profile.audience} language={settings.language} />
-          )}
-          <p className="hint-text" style={{ marginTop: 12 }}>
-            {FREE_CALL_TRAINING_NOTE} Když se něco stane doopravdy, volej 112.
+      {/* Titulky hovoru: poslední věta dispečera a dítěte. */}
+      <div className="phone-captions" aria-live="polite" aria-label="Titulky hovoru">
+        {dispatcherLine && (
+          <p className="caption disp">
+            <b>{persona.name}:</b> {dispatcherLine}{" "}
+            <button
+              type="button"
+              className="read-btn"
+              aria-label={`Přečíst znovu: ${dispatcherLine}`}
+              onClick={() => speakLine(dispatcherLine)}
+            >
+              <IconSound size={18} /> Přečíst
+            </button>
           </p>
-        </>
-      ) : (
-        <>
-          <h2>Konec hovoru</h2>
-          <p className="notice">{FREE_CALL_TRAINING_NOTE}</p>
-          <p>Co se ti povedlo říct:</p>
-          <ul>
-            {summary.map((line, i) => (
-              <li key={i}>{line}</li>
-            ))}
-          </ul>
+        )}
+        {childLine && (
+          <p className="caption me">
+            <b>Ty:</b> {childLine}
+          </p>
+        )}
+      </div>
+
+      {micError && <p className="hint">{micError}</p>}
+
+      <div className="phone-controls">
+        {voiceEnabled ? (
+          state === "listening" ? (
+            <button type="button" className="mic-btn listening" onClick={cancelListening} aria-label="Zrušit poslech">
+              <IconMic size={40} />
+              <span>Poslouchám… ťukni pro zrušení</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="mic-btn"
+              onClick={startListening}
+              disabled={state === "answering"}
+              aria-label="Mluvit s dispečerem"
+            >
+              <IconMic size={40} />
+              <span>{state === "speaking" ? "Mluvit" : "Stiskni a mluv"}</span>
+            </button>
+          )
+        ) : (
           <p className="hint-text">
-            Volný hovor se nehodnotí hvězdičkami — jde o to, že sis to zkusil/a a povídal/a sis s dispečerem.
+            {sttAvailable
+              ? "Hlasové odpovídání je vypnuté v nastavení (Zvuk a hovor). Zatím můžeš psát."
+              : "Tenhle prohlížeč hlasový vstup neumí, takže mikrofon tu není. Můžeš psát místo mluvení."}
           </p>
-          <button className="btn" onClick={onEnd}>
-            Zpátky na trénink
+        )}
+
+        <button type="button" className="hangup-btn" onClick={endCall} aria-label="Zavěsit a ukončit hovor">
+          <IconPhone size={40} />
+          <span>Zavěsit</span>
+        </button>
+      </div>
+
+      {!showTyping && voiceEnabled ? (
+        <button type="button" className="btn ghost" onClick={() => setShowTyping(true)}>
+          Psát místo mluvení
+        </button>
+      ) : (
+        <div className="row">
+          <input
+            type="text"
+            id="free-call-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") send(input);
+            }}
+            placeholder="Napiš dispečerovi, co se stalo…"
+            aria-label="Zpráva dispečerovi"
+            autoComplete="off"
+            disabled={state === "answering" || state === "listening"}
+            style={{ flex: 1 }}
+          />
+          <button
+            type="button"
+            className="btn blue"
+            style={{ width: "auto", minHeight: 56, marginTop: 0, padding: "8px 16px" }}
+            onClick={() => send(input)}
+            disabled={state === "answering" || input.trim().length === 0}
+          >
+            Odeslat
           </button>
-        </>
+        </div>
       )}
+
+      <p className="hint-text" style={{ marginTop: 12 }}>
+        {FREE_CALL_TRAINING_NOTE} Když se něco stane doopravdy, volej 112.
+      </p>
     </div>
   );
 }

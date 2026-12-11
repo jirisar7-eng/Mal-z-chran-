@@ -38,7 +38,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, o
       <div className="home-top">
         <span className="home-logo">
           <SamMascot width={26} />
-          Malý záchranář
+          Bezpečně se Samem
         </span>
         <span className="train-badge">TRÉNINK</span>
       </div>

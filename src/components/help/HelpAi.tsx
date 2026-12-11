@@ -125,7 +125,7 @@ export default function HelpAi({ onAiSettings }: Props) {
           a nedávej ho do screenshotu.
         </li>
         <li>
-          V Malém záchranáři jdi do Nastavení pro rodiče → AI dispečer, vlož
+          V programu Bezpečně se Samem jdi do Nastavení pro rodiče → AI dispečer, vlož
           klíč a dej „Otestovat připojení".
         </li>
         <li>
@@ -158,13 +158,13 @@ export default function HelpAi({ onAiSettings }: Props) {
           </a>{" "}
           a přihlas se (nebo si založ účet — stačí e-mail).
         </li>
-        <li>Klikni na „Create API Key" a klíč si pojmenuj, třeba „Malý záchranář".</li>
+        <li>Klikni na „Create API Key" a klíč si pojmenuj, třeba „Bezpečně se Samem".</li>
         <li>
           Klíč zkopíruj — začíná na „gsk_", chovej se k němu jako k heslu,
           nikomu ho neposílej a nedávej ho do screenshotu.
         </li>
         <li>
-          V Malém záchranáři jdi do Nastavení pro rodiče → AI dispečer,
+          V programu Bezpečně se Samem jdi do Nastavení pro rodiče → AI dispečer,
           vyber poskytovatele Groq, vlož klíč a dej „Otestovat připojení".
         </li>
         <li>
@@ -200,7 +200,7 @@ export default function HelpAi({ onAiSettings }: Props) {
           k heslu, nikomu ho neposílej a nedávej ho do screenshotu.
         </li>
         <li>
-          V Malém záchranáři jdi do Nastavení pro rodiče → AI dispečer,
+          V programu Bezpečně se Samem jdi do Nastavení pro rodiče → AI dispečer,
           vyber poskytovatele OpenRouter, vlož klíč a dej „Otestovat
           připojení".
         </li>
@@ -251,7 +251,7 @@ export default function HelpAi({ onAiSettings }: Props) {
           neposílej a nedávej ho do screenshotu.
         </li>
         <li>
-          V Malém záchranáři jdi do Nastavení pro rodiče → AI dispečer,
+          V programu Bezpečně se Samem jdi do Nastavení pro rodiče → AI dispečer,
           vyber poskytovatele Cloudflare, vlož ID účtu i token a dej
           „Otestovat připojení".
         </li>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Láhev čisticího prostředku na stole">
+  <!-- Láhev čisticího prostředku na stole — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#FDEADB"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="72" cy="52" r="16" fill="#F2C49B"/><path d="M56 48 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M72 68 L72 104 M72 80 L52 96 M72 80 L92 96 M72 104 L56 136 M72 104 L88 136" fill="none" stroke="#3E7FB8" stroke-width="10"/><rect x="30" y="118" width="180" height="14" rx="6" fill="#FFFFFF"/><path d="M48 132 L48 160 M192 132 L192 160" fill="none"/><path d="M156 118 L156 84 L166 84 L166 74 L182 74 L182 84 L190 84 L190 118 Z" fill="#BFE3F2"/><rect x="160" y="94" width="26" height="16" rx="3" fill="#FFFFFF"/><path d="M166 102 l14 0" stroke="#D96A4E"/>
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Stáhnout APK pro Android — telefon se šipkou ke stažení">
+  <!-- Landing: stažení APK pro Android. Plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- telefon -->
+    <rect x="88" y="22" width="96" height="136" rx="16" fill="#FFFFFF"/>
+    <path d="M112 34 h48" stroke-width="6"/>
+    <!-- šipka stahování na displeji -->
+    <path d="M136 56 L136 96 M120 80 L136 96 L152 80" fill="none" stroke="#2B6CB0" stroke-width="7"/>
+    <path d="M116 112 h40" stroke="#2B6CB0" stroke-width="7"/>
+    <!-- balíček vedle -->
+    <path d="M36 96 L64 82 L92 96 L92 128 L64 142 L36 128 Z" fill="#FFFFFF"/>
+    <path d="M36 96 L64 110 L92 96 M64 110 L64 142" fill="none" stroke-width="4"/>
+    <path d="M64 82 L64 96" fill="none" stroke-width="4"/>
+    <!-- fajfka -->
+    <circle cx="196" cy="120" r="18" fill="#2E7D4F" stroke="none"/>
+    <path d="M188 120 l6 6 12 -12" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+    <!-- hvězdičky -->
+    <path d="M52 44 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1 Z" fill="#E9A13B" stroke="none"/>
+    <path d="M196 44 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1 Z" fill="#E9A13B" stroke="none"/>
+  </g>
+</svg>

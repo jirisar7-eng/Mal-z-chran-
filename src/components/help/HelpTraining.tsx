@@ -32,7 +32,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       </p>
 
       <h3>Situace</h3>
-      <p>Na výběr je 10 situací, každá má 7 kroků:</p>
+      <p>Na výběr je 23 situací, každá má 7 kroků. Pět nejčastějších je nahoře, zbytek je za tlačítkem „Více témat scénářů (18)".</p>
       <ul>
         <li>Požár — 150 hasiči</li>
         <li>Někdo se zranil — 155 záchranka</li>
@@ -156,13 +156,15 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         nechat aktuální otázku přečíst znovu.
       </p>
 
-      <h3>Bezpečnostní kroky</h3>
+      <h3>Kdy jít do bezpečí</h3>
       <p>
-        Před voláním se u některých situací ukáže krok „Nejdřív bezpečí" —
-        třeba jít ven a zavřít dveře, když hoří, nebo nic nezapínat, když je
-        cítit plyn. Po hovoru dispečer řekne, co dál: nechat telefon zapnutý,
-        protože může volat zpátky, a když je to bezpečné, odemknout dveře.
-        Dítě nikdy nemá dělat nic, co by ho ohrozilo.
+        Před číselníkem je u každé situace výuková karta „Kdy jít do
+        bezpečí": při požáru a zápachu plynu jít ven a volat až zvenku,
+        při bouřce zůstat uvnitř a při povodni jít nahoru a pryč od vody.
+        Když někdo potřebuje pomoc, dítě u něj zůstává a volá 155.
+        Karta nic nepotvrzuje — číselník je hned pod ní. Po hovoru
+        dispečer řekne, co dál: nechat telefon zapnutý, protože může
+        volat zpátky. Dítě nikdy nemá dělat nic, co by ho ohrozilo.
       </p>
       <p>
         V hovoru platí pravidlo: „Nezavěšuj první — čekej, až dispečer řekne,

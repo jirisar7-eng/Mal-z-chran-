@@ -190,7 +190,7 @@ async function makeDom(presetChoice) {
       }
     },
   });
-  await waitForText(dom, "Malý záchranář", 15000);
+  await waitForText(dom, "Bezpečně se Samem", 15000);
   return dom;
 }
 
@@ -705,7 +705,7 @@ try {
   check("klik Podmínky užití (nápověda)", clickButton(dom, "Podmínky užití"));
   check(
     "podmínky se vykreslí",
-    await waitForText(dom, "Podmínky užití — Malý záchranář"),
+    await waitForText(dom, "Podmínky užití — Bezpečně se Samem"),
   );
   check(
     "podmínky: oddíl 8.3 o adrese k AI",
@@ -723,7 +723,7 @@ try {
   check("klik Podmínky užití (Více)", clickButton(dom, "Podmínky užití"));
   check(
     "podmínky se vykreslí z Více",
-    await waitForText(dom, "Podmínky užití — Malý záchranář"),
+    await waitForText(dom, "Podmínky užití — Bezpečně se Samem"),
   );
   check("klik Zpět (podmínky 2)", clickButton(dom, "Zpět"));
   // Nastavení pro rodiče (1.15.5: rozcestník → podstránky):

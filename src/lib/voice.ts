@@ -213,15 +213,23 @@ export async function fetchGeminiTtsWav(
 
 let currentAudio: HTMLAudioElement | null = null;
 
-function playWav(wav: ArrayBuffer): void {
+function playWav(wav: ArrayBuffer, onEnd?: () => void): void {
   try {
     stopVoice();
     const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
     currentAudio = new Audio(url);
-    currentAudio.onended = () => URL.revokeObjectURL(url);
-    void currentAudio.play().catch(() => undefined);
+    currentAudio.onended = () => {
+      URL.revokeObjectURL(url);
+      onEnd?.();
+    };
+    currentAudio.onerror = () => {
+      URL.revokeObjectURL(url);
+      onEnd?.();
+    };
+    void currentAudio.play().catch(() => onEnd?.());
   } catch {
     /* přehrání selhalo — text zůstává vidět */
+    onEnd?.();
   }
 }
 
@@ -239,6 +247,8 @@ export function stopVoice(): void {
 export interface SpeakOptions {
   /** Pevný text → mezipaměť; volný hovor → živě bez mezipaměti. */
   cache?: boolean;
+  /** Zavolá se po domluvení (i při chybě) — stav „dispečer mluví" (1.18.8). */
+  onEnd?: () => void;
 }
 
 /**
@@ -257,6 +267,7 @@ export function speakWithVoice(text: string, settings: Settings, options: SpeakO
       pitch: TONE_PITCH[voice.tone],
       voiceName: voice.systemVoiceName,
       gender: voice.gender,
+      onEnd: options.onEnd,
     });
   if (!aiVoiceAvailable(settings)) {
     systemFallback();
@@ -270,13 +281,13 @@ export function speakWithVoice(text: string, settings: Settings, options: SpeakO
       if (useCache) {
         const cached = await voiceCacheGet(key);
         if (cached) {
-          playWav(cached);
+          playWav(cached, options.onEnd);
           return;
         }
       }
       const wav = await fetchGeminiTtsWav(localized, voice, language, apiKey);
       if (useCache) void voiceCachePut(key, wav);
-      playWav(wav);
+      playWav(wav, options.onEnd);
     } catch {
       systemFallback();
     }

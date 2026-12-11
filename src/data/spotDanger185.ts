@@ -21,7 +21,7 @@ export const SPOT_DANGER_SCENES: SpotDangerScene[] = [
     defaultVisible: true,
     review: ["health"],
     spots: [
-      { label: "Horká plotna", text: "plotna pálí i když nesvítí. Nedotýkej se jí. Zavolej dospělého." },
+      { label: "Horká plotna", text: "Plotna pálí, i když nesvítí. Nedotýkej se jí. Zavolej dospělého." },
       { label: "Hrnec s vařící vodou", text: "voda může vystříknout a opařit. Nestůj u něj a nesahat na něj. Zavolej dospělého." },
       { label: "Utěrka na plotně", text: "utěrka se může vznítit. Nedávej ji pryč sám, odejdi a zavolej dospělého." },
       { label: "Horký hrnek na kraji linky", text: "hrnek může spadnout a opařit tě. Nedotýkej se ho. Zavolej dospělého." },

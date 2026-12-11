@@ -26,6 +26,28 @@ import {
   SAMBANOVA_MODEL,
   ZAI_MODEL,
 } from "./ai";
+import { providerInfo } from "./aiProviderCatalog";
+import type { AiProvider } from "./ai";
+
+/**
+ * Migrace uloženého modelu (1.18.8, kritický nález 3 z auditu §72):
+ * model uložený starší verzí, který už není v katalogu poskytovatele
+ * (např. gemini-2.5-flash — pro nové klíče vrací 404), se při načtení
+ * nahradí výchozím modelem poskytovatele. Platný model z katalogu
+ * zůstává. Vlastní endpoint (custom) má model volný text — nemigruje se.
+ * Uloží se zpět při příštím uložení nastavení (validate běží při načtení).
+ */
+export function migrateStoredModel(
+  provider: Exclude<AiProvider, "off">,
+  stored: unknown,
+  fallback: string,
+): string {
+  const info = providerInfo(provider);
+  const value = typeof stored === "string" ? stored.trim() : "";
+  if (!value) return info?.defaultModel || fallback;
+  if (!info || info.models.length === 0) return value;
+  return info.models.includes(value) ? value : info.defaultModel || fallback;
+}
 
 /**
  * Validace lokálních dat při načtení (1.10.1, nález 8 z auditu).
@@ -270,26 +292,15 @@ function validateAi(value: unknown): AiSettings {
     customBaseUrl: asString(a.customBaseUrl, ""),
     customApiKey: asString(a.customApiKey, ""),
     enabled: asBoolean(a.enabled, false),
-    model: typeof a.model === "string" && a.model.trim() ? a.model : GEMINI_MODEL,
-    groqModel: typeof a.groqModel === "string" && a.groqModel.trim() ? a.groqModel : GROQ_MODEL,
-    openRouterModel:
-      typeof a.openRouterModel === "string" && a.openRouterModel.trim()
-        ? a.openRouterModel
-        : OPENROUTER_MODEL,
-    cloudflareModel:
-      typeof a.cloudflareModel === "string" && a.cloudflareModel.trim()
-        ? a.cloudflareModel
-        : CLOUDFLARE_MODEL,
-    zaiModel: typeof a.zaiModel === "string" && a.zaiModel.trim() ? a.zaiModel : ZAI_MODEL,
-    sambanovaModel:
-      typeof a.sambanovaModel === "string" && a.sambanovaModel.trim()
-        ? a.sambanovaModel
-        : SAMBANOVA_MODEL,
-    nvidiaModel:
-      typeof a.nvidiaModel === "string" && a.nvidiaModel.trim() ? a.nvidiaModel : NVIDIA_MODEL,
-    cohereModel:
-      typeof a.cohereModel === "string" && a.cohereModel.trim() ? a.cohereModel : COHERE_MODEL,
-    ovhModel: typeof a.ovhModel === "string" && a.ovhModel.trim() ? a.ovhModel : OVH_MODEL,
+    model: migrateStoredModel("gemini", a.model, GEMINI_MODEL),
+    groqModel: migrateStoredModel("groq", a.groqModel, GROQ_MODEL),
+    openRouterModel: migrateStoredModel("openrouter", a.openRouterModel, OPENROUTER_MODEL),
+    cloudflareModel: migrateStoredModel("cloudflare", a.cloudflareModel, CLOUDFLARE_MODEL),
+    zaiModel: migrateStoredModel("zai", a.zaiModel, ZAI_MODEL),
+    sambanovaModel: migrateStoredModel("sambanova", a.sambanovaModel, SAMBANOVA_MODEL),
+    nvidiaModel: migrateStoredModel("nvidia", a.nvidiaModel, NVIDIA_MODEL),
+    cohereModel: migrateStoredModel("cohere", a.cohereModel, COHERE_MODEL),
+    ovhModel: migrateStoredModel("ovh", a.ovhModel, OVH_MODEL),
     customModel: asString(a.customModel, ""),
     trainingAckProviders,
     lastVerifiedAt,

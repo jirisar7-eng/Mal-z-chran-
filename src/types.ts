@@ -86,9 +86,9 @@ export interface Scenario {
   custom?: boolean;
   /** Ilustrace místo emoji: cesta k SVG v public/illustrations/, např. "illustrations/fire.svg". */
   illustration?: string;
-  /** Bezpečnostní krok PŘED hovorem, zobrazený před číselníkem. */
+  /** Výuková věta k situaci na kartě „Kdy jít do bezpečí" před číselníkem (1.18.8; dřív bezpečnostní brána). */
   safetyBefore?: string;
-  /** Bezpečnostní krok PO hovoru, zobrazený v závěru. */
+  /** Tip PO hovoru, zobrazený v závěru a v hodnocení. */
   safetyAfter?: string;
   /** Kategorie pro cestu pokroku: "pozar" | "zdravi" | "bezpecnost" | "jine". */
   category?: string;

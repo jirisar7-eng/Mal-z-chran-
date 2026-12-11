@@ -49,8 +49,8 @@ export const BADGES: BadgeDef[] = [
   {
     id: "all-situations",
     title: "Všechny situace",
-    description: "Vyzkoušel/a jsi všech 10 situací.",
-    howTo: "Dokonči aspoň jednou všech 10 situací.",
+    description: "Vyzkoušel/a jsi všech 23 situací.",
+    howTo: "Dokonči aspoň jednou všech 23 situací.",
     icon: "badges/all.svg",
   },
   {

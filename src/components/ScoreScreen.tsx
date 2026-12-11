@@ -1,5 +1,6 @@
 import SkillsFeedback from "./SkillsFeedback";
 import { getTipsForScenario } from "../data/tips";
+import { safetyTipForScenario } from "../data/safetyTeaching";
 import { resolveAudience } from "../lib/audience";
 import { badgeDef } from "../lib/badges";
 import type { BadgeId } from "../lib/badges";
@@ -36,6 +37,9 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
 
   const tips = [...new Set(results.filter((r) => r.tip).map((r) => r.tip as string))];
   const scenarioTips = getTipsForScenario(scenario.id);
+  /* Výukový tip „kdy jít do bezpečí" na konci scénáře (1.18.8) —
+     místo dřívější bezpečnostní brány; obsah čeká na odbornou revizi. */
+  const safetyTip = safetyTipForScenario(scenario.id) ?? scenario.safetyAfter ?? null;
   /* Jméno se předává syrové — scoreTitle si čárku přidá sám.
      Dřív tu bylo `, ${childName}` a scoreTitle přidalo další čárku:
      „Skvělá práce, , Dítě!" (2. průchod auditu 1.18.6, bod 1). */
@@ -112,6 +116,15 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
               )}
             </div>
           ))}
+        </div>
+      )}
+      {safetyTip && (
+        <div className="hint">
+          <b>Kdy jít do bezpečí</b>
+          <div>
+            • {safetyTip}
+            <small> (Čeká na odborné schválení)</small>
+          </div>
         </div>
       )}
       <button className="btn" onClick={onRetry}>

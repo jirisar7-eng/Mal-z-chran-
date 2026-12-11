@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generuje ikony PWA pro Malého záchranáře: modré pozadí (#2B6CB0),
+"""Generuje ikony PWA pro Bezpečně se Samem: modré pozadí (#2B6CB0),
 bílý znak s červeným křížem a číslo 112. Maskable verze má obsah
 v bezpečné zóně (středových 80 %)."""
 from PIL import Image, ImageDraw, ImageFont

@@ -170,7 +170,7 @@ export default function MoreScreen({
         </p>
       </div>
 
-      <p className="menu-version">Malý záchranář • verze {APP_VERSION_LABEL}</p>
+      <p className="menu-version">Bezpečně se Samem • verze {APP_VERSION_LABEL}</p>
       <p className="menu-version">
         Práce studia Synthesis, součást projektu Táta má právo.{" "}
         <button type="button" className="footer-link" onClick={onTerms}>

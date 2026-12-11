@@ -20,9 +20,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.18.7");
-  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
-  assert.ok(read("package.json").includes('"version": "1.18.7"'));
+  assert.equal(APP_VERSION, "1.18.8");
+  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
+  assert.ok(read("package.json").includes('"version": "1.18.8"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -42,7 +42,7 @@ test("podmínky užití v aplikaci obsahují klíčové body", () => {
   );
   assert.ok(terms.includes("9.8"), "oddíl 9.8 o ukládání na server se souhlasem");
   assert.ok(terms.includes("Ukládání na server se souhlasem"), "9.8 nadpis");
-  assert.ok(terms.includes("1.18.7 beta"), "verze podmínek");
+  assert.ok(terms.includes("APP_VERSION_LABEL"), "verze podmínek");
   assert.ok(!terms.includes("tel:"), "žádné tel: odkazy");
 });
 

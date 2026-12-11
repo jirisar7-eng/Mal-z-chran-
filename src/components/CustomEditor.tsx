@@ -107,7 +107,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         může být pro dítě bolestivý.
       </p>
 
-      <label htmlFor="ce-safety-before">Bezpečnostní krok před voláním (nepovinné)</label>
+      <label htmlFor="ce-safety-before">Výuková informace před voláním (nepovinné)</label>
       <input
         id="ce-safety-before"
         type="text"
@@ -115,7 +115,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         onChange={(e) => setSafetyBefore(e.target.value)}
         placeholder="např. Jdi ven a zavři za sebou dveře."
       />
-      <label htmlFor="ce-safety-after">Bezpečnostní krok po hovoru (nepovinné)</label>
+      <label htmlFor="ce-safety-after">Tip po hovoru (nepovinné)</label>
       <input
         id="ce-safety-after"
         type="text"

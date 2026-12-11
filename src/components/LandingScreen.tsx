@@ -63,7 +63,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
       </div>
       <header className="landing-hero">
         <div>
-          <h1>Malý záchranář</h1>
+          <h1>Bezpečně se Samem</h1>
           <p className="sub">
             Trénink volání tísňových linek pro děti — klidně, bez spěchu a bez
             známek.
@@ -74,7 +74,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
         </div>
       </header>
       <p className="sub">
-        Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
+        Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo.
       </p>
 
       <h2 className="section-title">Jak chceš trénovat?</h2>
@@ -156,7 +156,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
         .
       </p>
 
-      <p className="menu-version">Malý záchranář • verze {APP_VERSION_LABEL}</p>
+      <p className="menu-version">Bezpečně se Samem • verze {APP_VERSION_LABEL}</p>
     </div>
   );
 }

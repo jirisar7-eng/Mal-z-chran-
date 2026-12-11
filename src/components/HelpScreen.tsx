@@ -138,7 +138,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
   return (
     <div className="card help">
       <h2>Nápověda</h2>
-      <p className="sub">Jak Malý záchranář funguje — pro děti i rodiče. Vyber kategorii.</p>
+      <p className="sub">Jak Bezpečně se Samem funguje — pro děti i rodiče. Vyber kategorii.</p>
 
       <button type="button" className="menu-row" onClick={() => setPage("start")}>
         <span className="menu-ico" aria-hidden="true"><IconRocket size={22} /></span>
@@ -190,7 +190,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
       </button>
 
       <p className="help-version">
-        Malý záchranář • verze {APP_VERSION_LABEL} •{" "}
+        Bezpečně se Samem • verze {APP_VERSION_LABEL} •{" "}
         <button type="button" className="footer-link" onClick={onChangelog}>
           Co je nového
         </button>{" "}

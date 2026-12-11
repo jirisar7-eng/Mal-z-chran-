@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Test runner pro Malého záchranáře (1.10.1, nález 13).
+ * Test runner pro Bezpečně se Samem (1.10.1, nález 13).
  *
  * Vezme všechny tests/*.test.ts, každý zbundluje esbuildem
  * (--bundle --platform=node --format=esm) do dočasného adresáře

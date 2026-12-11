@@ -11,9 +11,9 @@ interface DetailProps {
 export function LandingAbout({ onBack }: DetailProps) {
   return (
     <div className="card">
-      <h2>Co je Malý záchranář</h2>
+      <h2>Co je Bezpečně se Samem</h2>
       <p>
-        Malý záchranář učí děti, jak zavolat pomoc, když se něco stane.
+        Bezpečně se Samem učí děti, jak zavolat pomoc, když se něco stane.
         Dítě si vybere situaci, vytočí číslo a popovídá si s cvičným
         dispečerem, který ho celým hovorem provede.
       </p>
@@ -100,7 +100,7 @@ export function LandingParents({ onBack, onAiSettings, onParents, onSupport }: P
         </button>
       </p>
       <p>
-        Malý záchranář je zdarma a bez reklam. Když vám pomáhá, můžete
+        Bezpečně se Samem je zdarma a bez reklam. Když vám pomáhá, můžete
         podpořit jeho další vývoj.
       </p>
       <p>

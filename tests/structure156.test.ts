@@ -21,9 +21,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.18.7");
-  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
-  assert.ok(read("package.json").includes('"version": "1.18.7"'));
+  assert.equal(APP_VERSION, "1.18.8");
+  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
+  assert.ok(read("package.json").includes('"version": "1.18.8"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -32,7 +32,7 @@ test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
   assert.ok(changelog.includes("1.17.0 beta"), "historie 1.17.0 zůstává v changelogu");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.3 beta"));
   assert.ok(read("CHANGELOG.md").includes("## 1.18.2 beta"));
-  assert.ok(read("src/components/TermsScreen.tsx").includes("1.18.7 beta"), "podmínky: verze");
+  assert.ok(read("src/components/TermsScreen.tsx").includes("APP_VERSION_LABEL"), "podmínky: verze");
 });
 
 test("1.15.6: volný hovor má vlastní modul, obrazovku a validaci", () => {
@@ -52,17 +52,17 @@ test("1.15.6: volný hovor má vlastní modul, obrazovku a validaci", () => {
 
 test("1.15.6: obrazovka volného hovoru — tréninková poznámka, konec se souhrnem, žádné hvězdičky", () => {
   const screen = read("src/components/FreeCallScreen.tsx");
-  assert.ok(screen.includes("Ukončit hovor"), "FreeCallScreen: chybí tlačítko Ukončit hovor");
+  assert.ok(screen.includes("Zavěsit"), "FreeCallScreen: chybí tlačítko Zavěsit (1.18.8)");
   assert.ok(screen.includes("FREE_CALL_TRAINING_NOTE"), "FreeCallScreen: chybí tréninková poznámka");
   assert.ok(screen.includes("Konec hovoru"), "FreeCallScreen: chybí závěr hovoru");
   assert.ok(screen.includes("summarizeFreeCall"), "FreeCallScreen: chybí souhrn");
   assert.ok(screen.includes("Co se ti povedlo říct:"), "FreeCallScreen: chybí souhrn, co se povedlo říct");
   assert.ok(screen.includes("Volný hovor s AI dispečerem"), "FreeCallScreen: chybí označení volného hovoru");
-  assert.ok(screen.includes("Není to scénářový trénink"), "FreeCallScreen: chybí odlišení od scénáře");
+  assert.ok(screen.includes("Tréninkový hovor"), "FreeCallScreen: chybí označení tréninkového hovoru (1.18.8)");
   assert.ok(screen.includes("validateFreeCallReply"), "FreeCallScreen: odpověď se nevaliduje");
   assert.ok(screen.includes("FREE_CALL_FALLBACK_REPLY"), "FreeCallScreen: chybí tichý fallback");
   assert.ok(screen.includes("free-call-input"), "FreeCallScreen: chybí textové pole");
-  assert.ok(screen.includes("VoiceAnswer"), "FreeCallScreen: chybí hlasový vstup");
+  assert.ok(screen.includes("listenOnce"), "FreeCallScreen: chybí hlasový vstup (1.18.8 telefonní hovor)");
   assert.ok(!screen.includes("★"), "FreeCallScreen: souhrn nesmí mít hvězdičky");
   assert.ok(!screen.includes("tel:"), "FreeCallScreen: žádné tel: odkazy");
   assert.ok(screen.includes('aria-live="polite"'), "FreeCallScreen: log hovoru má aria-live");

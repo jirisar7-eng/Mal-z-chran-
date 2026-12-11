@@ -1,4 +1,4 @@
-# Malý záchranář 🚑
+# Bezpečně se Samem 🚑
 
 Trénink volání tísňových linek pro děti (112 / 155 / 150 / 158).
 Dítě si projde celé volání — od vytočení čísla přes popsání situace
@@ -7,7 +7,7 @@ až po poslech dispečera — v klidu a bez stresu.
 > ⚠️ **Jen trénink.** Aplikace nikam doopravdy nevolá. Když se něco
 > stane doopravdy, volej **112**.
 
-Malý záchranář je práce studia Synthesis, součást projektu Táta má právo.
+Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo.
 
 Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini; Jiří každou verzi sám kontroluje, zkouší a rozhoduje, co se vydá.
 

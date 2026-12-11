@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Člověk spadl ze žebříku">
+  <!-- Člověk spadl ze žebříku — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M170 24 L170 160 M202 24 L202 160 M170 52 L202 52 M170 84 L202 84 M170 116 L202 116" fill="none" stroke="#B07D4F" stroke-width="7"/><path d="M36 146 L112 146 M52 146 L44 124 M112 146 L128 128" fill="none" stroke="#3E7FB8" stroke-width="10"/><circle cx="40" cy="132" r="15" fill="#F2C49B"/>
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

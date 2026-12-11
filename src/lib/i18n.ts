@@ -34,7 +34,7 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
-  "Malý záchranář": "Malý záchranár",
+  "Bezpečně se Samem": "Bezpečne so Samom",
   "Vyber, co se stalo:": "Vyber, čo sa stalo:",
   "Více témat scénářů": "Viac tém scenárov",
   "Méně témat": "Menej tém",
@@ -101,6 +101,16 @@ export const PHRASES_SK: Record<string, string> = {
   "Je u tebe někdo dospělý?": "Je pri tebe niekto dospelý?",
   "Nech telefon zapnutý": "Nechaj telefón zapnutý",
   "dispečer může volat zpátky": "dispečer môže volať späť",
+  // 1.18.8: výuková karta a telefonní podoba volného hovoru.
+  "Kdy jít do bezpečí": "Kedy ísť do bezpečia",
+  "Tréninkový hovor — nikomu se doopravdy nevolá.": "Tréningový hovor — nikomu sa naozaj nevolá.",
+  "Tréninkový hovor — nikomu se doopravdy nevolalo.": "Tréningový hovor — nikomu sa naozaj nevolalo.",
+  "Psát místo mluvení": "Písať namiesto hovorenia",
+  "Stiskni a mluv": "Stlač a hovor",
+  "Zavěsit": "Zavesiť",
+  "Poslouchám… mluv nahlas.": "Počúvam… hovor nahlas.",
+  "Konec hovoru": "Koniec hovoru",
+  "Zpátky na trénink": "Späť na tréning",
 };
 
 /** Slovník slov cs → sk (malá písmena; velká se odvodí). */
@@ -412,9 +422,22 @@ function ruleTranslate(word: string): string {
 
 const PHRASE_KEYS = Object.keys(PHRASES_SK).sort((a, b) => b.length - a.length);
 
+/**
+ * Cache překladů (1.18.8): DOM vrstva překládá při každé mutaci,
+ * stejné texty se opakují (nadpisy, tlačítka, titulky). Slovník
+ * frází je předpočítaný jednou (PHRASE_KEYS) a fráze se nahrazují
+ * jen když jsou v textu obsažené (includes před split/join) —
+ * žádné regexe se nekompilují znovu. Cache je omezená, výstup
+ * je totožný s nekešovaným překladem.
+ */
+const TRANSLATE_CACHE = new Map<string, string>();
+const TRANSLATE_CACHE_LIMIT = 2000;
+
 /** Přeloží český text do slovenštiny. Čísla a {ADDR} nemění. */
 export function translateSk(text: string): string {
   if (!text) return text;
+  const cached = TRANSLATE_CACHE.get(text);
+  if (cached !== undefined) return cached;
   let out = text;
   for (const key of PHRASE_KEYS) {
     if (out.includes(key)) out = out.split(key).join(PHRASES_SK[key]);
@@ -425,6 +448,8 @@ export function translateSk(text: string): string {
     if (hit) return applyCase(word, hit);
     return ruleTranslate(word);
   });
+  if (TRANSLATE_CACHE.size >= TRANSLATE_CACHE_LIMIT) TRANSLATE_CACHE.clear();
+  TRANSLATE_CACHE.set(text, out);
   return out;
 }
 

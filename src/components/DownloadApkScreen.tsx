@@ -71,7 +71,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
     <div className="card help">
       <h2>📱 Stáhnout aplikaci pro Android</h2>
       <p className="sub">
-        Malý záchranář jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
+        Bezpečně se Samem jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
       </p>
       <p>
         Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} —{" "}
@@ -166,7 +166,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
           z neznámých zdrojů.
         </li>
         <li>Potvrďte „Instalovat".</li>
-        <li>Otevřete aplikaci „Malý záchranář".</li>
+        <li>Otevřete aplikaci „Bezpečně se Samem".</li>
       </ol>
       <p>
         Po instalaci můžete povolení instalace z neznámých zdrojů zase

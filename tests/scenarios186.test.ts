@@ -114,7 +114,7 @@ test("1.18.6 nápověda: volný hovor jako hlavní režim a 7 kroků ve scéná�
   assert.ok(help.includes("nehodnotí"), "HelpTraining: chybí, že se volný hovor nehodnotí");
   assert.ok(help.includes("bez AI"), "HelpTraining: chybí, že volný hovor bez AI nejde");
   const freeCall = read("src/components/FreeCallScreen.tsx");
-  assert.ok(freeCall.includes("hlavní režim tréninku"), "FreeCallScreen: text není sjednocený s hlavním režimem");
+  assert.ok(freeCall.includes("Tréninkový hovor"), "FreeCallScreen: chybí podoba telefonního hovoru (1.18.8)");
 });
 
 test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „už jede/jedou“", () => {
@@ -154,14 +154,14 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
 });
 
 test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)", () => {
-  assert.equal(APP_VERSION, "1.18.7");
-  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
+  assert.equal(APP_VERSION, "1.18.8");
+  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
   assert.ok(CHANGELOG.some((e) => e.version === "1.18.6 beta"), "changelog.ts: chybí záznam 1.18.6 beta");
   const entry = CHANGELOG.find((e) => e.version === "1.18.6 beta");
   assert.equal(entry?.date, "2026-12-11");
   assert.ok(entry && entry.changes.length >= 5, "changelog.ts: záznam 1.18.6 má málo položek");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.7");
+  assert.equal(pkg.version, "1.18.8");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number };
   assert.equal(versionJson.version, "1.18.7");
   assert.equal(versionJson.versionCode, 23);
@@ -171,7 +171,7 @@ test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)"
   assert.ok(apk.includes("versionCode: 23"), "DownloadApkScreen: chybí versionCode 22");
   assert.ok(apk.includes('fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"'), "DownloadApkScreen: fileSha256 je SHA-256 APK 1.18.6");
   const terms = read("src/components/TermsScreen.tsx");
-  assert.ok(terms.includes("1.18.7 beta"), "TermsScreen: chybí verze 1.18.6 beta");
+  assert.ok(terms.includes("APP_VERSION_LABEL"), "TermsScreen: chybí verze 1.18.6 beta");
   const md = read("CHANGELOG.md");
   assert.ok(md.includes("## 1.18.6 beta"), "CHANGELOG.md: chybí sekce 1.18.6 beta");
 });

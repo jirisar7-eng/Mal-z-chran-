@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Rodič není doma — dítě u rozbité trubky s vodou">
+  <!-- Rodič není doma — klidná, ne děsivá ilustrace. Plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- dům -->
+    <path d="M40 90 L100 44 L160 90" fill="none"/>
+    <rect x="52" y="90" width="96" height="58" rx="8" fill="#FFFFFF"/>
+    <rect x="88" y="112" width="24" height="36" rx="6" fill="#2B6CB0"/>
+    <!-- rozbitá trubka -->
+    <path d="M160 100 L196 100 L196 148" fill="none" stroke-width="8"/>
+    <path d="M196 100 L206 108" fill="none" stroke="#D64545" stroke-width="6"/>
+    <!-- voda -->
+    <path d="M188 152 Q182 160 188 166 M204 152 Q198 160 204 166" fill="none" stroke="#7FB3D9" stroke-width="4"/>
+    <ellipse cx="200" cy="158" rx="26" ry="7" fill="#7FB3D9" stroke="none"/>
+    <!-- dítě s telefonem -->
+    <circle cx="60" cy="120" r="12" fill="#FFD9B3"/>
+    <path d="M48 132 L72 132 L72 148 L48 148 Z" fill="#2B6CB0"/>
+    <rect x="70" y="124" width="8" height="14" rx="3" fill="#1E4E7E" stroke="none"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

@@ -223,7 +223,7 @@ export async function askOpenRouter(
     model,
     safeSystemPrompt,
     safeHistory,
-    { "HTTP-Referer": referer, "X-Title": "Malý záchranář" },
+    { "HTTP-Referer": referer, "X-Title": "Bezpečně se Samem" },
     AI_TIMEOUT_MS,
   );
   if (text === null || text.length === 0) throw new Error("OpenRouter nevrátil odpověď");

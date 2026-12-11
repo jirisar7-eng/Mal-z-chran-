@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Dítě mluví s dospělým u hřiště">
+  <!-- Dítě mluví s dospělým u hřiště — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
+  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="84" cy="40" r="16" fill="#F2C49B"/><path d="M68 36 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M84 56 L84 92 M84 68 L64 84 M84 68 L104 84 M84 92 L68 124 M84 92 L100 124" fill="none" stroke="#3E7FB8" stroke-width="10"/><circle cx="150" cy="58" r="16" fill="#F2C49B"/><path d="M134 54 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M150 74 L150 110 M150 86 L130 102 M150 86 L170 102 M150 110 L134 142 M150 110 L166 142" fill="none" stroke="#E9A820" stroke-width="10"/><path d="M104 66 q14 -10 26 -2" fill="none" stroke="#7FB3D9"/><circle cx="196" cy="140" r="18" fill="#FFFFFF"/><path d="M182 128 q14 12 28 0 M182 152 q14 -12 28 0" fill="none" stroke="#D96A4E"/>
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

@@ -2,7 +2,7 @@
   "dependencies": {
     "express": "^4.22.3"
   },
-  "description": "Malý záchranář — backend pro anonymní statistiky a podněty rodičů (Node + Express + SQLite)",
+  "description": "Bezpečně se Samem — backend pro anonymní statistiky a podněty rodičů (Node + Express + SQLite)",
   "engines": {
     "node": ">=22.5"
   },

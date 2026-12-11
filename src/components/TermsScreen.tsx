@@ -17,6 +17,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import AiProviderTable from "./AiProviderTable";
+import { APP_VERSION_LABEL } from "../data/changelog";
 
 interface Props {
   onBack: () => void;
@@ -32,7 +33,7 @@ function TermsAbout() {
     <h3>1. Úvodní ustanovení</h3>
       <p>
         1.1. Tyto podmínky užití (dále jen „Podmínky&quot;) upravují používání
-        aplikace Malý záchranář — webové verze, verze PWA i aplikace pro
+        aplikace Bezpečně se Samem — webové verze, verze PWA i aplikace pro
         Android (dále společně jen „Aplikace&quot;) a webové prezentace na
         adrese zachranar.tatovacesta.cz (dále jen „Web&quot;).
       </p>
@@ -121,7 +122,7 @@ function TermsUsage() {
     <>
     <h3>3. Povaha služby — jen trénink, nikdy skutečné volání</h3>
       <p>
-        3.1. Malý záchranář je pouze <strong>tréninková pomůcka a simulace
+        3.1. Bezpečně se Samem je pouze <strong>tréninková pomůcka a simulace
         pro děti</strong>. Hovor v Aplikaci nikam doopravdy nevede, z Aplikace
         se nikdy nikam doopravdy nevolá a Aplikace sama neodesílá žádnou
         zprávu žádné záchranné složce.
@@ -536,14 +537,14 @@ export default function TermsScreen({ onBack, language }: Props) {
       <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>
-      <h2>Podmínky užití — Malý záchranář</h2>
+      <h2>Podmínky užití — Bezpečně se Samem</h2>
       <p className="sub">
         Přečtěte si prosím celé podmínky, než aplikaci pustíte dítěti. Jsou
         napsané srozumitelně, ale podrobně, jak to vyžadují právní předpisy
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 11. prosince 2026. Verze aplikace: 1.18.7 beta.</p>
+      <p>Poslední aktualizace: 11. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}.</p>
       {language === "sk" && (
         <p className="hint-text" data-no-translate>
           Slovenské znenie týchto podmienok čaká na právnu kontrolu.

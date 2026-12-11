@@ -23,9 +23,9 @@ function slice(src: string, from: string, to: string): string {
 
 test("1.18.6: Podmínky užití jsou rozcestník s 5 kategoriemi (jedna obrazovka = jedno téma)", () => {
   const terms = read("src/components/TermsScreen.tsx");
-  assert.ok(terms.includes("Podmínky užití — Malý záchranář"), "chybí nadpis podmínek");
+  assert.ok(terms.includes("Podmínky užití — Bezpečně se Samem"), "chybí nadpis podmínek");
   assert.ok(terms.includes("Přečtěte si prosím celé podmínky"), "chybí úvod");
-  assert.ok(terms.includes("Poslední aktualizace: 11. prosince 2026. Verze aplikace: 1.18.7 beta."), "chybí datum a verze");
+  assert.ok(terms.includes("Poslední aktualizace: 11. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}."), "chybí datum a verze");
   const categories: Array<[string, string, string[]]> = [
     ["O aplikaci", "about", ["1. Úvodní ustanovení", "2. Identifikace poskytovatele", "12. Duševní vlastnictví", "13. Změny Podmínek", "15. Závěrečná ustanovení"]],
     ["Používání", "usage", ["3. Povaha služby", "5. Uživatelé a děti", "6. Práva a povinnosti uživatele", "10. Podněty od uživatelů", "11. Dostupnost, změny a ukončení služby"]],
@@ -92,7 +92,7 @@ test("1.18.6: znění podmínek se nezměnilo — všechny body, křížové odk
   }
   assert.ok(terms.includes("Jiří Šár, fyzická"), "podmínky: chybí identifikace poskytovatele");
   assert.ok(terms.includes("nemá IČO"), "podmínky: chybí IČO");
-  assert.ok(terms.includes("1.18.7 beta"), "podmínky: verze není 1.18.6 beta");
+  assert.ok(terms.includes("APP_VERSION_LABEL"), "podmínky: verze není 1.18.6 beta");
   assert.ok(!terms.includes("tel:"), "podmínky: žádný tel: odkaz");
   assert.ok(terms.includes("AiProviderTable"), "podmínky: chybí tabulka modelů");
   assert.ok(existsSync(join(root, "src/components/TermsScreen.tsx")), "chybí TermsScreen.tsx");

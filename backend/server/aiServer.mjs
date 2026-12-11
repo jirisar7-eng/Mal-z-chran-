@@ -299,7 +299,7 @@ export async function callProvider(provider, systemPrompt, history, options = {}
     if (!key) throw providerError(502, "Serverový klíč OpenRouter není nastavený");
     text = await openAiChatGenerate(OPENROUTER_API_BASE, key, OPENROUTER_MODEL, safeSystemPrompt, safeHistory, {
       "HTTP-Referer": "https://zachranar.tatovacesta.cz",
-      "X-Title": "Malý záchranář",
+      "X-Title": "Bezpečně se Samem",
     });
   } else if (provider === "gemini") {
     const key = process.env.GEMINI_API_KEY ?? "";

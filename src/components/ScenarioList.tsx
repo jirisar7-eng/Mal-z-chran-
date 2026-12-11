@@ -100,7 +100,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       <header className="home-head">
         {!adult && <img className="mascot" src="/mascot.svg" alt="Sam Záchranář" width="96" height="96" />}
         <div>
-          <h1>Malý záchranář</h1>
+          <h1>Bezpečně se Samem</h1>
           <p className="home-sub">{homeGreeting(profile.audience)}</p>
         </div>
       </header>

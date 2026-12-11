@@ -1,4 +1,4 @@
-# Malý záchranář — backend (1.15.4)
+# Bezpečně se Samem — backend (1.15.4)
 
 Malý backend pro **anonymní statistiky** a **podněty rodičů**. Node + Express +
 SQLite (vestavěný `node:sqlite`, žádná nativní závislost). Žádná placená služba,

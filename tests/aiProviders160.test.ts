@@ -126,7 +126,7 @@ test("askAi: OpenRouter volá openrouter/free s HTTP-Referer a X-Title", async (
     assert.equal(capturedUrl, "https://openrouter.ai/api/v1/chat/completions");
     const headers = capturedInit?.headers as Record<string, string>;
     assert.equal(headers.Authorization, `Bearer ${KEY}`);
-    assert.equal(headers["X-Title"], "Malý záchranář");
+    assert.equal(headers["X-Title"], "Bezpečně se Samem");
     assert.ok(typeof headers["HTTP-Referer"] === "string" && headers["HTTP-Referer"].length > 0);
     const body = JSON.parse(String(capturedInit?.body ?? "{}"));
     assert.equal(body.model, "openrouter/free");

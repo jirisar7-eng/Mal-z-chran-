@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.7";
+export const APP_VERSION = "1.18.8";
 
-/** Verze, jak se ukazuje uživateli — 1.18.7 je 23 scénářů, Kdy volat které číslo, Linka bezpečí, hlasy a slovenština. */
-export const APP_VERSION_LABEL = "1.18.7 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
+export const APP_VERSION_LABEL = "1.18.8 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.8 beta",
+    date: "2026-12-11",
+    changes: [
+      "Nový název programu: Bezpečně se Samem (dříve Malý záchranář). Trénink volání pomoci je první část programu, Sam zůstává maskotem. Adresa webu se zatím nemění",
+      "Volný hovor s AI dispečerem vypadá jako klasický telefonní hovor: dítě mluví mikrofonem a dispečer odpovídá hlasem, s titulky poslední věty. Psaní zůstává jen jako záloha pod tlačítkem „Psát místo mluvení\" — pro prohlížeče bez hlasového vstupu, nepovolený mikrofon nebo děti, které nemluví",
+      "Bezpečnostní brána „Jsem v bezpečí, chci volat\" je pryč — z detailu situace jde dítě rovnou na číselník. Místo brány je výuková karta „Kdy jít do bezpečí\": při požáru a zápachu plynu ven a volat až zvenku, při bouřce dovnitř, při povodni nahoru a pryč od vody; u zraněného zůstat a volat 155. Tip je i na konci situace v hodnocení. Obsah čeká na odborné schválení",
+      "Oprava z auditu na tabletu: zastaralý uložený AI model (např. gemini-2.5-flash, který už pro nové klíče nefunguje) se při načtení sám nahradí aktuálním výchozím modelem poskytovatele a uloží zpět",
+      "Drobnosti: odznak „Všechny situace\" správně říká 23 situací, verze v podmínkách se bere z jedné konstanty, rychlejší slovenština (cache překladů), popisky reproduktorů pro odečítač obrazovky",
+    ],
+  },
   {
     version: "1.18.7 beta",
     date: "2026-12-11",

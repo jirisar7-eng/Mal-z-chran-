@@ -1,6 +1,6 @@
 /**
  * Stránka Podpora (1.11.0) — jak rodiče můžou podpořit další vývoj
- * Malého záchranáře a dalších aplikací pro děti. Klidný tón, žádný
+ * Bezpečně se Samem a dalších aplikací pro děti. Klidný tón, žádný
  * nátlak, podpora je dobrovolná a žádná částka není „správná".
  *
  * Účet pro podporu je zveřejněný záměrně — rodiče na něj posílají
@@ -25,7 +25,7 @@ export default function SupportScreen({ onBack }: Props) {
     <div className="card help">
       <h2>❤️ Podpora</h2>
       <p className="sub">
-        Malý záchranář je zdarma a bez reklam. Když
+        Bezpečně se Samem je zdarma a bez reklam. Když
         vám pomáhá, můžete podpořit jeho další vývoj — nebo vznik
         dalších aplikací pro děti.
       </p>
@@ -57,7 +57,7 @@ export default function SupportScreen({ onBack }: Props) {
       </p>
       <p>
         Stačí poslat libovolnou částku. Do zprávy pro příjemce
-        můžete napsat „Malý záchranář" — nepovinné, jen aby bylo
+        můžete napsat „Bezpečně se Samem" — nepovinné, jen aby bylo
         poznat, že podpora jde na Záchranáře.
       </p>
 

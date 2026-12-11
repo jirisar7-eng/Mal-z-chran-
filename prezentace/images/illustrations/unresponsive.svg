@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Někdo nereaguje">
+  <!-- Někdo nereaguje — babička leží na zemi, dítě klečí vedle. Klidné, ne děsivé. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- polštář -->
+    <rect x="22" y="118" width="34" height="22" rx="10" fill="#FFFFFF"/>
+    <!-- babička leží -->
+    <circle cx="62" cy="122" r="18" fill="#FFD9B3"/>
+    <circle cx="62" cy="106" r="14" fill="#C9CDD3" stroke="none"/>
+    <circle cx="62" cy="100" r="6" fill="#C9CDD3" stroke="none"/>
+    <path d="M56 122 L58 122 M66 122 L68 122" fill="none" stroke="#1F2E3D" stroke-width="3"/>
+    <path d="M52 128 Q62 132 72 128 L72 146 Q72 152 66 152 L44 152 Q38 152 38 146 L38 132 Q38 126 44 126 Z" fill="#2B6CB0"/>
+    <!-- tělo babičky -->
+    <path d="M78 128 L150 128 L150 152 L78 152 Z" fill="#7FB3D9"/>
+    <path d="M150 128 L168 138 L168 152 L150 152 Z" fill="#E9A13B"/>
+    <!-- dítě klečí vedle -->
+    <circle cx="196" cy="96" r="18" fill="#FFD9B3"/>
+    <path d="M196 78 A18 18 0 0 1 214 96 L214 92 A18 14 0 0 0 178 92 Z" fill="#E9A13B" stroke="none"/>
+    <circle cx="190" cy="96" r="3" fill="#1F2E3D" stroke="none"/>
+    <circle cx="202" cy="96" r="3" fill="#1F2E3D" stroke="none"/>
+    <path d="M192 104 Q196 108 200 104" fill="none" stroke-width="4"/>
+    <path d="M182 114 L182 142 Q182 150 190 150 L206 150 L206 122 Q206 114 198 114 Z" fill="#2B6CB0"/>
+    <!-- ruka dítěte na rameni babičky -->
+    <path d="M184 124 L162 128" fill="none" stroke-width="8"/>
+    <!-- klidné hvězdičky nad babičkou -->
+    <path d="M96 92 L99 98 L105 99 L100 103 L102 109 L96 106 L90 109 L92 103 L87 99 L93 98 Z" fill="#E9A13B" stroke="none"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

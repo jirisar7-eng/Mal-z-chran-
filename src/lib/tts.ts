@@ -159,13 +159,21 @@ export interface SpeakSystemOptions {
   pitch?: number;
   voiceName?: string;
   gender?: "female" | "male";
+  /** Zavolá se po domluvení (i při chybě) — pro stav „dispečer mluví" ve volném hovoru (1.18.8). */
+  onEnd?: () => void;
 }
 
 /** Systémové předčítání v jazyce aplikace (cs-CZ / sk-SK) s rychlostí a tónem (1.18.7). */
 export function speakSystem(text: string, options: SpeakSystemOptions): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    options.onEnd?.();
+    return;
+  }
   try {
-    if (typeof SpeechSynthesisUtterance === "undefined") return;
+    if (typeof SpeechSynthesisUtterance === "undefined") {
+      options.onEnd?.();
+      return;
+    }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = options.lang;
@@ -173,8 +181,13 @@ export function speakSystem(text: string, options: SpeakSystemOptions): void {
     utterance.pitch = options.pitch ?? 1;
     const voice = pickVoiceForLanguage(getVoicesSafe(), options.lang, options.voiceName, options.gender);
     if (voice) utterance.voice = voice;
+    if (options.onEnd) {
+      utterance.onend = options.onEnd;
+      utterance.onerror = options.onEnd;
+    }
     window.speechSynthesis.speak(utterance);
   } catch {
     // TTS není k dispozici — tichý fallback.
+    options.onEnd?.();
   }
 }

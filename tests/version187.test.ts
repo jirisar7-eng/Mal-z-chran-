@@ -204,8 +204,8 @@ test("1.18.7 slovenština: překlad, čísla beze změny, parita dat cs/sk", () 
 });
 
 test("1.18.7 opravy z živého testu a verze", () => {
-  assert.equal(APP_VERSION, "1.18.7");
-  assert.equal(APP_VERSION_LABEL, "1.18.7 beta");
+  assert.equal(APP_VERSION, "1.18.8");
+  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
   const intro = read("src/components/IntroScreen.tsx");
   assert.ok(!intro.includes("BETA · {APP_VERSION_LABEL}"), "odznak má zdvojené beta");
   const free = read("src/components/FreeCallScreen.tsx");

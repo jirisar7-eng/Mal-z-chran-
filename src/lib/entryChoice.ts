@@ -1,5 +1,5 @@
 /**
- * Volba vstupní cesty (1.13.0) — jak chce návštěvník Malého záchranáře
+ * Volba vstupní cesty (1.13.0) — jak chce návštěvník Bezpečně se Samem
  * používat: učit se přímo na webu ("web"), nainstalovat jako PWA
  * ("pwa"), nebo stáhnout APK ("apk").
  *

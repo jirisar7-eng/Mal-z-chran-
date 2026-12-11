@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Zápach plynu — sporák a otevřené okno">
+  <!-- Zápach plynu — klidná, ne děsivá ilustrace. Plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- otevřené okno -->
+    <rect x="18" y="20" width="52" height="52" rx="10" fill="#FFFFFF"/>
+    <path d="M44 20 L44 72 M18 46 L70 46" fill="none" stroke-width="4"/>
+    <path d="M58 32 Q66 40 58 48 M70 30 Q78 38 70 46" fill="none" stroke="#7FB3D9" stroke-width="4"/>
+    <!-- kuchyňská linka -->
+    <rect x="16" y="118" width="208" height="44" rx="10" fill="#FFFFFF"/>
+    <path d="M16 118 L224 118" fill="none" stroke-width="4"/>
+    <!-- sporák -->
+    <rect x="96" y="118" width="96" height="20" rx="6" fill="#2B6CB0"/>
+    <circle cx="120" cy="128" r="7" fill="#1E4E7E" stroke="none"/>
+    <circle cx="144" cy="128" r="7" fill="#1E4E7E" stroke="none"/>
+    <!-- oblak plynu nad sporákem -->
+    <path d="M108 108 Q96 96 108 86 Q100 74 114 70 Q120 58 134 66 Q146 56 156 68 Q170 64 168 78 Q180 84 170 94 Q176 106 160 108 Z" fill="#B7CFE4" stroke="none"/>
+    <path d="M108 108 Q96 96 108 86 Q100 74 114 70 Q120 58 134 66 Q146 56 156 68 Q170 64 168 78 Q180 84 170 94 Q176 106 160 108 Z" fill="none"/>
+    <!-- dveře ven -->
+    <rect x="196" y="60" width="28" height="58" rx="6" fill="#E9A13B"/>
+    <circle cx="216" cy="90" r="3" fill="#1E4E7E" stroke="none"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

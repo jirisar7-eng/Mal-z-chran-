@@ -1,5 +1,5 @@
 /**
- * Návod na instalaci PWA (1.13.0) — Malý záchranář jako aplikace
+ * Návod na instalaci PWA (1.13.0) — Bezpečně se Samem jako aplikace
  * na ploše, bez Google Play. Zachytí událost `beforeinstallprompt`
  * a když ji prohlížeč nabídne, ukáže tlačítko „Nainstalovat
  * aplikaci". Jinak návody pro Android Chrome, iPhone Safari
@@ -54,7 +54,7 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
     <div className="card help">
       <h2>📲 Nainstalovat jako aplikaci</h2>
       <p className="sub">
-        Malý záchranář jako aplikace na ploše — s vlastní ikonou, bez
+        Bezpečně se Samem jako aplikace na ploše — s vlastní ikonou, bez
         adresního řádku, funguje i offline.
       </p>
 

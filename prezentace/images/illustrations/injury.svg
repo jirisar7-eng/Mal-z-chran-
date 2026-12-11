@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Úraz kamaráda">
+  <!-- Úraz kamaráda — kolo, kamarád sedí s obvazem na koleni, usmívá se. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- slunce -->
+    <circle cx="202" cy="36" r="16" fill="#E9A13B"/>
+    <path d="M202 14 L202 8 M202 64 L202 58 M180 36 L174 36 M230 36 L224 36" fill="none" stroke-width="4"/>
+    <!-- kolo (leží na zemi) -->
+    <circle cx="62" cy="138" r="20" fill="#FFFFFF"/>
+    <circle cx="138" cy="138" r="20" fill="#FFFFFF"/>
+    <path d="M62 138 L100 118 L138 138 M100 118 L96 100 M96 100 L124 100" fill="none" stroke="#2B6CB0" stroke-width="6"/>
+    <circle cx="100" cy="118" r="5" fill="#2B6CB0" stroke="none"/>
+    <!-- kamarád sedí -->
+    <circle cx="188" cy="86" r="20" fill="#FFD9B3"/>
+    <path d="M188 66 A20 20 0 0 1 208 86 L208 82 A20 16 0 0 0 168 82 Z" fill="#2B6CB0" stroke="none"/>
+    <circle cx="181" cy="86" r="3" fill="#1F2E3D" stroke="none"/>
+    <circle cx="195" cy="86" r="3" fill="#1F2E3D" stroke="none"/>
+    <path d="M183 94 Q188 99 193 94" fill="none" stroke-width="4"/>
+    <!-- tělo v sedě -->
+    <path d="M172 106 L172 138 Q172 146 180 146 L206 146 L206 124 Q206 106 188 106 Z" fill="#E9A13B"/>
+    <!-- noha s obvazem na koleni -->
+    <path d="M206 146 L222 146 L222 128" fill="none" stroke-width="9"/>
+    <rect x="212" y="120" width="22" height="14" rx="7" fill="#FFFFFF"/>
+    <path d="M223 124 L223 130 M217 127 L229 127" fill="none" stroke="#D64545" stroke-width="3"/>
+    <!-- zem -->
+    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  </g>
+</svg>

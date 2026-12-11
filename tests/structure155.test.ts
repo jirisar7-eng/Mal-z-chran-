@@ -75,7 +75,7 @@ test("1.15.5: landing má hero, tři vizuální karty a jen krátké upoutávky"
     assert.ok(existsSync(join(root, "public", "illustrations", img)), `chybí public/illustrations/${img}`);
   }
   const info = read("src/components/LandingInfo.tsx");
-  for (const text of ["Co je Malý záchranář", "Pro koho je", "Jak trénink funguje", "Pro rodiče"]) {
+  for (const text of ["Co je Bezpečně se Samem", "Pro koho je", "Jak trénink funguje", "Pro rodiče"]) {
     assert.ok(info.includes(text), `LandingInfo: chybí detail „${text}"`);
   }
 });

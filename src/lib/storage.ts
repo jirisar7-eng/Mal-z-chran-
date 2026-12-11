@@ -88,7 +88,24 @@ export function loadSettings(): Settings {
     // částečné ai se doplní výchozími hodnotami, nová pole pro krizovou
     // kartu (1.4.0), záchrannou brzdu a motiv (1.6.0) se doplní.
     // Když je opt-in zdravotních poznámek vypnutý, text poznámek se nesmí obnovit.
-    return validateSettings(parsed, DEFAULT_SETTINGS);
+    const validated = validateSettings(parsed, DEFAULT_SETTINGS);
+    // Migrace uloženého AI modelu (1.18.8): když validace model
+    // nahradila výchozím z katalogu, uloží se zpět hned, ne až při
+    // příští změně nastavení.
+    const rawAi = (parsed as { ai?: Record<string, unknown> } | null)?.ai;
+    const modelFields = [
+      "model", "groqModel", "openRouterModel", "cloudflareModel", "zaiModel",
+      "sambanovaModel", "nvidiaModel", "cohereModel", "ovhModel",
+    ] as const;
+    if (
+      rawAi &&
+      modelFields.some(
+        (f) => typeof rawAi[f] === "string" && rawAi[f] !== validated.ai[f],
+      )
+    ) {
+      saveSettings(validated);
+    }
+    return validated;
   } catch {
     return { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_AI_SETTINGS }, access: { ...DEFAULT_SETTINGS.access }, theme: { ...DEFAULT_THEME } };
   }

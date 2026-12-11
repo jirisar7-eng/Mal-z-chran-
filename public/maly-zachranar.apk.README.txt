@@ -1,4 +1,4 @@
-Malý záchranář — soubor APK pro Android
+Bezpečně se Samem — soubor APK pro Android
 ========================================
 
 Tento textový soubor je jen zástupný. Binární APK do Gitu nepatří

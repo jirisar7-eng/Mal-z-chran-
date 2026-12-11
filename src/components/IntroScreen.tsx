@@ -63,7 +63,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
 
       <h3>Verze {APP_VERSION_LABEL}</h3>
       <p>
-        Malý záchranář je pořád ve vývoji a testuje se s prvními rodinami.
+        Bezpečně se Samem je pořád ve vývoji a testuje se s prvními rodinami.
         Některé věci už fungují spolehlivě, jiné se teprve dokončují
         a ověřují. Nic tu není hotové „napořád" — aplikace se bude měnit.
       </p>
@@ -92,7 +92,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
       </ul>
 
       <p className="hint-text">
-        Malý záchranář je práce studia Synthesis, součást projektu Táta má
+        Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má
         právo. Podrobnosti jsou v podmínkách užití a v nápovědě.
       </p>
 

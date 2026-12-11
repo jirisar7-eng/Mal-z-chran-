@@ -1,4 +1,4 @@
-# Malý záchranář — backend (1.17.0)
+# Bezpečně se Samem — backend (1.17.0)
 # Node 22.5+ (node:sqlite), žádná nativní závislost.
 # Běží za důvěryhodnou proxy. Port 3001 není ven.
 FROM node:22-alpine

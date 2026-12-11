@@ -36,8 +36,8 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["icons/*.png"],
       manifest: {
-        name: "Malý záchranář",
-        short_name: "Záchranář",
+        name: "Bezpečně se Samem",
+        short_name: "Se Samem",
         description:
           "Trénink volání tísňových linek pro děti — jen simulace, nikam se doopravdy nevolá.",
         lang: "cs",

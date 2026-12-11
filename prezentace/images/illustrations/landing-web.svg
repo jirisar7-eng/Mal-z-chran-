@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Učit se přímo na webu — okno prohlížeče s tréninkem">
+  <!-- Landing: učit se na webu. Plochý styl, obrys #1E4E7E. -->
+  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- okno prohlížeče -->
+    <rect x="30" y="34" width="180" height="118" rx="12" fill="#FFFFFF"/>
+    <path d="M30 58 L210 58" fill="none"/>
+    <circle cx="48" cy="46" r="5" fill="#D64545" stroke="none"/>
+    <circle cx="66" cy="46" r="5" fill="#E9A13B" stroke="none"/>
+    <circle cx="84" cy="46" r="5" fill="#2E7D4F" stroke="none"/>
+    <!-- dispečer Sam -->
+    <circle cx="120" cy="98" r="16" fill="#FFD9B3"/>
+    <path d="M104 98 A16 16 0 0 1 136 98 L136 94 A16 12 0 0 0 104 94 Z" fill="#2B6CB0" stroke="none"/>
+    <circle cx="114" cy="98" r="2.5" fill="#1F2E3D" stroke="none"/>
+    <circle cx="126" cy="98" r="2.5" fill="#1F2E3D" stroke="none"/>
+    <path d="M116 106 Q120 109 124 106" fill="none" stroke-width="3"/>
+    <path d="M104 128 L104 138 Q104 142 110 142 L130 142 Q136 142 136 138 L136 128 Q136 122 128 122 L112 122 Q104 122 104 128 Z" fill="#2B6CB0"/>
+    <!-- bublina s otázkou -->
+    <rect x="146" y="72" width="48" height="26" rx="10" fill="#FDEADB" stroke="#C2410C" stroke-width="3"/>
+    <path d="M158 98 L156 108 L166 98" fill="#FDEADB" stroke="#C2410C" stroke-width="3"/>
+    <path d="M156 85 h6 M168 85 h6 M180 85 h6" stroke="#C2410C" stroke-width="3"/>
+    <!-- řádky textu -->
+    <path d="M48 130 h28 M48 142 h20" stroke="#7FB3D9" stroke-width="4"/>
+  </g>
+</svg>

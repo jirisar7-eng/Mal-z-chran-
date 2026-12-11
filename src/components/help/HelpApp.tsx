@@ -20,7 +20,7 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>Aplikace pro Android (APK)</h3>
       <p>
-        Malý záchranář jde stáhnout i jako aplikace do telefonu. V menu
+        Bezpečně se Samem jde stáhnout i jako aplikace do telefonu. V menu
         Více je tlačítko „Stáhnout aplikaci (APK)" — otevře stránku s odkazem
         ke stažení, návodem na instalaci a vysvětlením, proč je aplikace
         bezpečná, i když není z Google Play.
@@ -33,7 +33,7 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>Podpora vývoje</h3>
       <p>
-        Malý záchranář je zdarma a bez reklam. Když vám pomáhá, můžete
+        Bezpečně se Samem je zdarma a bez reklam. Když vám pomáhá, můžete
         podpořit jeho další vývoj — nebo vznik dalších aplikací pro děti.
         Podpora je dobrovolná, aplikace zůstane zdarma pro všechny.
       </p>
@@ -45,7 +45,7 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>O aplikaci</h3>
       <p>
-        Malý záchranář je práce studia Synthesis, součást projektu Táta má právo. Web, aplikace pro Android i tato webová verze mají stejný
+        Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo. Web, aplikace pro Android i tato webová verze mají stejný
         obsah a funkce — liší se jen rozložení podle zařízení: telefon,
         tablet nebo počítač, na výšku nebo na šířku.
       </p>
@@ -59,7 +59,7 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
       </p>
 
       <p className="help-version">
-        Malý záchranář • verze {APP_VERSION_LABEL} •{" "}
+        Bezpečně se Samem • verze {APP_VERSION_LABEL} •{" "}
         <button type="button" className="footer-link" onClick={onChangelog}>
           Co je nového
         </button>{" "}
