@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Podpora vývoja — Bezpečne so Samom</title>
+  <meta name="description" content="Bezpečne so Samom je zadarmo a bez reklám. Dobrovoľná podpora pomáha ďalšiemu vývoju aplikácií pre deti.">
+
+  <!-- ikony a sdílení -->
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#1F7A68">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://zachranar.tatovacesta.cz/sk/podpora.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sk_SK">
+  <meta property="og:site_name" content="Bezpečne so Samom">
+  <meta property="og:title" content="Podpora vývoja — Bezpečne so Samom">
+  <meta property="og:description" content="Bezpečne so Samom je zadarmo a bez reklám. Dobrovoľná podpora pomáha ďalšiemu vývoju aplikácií pre deti.">
+  <meta property="og:url" content="https://zachranar.tatovacesta.cz/sk/podpora.html">
+  <meta property="og:image" content="https://zachranar.tatovacesta.cz/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Podpora vývoja — Bezpečne so Samom">
+  <meta name="twitter:description" content="Bezpečne so Samom je zadarmo a bez reklám. Dobrovoľná podpora pomáha ďalšiemu vývoju aplikácií pre deti.">
+  <meta name="twitter:image" content="https://zachranar.tatovacesta.cz/og-image.png">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="alternate" hreflang="cs" href="https://zachranar.tatovacesta.cz/podpora.html">
+  <link rel="alternate" hreflang="sk" href="https://zachranar.tatovacesta.cz/sk/podpora.html">
+  <link rel="alternate" hreflang="x-default" href="https://zachranar.tatovacesta.cz/podpora.html">
+</head>
+<body>
+  <a class="skip" href="#obsah">Preskočiť na obsah</a>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
+        <span class="brand-name">Bezpečne so Samom</span>
+        <span class="brand-ver">web 1.18.8 beta</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../podpora.html" data-lang="cs" hreflang="cs">CZ</a><a href="podpora.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
+        <span class="sr-only">Menu</span>
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav id="mainnav" class="mainnav" aria-label="Hlavná navigácia">
+        <a href="index.html">Úvod</a>
+        <a href="co-to-je.html">Čo to je</a>
+        <a href="jak-to-funguje.html">Ako to funguje</a>
+        <a href="situace.html">Situácie</a>
+        <a href="ai-dispecer.html">AI dispečer</a>
+        <a href="bezpecnost-a-soukromi.html">Bezpečnosť</a>
+        <a href="pro-rodice.html">Pre rodičov</a>
+        <a href="stahnout.html">Stiahnuť</a>
+        <a href="o-projektu.html">O projekte</a>
+        <a href="sponzori.html">Sponzori</a>
+        <a href="pisnicky.html">Pesničky</a>
+        <a href="podpora.html" aria-current="page" class="active">Podpora</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+  <main id="obsah">
+    <section class="section">
+      <div class="wrap">
+        <h1>Podpora vývoja</h1>
+        <img class="page-illu round" src="../images/avatars/kocour.svg" alt="Avatar kocúra Míci" width="180" height="180" loading="lazy">
+        <p class="section-lead">Bezpečne so Samom je zadarmo, bez reklám a bez zberu osobných údajov. Keď vám pomáha, môžete podporiť jeho ďalší vývoj — alebo vznik ďalších aplikácií pre deti. Podpora je dobrovoľná; aplikácia zostane zadarmo pre všetkých, či už podporíte, alebo nie.</p>
+        <div class="support-grid">
+          <div class="card">
+            <h3>Podpora bankovým prevodom</h3>
+            <p><img src="../images/qr-platba.svg" alt="QR kód na platbu bankovým prevodom" width="220" height="220"></p>
+            <p>Naskenuj v bankovej aplikácii a zvoľ sumu.</p>
+            <div id="pay-reveal">
+              <button class="btn primary" type="button" id="pay-show">Zobraziť platobné údaje</button>
+              <div id="pay-check" hidden>
+                <p>Pre tých, ktorí QR kód nemôžu naskenovať: textové údaje ukážeme po jednoduchej kontrole, aby ich nenašli automatické skenery.</p>
+                <p><label><input type="checkbox" id="pay-notrobot"> Nie som robot</label></p>
+                <p><label><span id="pay-question"></span> <input type="number" inputmode="numeric" id="pay-answer"></label></p>
+                <p id="pay-error" role="alert" hidden>To nesedí — skúste to prosím znova. Zaškrtnite „Nie som robot" a vypočítajte príklad.</p>
+                <button class="btn primary" type="button" id="pay-confirm">Potvrdiť a zobraziť údaje</button>
+              </div>
+              <div id="pay-data"></div>
+            </div>
+            <p>Stačí poslať ľubovoľnú sumu. Do správy pre príjemcu môžete napísať „Bezpečne so Samom" — nepovinné, len aby bolo poznať, že podpora ide na Záchranára.</p>
+          </div>
+          <div class="card">
+            <h3>Podpora bez peňazí</h3>
+            <ul class="plain">
+              <li><strong>Spätná väzba</strong> — napíšte, čo vášmu dieťaťu pomohlo a čo mu v aplikácii chýba. Pomôže to viac než peniaze.</li>
+              <li><strong>Zdieľanie</strong> — povedzte o aplikácii ďalším rodičom, napríklad v skupine, kde ste sa o nej dozvedeli.</li>
+              <li><strong>Nápad na ďalšiu aplikáciu</strong> — čo by vášmu dieťaťu pomohlo nacvičiť alebo sa naučiť?</li>
+            </ul>
+            <p>Vaša podpora ide na ďalší vývoj Záchranára — nové situácie na nácvik, nové hlasy a jazyky — a na ďalšie aplikácie pre deti.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.8 beta.</p>
+      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
+      <p class="footer-note">Len tréning. Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj 112.</p>
+    </div>
+  <p class="footer-note">Tiesňové čísla 112, 150, 155 a 158 platia aj na Slovensku. Linka bezpečí 116 111 je česká linka; na Slovensku na čísle 116 111 pôsobí Linka detskej istoty. Tlačiteľné listy na stiahnutie sú zatiaľ len v češtine.</p>
+  </footer>
+  <script src="../script.js"></script> <script>
+  // Platební údaje až po jednoduché kontrole robota (bez externí
+  // captcha služby a sledování) — automatické skenery je tak
+  // nenajdou v čitelném textu stránky. QR kód je viditelný rovnou.
+  (function () {
+    var showBtn = document.getElementById("pay-show");
+    if (!showBtn) return;
+    var check = document.getElementById("pay-check");
+    var questionEl = document.getElementById("pay-question");
+    var answerEl = document.getElementById("pay-answer");
+    var notRobotEl = document.getElementById("pay-notrobot");
+    var errorEl = document.getElementById("pay-error");
+    var dataEl = document.getElementById("pay-data");
+    var a, b;
+    function newQuestion() {
+      a = 2 + Math.floor(Math.random() * 8);
+      b = 2 + Math.floor(Math.random() * 8);
+      questionEl.textContent = "Koľko je " + a + " + " + b + "?";
+      answerEl.value = "";
+    }
+    showBtn.addEventListener("click", function () {
+      showBtn.hidden = true;
+      check.hidden = false;
+      newQuestion();
+    });
+    document.getElementById("pay-confirm").addEventListener("click", function () {
+      if (!notRobotEl.checked || Number(answerEl.value.trim()) !== a + b) {
+        errorEl.hidden = false;
+        newQuestion();
+        return;
+      }
+      var parts = {
+        recipient: ["Jiří", " Šár"],
+        iban: ["LT20", " 3250", " 0279", " 5466", " 6874"],
+        bic: ["REVO", "LT21"],
+        bank: ["Revolut Bank UAB, Konstitucijos ave. 21B, ", "08130 Vilnius, Lithuania"]
+      };
+      var dl = document.createElement("dl");
+      dl.className = "pay";
+      [["Příjemce", parts.recipient.join("")],
+       ["IBAN", parts.iban.join("")],
+       ["BIC / SWIFT", parts.bic.join("")],
+       ["Banka", parts.bank.join("")],
+       ["Měna", "česká koruna (CZK)"]].forEach(function (row) {
+        var dt = document.createElement("dt"); dt.textContent = row[0];
+        var dd = document.createElement("dd"); dd.textContent = row[1];
+        if (row[0] === "IBAN") { var bold = document.createElement("b"); bold.textContent = row[1]; dd.textContent = ""; dd.appendChild(bold); }
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      check.hidden = true;
+      dataEl.appendChild(dl);
+    });
+  })();
+  </script>
+</body>
+</html>

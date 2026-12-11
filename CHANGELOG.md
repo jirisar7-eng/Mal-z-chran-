@@ -2,6 +2,7 @@
 
 ## 1.18.8 beta — 2026-12-11
 
+- Prezentační web má slovenskou verzi (přepínač CZ/SK v hlavičce, volba se pamatuje, všech 18 stránek slovensky na /sk/); u tisknutelných listů na webu přibyly náhledy listů
 - Opravy z auditu za PINem: souhlas se zveřejněním podnětu je nepovinný (bez něj podnět zůstane soukromý, veřejně až po schválení), výchozí AI poskytovatel je Groq (netrénuje), potvrzení o trénování jde dokončit na stránce AI dispečera, anonymní statistiky jsou opt-in (výchozí vypnuté), starý název programu nahrazený, navigace Zpět vede na nadřazenou stránku, přepínače mají stav pro odečítač obrazovky.
 
 - Opravy z auditu živého webu: štítek „Čeká na odborné schválení" se dítěti už nezobrazuje (informace o revizi zůstává v nápovědě a nastavení pro rodiče), na obrazovce Zapomenutý PIN jde smazat všechna data v tomto zařízení přímo v aplikaci (dvojí potvrzení), Zpět z výuky vrací do seznamu Tréninku.

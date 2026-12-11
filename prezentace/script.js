@@ -71,3 +71,21 @@
       });
   });
 })();
+
+// Přepínač jazyka CZ/SK: volba se pamatuje, výchozí čeština.
+(function () {
+  var links = document.querySelectorAll(".lang-switch a[data-lang]");
+  if (!links.length) return;
+  var current = document.documentElement.lang === "sk" ? "sk" : "cs";
+  var stored = null;
+  try { stored = localStorage.getItem("mz-lang"); } catch (e) {}
+  links.forEach(function (a) {
+    a.addEventListener("click", function () {
+      try { localStorage.setItem("mz-lang", a.getAttribute("data-lang")); } catch (e) {}
+    });
+  });
+  if (stored && stored !== current) {
+    var target = document.querySelector('.lang-switch a[data-lang="' + stored + '"]');
+    if (target) location.replace(target.getAttribute("href"));
+  }
+})();
