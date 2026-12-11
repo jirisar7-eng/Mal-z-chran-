@@ -20,10 +20,11 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>Aplikace pro Android (APK)</h3>
       <p>
-        Bezpečně se Samem jde stáhnout i jako aplikace do telefonu. V menu
-        Více je tlačítko „Stáhnout aplikaci (APK)" — otevře stránku s odkazem
-        ke stažení, návodem na instalaci a vysvětlením, proč je aplikace
-        bezpečná, i když není z Google Play.
+        Bezpečně se Samem jde stáhnout i jako aplikace do telefonu — odkaz
+        ke stažení, návod na instalaci a vysvětlení, proč je aplikace
+        bezpečná, i když není z Google Play, najdete na prezentačním webu
+        v sekci Stažení. Vývoj APK je dočasně pozastavený, webová verze
+        a PWA fungují a vyvíjejí se dál.
       </p>
       <p>
         <button type="button" className="footer-link" onClick={onDownloadApk}>

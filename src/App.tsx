@@ -678,8 +678,6 @@ export default function App() {
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onCustom={() => goParent({ name: "custom" })}
           onParents={() => goParent({ name: "parents" })}
-          onDownloadApk={() => goParent({ name: "downloadApk" })}
-          onSupport={() => goParent({ name: "support" })}
           onStats={() => goParent({ name: "stats" })}
           onFeedback={() => goParent({ name: "feedback" })}
           onContact={() => goParent({ name: "contact" })}

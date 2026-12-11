@@ -56,6 +56,8 @@ export const PHRASES_SK: Record<string, string> = {
   "Kdy volat které číslo": "Kedy volať ktoré číslo",
   // Písničky se Samem (1.18.8) — strojový překlad jako zbytek slovníku.
   "Písničky se Samem": "Pesničky so Samom",
+  "Vývoj APK je dočasně pozastavený, webová verze a PWA fungují a vyvíjejí se dál.":
+    "Vývoj APK je dočasne pozastavený, webová verzia a PWA fungujú a vyvíjajú sa ďalej.",
   "Poslechni si písničky o důležitých číslech": "Vypočuj si pesničky o dôležitých číslach",
   "Poslechni si písničky o číslech, která pomáhají.": "Vypočuj si pesničky o číslach, ktoré pomáhajú.",
   "Hymna s čísly 150, 155, 158 a 112 a klidná písnička": "Hymna s číslami 150, 155, 158 a 112 a pokojná pesnička",

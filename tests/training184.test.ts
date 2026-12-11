@@ -25,9 +25,14 @@ test("1.18.4 trénink: kvíz ani odznaky nejsou ve Více", () => {
   assert.ok(!more.includes("onAddress"), "Více: onAddress tu pořád je");
   assert.ok(!more.includes("onBadges"), "Více: onBadges tu pořád je");
   // Ve Více zůstaly věci pro rodiče.
-  for (const item of ["AI dispečer", "Pro rodiče — přehled pokroku", "Stáhnout aplikaci (APK)", "Podpořit vývoj"]) {
+  for (const item of ["AI dispečer", "Pro rodiče — přehled pokroku"]) {
     assert.ok(more.includes(item), `Více: chybí rodičovská položka „${item}“`);
   }
+  // Stažení APK a podpora jsou jen na prezentačním webu (1.18.8).
+  assert.ok(!more.includes("Stáhnout aplikaci (APK)"), "Více: stažení APK tu pořád je");
+  assert.ok(!more.includes("Podpořit vývoj"), "Více: podpora vývoje tu pořád je");
+  assert.ok(!more.includes("onDownloadApk"), "Více: onDownloadApk tu pořád je");
+  assert.ok(!more.includes("onSupport"), "Více: onSupport tu pořád je");
   if (more.includes("onCustom")) {
     assert.ok(more.includes("Vlastní situace (pro rodiče)"), "Více: vlastní situace musí být označená pro rodiče");
   }

@@ -2,8 +2,9 @@ import { APP_VERSION_LABEL } from "../data/changelog";
 
 /**
  * Obrazovka „Více" (1.12.0) — všechno, co se nevešlo na zkrácený domov:
- * nastavení, vlastní situace, přehled pro rodiče, kontakt,
- * stažení APK, podpora a nápověda. Každá položka má vlastní obrazovku,
+ * nastavení, vlastní situace, přehled pro rodiče, kontakt
+ * a nápověda. Stažení APK a podpora vývoje jsou jen na prezentačním
+ * webu, v menu Více nejsou. Každá položka má vlastní obrazovku,
  * nic se tu nerozbaluje na místě. Zpět vede na Trénink.
  */
 interface Props {
@@ -12,8 +13,6 @@ interface Props {
   onAiSettings: () => void;
   onCustom: () => void;
   onParents: () => void;
-  onDownloadApk: () => void;
-  onSupport: () => void;
   onStats: () => void;
   onFeedback: () => void;
   onContact: () => void;
@@ -29,8 +28,6 @@ export default function MoreScreen({
   onAiSettings,
   onCustom,
   onParents,
-  onDownloadApk,
-  onSupport,
   onStats,
   onFeedback,
   onContact,
@@ -81,22 +78,6 @@ export default function MoreScreen({
       </button>
 
       <h3 className="menu-title">Aplikace</h3>
-      <button type="button" className="menu-row" onClick={onDownloadApk}>
-        <span className="menu-ico" aria-hidden="true">📱</span>
-        <span className="menu-text">
-          Stáhnout aplikaci (APK)
-          <small className="menu-sub">Vývoj APK je dočasně pozastavený — poslední verze 1.18.7 a návod</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onSupport}>
-        <span className="menu-ico" aria-hidden="true">❤️</span>
-        <span className="menu-text">
-          Podpořit vývoj
-          <small className="menu-sub">Jak pomoct dalšímu vývoji programu Bezpečně se Samem</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
       <button type="button" className="menu-row" onClick={onStats}>
         <span className="menu-ico" aria-hidden="true">📊</span>
         <span className="menu-text">
