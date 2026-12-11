@@ -144,7 +144,7 @@ export default function HelpScreen({ onBack, onChangelog, onDownloadApk, onSuppo
         <span className="menu-ico" aria-hidden="true"><IconRocket size={22} /></span>
         <span className="menu-text">
           Začínáme
-          <small className="menu-sub">Co je Záchranář, jak hrát, tísňová čísla</small>
+          <small className="menu-sub">Co je Bezpečně se Samem, jak hrát, tísňová čísla</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

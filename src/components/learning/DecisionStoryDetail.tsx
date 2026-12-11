@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { DecisionStory } from "../../data/learning185";
-import { LEARNING_PRAISE, REVIEW_LABELS } from "../../data/learning185";
-import ReviewBadge from "./ReviewBadge";
+import { LEARNING_PRAISE } from "../../data/learning185";
 
 /** Písmena možností (A–D) — stejně jako odpovědi v hovoru. */
 const LETTERS = ["A", "B", "C", "D"];
@@ -59,14 +58,6 @@ export default function DecisionStoryDetail({ story, onBack }: Props) {
         {story.id} — {story.title}
       </h2>
       <p className="sub">{story.topic}</p>
-      {story.review.length > 0 && (
-        <p>
-          <ReviewBadge />{" "}
-          <small>
-            ({story.review.map((r) => REVIEW_LABELS[r]).join(", ")})
-          </small>
-        </p>
-      )}
       <div className="card" style={{ marginTop: 0 }}>
         <p style={{ margin: 0 }}>{story.situation}</p>
       </div>

@@ -12,6 +12,9 @@ import {
   verifyPin,
 } from "../lib/parentPin";
 import { fetchMe, loginParent } from "../lib/serverAi";
+import { clearAllData } from "../lib/storage";
+import { clearProfilesData } from "../lib/profiles";
+import { clearBadgesData } from "../lib/badges";
 
 /**
  * Rodičovský PIN na sekci „Více" (1.18.0) — jedna obrazovka = jedno
@@ -23,10 +26,10 @@ import { fetchMe, loginParent } from "../lib/serverAi";
  *   se solí (lib/parentPin.ts), nikdy plaintext, jen na zařízení.
  * - Zadání: klidná hláška při špatném PINu, bez trestu. Po 5
  *   špatných pokusech pauza 30 s, pak jde zkoušet znovu.
- * - Zapomenutý PIN: reset jen přes přihlášení k rodičovskému účtu
- *   (server ověří identitu přes /api/auth/me). Bez účtu reset
- *   nejde — jediná cesta je vymazání dat aplikace (smaže i PIN,
- *   ale i lokální data). Obojí je tu napsané na rovinu.
+ * - Zapomenutý PIN: reset přes přihlášení k rodičovskému účtu
+ *   (server ověří identitu přes /api/auth/me), nebo smazání všech
+ *   dat v tomto zařízení přímo v aplikaci (dvojí potvrzení; smaže
+ *   profily, pokrok i PIN, nevratně). Obojí je tu napsané na rovinu.
  */
 
 export type PinMode = "setup" | "unlock" | "change";
@@ -96,6 +99,7 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
   const [busy, setBusy] = useState(false);
   const [lockedSeconds, setLockedSeconds] = useState(() => lockoutSecondsLeft());
   const [email, setEmail] = useState("");
+  const [confirmWipe, setConfirmWipe] = useState(false);
   const [password, setPassword] = useState("");
 
   /* Odpočet pauzy po 5 špatných pokusech — po vypršení jde zadávat znovu. */
@@ -206,7 +210,7 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
       : step === "change"
         ? "Změna PINu"
         : step === "forgot" || step === "forgotLogin"
-          ? "Zapomněl jsem PIN"
+          ? "Zapomenutý PIN"
           : "Zadej rodičovský PIN";
 
   return (
@@ -259,13 +263,48 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
               Přihlásit se k účtu
             </button>
           )}
-          <h3>2. Bez účtu: vymazání dat aplikace</h3>
+          <h3>2. Bez účtu: smazání všech dat v tomto zařízení</h3>
           <p>
-            Když účet nemáš, PIN jinak smazat nejde. Jediná cesta je
-            odinstalovat aplikaci (nebo vymazat její data) — PIN zmizí,
-            ale smažou se i všechna lokální data: profily dětí, pokrok,
-            nastavení i krizová karta.
+            Když účet nemáš, jde PIN smazat jen spolu se všemi daty
+            aplikace v tomto zařízení. Smažou se profily dětí, pokrok,
+            nastavení, krizová karta i PIN. Smazání je nevratné —
+            data nejdou vrátit a aplikace pak bude jako po první
+            instalaci.
           </p>
+          {confirmWipe ? (
+            <div className="hint bad">
+              Opravdu smazat všechna data v tomto zařízení? Profily,
+              pokrok i PIN zmizí a nejde to vrátit.
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  style={{ flex: 1, marginTop: 8 }}
+                  onClick={() => {
+                    clearPin();
+                    clearAllData();
+                    clearProfilesData();
+                    clearBadgesData();
+                    window.location.reload();
+                  }}
+                >
+                  Ano, smazat všechna data
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  style={{ flex: 1, marginTop: 8 }}
+                  onClick={() => setConfirmWipe(false)}
+                >
+                  Ne, zpět
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="btn ghost" onClick={() => setConfirmWipe(true)}>
+              Smazat všechna data v tomto zařízení
+            </button>
+          )}
           <button type="button" className="btn ghost" onClick={() => setStep("unlock")}>
             ← Zpět k zadání PINu
           </button>
@@ -312,14 +351,16 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
           )}
           <PinPad value={pin} onChange={setPinInput} disabled={busy || lockedSeconds > 0} label="Rodičovský PIN" />
           <button type="button" className="btn ghost" onClick={() => setStep("forgot")}>
-            Zapomněl jsem PIN
+            Zapomenutý PIN
           </button>
         </div>
       )}
 
-      <button type="button" className="btn ghost" onClick={onBack}>
-        ← Zpět
-      </button>
+      {step !== "forgot" && step !== "forgotLogin" && (
+        <button type="button" className="btn ghost" onClick={onBack}>
+          ← Zpět
+        </button>
+      )}
     </div>
   );
 }

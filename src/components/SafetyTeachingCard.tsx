@@ -31,7 +31,6 @@ export default function SafetyTeachingCard({ scenarioText }: Props) {
         ))}
       </ul>
       <p className="safety-stay">{SAFETY_STAY_LINE}</p>
-      <p className="hint-text">Čeká na odborné schválení</p>
     </div>
   );
 }

@@ -45,9 +45,9 @@ function okFetch() {
   return { fn, calls: () => calls };
 }
 
-test("statsEnabled: bez nastavení je zapnuto (migrace ze starších verzí)", () => {
+test("statsEnabled: bez nastavení je vypnuto (opt-in)", () => {
   installFakeStorage();
-  assert.equal(statsEnabled(), true);
+  assert.equal(statsEnabled(), false);
 });
 
 test("statsEnabled: explicitní false = vypnuto, true = zapnuto", () => {
@@ -58,12 +58,12 @@ test("statsEnabled: explicitní false = vypnuto, true = zapnuto", () => {
   assert.equal(statsEnabled(), true);
 });
 
-test("statsEnabled: poškozené nastavení = zapnuto (nesmí tiše vypnout)", () => {
+test("statsEnabled: poškozené nastavení = vypnuto (opt-in)", () => {
   const store = installFakeStorage();
   store.set(SETTINGS_KEY, "{neplatny json");
-  assert.equal(statsEnabled(), true);
+  assert.equal(statsEnabled(), false);
   store.set(SETTINGS_KEY, JSON.stringify({ statsEnabled: "ano" }));
-  assert.equal(statsEnabled(), true);
+  assert.equal(statsEnabled(), false);
 });
 
 test("po vypnutí sendStatsEvent nic neodešle a nic nezařadí do fronty", async () => {
@@ -78,6 +78,7 @@ test("po vypnutí sendStatsEvent nic neodešle a nic nezařadí do fronty", asyn
 
 test("po vypnutí flushStatsQueue nic neodešle a fronta zůstane nedotčená", async () => {
   const store = installFakeStorage();
+  setStatsEnabled(store, true);
   // Fronta se naplní, když jsou statistiky ještě zapnuté (backend nedostupný).
   const failing = (async () => ({ status: 500, ok: false })) as unknown as typeof fetch;
   await sendStatsEvent(visit, failing);

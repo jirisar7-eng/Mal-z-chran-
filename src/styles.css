@@ -418,7 +418,9 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 
 label { display: block; font-size: 15px; font-weight: bold; margin: 12px 0 4px; }
 input[type="text"],
-input[type="password"] {
+input[type="email"],
+input[type="password"],
+select {
   width: 100%;
   font-size: var(--font-base);
   padding: 12px 14px;
@@ -1113,7 +1115,8 @@ input[type="number"] {
 .song-lyrics summary { font-size: var(--font-base); font-weight: 700; cursor: pointer; min-height: 56px; display: flex; align-items: center; }
 .song-lyrics pre { font-family: inherit; font-size: var(--font-base); white-space: pre-wrap; margin: 8px 0; }
 .song-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; min-height: 72px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); }
-.song-row .path-text { flex: 1; min-width: 0; font-weight: 700; font-size: var(--font-base); }
+.song-row .path-text { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--font-base); overflow-wrap: break-word; }
+.song-row .btn { flex: 0 0 auto; white-space: nowrap; }
 .song-row .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
 .song-play { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; }
 .song-play:active { background: var(--surface-soft); }

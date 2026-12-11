@@ -85,7 +85,7 @@ export default function MoreScreen({
         <span className="menu-ico" aria-hidden="true">📱</span>
         <span className="menu-text">
           Stáhnout aplikaci (APK)
-          <small className="menu-sub">Aplikace pro Android a návod na instalaci</small>
+          <small className="menu-sub">Vývoj APK je dočasně pozastavený — poslední verze 1.18.7 a návod</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -93,7 +93,7 @@ export default function MoreScreen({
         <span className="menu-ico" aria-hidden="true">❤️</span>
         <span className="menu-text">
           Podpořit vývoj
-          <small className="menu-sub">Jak pomoct dalšímu vývoji Záchranáře</small>
+          <small className="menu-sub">Jak pomoct dalšímu vývoji programu Bezpečně se Samem</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

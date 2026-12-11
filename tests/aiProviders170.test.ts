@@ -345,7 +345,7 @@ test("testCustomConnection: prázdná adresa/model → empty, 429 → quota", as
   }
 });
 
-test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovatel → gemini", () => {
+test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovatel → groq", () => {
   const loaded = validateSettings(
     {
       ...DEFAULT_SETTINGS,
@@ -366,7 +366,7 @@ test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovate
     { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, provider: "claude" } },
     DEFAULT_SETTINGS,
   );
-  assert.equal(fallback.ai.provider, "gemini");
+  assert.equal(fallback.ai.provider, "groq");
   const custom = validateSettings(
     { ...DEFAULT_SETTINGS, ai: aiSettings("custom") },
     DEFAULT_SETTINGS,

@@ -70,20 +70,20 @@ export const STATS_TIMEOUT_MS = 5000;
 
 /**
  * Jsou anonymní statistiky zapnuté? Čte `statsEnabled` z uloženého
- * nastavení (mz_settings). Výchozí (chybí/poškozeno) = zapnuto —
- * migrace ze starších verzí bez tohoto pole. Vypnuto = jen explicitní
- * `statsEnabled: false` od rodiče.
+ * nastavení (mz_settings). Opt-in (1.18.8): zapnuto jen při
+ * explicitním `statsEnabled: true` od rodiče; chybí/poškozeno =
+ * vypnuto.
  */
 export function statsEnabled(): boolean {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return true;
+    if (!raw) return false;
     const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) return true;
+    if (typeof parsed !== "object" || parsed === null) return false;
     const value = (parsed as Record<string, unknown>).statsEnabled;
-    return value !== false;
+    return value === true;
   } catch {
-    return true;
+    return false;
   }
 }
 

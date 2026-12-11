@@ -50,7 +50,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   const ai: AiSettings = settings.ai;
   const [subpage, setSubpage] = useState<AiSubpage | null>(null);
   const [aiEnabled, setAiEnabled] = useState(ai?.enabled ?? false);
-  const [provider, setProvider] = useState<AiProvider>(ai?.provider ?? "gemini");
+  const [provider, setProvider] = useState<AiProvider>(ai?.provider ?? "groq");
   const [keys, setKeys] = useState({
     gemini: ai?.apiKey ?? "",
     groq: ai?.groqApiKey ?? "",
@@ -328,11 +328,31 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
       <div className="row">
         <button
           className={`toggle${aiEnabled ? " on" : ""}`}
+          role="switch"
+          aria-checked={aiEnabled}
           aria-label="AI dispečer"
           onClick={() => setAiEnabled((v) => !v)}
         />
         <span>🤖 Zapnout AI dispečera</span>
       </div>
+      {aiEnabled && activeProvider !== "off" && activeNeedsAck && (
+        <label style={{ display: "block", marginBottom: 12 }}>
+          <input
+            type="checkbox"
+            checked={activeAcked}
+            onChange={(e) =>
+              setTrainingAck((prev) =>
+                e.target.checked
+                  ? [...new Set([...prev, activeProvider])]
+                  : prev.filter((p) => p !== activeProvider),
+              )
+            }
+          />{" "}
+          Rozumím, že {AI_PROVIDER_LABELS[activeProvider]} může trénovat
+          na datech z hovoru (nebo to není ověřené), a souhlasím s jeho
+          použitím. Groq a Cloudflare netrénují.
+        </label>
+      )}
 
       <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("provider")}>
         <b>Poskytovatel a klíč</b>

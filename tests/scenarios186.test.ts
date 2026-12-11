@@ -96,13 +96,11 @@ test("1.18.6 odznaky: 21 nových kroků čeká na odborné schválení, zbytek n
   assert.equal(pending, 52, `celkem nemá být 52 označených kroků (21 z 1.18.6 + 31 nových, je ${pending})`);
 });
 
-test("1.18.6 odznaky: seznam situací i hovor ukazují odznak u označených kroků", () => {
+test("1.18.6/1.18.8 odznaky: dítěti se štítek revize nezobrazuje", () => {
   const list = read("src/components/ScenarioList.tsx");
-  assert.ok(list.includes("ReviewBadge"), "ScenarioList: nepoužívá ReviewBadge");
-  assert.ok(list.includes("pendingReview"), "ScenarioList: nepozná kroky čekající na schválení");
+  assert.ok(!list.includes("ReviewBadge"), "ScenarioList: odznak revize v dětském UI");
   const call = read("src/components/CallScreen.tsx");
-  assert.ok(call.includes("ReviewBadge"), "CallScreen: nepoužívá ReviewBadge");
-  assert.ok(call.includes("step?.pendingReview"), "CallScreen: neukazuje odznak u aktuálního kroku");
+  assert.ok(!call.includes("ReviewBadge"), "CallScreen: odznak revize v dětském UI");
   assert.ok(call.includes("totalSteps = scenario.steps.length + 1"), "CallScreen: proužek není vytočení + otázky");
 });
 

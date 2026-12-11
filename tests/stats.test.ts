@@ -16,7 +16,7 @@ import type { StatsEvent } from "../src/lib/stats";
 
 /** Minimální localStorage pro node (v prohlížeči je nativní). */
 function installFakeStorage() {
-  const store = new Map<string, string>();
+  const store = new Map<string, string>([["mz_settings", JSON.stringify({ statsEnabled: true })]]);
   (globalThis as Record<string, unknown>).localStorage = {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => {

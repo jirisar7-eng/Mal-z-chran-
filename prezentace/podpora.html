@@ -70,13 +70,19 @@
         <div class="support-grid">
           <div class="card">
             <h3>Podpora bankovním převodem</h3>
-            <dl class="pay">
-              <dt>Příjemce</dt><dd>Jiří Šár</dd>
-              <dt>IBAN</dt><dd><b>LT20 3250 0279 5466 6874</b></dd>
-              <dt>BIC / SWIFT</dt><dd>REVOLT21</dd>
-              <dt>Banka</dt><dd>Revolut Bank UAB, Konstitucijos ave. 21B, 08130 Vilnius, Lithuania</dd>
-              <dt>Měna</dt><dd>česká koruna (CZK)</dd>
-            </dl>
+            <p><img src="images/qr-platba.svg" alt="QR kód pro platbu bankovním převodem" width="220" height="220"></p>
+            <p>Naskenuj v bankovní aplikaci a zvol částku.</p>
+            <div id="pay-reveal">
+              <button class="btn primary" type="button" id="pay-show">Zobrazit platební údaje</button>
+              <div id="pay-check" hidden>
+                <p>Pro ty, kdo QR kód nemůžou naskenovat: textové údaje ukážeme po jednoduché kontrole, aby je nenašly automatické skenery.</p>
+                <p><label><input type="checkbox" id="pay-notrobot"> Nejsem robot</label></p>
+                <p><label><span id="pay-question"></span> <input type="number" inputmode="numeric" id="pay-answer"></label></p>
+                <p id="pay-error" role="alert" hidden>To nesedí — zkuste to prosím znovu. Zaškrtněte „Nejsem robot" a spočítejte příklad.</p>
+                <button class="btn primary" type="button" id="pay-confirm">Potvrdit a zobrazit údaje</button>
+              </div>
+              <div id="pay-data"></div>
+            </div>
             <p>Stačí poslat libovolnou částku. Do zprávy pro příjemce můžete napsat „Bezpečně se Samem" — nepovinné, jen aby bylo poznat, že podpora jde na Záchranáře.</p>
           </div>
           <div class="card">
@@ -101,5 +107,59 @@
     </div>
   </footer>
   <script src="script.js"></script>
+  <script>
+  // Platební údaje až po jednoduché kontrole robota (bez externí
+  // captcha služby a sledování) — automatické skenery je tak
+  // nenajdou v čitelném textu stránky. QR kód je viditelný rovnou.
+  (function () {
+    var showBtn = document.getElementById("pay-show");
+    if (!showBtn) return;
+    var check = document.getElementById("pay-check");
+    var questionEl = document.getElementById("pay-question");
+    var answerEl = document.getElementById("pay-answer");
+    var notRobotEl = document.getElementById("pay-notrobot");
+    var errorEl = document.getElementById("pay-error");
+    var dataEl = document.getElementById("pay-data");
+    var a, b;
+    function newQuestion() {
+      a = 2 + Math.floor(Math.random() * 8);
+      b = 2 + Math.floor(Math.random() * 8);
+      questionEl.textContent = "Kolik je " + a + " + " + b + "?";
+      answerEl.value = "";
+    }
+    showBtn.addEventListener("click", function () {
+      showBtn.hidden = true;
+      check.hidden = false;
+      newQuestion();
+    });
+    document.getElementById("pay-confirm").addEventListener("click", function () {
+      if (!notRobotEl.checked || Number(answerEl.value.trim()) !== a + b) {
+        errorEl.hidden = false;
+        newQuestion();
+        return;
+      }
+      var parts = {
+        recipient: ["Jiří", " Šár"],
+        iban: ["LT20", " 3250", " 0279", " 5466", " 6874"],
+        bic: ["REVO", "LT21"],
+        bank: ["Revolut Bank UAB, Konstitucijos ave. 21B, ", "08130 Vilnius, Lithuania"]
+      };
+      var dl = document.createElement("dl");
+      dl.className = "pay";
+      [["Příjemce", parts.recipient.join("")],
+       ["IBAN", parts.iban.join("")],
+       ["BIC / SWIFT", parts.bic.join("")],
+       ["Banka", parts.bank.join("")],
+       ["Měna", "česká koruna (CZK)"]].forEach(function (row) {
+        var dt = document.createElement("dt"); dt.textContent = row[0];
+        var dd = document.createElement("dd"); dd.textContent = row[1];
+        if (row[0] === "IBAN") { var bold = document.createElement("b"); bold.textContent = row[1]; dd.textContent = ""; dd.appendChild(bold); }
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      check.hidden = true;
+      dataEl.appendChild(dl);
+    });
+  })();
+  </script>
 </body>
 </html>

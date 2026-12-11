@@ -173,18 +173,18 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Vzhled</h3>
+      <h3 className="section-title">Klid a vzhled</h3>
       <div className="menu-row">
         <span className="menu-ico" aria-hidden="true"><IconCalm size={22} /></span>
         <span className="menu-text">
           Klidný režim
-          <small className="menu-sub">Žádné animace a jemné přechody — platí pro všechny profily, na hlas nemá vliv</small>
+          <small className="menu-sub">Žádné animace, přechody ani hudba na pozadí — platí pro všechny profily, na hlas nemá vliv</small>
         </span>
         <button
           type="button"
           className={`toggle${settings.calmMode ? " on" : ""}`}
           role="switch"
-          aria-checked={settings.calmMode ?? true}
+          aria-checked={settings.calmMode}
           aria-label="Klidný režim"
           onClick={() => onSave({ ...settings, calmMode: !(settings.calmMode ?? true) })}
         />

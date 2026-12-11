@@ -168,7 +168,7 @@ test("1.18.2 (hlas): texty o klidném režimu už nelžou", () => {
   assert.ok(sound.includes("Výchozí zapnuto: dispečer mluví sám"), "SettingsSound: chybí výchozí stav hlasu");
   const help = read("src/components/help/HelpTraining.tsx");
   assert.ok(help.includes("Hlas dispečera"), "HelpTraining: chybí kapitola o hlasu dispečera");
-  assert.ok(help.includes("Klidný režim vypíná jen animace"), "HelpTraining: klidný režim a hlas nejsou vysvětlené");
+  assert.ok(help.includes("Klidný režim vypíná animace a hudbu na pozadí"), "HelpTraining: klidný režim a hlas nejsou vysvětlené");
   const parents = read("src/components/help/HelpParents.tsx");
   assert.ok(!parents.includes("automatické předčítání — u bublin"), "HelpParents: klidný režim pořád slibuje vypnutí předčítání");
   assert.ok(parents.includes("Na hlas dispečera nemá vliv"), "HelpParents: chybí pravda o klidném režimu a hlasu");

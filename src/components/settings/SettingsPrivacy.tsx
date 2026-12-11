@@ -14,7 +14,7 @@ interface Props {
  * odesílá (anonymní statistiky) a smazání všech dat.
  */
 export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
-  const [statsEnabled, setStatsEnabled] = useState(settings.statsEnabled ?? true);
+  const [statsEnabled, setStatsEnabled] = useState(settings.statsEnabled ?? false);
 
   return (
     <div className="card">
@@ -26,13 +26,15 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${statsEnabled ? " on" : ""}`}
+          role="switch"
+          aria-checked={statsEnabled}
           aria-label="Anonymní statistiky"
           onClick={() => setStatsEnabled((v) => !v)}
         />
         <span>📊 Anonymní statistiky</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Když je zapnuto, aplikace pošle na náš server jen anonymní počty —
+        Výchozí je vypnuto — zapnutím dáváte souhlas. Když je zapnuto, aplikace pošle na náš server jen anonymní počty —
         typ události (návštěva, zahájení a dokončení tréninku, stažení APK),
         id situace a verzi aplikace. Žádná jména, adresy ani údaje o dítěti.
         Události se na serveru uchovávají nejvýš 2 roky. Když vypnete,

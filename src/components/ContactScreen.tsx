@@ -152,7 +152,7 @@ export default function ContactScreen({ onBack }: Props) {
               </div>
             </div>
           )}
-          <button type="button" className="btn blue" onClick={() => void send()} disabled={sending}>
+          <button type="button" className="btn blue" onClick={() => void send()} disabled={sending || !email.trim() || message.trim().length < 10}>
             {sending ? "Odesílám…" : "Odeslat zprávu"}
           </button>
           <button type="button" className="btn ghost" onClick={onBack} style={{ marginLeft: 8 }}>

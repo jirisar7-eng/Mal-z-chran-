@@ -28,7 +28,7 @@ test("1.18.6 nastavení: hub má všech 8 oddílů ve správném pořadí", () =
   const hub = read("src/components/SettingsScreen.tsx");
   // Jen nadpisy oddílů v JSX (ne komentář s mapou nahoře).
   const jsx = hub.slice(hub.indexOf("return ("));
-  const sections = ["Výuka", "Volání a AI", "Zvuk a hovor", "Vzhled", "Dítě a rodina", "Rodič a účet", "Data a soukromí", "Aplikace"];
+  const sections = ["Výuka", "Volání a AI", "Zvuk a hovor", "Klid a vzhled", "Dítě a rodina", "Rodič a účet", "Data a soukromí", "Aplikace"];
   let last = -1;
   for (const s of sections) {
     const idx = jsx.indexOf(`<h3 className="section-title">${s}</h3>`);

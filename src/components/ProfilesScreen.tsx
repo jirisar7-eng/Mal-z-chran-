@@ -102,7 +102,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
                 <span key={s.id} style={{ display: "contents" }}>
                   {i > 0 && <span className={`journey-line${done ? " done" : ""}`} />}
                   <span className={`journey-dot${done ? " done" : isNext ? " next" : ""}`} aria-label={s.title}>
-                    {done ? "✓" : isNext ? "★" : "·"}
+                    {done ? "✓" : isNext ? "→" : "·"}
                   </span>
                 </span>
               );

@@ -25,25 +25,20 @@ interface Props {
 
 /** Co je ověřené testy/buildem v 1.17.0 — smí do seznamu „funguje". */
 export const INTRO_WORKS: string[] = [
-  "10 tréninkových situací, číselník a simulovaný hovor s dispečerem",
-  "AI dispečer (vlastní klíč rodiče) i volný hovor bez scénáře, se všemi pojistkami",
-  "Cvičné osobnosti dispečera (Hasič Tom, Zdravotnice Lucka, Policistka Ema, Operátor Sam)",
-  "Krizová karta (tahák), brzda Nevím co říct, hvězdičky a odznaky",
-  "Kvíz na adresu, profily dětí, avatary, varianty pro kluky, holky a dospělé",
-  "Hlasové odpovídání, piktogramy u odpovědí, denní tip, tmavý režim",
-  "Menu, landing, tipy, statistiky, podněty rodičů, Podpora a podmínky užití",
-  "Registrace rodiče a souhlas se serverovým hovorem; automatické aktualizace",
-  "Vlastní AI endpoint (BYOAI) a tabulka modelů s trénováním",
+  "Trénink volání: 23 scénářů, číselník a simulovaný hovor s dispečerem",
+  "Výuka: Najdi nebezpečí, rozhodovací a sociální příběhy, Kdy volat které číslo, Linka bezpečí",
+  "Písničky se Samem, tahák (krizová karta), kvíz na adresu, hvězdičky a odznaky",
+  "Profily dětí a nastavení — data zůstávají jen v tomto zařízení",
+  "AI dispečer a volný hovor jen s vlastním klíčem rodiče (výchozí Groq, netrénuje)",
 ];
 
 /** Co nefunguje / není hotové / není ověřené — poctivě sem, ne do „funguje". */
 export const INTRO_NOT_WORKING: string[] = [
-  "Synchronizace dat mezi zařízeními — chybí úplně (žádný sync endpoint ani logika v aplikaci)",
-  "Živé testy AI s reálným klíčem — neproběhly, zůstávají na Jiřím",
-  "Vizuální kontrola na reálném telefonu — neproběhla",
-  "Odborná revize zdravotnických scénářů a tipů — neproběhla",
-  "Reset hesla e-mailem — neběží, není SMTP (požadavek se jen uloží)",
-  "Nasazení na server a sjednocení jedné platformy — není dokončené ani ověřené",
+  "Synchronizace mezi zařízeními zatím neexistuje — data jsou jen v tomto zařízení",
+  "Android aplikace (APK 1.18.7) je pozastavená a starší než webová verze; vývoj APK je dočasně zastavený",
+  "Obsah (zdraví, požární bezpečnost, výuková karta) čeká na odbornou revizi — není odborně schválený",
+  "Reset hesla e-mailem neběží (není nastavené odesílání e-mailů)",
+  "Slovenský překlad je strojový a čeká na kontrolu rodilým mluvčím",
 ];
 
 export default function IntroScreen({ mode, onDone }: Props) {
@@ -73,18 +68,18 @@ export default function IntroScreen({ mode, onDone }: Props) {
         <li>Zdravotnické scénáře a tipy čekají na odbornou revizi — neberte je jako schválené návody.</li>
         <li>AI dispečer je jen trénink a nikdy netvrdí, že pomoc je na cestě.</li>
         <li>Aplikace nenahrazuje skutečné volání ani první pomoc — v krizi volejte 112.</li>
-        <li>Reset hesla e-mailem neběží (není SMTP). Nasazení na server a sjednocení jedné platformy není dokončené ani ověřené.</li>
-        <li>Živé testy AI s reálným klíčem nejsou hotové.</li>
+        <li>Synchronizace mezi zařízeními zatím neexistuje — data jsou jen v tomto zařízení.</li>
+        <li>Android aplikace (APK 1.18.7) je pozastavená a starší než webová verze.</li>
       </ul>
 
-      <h3>Co stoprocentně funguje</h3>
+      <h3>Co funguje</h3>
       <ul className="intro-list intro-works">
         {INTRO_WORKS.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
 
-      <h3>Co nefunguje, není hotové nebo není ověřené</h3>
+      <h3>Co zatím nefunguje nebo není hotové</h3>
       <ul className="intro-list intro-not-working">
         {INTRO_NOT_WORKING.map((item) => (
           <li key={item}>{item}</li>
@@ -97,10 +92,10 @@ export default function IntroScreen({ mode, onDone }: Props) {
       </p>
 
       <button type="button" className="btn" onClick={onDone}>
-        {mode === "firstRun" ? "Přečetl jsem, rozumím" : "Zavřít"}
+        {mode === "firstRun" ? "Rozumím, pokračovat" : "Zavřít"}
       </button>
       {mode === "firstRun" && (
-        <p className="small-note">Bez potvrzení se do aplikace nedostanete — úvodní informace nejdou přeskočit.</p>
+        <p className="small-note">Pokračováním souhlasíte se stavem aplikace popsaným výše. Upozornění se pro tuto verzi znovu nezobrazí; znovu ho najdete v nápovědě a v Co je nového.</p>
       )}
     </div>
   );

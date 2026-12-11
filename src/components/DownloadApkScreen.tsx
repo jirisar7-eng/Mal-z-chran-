@@ -71,7 +71,10 @@ export default function DownloadApkScreen({ onBack }: Props) {
     <div className="card help">
       <h2>📱 Stáhnout aplikaci pro Android</h2>
       <p className="sub">
-        Bezpečně se Samem jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
+        Vývoj Android aplikace (APK) je dočasně pozastavený. Webová verze
+        a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat
+        přes prohlížeč. O obnovení vývoje APK budeme informovat tady.
+        Poslední vydané APK 1.18.7 je dál ke stažení níže.
       </p>
       <p>
         Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} —{" "}
@@ -107,8 +110,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
       <h3>Co je APK</h3>
       <p>
         APK je instalační soubor pro Android — stejná aplikace, jakou znáte
-        z tohoto webu, jen zabalená do telefonu. Po instalaci má Malý
-        záchranář vlastní ikonu na ploše a otevře se jako běžná aplikace,
+        z tohoto webu, jen zabalená do telefonu. Po instalaci má Bezpečně se Samem vlastní ikonu na ploše a otevře se jako běžná aplikace,
         bez adresního řádku.
       </p>
       <p>

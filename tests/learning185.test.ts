@@ -211,7 +211,8 @@ test("1.18.5 napojení: karty v Tréninku, obrazovky v App, témata v nastavení
   assert.ok(topicsPage.includes("SPOT_DANGER_SCENES"), "Témata: chybí skupina Najdi nebezpečí");
   assert.ok(topicsPage.includes("DECISION_STORIES"), "Témata: chybí skupina Rozhodovací příběhy");
   assert.ok(topicsPage.includes("SOCIAL_STORIES"), "Témata: chybí skupina Sociální příběhy");
-  // Odznak revize v seznamu i v detailu.
+  // Odznak revize dítěti nepatří (1.18.8 audit): v dětské výuce
+  // není, zůstává v rodičovském nastavení „Témata výuky".
   for (const f of [
     "src/components/learning/SpotDangerList.tsx",
     "src/components/learning/SpotDangerDetail.tsx",
@@ -220,8 +221,9 @@ test("1.18.5 napojení: karty v Tréninku, obrazovky v App, témata v nastavení
     "src/components/learning/SocialStoriesList.tsx",
     "src/components/learning/SocialStoryDetail.tsx",
   ]) {
-    assert.ok(read(f).includes("ReviewBadge"), `${f}: chybí odznak revize`);
+    assert.ok(!read(f).includes("ReviewBadge"), `${f}: odznak revize v dětském UI`);
   }
+  assert.ok(topicsPage.includes("ReviewBadge"), "Témata výuky: chybí odznak revize pro rodiče");
 });
 
 test("1.18.6 verze: 1.18.6 všude, 1.18.5 zůstává v historii, žádná zmínka o VPS v src/", () => {

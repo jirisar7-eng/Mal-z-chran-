@@ -85,8 +85,9 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         </li>
       </ul>
       <p>
-        Témata, která čekají na odborné schválení, nesou odznak „Čeká na
-        odborné schválení" — stejně jako zdravotnické tipy po hovoru.
+        Témata, která čekají na odborné schválení, jsou označená
+        v rodičovském nastavení „Témata výuky" — dítěti se štítek
+        v aplikaci nezobrazuje.
         Odznak mají i některé nové kroky ve scénářích (doptávací otázky
         dispečera z 1.18.6) — v seznamu situací i přímo v hovoru u
         otázky.
@@ -151,7 +152,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         Dispečer mluví nahlas automaticky — předčítání je výchozí
         zapnuté. Přímo v hovoru je přepínač hlasu (ikona reproduktoru),
         kterým hlas jde vypnout i zapnout bez chození do nastavení.
-        Klidný režim vypíná jen animace, na hlas nemá vliv. U bubliny
+        Klidný režim vypíná animace a hudbu na pozadí, na hlas nemá vliv. U bubliny
         dispečera je navíc tlačítko „Přečíst", kterým si dítě může
         nechat aktuální otázku přečíst znovu.
       </p>

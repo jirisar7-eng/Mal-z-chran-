@@ -16,7 +16,7 @@ export default function HelpPrivacy() {
       <p>Jsou čtyři výjimky, o kterých máte vědět:</p>
       <ul>
         <li>
-          <b>Anonymní statistiky:</b> aplikace počítá, kolikrát se
+          <b>Anonymní statistiky:</b> výchozí vypnuté, zapíná je jen rodič v nastavení. Když je zapne, aplikace počítá, kolikrát se
           trénovalo, a když je dostupný server, pošle mu jen anonymní
           souhrn (typ události, situace, verze aplikace) — žádná jména,
           adresy ani údaje o dětech. Odesílání jde vypnout v nastavení

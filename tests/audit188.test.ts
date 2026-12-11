@@ -76,9 +76,9 @@ test("1.18.8 výuková karta: Ven / Dovnitř / Nahoru + zůstat u zraněného", 
   const score = read("src/components/ScoreScreen.tsx");
   assert.ok(score.includes("safetyTipForScenario"), "tip není v hodnocení");
   assert.ok(score.includes("Kdy jít do bezpečí"));
-  assert.ok(score.includes("Čeká na odborné schválení"), "chybí odznak revize");
+  assert.ok(!score.includes("Čeká na odborné schválení"), "štítek revize v hodnocení dítěte");
   const card = read("src/components/SafetyTeachingCard.tsx");
-  assert.ok(card.includes("Čeká na odborné schválení"), "karta nemá odznak revize");
+  assert.ok(!card.includes("Čeká na odborné schválení"), "štítek revize na výukové kartě dítěte");
 });
 
 test("1.18.8 volný hovor jako telefonní hovor, ne chat", () => {
@@ -185,4 +185,64 @@ test("1.18.8 přehled pokroku: dokončený hovor se počítá", () => {
   const parents = read("src/components/ParentsScreen.tsx");
   assert.ok(parents.includes("p?.count ?? 0"), "přehled nečte count z pokroku");
   assert.ok(parents.includes("Object.keys(progress).length > 0"), "přehled nepozná neprázdný pokrok");
+});
+
+test("1.18.8 podpora: QR platba a údaje až po kontrole robota", () => {
+  const support = read("src/components/SupportScreen.tsx");
+  assert.ok(support.includes("qr-platba.svg"), "chybí QR kód pro platbu");
+  assert.ok(support.includes("Naskenuj v bankovní aplikaci a zvol částku."), "chybí pokyn u QR");
+  assert.ok(support.includes("Zobrazit platební údaje"), "chybí tlačítko pro zobrazení údajů");
+  assert.ok(support.includes("Nejsem robot"), "chybí zaškrtávátko kontroly robota");
+  // Údaje nesmí být v čitelném textu před odhalením (skenery).
+  assert.ok(!support.includes("LT20 3250"), "IBAN je v čitelném textu");
+  assert.ok(!support.includes("REVOLT21"), "BIC je v čitelném textu");
+  const i18n = read("src/lib/i18n.ts");
+  assert.ok(i18n.includes('"Zobrazit platební údaje": "Zobraziť platobné údaje"'), "chybí slovenský překlad");
+  const css = read("src/styles.css");
+  assert.ok(css.includes(".song-row .btn { flex: 0 0 auto;"), "tlačítko Zastavit zužuje název skladby");
+});
+
+test("1.18.8 audit: štítek revize jen pro rodiče, Zapomenutý PIN maže data, Zpět do Tréninku", () => {
+  for (const f of [
+    "src/components/ScenarioList.tsx",
+    "src/components/CallScreen.tsx",
+    "src/components/ScoreScreen.tsx",
+    "src/components/SafetyTeachingCard.tsx",
+    "src/components/learning/SpotDangerList.tsx",
+    "src/components/learning/SpotDangerDetail.tsx",
+    "src/components/learning/DecisionStoriesList.tsx",
+    "src/components/learning/DecisionStoryDetail.tsx",
+    "src/components/learning/SocialStoriesList.tsx",
+    "src/components/learning/SocialStoryDetail.tsx",
+  ]) {
+    assert.ok(!read(f).includes("Čeká na odborné schválení"), `${f}: štítek revize v dětském UI`);
+    assert.ok(!read(f).includes("ReviewBadge"), `${f}: ReviewBadge v dětském UI`);
+  }
+  assert.ok(read("src/components/settings/SettingsTopics.tsx").includes("ReviewBadge"), "rodičovské Témata výuky bez odznaku revize");
+  assert.ok(read("src/components/help/HelpParents.tsx").includes("čeká na odborné schválení"), "nápověda pro rodiče bez informace o revizi");
+  const pin = read("src/components/ParentPinScreen.tsx");
+  assert.ok(pin.includes("Zapomenutý PIN") && !pin.includes("Zapomněl jsem PIN"), "PIN: neutrální formulace chybí");
+  assert.ok(pin.includes("Smazat všechna data v tomto zařízení"), "PIN: chybí smazání dat v aplikaci");
+  assert.ok(pin.includes("confirmWipe") && pin.includes("clearPin()") && pin.includes("clearAllData()"), "PIN: smazání bez dvojího potvrzení / bez PINu");
+  assert.ok(pin.includes("nejde to vrátit"), "PIN: chybí varování o nevratnosti");
+  const app = read("src/App.tsx");
+  for (const comp of ["SpotDangerList", "DecisionStoriesList", "SocialStoriesList"]) {
+    const i = app.indexOf(`<${comp}`);
+    assert.ok(app.slice(i, i + 400).includes('onBack={() => setScreen({ name: "train" })}'), `${comp}: Zpět nevede do Tréninku`);
+  }
+  const i18n = read("src/lib/i18n.ts");
+  assert.ok(i18n.includes('"Zapomenutý PIN": "Zabudnutý PIN"'), "slovenština: Zabudnutý PIN chybí");
+});
+
+test("1.18.8 úvodní upozornění pro rodiče při prvním vstupu a po změně verze", () => {
+  const intro = read("src/components/IntroScreen.tsx");
+  assert.ok(intro.includes("Rozumím, pokračovat"), "chybí tlačítko Rozumím, pokračovat");
+  assert.ok(intro.includes("23 scénářů"), "chybí poctivý seznam fungujícího");
+  assert.ok(intro.includes("Synchronizace mezi zařízeními zatím neexistuje"), "chybí synchronizace");
+  assert.ok(intro.includes("APK 1.18.7"), "chybí pozastavené APK");
+  assert.ok(intro.includes("čeká na odbornou revizi"), "chybí revize obsahu");
+  assert.ok(intro.includes("Pokračováním souhlasíte se stavem aplikace"), "chybí souhlas pokračováním");
+  const lib = read("src/lib/intro.ts");
+  assert.ok(lib.includes("INTRO_ACK_VERSION = APP_VERSION"), "potvrzení není vázané na verzi");
+  assert.ok(read("src/components/help/HelpStart.tsx").includes("Úvodní informace"), "upozornění není znovu v nápovědě");
 });

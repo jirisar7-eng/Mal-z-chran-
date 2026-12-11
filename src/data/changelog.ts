@@ -14,6 +14,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.18.8 beta",
     date: "2026-12-11",
     changes: [
+      "Úvodní upozornění pro rodiče při prvním vstupu a po změně verze: co ve verzi 1.18.8 beta funguje a co zatím ne (synchronizace neexistuje, APK pozastavené, obsah čeká na odbornou revizi); tlačítko Rozumím, pokračovat, znovu dostupné v nápovědě",
+      "Opravy z auditu za PINem: souhlas se zveřejněním podnětu je nepovinný (bez něj podnět zůstane soukromý, veřejně až po schválení), výchozí AI poskytovatel je Groq (netrénuje) a potvrzení o trénování jde dokončit na stránce AI dispečera, anonymní statistiky jsou opt-in (výchozí vypnuté), starý název programu nahrazený, navigace Zpět vede na nadřazenou stránku, přepínače mají stav pro odečítač obrazovky",
+      "Opravy z auditu živého webu: štítek „Čeká na odborné schválení\" se dítěti už nezobrazuje (informace o revizi zůstává v nápovědě a nastavení pro rodiče), na obrazovce Zapomenutý PIN jde smazat všechna data v tomto zařízení přímo v aplikaci (dvojí potvrzení), Zpět z výuky vrací do seznamu Tréninku",
+      "Podpora: QR kód pro platbu (naskenuj v bankovní aplikaci a zvol částku) a textové platební údaje až po jednoduché kontrole robota, aby je nenašly automatické skenery; oprava layoutu tlačítka Zastavit u písniček",
       "Písničky se Samem: nová obrazovka s vlastními písničkami programu (hymna s čísly 150/155/158/112 ve 4 verzích, klidová „Jsme tu s tebou\" ve 2 verzích a krátká znělka), dostupná z domova i z Tréninku. Písničky jdou stáhnout do aplikace pro offline poslech; do instalace se samy nestahují",
       "Hudba na pozadí (nastavení Zvuk a hovor, výchozí vypnutá): vybraná písnička hraje tiše na běžných obrazovkách, při hovoru, na číselníku a při předčítání sama ztichne; klidný režim ji vypíná",
       "K písničkám přibyly 4 instrumentální skladby bez zpěvu (Pochod záchranářů a Klidné místo ke snění, každá ve 2 verzích) — na obrazovce Písničky se Samem jsou ve skupině Bez zpěvu, jdou stáhnout pro offline poslech a Klidné místo ke snění je doporučená skladba pro hudbu na pozadí",

@@ -1,5 +1,4 @@
 import type { SpotDangerScene } from "../../data/learning185";
-import ReviewBadge from "./ReviewBadge";
 import SpotDangerArt from "./SpotDangerArt";
 
 interface Props {
@@ -34,11 +33,6 @@ export default function SpotDangerList({ scenes, total, onSelect, onBack }: Prop
                 {s.id} — {s.title}
               </span>
               <small>{s.environment}</small>
-              {s.review.length > 0 && (
-                <span>
-                  <ReviewBadge />
-                </span>
-              )}
             </span>
             <span className="chev" aria-hidden="true">›</span>
           </button>

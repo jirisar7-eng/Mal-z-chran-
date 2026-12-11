@@ -11,7 +11,10 @@
  */
 
 export const INTRO_ACK_KEY = "mz_intro_acknowledged";
-export const INTRO_ACK_VERSION = "1.18.0";
+import { APP_VERSION } from "../data/changelog";
+
+/** Verze, pro kterou platí potvrzení — po změně verze se upozornění ukáže znovu. */
+export const INTRO_ACK_VERSION = APP_VERSION;
 
 /** Byla úvodní obrazovka pro tuto verzi už potvrzená? */
 export function hasAcknowledgedIntro(): boolean {

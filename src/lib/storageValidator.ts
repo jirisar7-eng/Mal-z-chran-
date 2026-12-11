@@ -237,7 +237,7 @@ function validateAi(value: unknown): AiSettings {
     a.provider === "custom" ||
     a.provider === "off"
       ? a.provider
-      : "gemini";
+      : "groq";
   const lastVerifiedProvider =
     a.lastVerifiedProvider === "groq" ||
     a.lastVerifiedProvider === "cloudflare" ||

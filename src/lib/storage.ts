@@ -66,8 +66,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sttEnabled: false,
   /** Piktogramy u odpovědí (1.5.0, výchozí zapnuto). */
   pictograms: true,
-  /** Anonymní statistiky (1.15.4) — výchozí zapnuto, rodič může vypnout. */
-  statsEnabled: true,
+  /** Anonymní statistiky — opt-in: výchozí vypnuto, zapíná jen rodič. */
+  statsEnabled: false,
   /** Motiv (1.6.0) — výchozí světlý modrý. */
   theme: { ...DEFAULT_THEME },
   /** Preference témat výuky (1.18.5) — prázdné = výchozí viditelnost. */

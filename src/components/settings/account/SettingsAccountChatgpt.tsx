@@ -40,6 +40,17 @@ export default function SettingsAccountChatgpt({ form, onBack }: Props) {
         (limited trial pro hostované aplikace). Claude přes účet nejde —
         jen přes API klíč z Console (ten v této verzi nepřidáváme).
       </p>
+      {!getSessionToken() && (
+        <p className="hint-text">
+          Tlačítka jsou zatím neaktivní: nejdřív se přihlaste
+          k rodičovskému účtu (podstránka Přihlášení) a udělte souhlas
+          se serverovým ukládáním. Bez účtu a souhlasu ChatGPT účet
+          připojit nejde.
+        </p>
+      )}
+      {getSessionToken() && chatgptConnected && (
+        <p className="hint-text">Účet je připojený — připojit znovu jde až po odpojení.</p>
+      )}
       <div className="row">
         <button
           type="button"

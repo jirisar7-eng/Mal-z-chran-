@@ -285,9 +285,7 @@ export default function App() {
       ? "crisisCard"
       : screen.name === "badges"
         ? "training"
-        : screen.name === "profiles" ||
-          screen.name === "profileEditor" ||
-          screen.name === "parents"
+        : screen.name === "profiles" || screen.name === "profileEditor"
         ? "profiles"
         : screen.name === "more" ||
             screen.name === "settings" ||
@@ -297,6 +295,8 @@ export default function App() {
             screen.name === "support" ||
             screen.name === "stats" ||
             screen.name === "feedback" ||
+            screen.name === "contact" ||
+            screen.name === "parents" ||
             screen.name === "help" ||
             screen.name === "terms" ||
             screen.name === "changelog"
@@ -696,7 +696,7 @@ export default function App() {
           onEdit={(p) => setScreen({ name: "profileEditor", existing: p })}
           onCreate={() => setScreen({ name: "profileEditor", existing: null })}
           onDelete={handleDeleteProfile}
-          onBack={goHome}
+          onBack={screen.mode !== "child" ? () => setScreen({ name: "settings" }) : goHome}
           parentMode={screen.mode !== "child"}
           progress={progress}
           scenarios={allScenarios}
@@ -734,9 +734,9 @@ export default function App() {
       )}
       {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} />}
       {screen.name === "support" && <SupportScreen onBack={goHome} />}
-      {screen.name === "stats" && <StatsScreen onBack={goHome} />}
-      {screen.name === "feedback" && <FeedbackScreen onBack={goHome} />}
-      {screen.name === "contact" && <ContactScreen onBack={goHome} />}
+      {screen.name === "stats" && <StatsScreen onBack={() => setScreen({ name: "more" })} />}
+      {screen.name === "feedback" && <FeedbackScreen onBack={() => setScreen({ name: "more" })} />}
+      {screen.name === "contact" && <ContactScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
         <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} onShowGuide={() => setGuideOpen(true)} />
@@ -764,7 +764,7 @@ export default function App() {
           scenes={visibleItems(SPOT_DANGER_SCENES, settings.topics)}
           total={SPOT_DANGER_SCENES.length}
           onSelect={(scene) => setScreen({ name: "spotDangerDetail", sceneId: scene.id })}
-          onBack={goHome}
+          onBack={() => setScreen({ name: "train" })}
         />
       )}
       {screen.name === "spotDangerDetail" &&
@@ -777,7 +777,7 @@ export default function App() {
           stories={visibleItems(DECISION_STORIES, settings.topics)}
           total={DECISION_STORIES.length}
           onSelect={(story) => setScreen({ name: "decisionDetail", storyId: story.id })}
-          onBack={goHome}
+          onBack={() => setScreen({ name: "train" })}
         />
       )}
       {screen.name === "decisionDetail" &&
@@ -790,7 +790,7 @@ export default function App() {
           stories={visibleItems(SOCIAL_STORIES, settings.topics)}
           total={SOCIAL_STORIES.length}
           onSelect={(story) => setScreen({ name: "socialDetail", storyId: story.id })}
-          onBack={goHome}
+          onBack={() => setScreen({ name: "train" })}
         />
       )}
       {screen.name === "socialDetail" &&

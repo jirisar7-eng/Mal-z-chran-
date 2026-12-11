@@ -48,6 +48,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${rescueButton ? " on" : ""}`}
+          role="switch"
+          aria-checked={rescueButton}
           aria-label="Záchranná brzda v hovoru"
           onClick={() => setRescueButton((v) => !v)}
         />
@@ -61,6 +63,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${tts ? " on" : ""}`}
+          role="switch"
+          aria-checked={tts}
           aria-label="Předčítání"
           onClick={() => setTts((v) => !v)}
         />
@@ -79,18 +83,22 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${calmMode ? " on" : ""}`}
+          role="switch"
+          aria-checked={calmMode}
           aria-label="Klidný režim"
           onClick={() => setCalmMode((v) => !v)}
         />
         <span>🌿 Klidný režim</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Vypne animace a jemné přechody. Na hlas dispečera nemá vliv —
+        Vypne animace, jemné přechody i hudbu na pozadí. Na hlas dispečera nemá vliv —
         ten se řídí přepínačem předčítání, nebo přímo v hovoru.
       </p>
       <div className="row">
         <button
           className={`toggle${sttEnabled ? " on" : ""}`}
+          role="switch"
+          aria-checked={sttEnabled}
           aria-label="Hlasové odpovídání"
           onClick={() => setSttEnabled((v) => !v)}
           disabled={!sttSupported()}
@@ -105,6 +113,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${pictograms ? " on" : ""}`}
+          role="switch"
+          aria-checked={pictograms}
           aria-label="Piktogramy u odpovědí"
           onClick={() => setPictograms((v) => !v)}
         />
@@ -117,6 +127,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${musicEnabled ? " on" : ""}`}
+          role="switch"
+          aria-checked={musicEnabled}
           aria-label="Hudba na pozadí"
           onClick={() => setMusicEnabled((v) => !v)}
         />

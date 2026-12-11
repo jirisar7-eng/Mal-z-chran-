@@ -32,6 +32,8 @@ export default function SettingsAccountConsent({ form, onBack }: Props) {
       <div className="row" style={{ marginTop: 12 }}>
         <button
           className={`toggle${serverConsent ? " on" : ""}`}
+          role="switch"
+          aria-checked={serverConsent}
           aria-label="Souhlas se serverovým ukládáním"
           disabled={!getSessionToken()}
           onClick={() =>

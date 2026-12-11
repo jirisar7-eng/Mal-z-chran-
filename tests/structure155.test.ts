@@ -56,13 +56,14 @@ test("1.15.5: nápověda má rozcestník se šesti kategoriemi", () => {
   assert.ok(read("src/components/help/HelpPrivacy.tsx").includes("čtyři výjimky"), "Soukromí kategorie: chybí výjimky");
 });
 
-test("1.15.5: landing má hero, tři vizuální karty a jen krátké upoutávky", () => {
+test("1.15.5: landing má hero, dvě vizuální karty a jen krátké upoutávky", () => {
   const landing = read("src/components/LandingScreen.tsx");
   assert.ok(landing.includes("landing-hero"), "landing: chybí hero");
   assert.ok(landing.includes("Začít trénovat"), "landing: chybí výzva k akci");
   assert.ok(landing.includes("landing-web.svg"), "landing: karta webu nemá obrázek");
   assert.ok(landing.includes("landing-pwa.svg"), "landing: karta PWA nemá obrázek");
-  assert.ok(landing.includes("landing-apk.svg"), "landing: karta APK nemá obrázek");
+  assert.ok(!landing.includes("landing-apk.svg"), "landing: APK karta se vrátila do popředí");
+  assert.ok(landing.includes("dočasně pozastavený"), "landing: chybí poznámka o pozastavení APK");
   assert.ok(landing.includes("choice-card"), "landing: karty cest nejsou choice-card");
   // Žádná dlouhá zeď textu přímo na landingu — plné texty jsou
   // v LandingInfo.tsx na vlastních krátkých stránkách.

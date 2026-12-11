@@ -22,7 +22,7 @@ export default function SettingsAiServer({ form, onBack }: Props) {
         a nic se na server neukládá. Aplikace funguje plně i bez účtu,
         jen lokálně.
       </p>
-      <label htmlFor="set-apibase">Adresa backendu (prázdné = stejný web)</label>
+      <label htmlFor="set-apibase">Adresa backendu (prázdné = stejný web, na kterém běží aplikace)</label>
       <input
         type="text"
         id="set-apibase"
@@ -34,6 +34,8 @@ export default function SettingsAiServer({ form, onBack }: Props) {
       <div className="row">
         <button
           className={`toggle${serverMode ? " on" : ""}`}
+          role="switch"
+          aria-checked={serverMode}
           aria-label="Serverový AI dispečer"
           onClick={() => setServerMode((v) => !v)}
         />

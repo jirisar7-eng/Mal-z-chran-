@@ -1,7 +1,5 @@
 import { useState } from "react";
 import type { SocialStory } from "../../data/learning185";
-import { REVIEW_LABELS } from "../../data/learning185";
-import ReviewBadge from "./ReviewBadge";
 
 interface Props {
   story: SocialStory;
@@ -24,14 +22,6 @@ export default function SocialStoryDetail({ story, onBack }: Props) {
         {story.id} — {story.title}
       </h2>
       <p className="sub">{story.topic}</p>
-      {story.review.length > 0 && (
-        <p>
-          <ReviewBadge />{" "}
-          <small>
-            ({story.review.map((r) => REVIEW_LABELS[r]).join(", ")})
-          </small>
-        </p>
-      )}
       <p className="hint-text">
         Krok {stepIdx + 1} z {story.steps.length} · nikam nespěcháme
       </p>

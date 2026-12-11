@@ -53,11 +53,10 @@ export function validateFeedback(
   if (contact.trim().length > FEEDBACK_CONTACT_MAX_LENGTH) {
     errors.push(`Kontakt je moc dlouhý — nejvíc ${FEEDBACK_CONTACT_MAX_LENGTH} znaků.`);
   }
-  if (!publishConsent) {
-    errors.push(
-      "Bez souhlasu se zveřejněním podnět nejde odeslat — podněty se ukazují veřejně až po schválení.",
-    );
-  }
+  // Souhlas se zveřejněním je nepovinný (1.18.8): bez něj podnět
+  // zůstane soukromý a veřejně se nikdy neukáže; se souhlasem se
+  // ukáže až po schválení Jiřím.
+  void publishConsent;
   return { ok: errors.length === 0, errors };
 }
 

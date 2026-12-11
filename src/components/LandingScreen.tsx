@@ -98,16 +98,16 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
-        <button type="button" className="choice-card" onClick={onApk}>
-          <img className="choice-img" src={assetUrl("illustrations/landing-apk.svg")} alt="" />
-          <span className="choice-text">
-            Stáhnout APK pro Android
-            <small className="choice-sub">Aplikace do telefonu, mimo Google Play. Návod na instalaci je na další stránce.</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
       </div>
 
+      <p className="hint-text">
+        Vývoj Android aplikace (APK) je dočasně pozastavený. Webová verze
+        a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat
+        přes prohlížeč. O obnovení vývoje APK budeme informovat tady.{" "}
+        <button type="button" className="footer-link" onClick={onApk}>
+          Poslední APK 1.18.7 ke stažení
+        </button>
+      </p>
       <p className="hint-text">
         Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze: otevřete tuto stránku v Safari a trénujte přímo na webu,
         nebo si ji přes „Sdílet → Přidat na plochu" dejte na plochu jako
@@ -117,7 +117,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
       <h3 className="menu-title">Zjistit víc</h3>
       <button type="button" className="menu-row" onClick={() => setDetail("about")}>
         <span className="menu-text">
-          Co je Záchranář
+          Co je Bezpečně se Samem
           <small className="menu-sub">Trénink volání pomoci — jen hra, nikdy skutečné volání</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>

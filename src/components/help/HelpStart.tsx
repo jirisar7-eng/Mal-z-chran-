@@ -83,8 +83,7 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
 
       <h3>Tři cesty, jak trénovat</h3>
       <p>
-        Když web poprvé otevřete, ukáže se úvodní stránka: co je Malý
-        záchranář, pro koho je a jak trénink funguje. Na ní si vyberete
+        Když web poprvé otevřete, ukáže se úvodní stránka: co je Bezpečně se Samem, pro koho je a jak trénink funguje. Na ní si vyberete
         jednu ze tří cest:
       </p>
       <ul>

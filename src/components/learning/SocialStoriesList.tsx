@@ -1,6 +1,5 @@
 import type { SocialStory } from "../../data/learning185";
 import { IconFamily } from "../MenuIcons";
-import ReviewBadge from "./ReviewBadge";
 
 interface Props {
   /** Jen efektivně viditelné příběhy (rodičovský přepínač, jinak výchozí). */
@@ -36,11 +35,6 @@ export default function SocialStoriesList({ stories, total, onSelect, onBack }: 
               <small>
                 {s.topic} · {s.steps.length} kroků
               </small>
-              {s.review.length > 0 && (
-                <span>
-                  <ReviewBadge />
-                </span>
-              )}
             </span>
             <span className="chev" aria-hidden="true">›</span>
           </button>

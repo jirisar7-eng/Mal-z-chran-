@@ -147,7 +147,7 @@ export default function HelpAi({ onAiSettings }: Props) {
       </p>
       <h3 id="groq-key-guide">Jak získat Groq API klíč zdarma</h3>
       <p>
-        Groq je druhý podporovaný poskytovatel. Klíč je zdarma, platební
+        Groq je výchozí poskytovatel zdarma. Klíč je zdarma, platební
         metoda není potřeba:
       </p>
       <ol>

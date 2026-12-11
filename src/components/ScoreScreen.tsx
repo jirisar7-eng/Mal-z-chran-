@@ -112,9 +112,6 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
           {scenarioTips.map((t, i) => (
             <div key={i}>
               • {t.text}
-              {t.medical && (
-                <small> (Čeká na odborné schválení)</small>
-              )}
             </div>
           ))}
         </div>
@@ -124,7 +121,6 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
           <b>Kdy jít do bezpečí</b>
           <div>
             • {safetyTip}
-            <small> (Čeká na odborné schválení)</small>
           </div>
         </div>
       )}

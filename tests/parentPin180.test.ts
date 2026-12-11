@@ -215,7 +215,10 @@ test("1.18.0 PIN: nápověda popisuje reset přes účet i vymazání dat", () =
     assert.ok(src.includes("vymaz"), `${p}: chybí cesta bez účtu (vymazání dat)`);
   }
   const pin = read("src/components/ParentPinScreen.tsx");
-  assert.ok(pin.includes("Zapomněl jsem PIN"), "ParentPinScreen: chybí zapomenutý PIN");
+  assert.ok(pin.includes("Zapomenutý PIN"), "ParentPinScreen: chybí zapomenutý PIN");
+  assert.ok(!pin.includes("Zapomněl jsem PIN"), "ParentPinScreen: mužský rod zůstal");
+  assert.ok(pin.includes("Smazat všechna data v tomto zařízení"), "ParentPinScreen: chybí smazání dat v aplikaci");
+  assert.ok(pin.includes("confirmWipe"), "ParentPinScreen: smazání bez dvojího potvrzení");
   assert.ok(pin.includes("30 sekund") || pin.includes("30 s"), "ParentPinScreen: chybí pauza 30 s");
   assert.ok(pin.includes("fetchMe") || pin.includes("loginParent"), "ParentPinScreen: reset neověřuje účet na serveru");
   assert.ok(pin.includes("Trénink ani tahák"), "ParentPinScreen: chybí, že trénink a tahák se nezamykají");

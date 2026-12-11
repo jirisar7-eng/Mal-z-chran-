@@ -184,9 +184,11 @@ function TermsUsage() {
       </p>
     <h3>10. Podněty od uživatelů a jejich moderování</h3>
       <p>
-        10.1. Odesláním podnětu uživatel poskytovateli uděluje bezúplatnou
-        nevýhradní licenci podnět zveřejnit na Webu a v Aplikaci, a to po
-        jeho schválení.
+        10.1. Jen když uživatel při odeslání podnětu udělí souhlas se
+        zveřejněním, uděluje poskytovateli bezúplatnou nevýhradní
+        licenci podnět zveřejnit na Webu a v Aplikaci, a to až po jeho
+        schválení poskytovatelem. Bez souhlasu se podnět nikdy
+        nezveřejňuje a zůstává soukromý.
       </p>
       <p>
         10.2. Poskytovatel podněty před zveřejněním schvaluje. Neschválené
@@ -252,19 +254,21 @@ function TermsPrivacy() {
         spuštěných a dokončených tréninků podle situace a počet stažení
         APK). Tyto údaje neobsahují jména, adresy, telefonní čísla,
         e-mailové adresy ani jiné údaje, podle kterých by šlo uživatele
-        nebo dítě identifikovat. Odesílání jde v nastavení vypnout (po
-        vypnutí se neodešle nic, ani dříve uložené události) a události
-        se na serveru uchovávají nejvýš 2 roky.
-        Právním základem je oprávněný zájem poskytovatele na zlepšování
-        Aplikace (čl. 6 odst. 1 písm. f) GDPR). Bez dostupného serveru
+        nebo dítě identifikovat. Odesílání je výchozí vypnuté — zapnout
+        ho může jen rodič v nastavení (Soukromí a data); po vypnutí se
+        neodešle nic, ani dříve uložené události. Události se na serveru
+        uchovávají nejvýš 2 roky. Právním základem je souhlas uživatele
+        (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat
+        vypnutím v nastavení. Bez dostupného serveru
         statistiky zůstávají jen v zařízení.
       </p>
       <p>
         9.4. <strong>Podněty od rodičů:</strong> text podnětu a nepovinný
         kontakt na rodiče se odesílají na server poskytovatele pouze tehdy,
         když je rodič sám odešle, a pouze za účelem vyřízení podnětu.
-        Kontaktní údaj se nikdy nezveřejňuje. Podnět se veřejně zobrazí až
-        po schválení poskytovatelem. Právním základem je souhlas uživatele
+        Kontaktní údaj se nikdy nezveřejňuje. Podnět se veřejně zobrazí
+        jen se souhlasem rodiče se zveřejněním a až po schválení
+        poskytovatelem; bez souhlasu zůstává soukromý. Právním základem je souhlas uživatele
         (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat.
       </p>
       <p>

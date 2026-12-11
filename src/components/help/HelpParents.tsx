@@ -24,8 +24,8 @@ export default function HelpParents() {
         (dispečer mluví nahlas) a klidný režim.
       </p>
       <p>
-        <b>Klidný režim je výchozí zapnutý.</b> Vypne všechny animace
-        a jemné přechody. Na hlas dispečera nemá vliv — ten se řídí
+        <b>Klidný režim je výchozí zapnutý.</b> Vypne všechny animace,
+        jemné přechody i hudbu na pozadí. Na hlas dispečera nemá vliv — ten se řídí
         přepínačem předčítání v nastavení, nebo přepínačem přímo
         v hovoru. U bubliny dispečera je tlačítko „Přečíst", kterým
         si dítě může nechat aktuální otázku přečíst znovu.
@@ -63,8 +63,11 @@ export default function HelpParents() {
         Sekce „Více" v dolním menu — nastavení, AI dispečer, adresa a
         tahák, profily, účet a data — je zamčená rodičovským PINem
         (4 číslice). PIN si nastaví rodič při prvním vstupu do „Více".
-        Trénink ani tahák se nezamykají — dítě se ke cvičení dostane
-        vždy bez PINu.
+        Trénink ani tahák se nezamykají — dítě se ke cvičení i k taháku
+        s adresou dostane vždy bez PINu, aby je v nouzi našlo hned.
+        Seznam profilů je také čitelný bez PINu (dítě si profil přepne
+        samo); přidávat, upravovat a mazat profily může jen rodič
+        po odemčení PINem.
       </p>
       <p>
         PIN se ukládá jen v tomto zařízení jako hash se solí, nikdy jako
@@ -74,10 +77,12 @@ export default function HelpParents() {
       <p>
         <b>Zapomenutý PIN:</b> reset jde jen přes přihlášení
         k rodičovskému účtu (server ověří, že jste to vy) — na obrazovce
-        PINu zvolte „Zapomněl jsem PIN" a přihlaste se. Když účet nemáte,
-        PIN jinak smazat nejde: jediná cesta je odinstalovat aplikaci
-        (nebo vymazat její data) — PIN zmizí, ale smažou se i všechna
-        lokální data (profily dětí, pokrok, nastavení i krizová karta).
+        PINu zvolte „Zapomenutý PIN" a přihlaste se. Když účet nemáte,
+        jde PIN vymazat jen spolu se všemi daty aplikace — přímo
+        v aplikaci tlačítkem „Smazat všechna data v tomto zařízení"
+        na stejné obrazovce (dvojí potvrzení). PIN zmizí, ale smažou
+        se i všechna lokální data (profily dětí, pokrok, nastavení
+        i krizová karta) a nejde to vrátit.
       </p>
 
       <h3>Varianty — pro kluky, holky a dospělé</h3>
@@ -118,7 +123,7 @@ export default function HelpParents() {
         vidět vždycky. Piktogramy jdou v nastavení vypnout.
       </p>
 
-      <h3>Tipy, statistiky a podněty (nové ve verzi 1.15.0 beta)</h3>
+      <h3>Tipy, statistiky a podněty</h3>
       <p>
         Po dokončení hovoru se na hodnocení ukážou tipy k dané situaci —
         třeba co udělat nejdřív a na co nezapomenout. Tipy vycházejí jen
@@ -128,7 +133,8 @@ export default function HelpParents() {
         <b>Upozornění: zdravotnický obsah zatím nebyl odborně revidován
         a čeká na odborné schválení.</b> Týká se to tipů u situací plyn,
         bezvědomí, krvácení, popálenina a úraz — u každého takového tipu
-        je to napsané („Čeká na odborné schválení"). Dokud revize
+        je to napsané tady v nápovědě pro rodiče — dítěti se štítek
+        v aplikaci nezobrazuje. Dokud revize
         neproběhne, berte tyto tipy jako připomenutí nácviku, ne jako
         lékařskou radu. V opravdové situaci vždy volejte 112 a řiďte se
         pokyny dispečera.

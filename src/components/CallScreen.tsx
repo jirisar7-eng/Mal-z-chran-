@@ -12,7 +12,6 @@ import { shouldAutoSpeak } from "../lib/tts";
 import { speakWithVoice, stopVoice } from "../lib/voice";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
-import ReviewBadge from "./learning/ReviewBadge";
 import { PictogramIcon, pictogramForOption } from "./Pictograms";
 import { IconSound } from "./MenuIcons";
 import RescueCard, { RESCUE_REPLY, RESCUE_SENTENCE } from "./RescueCard";
@@ -47,7 +46,7 @@ interface Props {
  * a přepínač hlasu dispečera. Brzdy „Nevím, co říct" a „Bojím se"
  * jsou klidné karty uvnitř hovoru, ne vyskakovací okna.
  * Krok, který čeká na odborné schválení, nese odznak
- * „Čeká na odborné schválení" (1.18.6).
+ * Štítek revize se dítěti od 1.18.8 nezobrazuje (jen rodičům).
  */
 export default function CallScreen({ scenario, settings, profile, onFinish, onQuit, onSettingsChange }: Props) {
   /** Cvičná osobnost dispečera podle čísla linky scénáře (1.9.0). */
@@ -344,7 +343,6 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
           {!done && (
             <p className="q-title">{currentQuestion}</p>
           )}
-          {!done && step?.pendingReview && <ReviewBadge />}
           {!done && step && !answering && !showRescue && !showFear && (
             <>
               {!voiceBusy && (

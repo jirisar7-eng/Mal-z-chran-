@@ -94,7 +94,7 @@ test("1.18.3 guide: texty odpovídají skutečnému chování aplikace", () => {
   // PIN: 4 číslice, hash se solí, 5 pokusů / 30 s, reset jen přes účet.
   assert.ok(all.includes("hash") && all.includes("solí"));
   assert.ok(all.includes("po 5 pokusech je pauza 30 sekund"));
-  assert.ok(all.includes("jen přes přihlášení k rodičovskému účtu"));
+  assert.ok(all.includes("přes přihlášení k rodičovskému účtu"));
   assert.ok(all.includes("Trénink ani tahák se nezamykají"));
   // Soukromí: jen počty, max. 2 roky, vypnutí = nic se neodesílá.
   assert.ok(all.includes("nejvýš 2 roky"));

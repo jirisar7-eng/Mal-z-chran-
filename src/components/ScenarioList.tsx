@@ -4,7 +4,6 @@ import { homeGreeting } from "../lib/addressing";
 import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
-import ReviewBadge from "./learning/ReviewBadge";
 import { IconBook, IconFamily, IconHome, IconMusic, IconStar, IconTarget } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
@@ -87,7 +86,6 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
             {s.title}
           </span>
           <small>{s.description}</small>
-          {s.steps.some((step) => step.pendingReview) && <ReviewBadge />}
           <span className="scen-cat">
             <CategoryIcon category={cat} size={16} />
             {CATEGORY_LABELS[cat]}

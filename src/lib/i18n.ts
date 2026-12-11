@@ -98,6 +98,16 @@ export const PHRASES_SK: Record<string, string> = {
   "Druhá verze klidné instrumentální skladby bez zpěvu.":
     "Druhá verzia pokojnej inštrumentálnej skladby bez spevu.",
   "■ Zastavit": "■ Zastaviť",
+  // Podpora — QR platba a kontrola robota (1.18.8).
+  "Naskenuj v bankovní aplikaci a zvol částku.": "Naskenuj v bankovej aplikácii a zvol sumu.",
+  "Zobrazit platební údaje": "Zobraziť platobné údaje",
+  "Nejsem robot": "Nie som robot",
+  "Kolik je": "Koľko je",
+  "Potvrdit a zobrazit údaje": "Potvrdiť a zobraziť údaje",
+  "Pro ty, kdo QR kód nemůžou naskenovat: textové údaje ukážeme po jednoduché kontrole, aby je nenašly automatické skenery.":
+    "Pre tých, ktorí QR kód nemôžu naskenovať: textové údaje ukážeme po jednoduchej kontrole, aby ich nenašli automatické skenery.",
+  "To nesedí — zkuste to prosím znovu. Zaškrtněte „Nejsem robot\" a spočítejte příklad.":
+    "To nesedí — skúste to prosím znova. Zaškrtnite „Nie som robot\" a vypočítajte príklad.",
   "Stáhnout písničky do aplikace": "Stiahnuť pesničky do aplikácie",
   "✓ Písničky jsou uložené v aplikaci": "✓ Pesničky sú uložené v aplikácii",
   "Po stažení hrají písničky i bez internetu. Stahují se jen na tvoje ťuknutí, ne samy při instalaci.":
@@ -128,6 +138,14 @@ export const PHRASES_SK: Record<string, string> = {
   "Zpět": "Späť",
   "Uložit": "Uložiť",
   "Čeká na odborné schválení": "Čaká na odborné schválenie",
+  "Zapomenutý PIN": "Zabudnutý PIN",
+  "Poslední APK 1.18.7 ke stažení": "Posledné APK 1.18.7 na stiahnutie",
+  "Souhlasím se zveřejněním podnětu (nepovinné)": "Súhlasím so zverejnením podnetu (nepovinné)",
+  "Co je Bezpečně se Samem": "Čo je Bezpečne so Samom",
+  "Klid a vzhled": "Pokoj a vzhľad",
+  "Smazat všechna data v tomto zařízení": "Zmazať všetky dáta v tomto zariadení",
+  "Ano, smazat všechna data": "Áno, zmazať všetky dáta",
+  "2. Bez účtu: smazání všech dat v tomto zařízení": "2. Bez účtu: zmazanie všetkých dát v tomto zariadení",
   "Dobrý den": "Dobrý deň",
   "Co se stalo?": "Čo sa stalo?",
   "Nevím.": "Neviem.",

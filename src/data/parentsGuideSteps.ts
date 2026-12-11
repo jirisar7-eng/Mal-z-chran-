@@ -170,7 +170,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
       {
         label: "Proč to tak je",
-        text: "Dítě se nedostane k nastavení ani k údajům — a k tréninku se přitom dostane vždycky bez PINu. Špatný PIN znamená jen klidnou hlášku; po 5 pokusech je pauza 30 sekund. Zapomenutý PIN jde resetovat jen přes přihlášení k rodičovskému účtu; bez účtu pomůže jen vymazání dat aplikace.",
+        text: "Dítě se nedostane k nastavení ani k údajům — a k tréninku se přitom dostane vždycky bez PINu. Špatný PIN znamená jen klidnou hlášku; po 5 pokusech je pauza 30 sekund. Zapomenutý PIN jde resetovat přes přihlášení k rodičovskému účtu; bez účtu jde v aplikaci smazat všechna data v tomto zařízení (smaže profily, pokrok i PIN, nevratně). Tahák s adresou a seznam profilů jsou záměrně čitelné bez PINu, aby je dítě v nouzi našlo hned; upravovat profily může jen rodič po odemčení.",
       },
     ],
     where: "Nastaví se při prvním vstupu do „Více“; změna: Více → Nastavení → Rodičovský PIN",

@@ -78,6 +78,8 @@ export default function CrisisCardSettings({ value, onChange }: Props) {
       <div className="row">
         <button
           className={`toggle${value.healthNotesAllowed ? " on" : ""}`}
+          role="switch"
+          aria-checked={value.healthNotesAllowed}
           aria-label="Zdravotní poznámky na taháku"
           onClick={() =>
             onChange({

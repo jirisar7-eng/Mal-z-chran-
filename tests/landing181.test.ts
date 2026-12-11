@@ -53,7 +53,7 @@ test("1.18.1: na domove neni volba platforem ani Zacit trenovat", () => {
   for (const stale of [
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
-    "Stáhnout APK pro Android",
+    "Poslední APK 1.18.7 ke stažení",
     "Začít trénovat",
   ]) {
     assert.ok(!home.includes(stale), `domov: nepatri sem ${stale}`);
@@ -104,7 +104,7 @@ test("1.18.1: vstupni stranka si volbu platforem porad nechava (jen pro nove nav
   for (const choice of [
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
-    "Stáhnout APK pro Android",
+    "Poslední APK 1.18.7 ke stažení",
   ]) {
     assert.ok(landing.includes(choice), `vstupni stranka: chybi volba ${choice}`);
   }

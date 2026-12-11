@@ -2,8 +2,8 @@
  * Podněty od rodičů (1.15.0) — formulář + veřejný seznam schválených
  * podnětů.
  *
- * Odeslání jen se souhlasem se zveřejněním (checkbox je povinný);
- * bez souhlasu se podnět neodesílá. Kontakt je nepovinný a nikdy se
+ * Souhlas se zveřejněním je nepovinný: bez něj podnět zůstane
+ * soukromý, se souhlasem se veřejně ukáže až po schválení. Kontakt je nepovinný a nikdy se
  * veřejně nezobrazuje. Když backend není dostupný, podnět se uloží
  * jako koncept a rodič ho může zkusit odeslat znovu. Schválené
  * podněty se vypisují Reactem (escapované), nikdy přes
@@ -82,12 +82,12 @@ export default function FeedbackScreen({ onBack }: Props) {
       <h2>💬 Podnět pro nás</h2>
       <p className="sub">
         Máš nápad, co zlepšit, nebo nám chceš něco říct? Napiš nám — podněty
-        od rodičů nám pomáhají Záchranáře vylepšovat.
+        od rodičů nám pomáhají program Bezpečně se Samem vylepšovat.
       </p>
 
       {sent ? (
         <div className="check" role="status">
-          Děkujeme! Podnět se veřejně ukáže až po schválení.
+          Děkujeme! Podnět jsme přijali. Veřejně se ukáže jen se souhlasem se zveřejněním a až po schválení.
         </div>
       ) : (
         <div>
@@ -121,12 +121,13 @@ export default function FeedbackScreen({ onBack }: Props) {
               checked={publishConsent}
               onChange={(e) => setPublishConsent(e.target.checked)}
             />{" "}
-            Souhlasím se zveřejněním podnětu (povinné pro odeslání)
+            Souhlasím se zveřejněním podnětu (nepovinné)
           </label>
           <p className="sub">
-            Bez souhlasu se zveřejněním podnět nejde odeslat: schválené
-            podněty se ukazují veřejně na této stránce, aby ostatní rodiče
-            viděli, co se chystá. Kontakt se veřejně nikdy neukáže.
+            Bez souhlasu podnět zůstane soukromý a veřejně se nikdy
+            neukáže. Se souhlasem se podnět může ukázat veřejně na této
+            stránce, ale až po schválení. Kontakt se veřejně nikdy
+            neukáže.
             Schválený podnět se na serveru uchovává nejvýš 1 rok, zamítnutý
             se maže do 30 dnů a kontakt se po vyřízení podnětu smaže.
             Souhlas se zveřejněním jde odvolat — napište nám přes nový
@@ -150,7 +151,7 @@ export default function FeedbackScreen({ onBack }: Props) {
               </div>
             </div>
           )}
-          <button type="button" className="btn blue" onClick={() => void send()} disabled={sending}>
+          <button type="button" className="btn blue" onClick={() => void send()} disabled={sending || text.trim().length < FEEDBACK_MIN_LENGTH}>
             {sending ? "Odesílám…" : "Odeslat podnět"}
           </button>
         </div>

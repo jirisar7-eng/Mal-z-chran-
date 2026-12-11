@@ -56,7 +56,7 @@ export default function StatsScreen({ onBack }: Props) {
         <div>
           <p>
             Souhrnné anonymní údaje ze všech zařízení. Aktualizováno{" "}
-            {new Date(summary.updatedAt).toLocaleString("cs-CZ")}.
+            {new Date(summary.updatedAt).toLocaleString("cs-CZ", { timeZone: "Europe/Prague" })} (čas Europe/Prague).
           </p>
           <ul>
             <li>Návštěv: {summary.visits}</li>

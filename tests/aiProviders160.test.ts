@@ -258,12 +258,12 @@ test("validateSettings: nová pole AI (groq/openrouter klíče, serverMode) se n
   assert.equal(loaded.ai.serverMode, true);
   assert.equal(loaded.ai.serverProvider, "chatgpt");
   assert.equal(loaded.ai.serverConsent, true);
-  // Neznámý poskytovatel → bezpečný fallback na gemini.
+  // Neznámý poskytovatel → bezpečný fallback na groq (netrénuje).
   const fallback = validateSettings(
     { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, provider: "claude" } },
     DEFAULT_SETTINGS,
   );
-  assert.equal(fallback.ai.provider, "gemini");
+  assert.equal(fallback.ai.provider, "groq");
 });
 
 test("serverová cesta bez session tokenu se nepoužije (Node nemá localStorage)", () => {

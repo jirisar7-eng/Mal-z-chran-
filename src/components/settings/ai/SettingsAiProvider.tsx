@@ -215,6 +215,8 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
               <div className="row" style={{ marginTop: 8 }}>
                 <button
                   className={`toggle${activeAcked ? " on" : ""}`}
+                  role="switch"
+                  aria-checked={activeAcked}
                   aria-label="Rozumím trénování"
                   onClick={() =>
                     setTrainingAck((prev) =>

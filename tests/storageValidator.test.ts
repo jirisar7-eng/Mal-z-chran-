@@ -92,7 +92,7 @@ test("validateSettings zahodí neznámé klíče a špatné typy", () => {
   assert.equal(out.tts, true);
   assert.equal(out.ttsMigrated182, true);
   assert.equal("neznamyKlic" in out, false);
-  assert.equal(out.ai.provider, "gemini");
+  assert.equal(out.ai.provider, "groq");
 });
 
 test("validateTheme a validateAudience", () => {

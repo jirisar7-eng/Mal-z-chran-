@@ -45,13 +45,13 @@ test("1.18.0 intro: prázdné úložiště = první spuštění (potvrzení chyb
   installFakeStorage();
   assert.equal(hasAcknowledgedIntro(), false);
   assert.equal(INTRO_ACK_KEY, "mz_intro_acknowledged");
-  assert.equal(INTRO_ACK_VERSION, "1.18.0");
+  assert.equal(INTRO_ACK_VERSION, "1.18.8");
 });
 
-test("1.18.0 intro: potvrzení se uloží s verzí 1.18.0 a pak platí", () => {
+test("1.18.0 intro: potvrzení se uloží s aktuální verzí a pak platí", () => {
   const store = installFakeStorage();
   acknowledgeIntro();
-  assert.equal(store.get(INTRO_ACK_KEY), "1.18.0");
+  assert.equal(store.get(INTRO_ACK_KEY), INTRO_ACK_VERSION);
   assert.equal(hasAcknowledgedIntro(), true);
 });
 
@@ -87,7 +87,7 @@ test("1.18.0 intro: App ukáže úvodní obrazovku jen při prvním spuštění"
   assert.ok(app.includes("hasAcknowledgedIntro"), "App: nečte potvrzení úvodní obrazovky");
   assert.ok(app.includes("acknowledgeIntro"), "App: neukládá potvrzení");
   assert.ok(app.includes("IntroScreen"), "App: nevykresluje IntroScreen");
-  assert.ok(app.includes('"Přečetl jsem, rozumím"') || read("src/components/IntroScreen.tsx").includes("Přečetl jsem, rozumím"), "IntroScreen: chybí potvrzovací tlačítko");
+  assert.ok(app.includes('"Rozumím, pokračovat"') || read("src/components/IntroScreen.tsx").includes("Rozumím, pokračovat"), "IntroScreen: chybí potvrzovací tlačítko");
   assert.ok(app.includes("introRevisit"), "App: chybí opětovné zobrazení z nápovědy");
 });
 
@@ -107,13 +107,13 @@ test("1.18.0 intro: obsah — beta, rizika i oba seznamy, nic nevymyšleného", 
   assert.ok(src.includes("odbornou revizi"), "IntroScreen: chybí riziko odborné revize");
   assert.ok(src.includes("nikdy netvrdí, že pomoc je na cestě"), "IntroScreen: chybí pojistka AI");
   assert.ok(src.includes("nenahrazuje skutečné volání"), "IntroScreen: chybí náhrada volání");
-  assert.ok(src.includes("není SMTP"), "IntroScreen: chybí reset hesla");
-  assert.ok(src.includes("není dokončené"), "IntroScreen: chybí nasazení na server");
+  assert.ok(src.includes("Reset hesla e-mailem neběží"), "IntroScreen: chybí reset hesla");
+  assert.ok(src.includes("Synchronizace mezi zařízeními zatím neexistuje"), "IntroScreen: chybí synchronizace");
   assert.ok(INTRO_WORKS.length >= 5, "seznam funguje je prázdný");
-  assert.ok(INTRO_WORKS.some((s) => s.includes("10 tréninkových situací")), "funguje: chybí scénáře");
-  assert.ok(INTRO_WORKS.some((s) => s.includes("BYOAI")), "funguje: chybí BYOAI");
-  assert.ok(INTRO_NOT_WORKING.some((s) => s.includes("Synchronizace dat mezi zařízeními")), "nefunguje: chybí synchronizace");
+  assert.ok(INTRO_WORKS.some((s) => s.includes("23 scénářů")), "funguje: chybí scénáře");
+  assert.ok(INTRO_WORKS.some((s) => s.includes("vlastním klíčem")), "funguje: chybí BYOAI");
+  assert.ok(INTRO_NOT_WORKING.some((s) => s.includes("Synchronizace mezi zařízeními")), "nefunguje: chybí synchronizace");
   assert.ok(INTRO_NOT_WORKING.some((s) => s.includes("Reset hesla e-mailem")), "nefunguje: chybí reset hesla");
-  assert.ok(INTRO_NOT_WORKING.some((s) => s.includes("Vizuální kontrola")), "nefunguje: chybí vizuální kontrola");
+  assert.ok(INTRO_NOT_WORKING.some((s) => s.includes("APK 1.18.7")), "nefunguje: chybí pozastavené APK");
   assert.ok(!src.includes("všechno funguje"), "IntroScreen: přehání");
 });

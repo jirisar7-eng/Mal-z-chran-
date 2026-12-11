@@ -211,7 +211,7 @@ export const COHERE_MODEL = "command-a-03-2025";
 export const OVH_MODEL = "gpt-oss-120b";
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
-  provider: "gemini",
+  provider: "groq",
   apiKey: "",
   groqApiKey: "",
   openRouterApiKey: "",

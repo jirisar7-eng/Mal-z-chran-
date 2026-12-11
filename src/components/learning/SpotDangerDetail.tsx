@@ -1,7 +1,5 @@
 import { useState } from "react";
 import type { SpotDangerScene } from "../../data/learning185";
-import { REVIEW_LABELS } from "../../data/learning185";
-import ReviewBadge from "./ReviewBadge";
 import SpotDangerArt from "./SpotDangerArt";
 
 interface Props {
@@ -32,14 +30,6 @@ export default function SpotDangerDetail({ scene, onBack }: Props) {
         {scene.id} — {scene.title}
       </h2>
       <p className="sub">{scene.environment}</p>
-      {scene.review.length > 0 && (
-        <p>
-          <ReviewBadge />{" "}
-          <small>
-            ({scene.review.map((r) => REVIEW_LABELS[r]).join(", ")})
-          </small>
-        </p>
-      )}
       <div className="card" style={{ marginTop: 0 }}>
         <SpotDangerArt environment={scene.environment} description={scene.illustration} large />
         <p className="hint-text" style={{ marginBottom: 0 }}>

@@ -55,10 +55,9 @@ test("feedback: kontakt delší než 120 znaků neprojde", () => {
   assert.equal(validateFeedback(goodText, "x".repeat(120), true).ok, true);
 });
 
-test("feedback: bez souhlasu se zveřejněním se podnět neodesílá", () => {
-  const result = validateFeedback(goodText, "", false);
-  assert.equal(result.ok, false);
-  assert.ok(result.errors.some((e) => e.includes("souhlasu")));
+test("feedback: souhlas se zveřejněním je nepovinný, bez něj podnět zůstane soukromý", () => {
+  assert.equal(validateFeedback(goodText, "", false).ok, true);
+  assert.equal(validateFeedback(goodText, "", true).ok, true);
 });
 
 test("feedback: neplatný podnět se na backend vůbec neposílá", async () => {
