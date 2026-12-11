@@ -25,8 +25,8 @@ volání na tísňovou linku: vytočit správné číslo, říct co se stalo, ř
 kde se to stalo, a poslouchat dispečera. Všechno je jen simulace — hovor
 nikam nevede, nic se doopravdy nevolá.
 
-Podnět: Facebook skupina „Jdeme autistům naproti", příspěvek Mariany
-Ryšavé o nácviku volání záchranky u autistického syna. Aplikace vznikla
+Podnět: Facebook skupina „Jdeme autistům naproti", příspěvek rodičů
+o nácviku volání záchranky u autistického syna. Aplikace vznikla
 proto, že **teorie nestačí** — děti, a obzvlášť děti na spektru autismu,
 potřebují bezpečný, opakovatelný nácvik nanečisto, dřív než přijde
 skutečný stres.
