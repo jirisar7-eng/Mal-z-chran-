@@ -1,5 +1,14 @@
 # Malý záchranář — seznam změn
 
+## 1.18.6 beta — 2026-12-11
+
+- Volný hovor s AI dispečerem je teď hlavní režim — velká karta „Zavolat dispečerovi" na domově; scénáře jsou pod ní jako „Trénovat podle scénáře". Bez zapnuté AI se na domově nabídne zapnutí v nastavení, scénáře fungují offline dál
+- Databáze otázek a reakcí dispečera (14 témat D01–D14: pozdrav, úvodní otázka, 8 doptávacích otázek a 5 modelových reakcí) je nově v systémovém promptu volného hovoru — AI pozná téma podle toho, co dítě řekne, a ptá se v pořadí protokolu (co se stalo → kde → kdo → vědomí/dech/krvácení → nebezpečí → zůstaň na lince)
+- Každý z 10 scénářů má teď 7 kroků místo 4 (3 nové doptávací otázky dispečera za krokem 1, 2 a 3); proužek postupu má 8 dílků (vytočení + 7 otázek). Krok 3 scénáře „Ztratil jsem se" (2 odpovědi) se nemění
+- Nové kroky a témata, která čekají na odborné schválení (zdraví / požární bezpečnost), nesou v seznamu i v hovoru odznak „Čeká na odborné schválení" — 10 témat a 21 kroků je v seznamu k odborné revizi
+- Nastavení pro rodiče je přeskupené do oddílů (Výuka, Volání a AI, Zvuk a hovor, Vzhled včetně klidného režimu, Dítě a rodina, Rodič a účet, Data a soukromí, Aplikace); účet rodiče, souhlas a ChatGPT účet mají vlastní stránku „Rodič a účet" místo sekce v AI dispečerovi; žádná funkce nechybí
+- APK 1.18.6 (versionCode 22, SHA-256 16b629da…f20328, podpis shodný s 1.18.5)
+
 ## 1.18.5 beta — 2026-12-10
 
 - Nová výuka v Tréninku — Najdi nebezpečí (30 scén, každá 4 nebezpečná místa), Rozhodovací příběhy (30 příběhů, každá volba ukáže výsledek a poučení) a Sociální příběhy (30 klidných příběhů krok za krokem); ukazuje se 12 nejčastějších témat z každé skupiny, další témata zapne rodič v nastavení „Témata výuky"
@@ -26,7 +35,7 @@
 - Nová záchranná brzda „Bojím se" vedle „Nevím, co říct" — klidná karta se stejným vzorem (uklidnění, věta pro dispečera, odpověď dispečera); použití se nepočítá jako chyba a neubírá hvězdičku. Nadpis karty „Nevím, co říct" je bez emoji
 - Spodní menu je během tréninku (číselník, hovor, volný hovor) schované pod ikonou menu (hamburger) — dá se odtud otevřít
 - Hlas dispečera je výchozí zapnutý a v hovoru (scénářovém i volném) je přímo přepínač hlasu — bez chození do nastavení; klidný režim dál znamená jen bez animací, hlas už nevypíná. Staré instalace se jednou přepnou na zapnuto, pak si hlas může rodič zase vypnout
-- Poslední krok každého z 10 scénářů má přesně 3 odpovědi; bublina dispečera je bílá s linkou, odpovědi mají linku 2,5 px a písmo Nunito, „✕ Ukončit test" má barvy z návrhu, řádek dispečera je jen „Jméno · číslo"
+- Poslední krok každého z 10 scénářů má přesně 3 odpovědi; bublina dispečera je bílá s linkou, odpovědi mají linku 2,5 px a písmo Nunito, „✕ Ukončit trénink" má barvy z návrhu, řádek dispečera je jen „Jméno · číslo"
 - Texty v nastavení „Zvuk a hovor" a v nápovědě už nelžou o klidném režimu — klidný režim nevypíná hlas, jen animace
 - Pípnutí po vytočení (880 Hz, 150 ms) zůstává a hraje dál; texty scénářů, pojistky AI ani logika hovoru se nemění
 
@@ -44,7 +53,7 @@
 
 - Nový vzhled celé aplikace podle schváleného návrhu: klidná paleta (lesní zelená, klidná modrá, korálová, sluneční žlutá, lila), písmo Nunito + Nunito Sans, zaoblení 22 px, Sam jako SVG symbol z návrhu
 - Tmavý režim v nové paletě (pozadí #0F1F1B, karty #162A25); vlastní barvy rodiče fungují dál
-- Trénink: proužek kroků, odpovědi A / B / C, brzdy a „✕ Ukončit test" jako viditelný knoflík; tahák: dlaždice čísel se stálými barvami linek; profily: cesta pokroku; nastavení: klidný režim první
+- Trénink: proužek kroků, odpovědi A / B / C, brzdy a „✕ Ukončit trénink" jako viditelný knoflík; tahák: dlaždice čísel se stálými barvami linek; profily: cesta pokroku; nastavení: klidný režim první
 - Úvodní obrazovka při prvním spuštění pro rodiče — bez potvrzení se dál nejde; potvrzení jen lokálně; znovu v nápovědě (Začínáme → Úvodní informace)
 - Rodičovský PIN na sekci „Více": 4 číslice, hash SHA-256 se solí jen v zařízení; po 5 špatných pokusech pauza 30 s; zapomenutý PIN jen přes účet, bez účtu jen vymazání dat aplikace; trénink ani tahák se nezamykají
 - Ikony v rozcestnících, taháku a brzdách jsou vlastní SVG místo emoji; texty, pojistky AI ani logika se nemění
@@ -269,4 +278,4 @@ Zdravotnické scénáře plyn, bezvědomí, krvácení, popáleniny a úrazy mus
 
 - První verze po redesignu pro PAS/ADHD
 - 6 situací, číselník, hovor s dispečerem, kvíz na adresu
-- Klidný režim a Ukončit test
+- Klidný režim a Ukončit trénink

@@ -10,6 +10,7 @@ import { matchSpokenToOption, sttSupported } from "../lib/stt";
 import { shouldAutoSpeak, speak, stopSpeaking } from "../lib/tts";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
+import ReviewBadge from "./learning/ReviewBadge";
 import { PictogramIcon, pictogramForOption } from "./Pictograms";
 import { IconSound } from "./MenuIcons";
 import RescueCard, { RESCUE_REPLY, RESCUE_SENTENCE } from "./RescueCard";
@@ -39,9 +40,12 @@ interface Props {
  * obrazovce je JEN aktuální otázka jako velký centrovaný nadpis
  * a jedna bublina dispečera s jeho poslední větou — žádná rostoucí
  * historie chatu. Proužek ukazuje vytočení + otázky dialogu
- * („Krok X z 5 · nikam nespěcháme"), nahoře je odznak TRÉNINK
+ * („Krok X z 8 · nikam nespěcháme" — od 1.18.6 má každý scénář
+ * 7 kroků), nahoře je odznak TRÉNINK
  * a přepínač hlasu dispečera. Brzdy „Nevím, co říct" a „Bojím se"
  * jsou klidné karty uvnitř hovoru, ne vyskakovací okna.
+ * Krok, který čeká na odborné schválení, nese odznak
+ * „Čeká na odborné schválení" (1.18.6).
  */
 export default function CallScreen({ scenario, settings, profile, onFinish, onQuit, onSettingsChange }: Props) {
   /** Cvičná osobnost dispečera podle čísla linky scénáře (1.9.0). */
@@ -92,8 +96,8 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   /** Hlasový vstup je k dispozici jen když ho rodič zapnul a prohlížeč ho umí. */
   const voiceEnabled = settings.sttEnabled === true && sttSupported();
 
-  /** Proužek kroků (1.18.2): vytočení + otázky dialogu. U vestavěných
-      scénářů 5 dílků (1 + 4 otázky), u vlastních podle počtu kroků. */
+  /** Proužek kroků (1.18.2, od 1.18.6 sedm otázek): vytočení + otázky dialogu. U vestavěných
+      scénářů 8 dílků (1 + 7 otázek), u vlastních podle počtu kroků. */
   const totalSteps = scenario.steps.length + 1;
   const currentStep = done ? totalSteps : Math.min(stepIndex + 2, totalSteps);
 
@@ -115,20 +119,24 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
   useEffect(() => {
     if (!step || askedRef.current === stepIndex) return;
     askedRef.current = stepIndex;
-    /* První krok: dispečer se představí svou osobností — jméno
-       a uvítací hláška (1.9.0). Uvítání nahrazuje pozdrav první otázky
-       scénáře, jinak by se pozdrav opakoval dvakrát. Odpovědi prvního
-       kroku odpovídají na „co se stalo?", takže sedí i na uvítání.
-       Nadpis ukazuje otázku kroku, bublina uvítání — přesně vzor
-       mockupu 2 (bublina „jsem tady a poslouchám", nadpis otázka). */
-    const q =
-      stepIndex === 0
-        ? `${persona.intro} ${persona.greeting}`
-        : fillAddress(step.question, settings);
-    setCurrentQuestion(fillAddress(step.question, settings));
-    setLastDisp(q);
-    historyRef.current.push({ role: "model", text: redactForAI(q, aiPrivacy) });
-    speak(q, shouldAutoSpeak(settings.tts, settings.calmMode));
+    /* Bublina a nadpis ukazují každá právě jednu věc (2. průchod
+       auditu 1.18.6, bod 2f): nadpis je aktuální otázka — jediná
+       formulace otázky na obrazovce. Bublina je poslední věta
+       dispečera, která otázkou není: v kroku 0 jen představení
+       („Tady Hasič Tom…"), u dalších kroků odpověď na předchozí
+       volbu dítěte — ta v bublině zůstane i po posunu na další
+       otázku. Dřív bublina ukazovala otázku taky (u kroků 1+
+       doslova tutéž větu co nadpis, v kroku 0 uvítací otázku
+       „co se stalo?" vedle otázky v nadpisu).
+       Přečte se představení + otázka (krok 0), jinak otázka.
+       Odpovědi prvního kroku odpovídají na „co se stalo?",
+       takže sedí i na představení. */
+    const question = fillAddress(step.question, settings);
+    setCurrentQuestion(question);
+    const spoken = stepIndex === 0 ? `${persona.intro} ${question}` : question;
+    if (stepIndex === 0) setLastDisp(persona.intro);
+    historyRef.current.push({ role: "model", text: redactForAI(spoken, aiPrivacy) });
+    speak(spoken, shouldAutoSpeak(settings.tts, settings.calmMode));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
 
@@ -285,7 +293,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       <div className="call-top">
         <span className="train-badge">TRÉNINK · NENÍ TO SKUTEČNÉ VOLÁNÍ</span>
         <button className="quit" onClick={onQuit}>
-          ✕ Ukončit test
+          ✕ Ukončit trénink
         </button>
       </div>
       <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} />
@@ -334,6 +342,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
           {!done && (
             <p className="q-title">{currentQuestion}</p>
           )}
+          {!done && step?.pendingReview && <ReviewBadge />}
           {!done && step && !answering && !showRescue && !showFear && (
             <>
               {!voiceBusy && (

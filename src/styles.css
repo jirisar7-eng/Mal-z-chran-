@@ -190,7 +190,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .step.done { color: var(--blue-dark); }
 .step.done .step-dot { background: var(--blue-dark); color: transparent; }
 
-/* --- Řádek s "Ukončit test": pod kroky, vpravo nahoře --- */
+/* --- Řádek s "Ukončit trénink": pod kroky, vpravo nahoře --- */
 .quit-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 
 /* --- Karty situací --- */
@@ -236,12 +236,17 @@ h3 { font-size: 18px; margin-bottom: 8px; }
   margin-top: 12px;
   font-family: inherit;
   transition: background-color 0.15s;
+  /* Odkaz jako tlačítko (Stáhnout APK): popisek uprostřed, bez podtržení. */
+  text-align: center;
+  text-decoration: none;
 }
 .btn:active { background: var(--blue-dark); }
 /* Důležitá akce (Zavolat): tlumená teplá oranžová s tmavým textem. */
 .btn.red { background: var(--accent); color: var(--ink); }
 .btn.red:active { background: var(--accent); }
-.btn.blue { background: var(--blue-dark); }
+/* Barva textu výslovně: .help a by ji jinak přebyla a popisek odkazu
+   Stáhnout APK by byl neviditelný (stejná barva jako pozadí). */
+.btn.blue { background: var(--blue-dark); color: var(--surface); }
 .btn.blue:active { background: var(--blue-dark); }
 .btn.ghost {
   background: var(--surface);
@@ -253,7 +258,7 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .btn.small { font-size: 16px; padding: 12px; min-height: 56px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
-/* Tiché tlačítko "Ukončit test" (1.18.0) — viditelný pilulkový
+/* Tiché tlačítko "Ukončit trénink" (1.18.0) — viditelný pilulkový
    knoflík vpravo nahoře, ne jen text. Jeden klik = konec bez
    uložení a bez hodnocení, bez potvrzovacího dialogu. */
 .quit {
@@ -496,7 +501,7 @@ input[type="password"] {
 .help p { margin-bottom: 8px; }
 .help ol, .help ul { padding-left: 20px; margin-bottom: 8px; }
 .help li { margin-bottom: 4px; }
-.help a { color: var(--blue-dark); }
+.help a:not(.btn) { color: var(--blue-dark); }
 .help-version { margin-top: 20px; text-align: center; color: var(--muted); font-size: 14px; }
 
 /* --- 1.4.0: maskot, ilustrace, cesta pokroku --- */
@@ -522,7 +527,7 @@ input[type="password"] {
 .rescue-card p { margin-bottom: 10px; }
 
 /* --- Trénink podle návrhu 1.18.0, mockup 2 (1.18.2) --- */
-/* Horní řádek hovoru: odznak TRÉNINK vlevo, „Ukončit test" vpravo. */
+/* Horní řádek hovoru: odznak TRÉNINK vlevo, „Ukončit trénink" vpravo. */
 .call-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 /* Proužek kroků: vytočení + otázky dialogu (u vestavěných 5 dílků). */
 .call-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }

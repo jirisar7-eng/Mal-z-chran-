@@ -185,10 +185,10 @@ export interface AiSettings {
   chatgptConnected?: boolean;
 }
 
-/** Primární model — Gemini 2.5 Flash (free tier). */
-export const GEMINI_MODEL = "gemini-2.5-flash";
-/** Náhradní model, když 2.5 není dostupný. */
-export const GEMINI_FALLBACK_MODEL = "gemini-2.0-flash";
+/** Primární model — Gemini 3.5 Flash-Lite (free tier; 2.5 Flash je deprecated, ověřeno z oficiálních docs 11. 12. 2026). */
+export const GEMINI_MODEL = "gemini-3.5-flash-lite";
+/** Náhradní model, když 3.5 Flash-Lite není dostupný. */
+export const GEMINI_FALLBACK_MODEL = "gemini-3.6-flash";
 /** Primární model Groq (Production, ověřeno z oficiálního katalogu 10. 12. 2026). */
 export const GROQ_MODEL = "openai/gpt-oss-20b";
 /** Náhradní model Groq při 404 (Production). */
@@ -200,13 +200,13 @@ export const CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b";
 /** Náhradní model Cloudflare při 404. */
 export const CLOUDFLARE_FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
 /** Primární model Z.ai (1.17.0, $0 model z oficiálního ceníku 10. 12. 2026). */
-export const ZAI_MODEL = "GLM-4.7-Flash";
+export const ZAI_MODEL = "glm-4.7-flash";
 /** Primární model SambaNova (1.17.0, free model z rate-limit tabulky). */
 export const SAMBANOVA_MODEL = "gpt-oss-120b";
 /** Primární model NVIDIA NIM (1.17.0; katalog rotuje, model jde v nastavení přepsat). */
 export const NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
 /** Primární model Cohere trial (1.17.0). */
-export const COHERE_MODEL = "command-a";
+export const COHERE_MODEL = "command-a-03-2025";
 /** Primární model OVHcloud (1.17.0, anonymně bez klíče; ID ověřeno z katalogu). */
 export const OVH_MODEL = "gpt-oss-120b";
 

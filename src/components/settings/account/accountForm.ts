@@ -1,0 +1,30 @@
+import type { Dispatch, SetStateAction } from "react";
+import type { Settings } from "../../../types";
+
+/**
+ * Sdílený stav stránky „Rodič a účet" (1.18.6): drží ho hub
+ * SettingsAccount, podstránky (Účet rodiče / Souhlas / ChatGPT
+ * účet) ho jen čtou a mění. Souhlas a stav ChatGPT se ukládají
+ * hned přes serverové volání; adresu backendu nastavuje stránka
+ * AI dispečer → Serverová cesta.
+ */
+export interface AccountForm {
+  settings: Settings;
+  /** Adresa backendu z nastavení AI (serverová cesta). */
+  base: string;
+  serverConsent: boolean;
+  setServerConsentState: Dispatch<SetStateAction<boolean>>;
+  accountEmail: string;
+  setAccountEmail: Dispatch<SetStateAction<string>>;
+  accountPassword: string;
+  setAccountPassword: Dispatch<SetStateAction<string>>;
+  accountBusy: boolean;
+  accountMsg: string | null;
+  chatgptConnected: boolean;
+  setChatgptConnected: Dispatch<SetStateAction<boolean>>;
+  chatgptEmail: string | null;
+  setChatgptEmail: Dispatch<SetStateAction<string | null>>;
+  withAccountBusy: (fn: () => Promise<string>) => void;
+  persistServerState: (next: { serverConsent?: boolean; chatgptConnected?: boolean }) => void;
+  onHelp: (section?: "server-ai") => void;
+}

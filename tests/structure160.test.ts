@@ -70,15 +70,24 @@ test("1.16.0: nápověda má návody Groq/OpenRouter s poctivými limity a serve
 });
 
 test("1.16.0: nastavení AI má výběr poskytovatele a serverovou sekci", () => {
+  const providerPage = read("src/components/settings/ai/SettingsAiProvider.tsx");
+  assert.ok(providerPage.includes("Poskytovatel AI"), "SettingsAi: chybí výběr poskytovatele");
+  assert.ok(providerPage.includes("groq"), "SettingsAi: chybí Groq");
+  assert.ok(providerPage.includes("openrouter"), "SettingsAi: chybí OpenRouter");
+  const serverPage = read("src/components/settings/ai/SettingsAiServer.tsx");
+  assert.ok(serverPage.includes("Serverový AI dispečer"), "SettingsAi: chybí serverová sekce");
   const settings = read("src/components/settings/SettingsAi.tsx");
-  assert.ok(settings.includes("Poskytovatel AI"), "SettingsAi: chybí výběr poskytovatele");
-  assert.ok(settings.includes("groq"), "SettingsAi: chybí Groq");
-  assert.ok(settings.includes("openrouter"), "SettingsAi: chybí OpenRouter");
-  assert.ok(settings.includes("Serverový AI dispečer"), "SettingsAi: chybí serverová sekce");
-  assert.ok(settings.includes("Souhlasím, aby se hovory a data ukládaly na server"), "SettingsAi: chybí souhlas");
-  assert.ok(settings.includes("Smazat účet a data ze serveru"), "SettingsAi: chybí výmaz účtu");
-  assert.ok(settings.includes("Připojit ChatGPT účet"), "SettingsAi: chybí připojení ChatGPT");
-  assert.ok(settings.includes("Odpojit ChatGPT účet"), "SettingsAi: chybí odpojení ChatGPT");
+  // Účet, souhlas a ChatGPT účet jsou od 1.18.6 na vlastní stránce
+  // „Rodič a účet" (SettingsAccount), ne v AI dispečerovi.
+  assert.ok(!settings.includes("Souhlasím, aby se hovory a data ukládaly na server"), "SettingsAi: souhlas pořád v AI stránce");
+  assert.ok(!settings.includes("Smazat účet a data ze serveru"), "SettingsAi: výmaz účtu pořád v AI stránce");
+  assert.ok(!settings.includes("Připojit ChatGPT účet"), "SettingsAi: připojení ChatGPT pořád v AI stránce");
+  const consent = read("src/components/settings/account/SettingsAccountConsent.tsx");
+  assert.ok(consent.includes("Souhlasím, aby se hovory a data ukládaly na server"), "SettingsAccount: chybí souhlas");
+  assert.ok(consent.includes("Smazat účet a data ze serveru"), "SettingsAccount: chybí výmaz účtu");
+  const chatgpt = read("src/components/settings/account/SettingsAccountChatgpt.tsx");
+  assert.ok(chatgpt.includes("Připojit ChatGPT účet"), "SettingsAccount: chybí připojení ChatGPT");
+  assert.ok(chatgpt.includes("Odpojit ChatGPT účet"), "SettingsAccount: chybí odpojení ChatGPT");
 });
 
 test("1.16.0: podmínky popisují serverovou cestu a poctivý reset hesla", () => {
@@ -91,7 +100,7 @@ test("1.16.0: podmínky popisují serverovou cestu a poctivý reset hesla", () =
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.18.5: backend 1.18.5 — moduly, endpointy a zrcadlo v PWA backend/", () => {
+test("1.18.6: backend zrcadlo 1.18.6 — moduly, endpointy a zrcadlo v PWA backend/", () => {
   assert.ok(existsSync(join(root, "backend", "server.mjs")), "chybí backend/server.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "auth.mjs")), "chybí backend/server/auth.mjs");
   assert.ok(existsSync(join(root, "backend", "server", "aiServer.mjs")), "chybí backend/server/aiServer.mjs");
@@ -139,7 +148,8 @@ test("1.18.5: backend 1.18.5 — moduly, endpointy a zrcadlo v PWA backend/", ()
   assert.ok(chatgpt.includes("dynamic_agent_client"), "chatgpt.mjs: chybí dynamic_agent_client");
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.5", "backend package.json není 1.18.5");
+  // Backend zrcadlo patří jinému pracovníkovi (ten ho na 1.18.6 už bumpnul).
+  assert.equal(pkg.version, "1.18.6", "backend package.json není 1.18.6");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);

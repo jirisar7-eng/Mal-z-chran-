@@ -20,18 +20,19 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
-test("verze je 1.18.5 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.18.5");
-  assert.equal(APP_VERSION_LABEL, "1.18.5 beta");
-  assert.ok(read("package.json").includes('"version": "1.18.5"'));
+test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
+  assert.equal(APP_VERSION, "1.18.6");
+  assert.equal(APP_VERSION_LABEL, "1.18.6 beta");
+  assert.ok(read("package.json").includes('"version": "1.18.6"'));
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('version: "1.18.5 beta"'));
+  assert.ok(changelog.includes('version: "1.18.6 beta"'));
+  assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
   assert.ok(changelog.includes('version: "1.18.2 beta"'), "historie 1.18.2 zůstává v changelogu");
   assert.ok(changelog.includes("PIN"));
   assert.ok(changelog.includes("1.17.0 beta"), "historie 1.17.0 zůstává v changelogu");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.3 beta"));
   assert.ok(read("CHANGELOG.md").includes("## 1.18.2 beta"));
-  assert.ok(read("src/components/TermsScreen.tsx").includes("1.18.5 beta"), "podmínky: verze");
+  assert.ok(read("src/components/TermsScreen.tsx").includes("1.18.6 beta"), "podmínky: verze");
 });
 
 test("1.15.6: volný hovor má vlastní modul, obrazovku a validaci", () => {
@@ -92,9 +93,10 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
   assert.ok(help.includes("Volný hovor s AI dispečerem"), "HelpAi: chybí volný hovor");
   assert.ok(help.includes("AI může chybovat"), "HelpAi: chybí varování, že AI může chybovat");
   assert.ok(help.includes("volny-hovor"), "HelpAi: chybí kotva volného hovoru");
+  const behavior = read("src/components/settings/ai/SettingsAiBehavior.tsx");
+  assert.ok(behavior.includes("Volný hovor"), "SettingsAi: chybí volný hovor");
+  assert.ok(behavior.includes("AI může chybovat"), "SettingsAi: chybí varování, že AI může chybovat");
   const settings = read("src/components/settings/SettingsAi.tsx");
-  assert.ok(settings.includes("Volný hovor"), "SettingsAi: chybí volný hovor");
-  assert.ok(settings.includes("AI může chybovat"), "SettingsAi: chybí varování, že AI může chybovat");
   assert.ok(settings.includes("Model:"), "SettingsAi: chybí název aktivního modelu u stavu");
   assert.ok(
     settings.includes("modelForProvider("),
@@ -106,10 +108,12 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.18.5: APK je 1.18.5 — postavená, SHA-256 ověřeno z buildu", () => {
+test("1.18.6: APK je 1.18.6 — SHA-256 až po buildu", () => {
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.5"'), "APK_VERSION není 1.18.5");
-  assert.ok(screen.includes("versionCode: 21"), "versionCode APK 1.18.5 není 21");
-  assert.ok(screen.includes('fileSha256: "528d8b86c3a2cb929e97c38c95a089f1f29ab58d5819cdffbc00432c79c5ff08"'), "SHA-256 APK 1.18.5 má být z buildu");
-  assert.ok(screen.includes("této verze je postavená"), "stránka APK má říct, že APK této verze je postavená");
+  assert.ok(screen.includes('APK_VERSION = "1.18.6"'), "APK_VERSION není 1.18.6");
+  assert.ok(screen.includes("versionCode: 22"), "versionCode APK 1.18.6 není 22");
+  assert.ok(screen.includes('fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328"'), "SHA-256 APK 1.18.6 je doplněné");
+  assert.ok(screen.includes("soubor APK se objeví po nasazení této verze na web."), "stránka APK nemá větu pro soubor po nasazení");
+  assert.ok(screen.includes("soubor APK je k dispozici ke stažení."), "stránka APK nemá větu pro dostupný soubor");
+  assert.ok(screen.includes("checkApkAvailable"), "stránka APK nekontroluje dostupnost souboru");
 });

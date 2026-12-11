@@ -32,7 +32,7 @@ export default function SkillsFeedback({ results, audience }: Props) {
     <>
       {earnedSkills.length > 0 && (
         <>
-          <h3>✅ Co se povedlo</h3>
+          <h3>Co se povedlo</h3>
           {earnedSkills.map((s) => (
             <div key={s} className="check">
               ✅ {skillLabel(s, audience)}
@@ -42,7 +42,7 @@ export default function SkillsFeedback({ results, audience }: Props) {
       )}
       {missedSkills.length > 0 && (
         <>
-          <h3>💡 Na čem příště jemně zapracovat</h3>
+          <h3>Na čem příště jemně zapracovat</h3>
           {missedSkills.map((s) => (
             <div key={s} className="check">
               💡 {nextTimePrefix(audience)}

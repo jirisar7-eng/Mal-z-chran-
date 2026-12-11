@@ -75,7 +75,7 @@ skutečný stres.
 | Nastavení pro rodiče (jméno, adresa, TTS, klidný režim, AI) | hotovo, `SettingsScreen.tsx` |
 | Vlastní situace od rodičů (vytvořit/upravit/smazat) | hotovo, `CustomEditor.tsx`, `CustomList.tsx` |
 | Nápověda, changelog, patička s verzí | hotovo v 1.2.0 |
-| Klidný režim, „✕ Ukončit test" bez dialogu | hotovo |
+| Klidný režim, „✕ Ukončit trénink" bez dialogu | hotovo |
 | Maskot Sam + 6 ilustrací situací (SVG, `public/`) | hotové podklady, zatím nezapojené do UI |
 | Krizová karta „Tahák" | **chybí — 1.4.0** |
 | Záchranná brzda „Nevím, co říct / Bojím se" | **chybí — 1.4.0** |
@@ -221,7 +221,7 @@ type SkillId =
   | "uvedl-adresu"      // řekl celou adresu (ulice, číslo, město)
   | "popsal-situaci"    // řekl, co se stalo, konkrétně
   | "overil-dech-vedomi"// zjistil / řekl, jestli člověk dýchá a je při vědomí
-  | "nezavesil-prvni"   // došel až do závěru, nepoužil "Ukončit test" uprostřed
+  | "nezavesil-prvni"   // došel až do závěru, nepoužil "Ukončit trénink" uprostřed
   | "rekl-jmeno-vek"    // řekl jméno a věk (tam, kde se dispečer ptá)
   | "rekl-pristup"      // řekl, jak se záchranáři dostanou dovnitř
   | "sel-do-bezpeci";   // odešel od nebezpečí / zůstal na bezpečném místě
@@ -305,7 +305,7 @@ ukazuje aktivní krok (0 = domov/nastavení/kvíz/vlastní, 1 = číselník,
 
 - Dnes: číselník s čísly, správně je číslo scénáře nebo 112; špatné
   číslo dostane klidné vysvětlení; tlačítko „📞 Zavolat" (oranžový
-  akcent); „✕ Ukončit test".
+  akcent); „✕ Ukončit trénink".
 - 1.4.0: před číselníkem se ukáže **bezpečnostní krok**
   (`safetyBefore` ze scénáře, viz 2.1) jako jedna klidná věta s
   ikonou, např. u požáru: „Nejdřív jdi ven a zavři za sebou dveře.
@@ -319,7 +319,7 @@ ukazuje aktivní krok (0 = domov/nastavení/kvíz/vlastní, 1 = číselník,
 ### 3.3 Hovor (`CallScreen.tsx`, rozšiřuje se v 1.4.0 a 1.5.0)
 
 Detail viz sekce 4. Dnes: chatové bubliny, odpovědi max. 3, bublina
-„Dispečer píše…", předčítání, „✕ Ukončit test", závěr + tlačítko na
+„Dispečer píše…", předčítání, „✕ Ukončit trénink", závěr + tlačítko na
 hodnocení. Nově: záchranná brzda (1.4.0), tahák v hovoru (1.4.0),
 hlasový vstup STT a piktogramy (1.5.0), maskot dispečera místo emoji
 avatara (design polish 1.4.0).
@@ -393,7 +393,7 @@ avatara (design polish 1.4.0).
 ### 3.9 Nápověda (`HelpScreen.tsx`, rozšiřuje se v 1.4.0)
 
 - Dnes: co je aplikace, jak hrát, tísňová čísla, 6 situací, kvíz,
-  nastavení, Ukončit test, instalace PWA/offline, soukromí, AI
+  nastavení, Ukončit trénink, instalace PWA/offline, soukromí, AI
   dispečer + návod na Gemini API.
 - 1.4.0: přibude kapitola **„Krizová karta Tahák"** (co je, jak ji
   vyplnit, že funguje i offline), kapitola **„Záchranná brzda"**
@@ -480,7 +480,7 @@ pokrývají protokol.
   scénářů; od 1.4.0 je to trvalé pravidlo viditelné po celý hovor.)
 - Tlačítko na konci hovoru se jmenuje „Ukončit hovor a zobrazit
   hodnocení" až ve chvíli, kdy dispečer řekl závěr — dřív se
-  hovor ukončuje jen „✕ Ukončit test" (bez uložení pokroku).
+  hovor ukončuje jen „✕ Ukončit trénink" (bez uložení pokroku).
 - Dovednost `nezavesil-prvni` (2.4) se započítá při dokončení
   hovoru až do závěru.
 
@@ -607,7 +607,7 @@ aktuální situace. `{scenario}` se nahradí textem
   u každé bubliny dispečera je tlačítko „🔊 Přečíst".
   Vypnutý klidný režim + zapnuté TTS = automatické předčítání
   otázek i reakcí.
-- `stopSpeaking()` se volá při „Ukončit test", při návratu domů
+- `stopSpeaking()` se volá při „Ukončit trénink", při návratu domů
   a při dokončení hovoru — řeč nikdy neběží přes obrazovku.
 - 1.5.0 (volitelné): nastavení rychlosti předčítání v nastavení
   pro rodiče (0.8 / 0.9 / 1.0) — jen když to prohlížeč dovolí;
@@ -940,7 +940,7 @@ Celkem bude vestavěných scénářů **10**.
 - [ ] Kvíz na adresu + nácvik „najdi a řekni".
 - [ ] Nastavení se po reloadu zachová (včetně AI klíče,
       klidného režimu, polí karty).
-- [ ] „✕ Ukončit test" v číselníku i hovoru: zastaví
+- [ ] „✕ Ukončit trénink" v číselníku i hovoru: zastaví
       předčítání, vrátí domů, neuloží pokrok.
 - [ ] Smazání všech dat: po smazání je aplikace jako nová.
 - [ ] Offline: po prvním načtení funguje celá aplikace bez
@@ -953,7 +953,7 @@ Celkem bude vestavěných scénářů **10**.
 - [ ] Build přes Gradle na tabletu projde.
 - [ ] Verze v APK souhlasí (`versionName`, patička).
 - [ ] Stejné scénáře, stejné kroky, stejné hodnocení jako web.
-- [ ] Klidný režim, TTS (cs-CZ), „Ukončit test", nápověda,
+- [ ] Klidný režim, TTS (cs-CZ), „Ukončit trénink", nápověda,
       changelog — parity s webem.
 - [ ] Krizová karta, záchranná brzda, bezpečnostní kroky —
       po portu 1.4.0.

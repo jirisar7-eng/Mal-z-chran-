@@ -27,7 +27,8 @@ test("1.18.1: domov je landing z navrhu - hero se Samem + 3 karty dovnitr aplika
   assert.ok(home.includes("V klidu a krok za krokem."), "domov: chybi V klidu a krok za krokem.");
   assert.ok(home.includes("TRÉNINK"), "domov: chybi odznak TRENINK");
   for (const [title, sub] of [
-    ["Trénovat volání", "Zkus si hovor nanečisto"],
+    ["Zavolat dispečerovi", "Volný hovor s AI dispečerem"],
+    ["Trénovat podle scénáře", "Vyber situaci a trénuj krok za krokem"],
     ["Můj tahák", "Moje adresa a důležitá čísla"],
     ["Moje hvězdičky", "Co už umím"],
   ]) {
@@ -86,9 +87,15 @@ test("1.18.1: karty domova vedou na spravne cile", () => {
     homeBlock.includes('onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })'),
     "domov: Muj tahak nevede na krizovou kartu",
   );
+  // 1.18.6 (bug z živého testu 11. 12. 06:51): karta „Moje hvězdičky"
+  // vedla na Profily dětí místo na odznaky — teď vede na badges.
   assert.ok(
-    homeBlock.includes('onProfiles={() => setScreen({ name: "profiles", mode: "child" })'),
-    "domov: Moje hvezdicky nevede na profily",
+    homeBlock.includes('onBadges={() => setScreen({ name: "badges" })'),
+    "domov: Moje hvezdicky nevede na odznaky",
+  );
+  assert.ok(
+    !homeBlock.includes('name: "profiles"'),
+    "domov: karta Moje hvezdicky pořád vede na profily",
   );
 });
 

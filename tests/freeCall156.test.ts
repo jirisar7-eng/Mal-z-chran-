@@ -25,7 +25,7 @@ const AI_ON: AiSettings = {
   provider: "gemini",
   apiKey: "AIza-test-klic",
   enabled: true,
-  model: "gemini-2.5-flash",
+  model: "gemini-3.5-flash-lite",
   lastVerifiedAt: null,
 };
 

@@ -22,6 +22,16 @@ export const PLYN: Scenario = {
       ],
     },
     {
+      question: "Kde je cítit plyn? V kuchyni, nebo jinde?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "V kuchyni.", ok: true, reply: "Dobře. A kde jsi teď? Jsi venku?" },
+        { text: "V koupelně.", ok: true, reply: "Dobře. A kde jsi teď? Jsi venku?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se — v jaké místnosti jsi?", tip: "Zkus říct, kde je cítit plyn — třeba v kuchyni." },
+      ],
+    },
+    {
       question: "Kde to je? Řekni mi adresu.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +41,32 @@ export const PLYN: Scenario = {
       ],
     },
     {
+      question: "Otevřel/a jsi okno?",
+      skill: "sel-do-bezpeci",
+      pendingReview: true,
+      options: [
+        { text: "Ano, okno je otevřené.", ok: true, reply: "Dobře. Zůstaň venku a nechoď dovnitř." },
+        { text: "Ne, okno je zavřené.", ok: true, reply: "Dobře. I tak zůstaň venku — okno už neřeš." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Hlavně zůstaň venku.", tip: "Když je cítit plyn, jdi hned ven." },
+      ],
+    },
+    {
       question: "Jsi venku? Nezůstávej uvnitř.",
       skill: "sel-do-bezpeci",
       options: [
         { text: "Ano, jsem venku.", ok: true, reply: "Výborně. Zůstaň venku a nechoď dovnitř." },
         { text: "Jdu ven.", ok: true, reply: "Dobře. Jdi ven, zavři za sebou dveře a zůstaň venku." },
         { text: "Ne, jsem v kuchyni.", ok: false, reply: "Jdi hned ven a zavři za sebou dveře. Uvnitř nezůstávej.", tip: "Když je cítit plyn, jdi hned ven. Uvnitř nezůstávej." },
+      ],
+    },
+    {
+      question: "Máš u sebe telefon?",
+      skill: "sel-do-bezpeci",
+      pendingReview: true,
+      options: [
+        { text: "Ano.", ok: true, reply: "Výborně. Nech ho zapnutý." },
+        { text: "Ne.", ok: false, reply: "To nevadí. Zůstaň venku a počkej.", tip: "Když nemáš telefon, zůstaň venku a počkej." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se, jestli máš telefon u sebe.", tip: "Telefon měj u sebe a zapnutý." },
       ],
     },
     {

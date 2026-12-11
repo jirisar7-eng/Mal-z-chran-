@@ -1,5 +1,4 @@
 import { scrollToId } from "../../lib/scrollTo";
-import { NO_FREE_TIER_NOTE } from "../../lib/aiProviderCatalog";
 import AiProviderTable from "../AiProviderTable";
 
 interface Props {
@@ -73,14 +72,9 @@ export default function HelpAi({ onAiSettings }: Props) {
 
       <h3 id="providers-table">Přehled poskytovatelů a modelů</h3>
       <p>
-        Stejná tabulka je i v nastavení AI a v podmínkách užití. Některé
-        modely můžou číst data z hovoru — jejich užití je na zvážení
-        rodiče. Výchozí Groq a Cloudflare netrénují na vašich datech.
-        „Neověřeno" znamená, že výrobce to nepotvrdil ani nevyvrátil —
-        berte to, jako by trénovat mohl.
+        Stejná tabulka je i v nastavení AI a v podmínkách užití.
       </p>
       <AiProviderTable />
-      <p>{NO_FREE_TIER_NOTE}</p>
 
       <h3 id="ai-dispecer-help">AI dispečer (Groq, Cloudflare a další)</h3>
       <p>

@@ -41,7 +41,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     id: "three-trainings",
-    title: "Zvládl jsem 3 tréninky",
+    title: "Zvládl/a jsi 3 tréninky",
     description: "Třikrát jsi trénoval/a volání o pomoc. To je odvaha.",
     howTo: "Dokonči 3 tréninkové hovory, libovolné situace.",
     icon: "badges/three.svg",

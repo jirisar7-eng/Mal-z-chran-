@@ -65,14 +65,14 @@ function aiSettings(provider: AiSettings["provider"], extra: Partial<AiSettings>
     customBaseUrl: provider === "custom" ? "https://api.example.cz/v1" : "",
     customApiKey: provider === "custom" ? KEY : "",
     enabled: true,
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     groqModel: "openai/gpt-oss-20b",
     cloudflareModel: "@cf/openai/gpt-oss-20b",
     openRouterModel: "openrouter/free",
-    zaiModel: "GLM-4.7-Flash",
+    zaiModel: "glm-4.7-flash",
     sambanovaModel: "gpt-oss-120b",
     nvidiaModel: "nvidia/nemotron-3.5-lightning-30b-a3b",
-    cohereModel: "command-a",
+    cohereModel: "command-a-03-2025",
     ovhModel: "gpt-oss-120b",
     customModel: provider === "custom" ? "muj-model" : "",
     trainingAckProviders: ["gemini", "openrouter", "zai", "nvidia", "cohere", "custom"],
@@ -251,10 +251,10 @@ test("askAi: vlastní endpoint volá base_url + /chat/completions s klíčem v h
 
 test("askAi: předvolby Z.ai / SambaNova / NVIDIA / Cohere volají svůj base URL", async () => {
   const cases: Array<[AiSettings["provider"], string, string]> = [
-    ["zai", "https://open.bigmodel.cn/api/paas/v4/chat/completions", "GLM-4.7-Flash"],
+    ["zai", "https://open.bigmodel.cn/api/paas/v4/chat/completions", "glm-4.7-flash"],
     ["sambanova", "https://api.sambanova.ai/v1/chat/completions", "gpt-oss-120b"],
     ["nvidia", "https://integrate.api.nvidia.com/v1/chat/completions", "nvidia/nemotron-3.5-lightning-30b-a3b"],
-    ["cohere", "https://api.cohere.com/v2/chat/completions", "command-a"],
+    ["cohere", "https://api.cohere.com/v2/chat/completions", "command-a-03-2025"],
   ];
   for (const [provider, expectedUrl, expectedModel] of cases) {
     let capturedUrl = "";
@@ -378,7 +378,7 @@ test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovate
 
 test("tabulka modelů je ve všech třech místech a vychází ze stejných dat", () => {
   for (const file of [
-    "src/components/settings/SettingsAi.tsx",
+    "src/components/settings/ai/SettingsAiProvider.tsx",
     "src/components/help/HelpAi.tsx",
     "src/components/TermsScreen.tsx",
   ]) {
@@ -387,16 +387,19 @@ test("tabulka modelů je ve všech třech místech a vychází ze stejných dat"
   }
   const table = read("src/components/AiProviderTable.tsx");
   assert.ok(table.includes("AI_PROVIDER_CATALOG"), "tabulka nečte katalog");
-  assert.ok(table.includes("netrénují"), "tabulka nemá text o netrénování výchozích");
+  // Poznámka pod tabulkou („netrénují") se v 1.18.6 odstranila jako
+  // duplicita §8.8 — text o netrénování výchozích žije jen v §8.8.
+  assert.ok(!table.includes("netrénují"), "tabulka pořád duplikuje §8.8");
   const terms = read("src/components/TermsScreen.tsx");
   assert.ok(terms.includes("8.7"), "podmínky: chybí bod 8.7 s tabulkou");
   assert.ok(terms.includes("8.8"), "podmínky: chybí bod 8.8 o čtení dat");
   assert.ok(terms.includes("na zvážení"), "podmínky: chybí text o zvážení rodiče");
+  assert.ok(terms.includes("netrénují"), "podmínky: §8.8 nemá text o netrénování výchozích");
   const help = read("src/components/help/HelpAi.tsx");
   assert.ok(help.includes("providers-table"), "nápověda: chybí tabulka modelů");
   assert.ok(help.includes("cloudflare-key-guide"), "nápověda: chybí návod Cloudflare");
   assert.ok(help.includes("custom-endpoint-guide"), "nápověda: chybí návod na vlastní endpoint");
-  const settings = read("src/components/settings/SettingsAi.tsx");
+  const settings = read("src/components/settings/ai/SettingsAiProvider.tsx");
   assert.ok(settings.includes("Přehled poskytovatelů a modelů"), "nastavení: chybí tabulka");
   assert.ok(settings.includes("Rozumím, že tento poskytovatel"), "nastavení: chybí potvrzení o trénování");
 });
@@ -405,7 +408,7 @@ test("serverová cesta 1.17.0: Cloudflare a NVIDIA v klientovi i na serveru", ()
   const serverAi = read("src/lib/serverAi.ts");
   assert.ok(serverAi.includes('"cloudflare"'), "serverAi: chybí cloudflare");
   assert.ok(serverAi.includes('"nvidia"'), "serverAi: chybí nvidia");
-  const settings = read("src/components/settings/SettingsAi.tsx");
+  const settings = read("src/components/settings/ai/SettingsAiServer.tsx");
   assert.ok(settings.includes("Cloudflare (serverový klíč)"), "nastavení: chybí serverový Cloudflare");
   assert.ok(settings.includes("NVIDIA (serverový klíč)"), "nastavení: chybí serverová NVIDIA");
   assert.ok(

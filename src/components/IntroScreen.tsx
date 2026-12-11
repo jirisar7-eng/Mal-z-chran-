@@ -61,7 +61,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
         </div>
       </div>
 
-      <h3>Beta verze {APP_VERSION_LABEL}</h3>
+      <h3>Verze {APP_VERSION_LABEL}</h3>
       <p>
         Malý záchranář je pořád ve vývoji a testuje se s prvními rodinami.
         Některé věci už fungují spolehlivě, jiné se teprve dokončují

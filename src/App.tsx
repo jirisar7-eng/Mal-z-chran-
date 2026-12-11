@@ -71,6 +71,7 @@ import {
 } from "./lib/updateManager";
 import { APP_VERSION } from "./data/changelog";
 import { isAiReady } from "./lib/ai";
+import { canStartFreeCall } from "./lib/freeCall";
 import { stopSpeaking } from "./lib/tts";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -194,7 +195,10 @@ export default function App() {
     };
   }, [settings.theme]);
 
-  /** Aktivní krok pro StepsBar: domov/nastavení/kvíz/vlastní = 0, číselník = 1, hovor = 2, hodnocení = 3. Volný hovor je taky hovor (2). */
+  /** Aktivní krok pro StepsBar: číselník = 1, hovor = 2, hodnocení = 3.
+      Jinde se StepsBar vůbec nevykresluje (2. průchod auditu, bod 2e) —
+      dřív byl nahoře na každé obrazovce i s active 0 (landing, info,
+      profily, PIN). Volný hovor je taky hovor (2). */
   const activeStep: 0 | 1 | 2 | 3 =
     screen.name === "dial" ? 1 : screen.name === "call" || screen.name === "freeCall" ? 2 : screen.name === "score" ? 3 : 0;
 
@@ -228,11 +232,15 @@ export default function App() {
    * Trénink = domov (landing z návrhu) + seznam situací + číselník +
    * hovor + hodnocení; Profily = profily,
    * editor profilu a přehled pro rodiče; Více = všechno ostatní.
+   * Odznaky (badges) jsou od 1.18.4 v Tréninku — výslovná větev níže,
+   * ne pod Profily ani pod Více.
    */
   const navTab: NavTab =
     screen.name === "crisisCard"
       ? "crisisCard"
-      : screen.name === "profiles" ||
+      : screen.name === "badges"
+        ? "training"
+        : screen.name === "profiles" ||
           screen.name === "profileEditor" ||
           screen.name === "parents"
         ? "profiles"
@@ -536,7 +544,11 @@ export default function App() {
           </div>
         </div>
       )}
-      <StepsBar active={activeStep} />
+      {/* Ukazatel kroků jen v průběhu tréninku (číselník, hovor,
+          hodnocení) — na ostatních obrazovkách nepatří (2e). */}
+      {(screen.name === "dial" || screen.name === "call" || screen.name === "freeCall" || screen.name === "score") && (
+        <StepsBar active={activeStep} />
+      )}
       {screen.name === "landing" && (
         <LandingScreen
           onWeb={chooseWeb}
@@ -565,7 +577,10 @@ export default function App() {
         <HomeScreen
           onTrain={() => setScreen({ name: "train" })}
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
-          onProfiles={() => setScreen({ name: "profiles", mode: "child" })}
+          onBadges={() => setScreen({ name: "badges" })}
+          aiReady={canStartFreeCall(settings.ai)}
+          onFreeCall={() => setScreen({ name: "freeCall" })}
+          onAiSettings={() => goParent({ name: "settings", section: "ai" })}
         />
       )}
       {screen.name === "train" && (
@@ -669,6 +684,12 @@ export default function App() {
           onProfiles={() => goParent({ name: "profiles", mode: "parent" })}
           onPinChange={() => setPinScreen({ mode: "change", pending: { name: "settings" } })}
           initialSection={screen.section}
+          onCustom={() => goParent({ name: "custom" })}
+          onChangelog={() => goParent({ name: "changelog" })}
+          onAppHelp={() => goParent({ name: "help" })}
+          onTerms={() => goParent({ name: "terms" })}
+          onSupport={() => goParent({ name: "support" })}
+          onContact={() => goParent({ name: "contact" })}
         />
       )}
       {screen.name === "spotDanger" && (

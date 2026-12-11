@@ -1,0 +1,150 @@
+import { useEffect, useState } from "react";
+import {
+  fetchChatgptStatus,
+  fetchMe,
+  getApiBase,
+  getSessionToken,
+} from "../../lib/serverAi";
+import type { Settings } from "../../types";
+import type { AccountForm } from "./account/accountForm";
+import SettingsAccountLogin from "./account/SettingsAccountLogin";
+import SettingsAccountConsent from "./account/SettingsAccountConsent";
+import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
+
+interface Props {
+  settings: Settings;
+  onSave: (settings: Settings) => void;
+  onBack: () => void;
+  /** Otevře nápovědu (sekce serverové cesty AI). */
+  onHelp: (section?: "server-ai") => void;
+}
+
+type AccountSubpage = "login" | "consent" | "chatgpt";
+
+/**
+ * Nastavení pro rodiče — Rodič a účet (1.18.6, dřív sekce
+ * v nastavení AI dispečera; 1.18.6 rozděleno do podstránek).
+ * Hub + tři podstránky, každá právě jedno téma:
+ * - Účet rodiče (založení a přihlášení, e-mail + heslo)
+ * - Souhlas se serverovým ukládáním (souhlas + výmaz ze serveru)
+ * - ChatGPT účet (připojení pro serverovou cestu AI)
+ *
+ * Účet zakládá jen rodič (dospělý). Děti zůstávají profily pod
+ * účtem, žádný dětský login. Aplikace funguje plně i bez účtu, jen
+ * lokálně. Souhlas a připojení ChatGPT se ukládají hned přes
+ * serverové volání. Adresa backendu se nastavuje v AI dispečer →
+ * Serverová cesta (dřív tu byla duplicitně i tady).
+ */
+export default function SettingsAccount({ settings, onSave, onBack, onHelp }: Props) {
+  const ai = settings.ai;
+  const [subpage, setSubpage] = useState<AccountSubpage | null>(null);
+  const [serverConsent, setServerConsentState] = useState(ai?.serverConsent ?? false);
+  const [accountEmail, setAccountEmail] = useState("");
+  const [accountPassword, setAccountPassword] = useState("");
+  const [accountBusy, setAccountBusy] = useState(false);
+  const [accountMsg, setAccountMsg] = useState<string | null>(null);
+  const [chatgptConnected, setChatgptConnected] = useState(ai?.chatgptConnected ?? false);
+  const [chatgptEmail, setChatgptEmail] = useState<string | null>(null);
+
+  // Při otevření zjistit, kdo je přihlášený a zda je připojený ChatGPT.
+  useEffect(() => {
+    if (!getSessionToken()) return;
+    const base = getApiBase(ai?.apiBase);
+    void fetchMe(base).then((me) => {
+      if (me) {
+        setAccountEmail(me.email);
+        setServerConsentState(me.serverConsent);
+        setChatgptConnected(me.chatgptConnected);
+      }
+    });
+    void fetchChatgptStatus(base).then((s) => {
+      setChatgptConnected(s.connected);
+      setChatgptEmail(s.email ?? null);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const base = getApiBase(ai?.apiBase);
+
+  const withAccountBusy = async (fn: () => Promise<string>) => {
+    if (accountBusy) return;
+    setAccountBusy(true);
+    setAccountMsg(null);
+    try {
+      const msg = await fn();
+      setAccountMsg(msg);
+    } catch (e) {
+      setAccountMsg(e instanceof Error ? e.message : "Něco se nepovedlo.");
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  /** Souhlas a stav ChatGPT se po úspěšném serverovém volání uloží i lokálně. */
+  const persistServerState = (next: { serverConsent?: boolean; chatgptConnected?: boolean }) => {
+    onSave({
+      ...settings,
+      ai: {
+        ...ai,
+        serverConsent: next.serverConsent ?? serverConsent,
+        chatgptConnected: next.chatgptConnected ?? chatgptConnected,
+      },
+    });
+  };
+
+  const form: AccountForm = {
+    settings,
+    base,
+    serverConsent,
+    setServerConsentState,
+    accountEmail,
+    setAccountEmail,
+    accountPassword,
+    setAccountPassword,
+    accountBusy,
+    accountMsg,
+    chatgptConnected,
+    setChatgptConnected,
+    chatgptEmail,
+    setChatgptEmail,
+    withAccountBusy,
+    persistServerState,
+    onHelp,
+  };
+  const backToHub = () => setSubpage(null);
+
+  if (subpage === "login") return <SettingsAccountLogin form={form} onBack={backToHub} />;
+  if (subpage === "consent") return <SettingsAccountConsent form={form} onBack={backToHub} />;
+  if (subpage === "chatgpt") return <SettingsAccountChatgpt form={form} onBack={backToHub} />;
+
+  return (
+    <div className="card">
+      <h2>👤 Rodič a účet</h2>
+      <p className="sub">
+        Účet rodiče je volitelný — aplikace funguje plně i bez něj, jen
+        lokálně. Účet umožňuje synchronizaci dat a serverovou cestu AI
+        dispečera.
+      </p>
+
+      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("login")}>
+        <b>Účet rodiče</b>
+        <br />
+        <span className="sub">Založení a přihlášení, e-mail + heslo</span>
+      </button>
+      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("consent")}>
+        <b>Souhlas se serverovým ukládáním</b>
+        <br />
+        <span className="sub">Souhlas zákonného zástupce a výmaz ze serveru</span>
+      </button>
+      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("chatgpt")}>
+        <b>ChatGPT účet</b>
+        <br />
+        <span className="sub">Připojení pro serverovou cestu AI</span>
+      </button>
+
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

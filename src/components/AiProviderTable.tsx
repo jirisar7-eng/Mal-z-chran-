@@ -8,7 +8,6 @@
  */
 import {
   AI_PROVIDER_CATALOG,
-  NO_FREE_TIER_NOTE,
   productionShort,
   trainingShort,
 } from "../lib/aiProviderCatalog";
@@ -54,7 +53,10 @@ export default function AiProviderTable() {
                   </>
                 ) : null}
                 {p.id === "custom" ? (
-                  <span className="hint-text">zadává rodič</span>
+                  <>
+                    {" "}
+                    <span className="hint-text">zadává rodič</span>
+                  </>
                 ) : null}
               </td>
               <td>
@@ -67,12 +69,6 @@ export default function AiProviderTable() {
           ))}
         </tbody>
       </table>
-      <p className="hint-text">
-        Některé modely můžou číst data z hovoru — jejich užití je na
-        zvážení rodiče. Výchozí Groq a Cloudflare netrénují na vašich
-        datech. „Neověřeno" znamená, že výrobce to nepotvrdil ani
-        nevyvrátil — berte to, jako by trénovat mohl. {NO_FREE_TIER_NOTE}
-      </p>
     </div>
   );
 }

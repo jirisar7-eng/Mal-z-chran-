@@ -22,6 +22,15 @@ export const ZTRACENY: Scenario = {
       ],
     },
     {
+      question: "Vidíš nějaký obchod, zastávku, nebo ceduli s názvem ulice?",
+      skill: "uvedl-adresu",
+      options: [
+        { text: "Vidím obchod.", ok: true, reply: "Dobře. A jak se ten obchod jmenuje?" },
+        { text: "Vidím zastávku.", ok: true, reply: "Dobře. A co je na té zastávce napsané?" },
+        { text: "Nevidím nic.", ok: false, reply: "To nevadí. Rozhlédni se ještě jednou.", tip: "Rozhlédni se — obchod, zastávka, nebo cedule s názvem ulice." },
+      ],
+    },
+    {
       question: "Kde jsi? Co vidíš kolem sebe?",
       skill: "uvedl-adresu",
       options: [
@@ -31,10 +40,28 @@ export const ZTRACENY: Scenario = {
       ],
     },
     {
+      question: "Víš, kam jsi šel/šla? Odkud jsi přišel/přišla?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Šel/šla jsem ze školy.", ok: true, reply: "Dobře. A kam jsi šel/šla?" },
+        { text: "Šel/šla jsem z hřiště.", ok: true, reply: "Dobře. A kam jsi šel/šla?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Zůstaň, kde jsi.", tip: "Když nevíš, zůstaň na místě." },
+      ],
+    },
+    {
       question: "Máš u sebe telefon?",
       options: [
         { text: "Ano.", ok: true, reply: "Výborně. Nech ho zapnutý, ať ti můžeme zavolat." },
         { text: "Ne.", ok: false, reply: "To nevadí. Zůstaň na místě a počkej. Kdybys volal doopravdy, policisté by tě hledali.", tip: "Když nemáš telefon, zůstaň na místě a počkej na pomoc." },
+      ],
+    },
+    {
+      question: "Je ti zima? Jsi v pořádku?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Ano, jsem v pořádku.", ok: true, reply: "Výborně. Zůstaň, kde jsi." },
+        { text: "Je mi zima.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň, kde jsi, a počkej." },
+        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a. Zůstaň, kde jsi." },
       ],
     },
     {

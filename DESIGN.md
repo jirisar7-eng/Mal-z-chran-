@@ -33,7 +33,7 @@ nebude — zařízení Apple používají webovou verzi (Safari, případně
 | `--accent-soft` | #FEF3D3 | jemné žluté plochy |
 | `--lilac` / `--lilac-soft` | #7A6FC2 / #EBE8FA | lila (doplňková) |
 | `--warn-bg` / `--warn-ink` | #FEF3D3 / #7A5800 | upozornění „jen trénink", špatné číslo |
-| `--danger` | #C23B4E | červená JEN varování a „Ukončit test", nikde jinde |
+| `--danger` | #C23B4E | červená JEN varování a „Ukončit trénink", nikde jinde |
 
 Stálé barvy linek (1.18.0, `LINE_COLORS` v `src/lib/theme.ts`): 112 #18332E, 150 #D96A4E, 155 #C23B4E, 158 #3E7FB8 — stejné v tréninku, taháku i profilech. Tmavý režim (1.18.0): pozadí #0F1F1B, karty #162A25, primární teal zesvětlený na #4FBFA5 pro kontrast bílého textu na tlačítku.
 
@@ -56,7 +56,7 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 
 - **Stejné rozložení na každé obrazovce:** nadpis vlevo + podtitul, kroky 1–2–3 vždy nahoře na stejném místě (komponenta `StepsBar` v `App.tsx`), hlavní tlačítko vždy dole na stejném místě. Dítě nikdy nehádá, kde co je.
 - **Vždy vidět, co bude dál:** všechny 3 kroky s popisky, ne jen ten aktuální — dítě ví, že po hovoru přijde hodnocení.
-- **Žádná vyskakovací okna:** proto „Ukončit test" nemá potvrzovací dialog — jeden klik prostě skončí. Vyskakující okno by bylo nečekané přerušení.
+- **Žádná vyskakovací okna:** proto „Ukončit trénink" nemá potvrzovací dialog — jeden klik prostě skončí. Vyskakující okno by bylo nečekané přerušení.
 - **Žádná překvapení:** žádné náhlé zvuky — v klidném režimu dispečer nemluví sám od sebe.
 
 ## Pravidla pro ADHD (jedna věc najednou)
@@ -72,9 +72,9 @@ Verze 1.1.0: modrá paleta místo teal; logo a avatar dispečera s jemným gradi
 - U každé bubliny dispečera je tlačítko „🔊 Přečíst" — dítě si přečtení vyžádá samo, když chce.
 - Vypnutý klidný režim = dřívější chování: automatické předčítání (když je zapnuté) + jemné přechody max. 0,15 s.
 
-## „Ukončit test"
+## „Ukončit trénink"
 
-- Červené tiché textové tlačítko „✕ Ukončit test" — vždy na stejném místě: pod kroky, vpravo nahoře v hlavičce číselníku i hovoru.
+- Červené tiché textové tlačítko „✕ Ukončit trénink" — vždy na stejném místě: pod kroky, vpravo nahoře v hlavičce číselníku i hovoru.
 - Jeden klik = zastavit předčítání, návrat domů, bez uložení pokroku a bez hodnocení. Na domově, v nastavení a v kvízu tlačítko není — není co ukončovat.
 - Po dokončení hovoru zůstává jen „Ukončit hovor a zobrazit hodnocení".
 
@@ -778,7 +778,7 @@ v kódu, ne odhadem.
       a na šířku (Compose je zatím jeden sloupec); případně přidat
       dvousloupcové seznamy situací podle webu. Trénink i tam jeden
       sloupec.
-- [ ] Sjednotit umístění „Ukončit test": web vpravo nahoře, Android
+- [ ] Sjednotit umístění „Ukončit trénink": web vpravo nahoře, Android
       dole — rozhodnout jedno místo pro obě platformy.
 - [ ] Verze: po portu sjednotit `APP_VERSION` (Android 1.12.0 → 1.15.0)
       a changelog.
@@ -805,7 +805,7 @@ v kódu, ne odhadem.
   místo emoji. Texty, pravidla o „už jede", pojistky AI ani logika se
   nemění — mění se jen vzhled.
 - Trénink: `StepsBar` jako proužek kroků, odpovědi s písmeny A / B / C
-  (`.opt-key`), „✕ Ukončit test" jako viditelný pilulkový knoflík vpravo
+  (`.opt-key`), „✕ Ukončit trénink" jako viditelný pilulkový knoflík vpravo
   nahoře. Tahák: dlaždice čísel (`.number-tiles`) se stálými barvami
   linek. Profily: cesta pokroku (`.profile-journey`) z reálného pokroku,
   dětský režim (jen přepnutí) vs. rodičovský režim (správa). Nastavení:

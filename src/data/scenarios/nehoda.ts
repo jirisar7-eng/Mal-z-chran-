@@ -22,6 +22,16 @@ export const NEHODA: Scenario = {
       ],
     },
     {
+      question: "Co se srazilo? Auto s kolem, nebo dvě auta?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "Auto s kolem.", ok: true, reply: "Dobře. A kde se to stalo?" },
+        { text: "Dvě auta.", ok: true, reply: "Dobře. A kde se to stalo?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se, co se srazilo.", tip: "Zkus říct, co se srazilo — třeba auto s kolem." },
+      ],
+    },
+    {
       question: "Kde se to stalo? Řekni mi ulici nebo místo.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +41,32 @@ export const NEHODA: Scenario = {
       ],
     },
     {
+      question: "Kolik lidí je zraněných?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Jeden.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Dva.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u nich." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se, kolik lidí je zraněných.", tip: "Spočítej, kolik lidí je zraněných." },
+      ],
+    },
+    {
       question: "Je cyklista při vědomí? Mluví?",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Ano, mluví, ale bolí ho noha.", ok: true, reply: "Dobře. Řekni mu, ať se nehýbe, a zůstaň u něj." },
         { text: "Ne, nereaguje.", ok: true, reply: "Dobře, že jsi to řekl. Zůstaň u něj a poslouchej, co ti budu říkat." },
         { text: "Nevím.", ok: false, reply: "Zkus na něj promluvit. Odpovídá ti?", tip: "Zkus na něj promluvit a zjistit, jestli odpovídá." },
+      ],
+    },
+    {
+      question: "Krvácí někdo?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Ano, teče mu krev.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u něj." },
+        { text: "Ne, nikdo nekrvácí.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se, jestli někde teče krev.", tip: "Podívej se, jestli někde teče krev." },
       ],
     },
     {

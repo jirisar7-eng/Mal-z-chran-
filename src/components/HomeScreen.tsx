@@ -9,18 +9,30 @@ import { IconCard, IconPhone, IconStar } from "./MenuIcons";
  * pro nové návštěvníky (LandingScreen, bez uložené volby vstupu).
  * Ikony jsou SVG z MenuIcons, ne emoji z mockupu; barvy chips
  * jsou z návrhu (#dff2ec / #fef3d3 / #e1eef9).
+ *
+ * Od 1.18.6 je hlavní kartou volný hovor s AI dispečerem
+ * („Zavolat dispečerovi") — dítě volá, AI se ptá a reaguje podle
+ * toho, co dítě říká, jako skutečný dispečer. Scénáře jsou pod ním
+ * jako „Trénovat podle scénáře". Bez zapnuté AI volný hovor nejde —
+ * domov nabídne zapnutí v nastavení AI, scénáře fungují offline dál.
  */
 
 interface Props {
-  /** Karta „Trénovat volání" → seznam situací. */
+  /** Karta „Trénovat podle scénáře" → seznam situací. */
   onTrain: () => void;
   /** Karta „Můj tahák" → krizová karta. */
   onCrisisCard: () => void;
-  /** Karta „Moje hvězdičky" → profily. */
-  onProfiles: () => void;
+  /** Karta „Moje hvězdičky" → odznaky za odvahu (1.18.6: dřív omylem profily). */
+  onBadges: () => void;
+  /** Volný hovor s AI dispečerem je zapnutý a jde spustit. */
+  aiReady: boolean;
+  /** Hlavní karta „Zavolat dispečerovi" → volný hovor. */
+  onFreeCall: () => void;
+  /** Bez AI: nabídka zapnout AI dispečera v nastavení. */
+  onAiSettings: () => void;
 }
 
-export default function HomeScreen({ onTrain, onCrisisCard, onProfiles }: Props) {
+export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, onFreeCall, onAiSettings }: Props) {
   return (
     <div>
       <div className="home-top">
@@ -39,13 +51,36 @@ export default function HomeScreen({ onTrain, onCrisisCard, onProfiles }: Props)
         </p>
       </div>
       <div className="path-cards">
+        {aiReady ? (
+          <button type="button" className="path-card" onClick={onFreeCall}>
+            <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+              <IconPhone size={28} />
+            </span>
+            <span className="path-text">
+              Zavolat dispečerovi
+              <small className="path-sub">Volný hovor s AI dispečerem</small>
+            </span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+        ) : (
+          <button type="button" className="path-card" onClick={onAiSettings}>
+            <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+              <IconPhone size={28} />
+            </span>
+            <span className="path-text">
+              Zavolat dispečerovi
+              <small className="path-sub">Volný hovor s AI — nejdřív zapni AI dispečera</small>
+            </span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+        )}
         <button type="button" className="path-card" onClick={onTrain}>
-          <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+          <span className="path-ico" style={{ background: "#e1eef9" }} aria-hidden="true">
             <IconPhone size={28} />
           </span>
           <span className="path-text">
-            Trénovat volání
-            <small className="path-sub">Zkus si hovor nanečisto</small>
+            Trénovat podle scénáře
+            <small className="path-sub">Vyber situaci a trénuj krok za krokem</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -59,7 +94,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onProfiles }: Props)
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
-        <button type="button" className="path-card" onClick={onProfiles}>
+        <button type="button" className="path-card" onClick={onBadges}>
           <span className="path-ico" style={{ background: "#e1eef9" }} aria-hidden="true">
             <IconStar size={28} />
           </span>

@@ -25,6 +25,12 @@ export interface DialogueStep {
   options: DialogueOption[];
   /** Dovednost, kterou tento krok trénuje (pro detailní zpětnou vazbu, 1.4.0). */
   skill?: SkillId;
+  /**
+   * true = krok čeká na odborné schválení (1.18.6, nové kroky
+   * v B01, B02, B03, B05, B07, B08, B09) — v seznamu i v hovoru
+   * nese odznak „Čeká na odborné schválení".
+   */
+  pendingReview?: boolean;
 }
 
 /** Dovednosti, které dítě při hovoru trénuje (specifikace 2.4). */
@@ -219,7 +225,7 @@ export type Screen =
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
-  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" }
+  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" }
   | { name: "address" }
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }

@@ -8,27 +8,29 @@
  * po stažení nestávalo „maly-zachranar-android-debug.apk (1)".
  */
 
+import { useEffect, useState } from "react";
 import { APP_VERSION } from "../data/changelog";
+import { checkApkAvailable } from "../lib/updateManager";
 import { recordApkDownload } from "../lib/stats";
 
 /** Verze Android aplikace, kterou stránka nabízí ke stažení. */
-export const APK_VERSION = "1.18.5";
+export const APK_VERSION = "1.18.6";
 
 /**
- * Původ APK 1.18.5: postavená z Android stromu (versionName 1.18.5,
- * versionCode 21, 10 381 259 bajtů). Podpisový certifikát zůstává stejný
- * debug klíč jako od 1.15.3 (SHA-256 5e9d6ffb…4cef, ověřeno z APK 1.18.5
- * proti APK 1.18.4).
+ * Původ APK 1.18.6: postaví se z Android stromu (versionName 1.18.6,
+ * versionCode 22). Podpisový certifikát zůstává stejný
+ * debug klíč jako od 1.15.3 (SHA-256 5e9d6ffb…4cef).
+ * SHA-256 souboru APK 1.18.6 — doplněno koordinátorem po buildu.
  */
 export const APK_PROVENANCE = {
-  versionName: "1.18.5",
-  versionCode: 21,
-  /** SHA-256 souboru maly-zachranar-1.18.5.apk, ověřeno z buildu (sha256sum + apksigner). */
-  fileSha256: "528d8b86c3a2cb929e97c38c95a089f1f29ab58d5819cdffbc00432c79c5ff08",
+  versionName: "1.18.6",
+  versionCode: 22,
+  /** SHA-256 souboru maly-zachranar-1.18.6.apk — doplněno koordinátorem po buildu. */
+  fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328",
   /** SHA-256 podpisového certifikátu (debug klíč, od 1.15.3 nový). */
   certificateSha256:
     "5e9d6ffbef13341c63b192abe2d73e6cc0edbf2590d2634b5cf75a7e84104cef",
-  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.5. */
+  /** Commit webu, ze kterého APK vychází (GitHub, ověřeno) — doplní se po pushi 1.18.6. */
   commit: "",
   /** Upozornění: od 1.15.3 je APK podepsaná novým debug klíčem —
       instalace přes 1.15.2 nejde, starou verzi je potřeba odinstalovat. */
@@ -41,6 +43,30 @@ interface Props {
 }
 
 export default function DownloadApkScreen({ onBack }: Props) {
+  /**
+   * Dostupnost APK (1.18.6): soubor `/maly-zachranar-<verze>.apk`
+   * se na web nasazuje až s touto verzí — dokud tam není, stránka
+   * to poctivě řekne a tlačítko ke stažení se neukáže (místo
+   * nefunkčního odkazu a rozporu „soubor se objeví" vs. „stáhněte
+   * tlačítkem"). Kontrola je HEAD požadavek (updateManager,
+   * stejný vzor jako kontrola aktualizací): žádný fetch v prostředí
+   * nebo chyba sítě = nedostupné. `null` = zatím se zjišťuje.
+   */
+  const [apkAvailable, setApkAvailable] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (typeof fetch !== "function") {
+      setApkAvailable(false);
+      return;
+    }
+    let alive = true;
+    void checkApkAvailable(fetch, `/maly-zachranar-${APK_VERSION}.apk`).then((ok) => {
+      if (alive) setApkAvailable(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   return (
     <div className="card help">
       <h2>📱 Stáhnout aplikaci pro Android</h2>
@@ -48,24 +74,35 @@ export default function DownloadApkScreen({ onBack }: Props) {
         Malý záchranář jako aplikace do telefonu — soubor má asi 10&nbsp;MB.
       </p>
       <p>
-        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} — APK
-        této verze je postavená, soubor se objeví po nasazení této verze
-        na web.
+        Verze webu: {APP_VERSION}. Verze APK ke stažení: {APK_VERSION} —{" "}
+        {apkAvailable === null
+          ? "zjišťuji, jestli je soubor APK už na webu…"
+          : apkAvailable
+            ? "soubor APK je k dispozici ke stažení."
+            : "soubor APK se objeví po nasazení této verze na web."}
       </p>
 
-      <a
-        className="btn blue"
-        href={`/maly-zachranar-${APK_VERSION}.apk`}
-        download
-        onClick={() => void recordApkDownload()}
-      >
-        ⬇️ Stáhnout APK (verze {APK_VERSION})
-      </a>
-      <p>
-        Stažení bude fungovat po nasazení této verze na web — soubor se pak
-        objeví na této adrese. Stejná aplikace dál funguje i tady v prohlížeči,
-        instalace není povinná.
-      </p>
+      {apkAvailable ? (
+        <>
+          <a
+            className="btn blue"
+            href={`/maly-zachranar-${APK_VERSION}.apk`}
+            download
+            onClick={() => void recordApkDownload()}
+          >
+            ⬇️ Stáhnout APK (verze {APK_VERSION})
+          </a>
+          <p>
+            Stažení funguje — soubor je na této adrese. Stejná aplikace dál
+            funguje i tady v prohlížeči, instalace není povinná.
+          </p>
+        </>
+      ) : apkAvailable === false ? (
+        <p>
+          Tlačítko ke stažení se tu objeví, až bude soubor na webu. Stejná
+          aplikace dál funguje i tady v prohlížeči, instalace není povinná.
+        </p>
+      ) : null}
 
       <h3>Co je APK</h3>
       <p>
@@ -120,7 +157,7 @@ export default function DownloadApkScreen({ onBack }: Props) {
 
       <h3>Jak nainstalovat — krok za krokem</h3>
       <ol>
-        <li>Stáhněte APK tlačítkem nahoře.</li>
+        <li>{apkAvailable === false ? "Až bude soubor na webu, stáhněte ho tlačítkem nahoře." : "Stáhněte APK tlačítkem nahoře."}</li>
         <li>Otevřete stažený soubor (v oznámení, nebo ve stažených souborech).</li>
         <li>
           Když telefon řekne, že instalace z neznámých zdrojů je

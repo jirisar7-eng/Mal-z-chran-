@@ -1,7 +1,9 @@
 /**
  * Nápověda — Trénink (1.15.5, dřív část jedné dlouhé nápovědy).
  * Situace, tahák, odznaky, záchranná brzda, bezpečnostní kroky,
- * kvíz na adresu, ukončení testu a cvičné osobnosti.
+ * kvíz na adresu, ukončení tréninku a cvičné osobnosti.
+ * Od 1.18.6 je hlavním režimem volný hovor s AI dispečerem
+ * a každý scénář má 7 kroků místo 4.
  *
  * `hasCustomScenarios` rozlišuje PWA (vlastní situace ano) a plain
  * web (vlastní situace nejsou, jsou jen v PWA verzi).
@@ -12,8 +14,25 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <h2>🎯 Trénink</h2>
       <p className="sub">Situace, tahák, odznaky a jak hovor probíhá.</p>
 
+      <h3>Volný hovor s AI dispečerem</h3>
+      <p>
+        Hlavní režim tréninku je volný hovor — velká karta „Zavolat
+        dispečerovi" na domově. Dítě si povídá s AI dispečerem volně,
+        bez scénáře: píše nebo mluví a dispečer se ptá a reaguje podle
+        toho, co dítě řekne, jako skutečný dispečer (co se stalo, kde
+        jsi, kdo je zraněný, zůstaň na lince). Hovor se nehodnotí
+        hvězdičkami — na konci je jen souhrn, co se dítěti povedlo
+        říct. Pořád je to jen trénink — nikomu se doopravdy nevolá.
+      </p>
+      <p>
+        Volný hovor jde jen když je zapnutý AI dispečer a vložený klíč
+        (nebo běží serverová cesta s účtem a souhlasem) — bez AI se
+        na domově nabídne zapnutí v nastavení. Scénáře níže fungují
+        i bez AI, offline.
+      </p>
+
       <h3>Situace</h3>
-      <p>Na výběr je 10 situací:</p>
+      <p>Na výběr je 10 situací, každá má 7 kroků:</p>
       <ul>
         <li>Požár — 150 hasiči</li>
         <li>Někdo se zranil — 155 záchranka</li>
@@ -68,6 +87,9 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <p>
         Témata, která čekají na odborné schválení, nesou odznak „Čeká na
         odborné schválení" — stejně jako zdravotnické tipy po hovoru.
+        Odznak mají i některé nové kroky ve scénářích (doptávací otázky
+        dispečera z 1.18.6) — v seznamu situací i přímo v hovoru u
+        otázky.
       </p>
 
       <h3>Krizová karta „Tahák"</h3>
@@ -137,10 +159,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         domu a město. Adresu vyplní rodič v nastavení.
       </p>
 
-      <h3>Ukončit test</h3>
+      <h3>Ukončit trénink</h3>
       <p>
-        Během testu je vpravo nahoře červené tlačítko „✕ Ukončit test". Jeden
-        klik test ukončí a vrátí vás domů — bez uložení pokroku a bez
+        Během tréninku je vpravo nahoře červené tlačítko „✕ Ukončit trénink". Jeden
+        klik trénink ukončí a vrátí vás domů — bez uložení pokroku a bez
         hodnocení. Není tu žádné potvrzovací okno.
       </p>
 

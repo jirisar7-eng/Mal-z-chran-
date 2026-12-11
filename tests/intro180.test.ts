@@ -99,7 +99,10 @@ test("1.18.0 intro: nápověda má odkaz Úvodní informace (Začínáme)", () =
 
 test("1.18.0 intro: obsah — beta, rizika i oba seznamy, nic nevymyšleného", () => {
   const src = read("src/components/IntroScreen.tsx");
-  assert.ok(src.includes("Beta"), "IntroScreen: chybí beta");
+  /* Beta pořád přiznaná — odznakem „BETA · 1.18.6 beta". Nadpis
+     „Beta verze 1.18.6 beta" se zdvojeným slovem beta je pryč
+     (2. průchod auditu 1.18.6, bod 2a): teď „Verze 1.18.6 beta". */
+  assert.ok(src.includes("BETA"), "IntroScreen: chybí beta");
   assert.ok(src.includes("APP_VERSION_LABEL"), "IntroScreen: chybí číslo verze");
   assert.ok(src.includes("odbornou revizi"), "IntroScreen: chybí riziko odborné revize");
   assert.ok(src.includes("nikdy netvrdí, že pomoc je na cestě"), "IntroScreen: chybí pojistka AI");

@@ -36,8 +36,10 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
 
   const tips = [...new Set(results.filter((r) => r.tip).map((r) => r.tip as string))];
   const scenarioTips = getTipsForScenario(scenario.id);
-  const name = settings.childName ? `, ${settings.childName}` : "";
-  const title = scoreTitle(audience, name, stars);
+  /* Jméno se předává syrové — scoreTitle si čárku přidá sám.
+     Dřív tu bylo `, ${childName}` a scoreTitle přidalo další čárku:
+     „Skvělá práce, , Dítě!" (2. průchod auditu 1.18.6, bod 1). */
+  const title = scoreTitle(audience, settings.childName, stars);
   const headline = scoreHeadline(audience, stars);
   const starsText = starsLine(audience, stars);
 
@@ -78,7 +80,14 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
         </div>
       ))}
 
-      <SkillsFeedback results={results} audience={audience} />
+      {/* Dovednosti „popsal-situaci" a „uvedl-adresu" už stojí
+          v čtyřbodovém checklistu nad touhle sekcí — do zpětné
+          vazby se nepředávají, jinak by byly na obrazovce dvakrát
+          (2. průchod auditu 1.18.6, bod 2d). */}
+      <SkillsFeedback
+        results={results.filter((r) => r.skill !== "popsal-situaci" && r.skill !== "uvedl-adresu")}
+        audience={audience}
+      />
 
       {tips.length > 0 ? (
         <div className="hint">

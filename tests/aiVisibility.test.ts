@@ -76,8 +76,9 @@ test("1.15.1: nápověda má box a kotvy na AI sekce (1.15.5: kategorie AI dispe
 });
 
 test("1.15.1: nastavení má AI podstránku se stavem (1.15.5: první položka rozcestníku)", () => {
+  const providerPage = read("src/components/settings/ai/SettingsAiProvider.tsx");
+  assert.ok(providerPage.includes("onHelp(HELP_SECTION[activeProvider])"), "nastavení: odkaz na klíč nevede na návod");
   const ai = read("src/components/settings/SettingsAi.tsx");
-  assert.ok(ai.includes("onHelp(HELP_SECTION[activeProvider])"), "nastavení: odkaz na klíč nevede na návod");
   assert.ok(ai.includes("Stav:"), "nastavení: chybí řádek se stavem AI");
   assert.ok(ai.includes("vložen"), "nastavení: stav neukazuje, zda je klíč vložen");
   // AI je první položka rozcestníku nastavení — hned na očích.

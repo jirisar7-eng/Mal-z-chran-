@@ -22,6 +22,16 @@ export const KRVACENI: Scenario = {
       ],
     },
     {
+      question: "Odkud teče krev? Z ruky, z nohy, nebo odjinud?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "Z ruky.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Z nohy.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se, odkud teče krev.", tip: "Zkus říct, odkud teče krev — třeba z ruky." },
+      ],
+    },
+    {
       question: "Kde jste? Řekni mi adresu nebo místo.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +41,32 @@ export const KRVACENI: Scenario = {
       ],
     },
     {
+      question: "Kolik lidí je zraněných?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Jeden.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Dva.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u nich." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se, kolik lidí je zraněných.", tip: "Spočítej, kolik lidí je zraněných." },
+      ],
+    },
+    {
       question: "Přitlač mu na ránu kapesník a drž ho tam. Teče krev pořád hodně?",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Ano, pořád hodně.", ok: true, reply: "Dobře. Drž kapesník na ráně a nepouštěj. Pomoc bys úspěšně přivolal/a — tohle je trénink, nikdo doopravdy nejel." },
         { text: "Už míň.", ok: true, reply: "Dobře. Drž kapesník na ráně, ať krev zastavíš." },
         { text: "Nevím.", ok: false, reply: "Podívej se na kapesník. Je celý od krve, nebo jen trochu?", tip: "Podívej se na kapesník — podle toho poznáš, jestli krev teče pořád hodně." },
+      ],
+    },
+    {
+      question: "Dýchá? Hýbe se mu hrudník?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Ano, dýchá.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Nevím, jak to poznám.", ok: false, reply: "Poslouchej u úst. Cítíš vzduch? Hýbe se hrudník?", tip: "Dýchání poznáš tak, že ucho dáš k ústům a sleduješ, jestli se hýbe hrudník." },
+        { text: "Ne, nedýchá.", ok: true, reply: "Dobře, že jsi to řekl/a. Teď poslouchej přesně, co ti budu říkat." },
       ],
     },
     {

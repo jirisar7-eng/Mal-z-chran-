@@ -31,15 +31,15 @@ test("1.15.5: nastavení má rozcestník se šesti tématy", () => {
   for (const file of ["SettingsAi", "SettingsAddress", "SettingsAppearance", "SettingsSound", "SettingsPrivacy"]) {
     assert.ok(existsSync(join(root, "src", "components", "settings", `${file}.tsx`)), `chybí src/components/settings/${file}.tsx`);
   }
-  assert.ok(read("src/components/settings/SettingsAi.tsx").includes('id="set-apikey"'), "AI podstránka: chybí pole na klíč");
-  assert.ok(read("src/components/settings/SettingsAi.tsx").includes("Otestovat připojení"), "AI podstránka: chybí test připojení");
+  assert.ok(read("src/components/settings/ai/SettingsAiProvider.tsx").includes('id="set-apikey"'), "AI podstránka: chybí pole na klíč");
+  assert.ok(read("src/components/settings/ai/SettingsAiProvider.tsx").includes("Otestovat připojení"), "AI podstránka: chybí test připojení");
   assert.ok(read("src/components/settings/SettingsAddress.tsx").includes('id="set-street"'), "Adresa podstránka: chybí ulice");
   assert.ok(read("src/components/settings/SettingsAddress.tsx").includes("CrisisCardSettings"), "Adresa podstránka: chybí krizová karta");
   assert.ok(read("src/components/settings/SettingsAppearance.tsx").includes("ThemeSettingsPanel"), "Vzhled podstránka: chybí motiv");
   assert.ok(read("src/components/settings/SettingsSound.tsx").includes("Předčítat otázky"), "Zvuk podstránka: chybí předčítání");
   assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("Anonymní statistiky"), "Soukromí podstránka: chybí vypínač statistik");
   assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("DeleteAllData"), "Soukromí podstránka: chybí smazání dat");
-  assert.ok(read("src/components/settings/SettingsAi.tsx").includes("Adresa z krizové karty se AI předat může"), "AI podstránka: chybí pravdivý text o adrese");
+  assert.ok(read("src/components/settings/ai/SettingsAiBehavior.tsx").includes("Adresa z krizové karty se AI předat může"), "AI podstránka: chybí pravdivý text o adrese");
 });
 
 test("1.15.5: nápověda má rozcestník se šesti kategoriemi", () => {
@@ -119,20 +119,20 @@ test("1.15.5: ilustrace situací jsou větší a s rámečkem", () => {
   assert.ok(list.includes("size={56}"), "ScenarioList: náhradní ikona kategorie nemá 56 px");
 });
 
-test("1.18.5: version.json v kořeni repa je aktuální vydání 1.18.5, APK je 1.18.5", () => {
+test("1.18.6: version.json v kořeni repa je aktuální vydání 1.18.6, APK je 1.18.6 (SHA-256 až po buildu)", () => {
   // Soubor pro kontrolu aktualizací v Androidu z Gitu (raw.githubusercontent.com):
   // dist/version.json se do Gitu nedostane (dist/ je ignorovaný), proto je
   // zdrojový version.json tady v kořeni — pushne se s repozitářem.
-  // Verze tu sleduje aktuální vydání (1.18.5, versionCode 21).
-  // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.5 — postavená,
-  // SHA-256 souboru ověřeno z buildu.
+  // Verze tu sleduje aktuální vydání (1.18.6, versionCode 22).
+  // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.6 — SHA-256
+  // souboru je zatím prázdné, doplní se po buildu APK.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.18.5", "version.json: verze není 1.18.5");
-  assert.equal(v.versionCode, 21, "version.json: versionCode není 21");
+  assert.equal(v.version, "1.18.6", "version.json: verze není 1.18.6");
+  assert.equal(v.versionCode, 22, "version.json: versionCode není 22");
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.5"'), "APK_VERSION není 1.18.5");
-  assert.ok(screen.includes("versionCode: 21"), "versionCode APK 1.18.5 není 21");
-  assert.ok(screen.includes('fileSha256: "528d8b86c3a2cb929e97c38c95a089f1f29ab58d5819cdffbc00432c79c5ff08"'), "SHA-256 APK 1.18.5 má být z buildu");
+  assert.ok(screen.includes('APK_VERSION = "1.18.6"'), "APK_VERSION není 1.18.6");
+  assert.ok(screen.includes("versionCode: 22"), "versionCode APK 1.18.6 není 22");
+  assert.ok(screen.includes('fileSha256: "16b629dab94785338b27c2d01897bf02ddda20745f5ada7fb8fbe5ab1ef20328"'), "SHA-256 APK 1.18.6 je doplněné");
   assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
 });

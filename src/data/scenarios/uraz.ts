@@ -22,6 +22,16 @@ export const URAZ: Scenario = {
       ],
     },
     {
+      question: "Co se mu stalo? Spadl, nebo se udeřil?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "Spadl z kola.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Udeřil se do hlavy.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus říct, co se stalo — třeba že spadl z kola." },
+      ],
+    },
+    {
       question: "Kde jste? Řekni mi adresu nebo místo.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +41,32 @@ export const URAZ: Scenario = {
       ],
     },
     {
+      question: "Kolik lidí je zraněných?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Jeden.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Dva.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u nich." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se, kolik lidí je zraněných.", tip: "Spočítej, kolik lidí je zraněných." },
+      ],
+    },
+    {
       question: "Krvácí hodně?",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Jen trochu.", ok: true, reply: "Dobře. Přitlač mu na koleno kapesník a drž ho tam." },
         { text: "Hodně.", ok: true, reply: "Dobře, že jsi to řekl. Přitlač mu na ránu kapesník a nepouštěj. Pomoc bys úspěšně přivolal/a — tohle je trénink, nikdo doopravdy nejel." },
         { text: "Nevím.", ok: false, reply: "Podívej se na koleno. Teče krev pomalu, nebo hodně?", tip: "Zkus se podívat, jak moc krev teče — dispečer podle toho pozná, jak moc to spěchá." },
+      ],
+    },
+    {
+      question: "Bolí ho něco? Co ho bolí?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Bolí ho koleno.", ok: true, reply: "Dobře. Řekni mu, ať se nehýbe, a zůstaň u něj." },
+        { text: "Nic ho nebolí.", ok: true, reply: "Dobře. I tak u něj zůstaň." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Zeptej se ho, co ho bolí.", tip: "Zeptej se ho, co ho bolí." },
       ],
     },
     {

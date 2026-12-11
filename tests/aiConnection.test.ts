@@ -186,22 +186,24 @@ test("1.15.3: AI podstránka nastavení má poctivý stav a žádné tvrzení o 
   ]) {
     assert.ok(settings.includes(wording), `nastavení: chybí stav ${wording}`);
   }
-  assert.ok(settings.includes("TEST_ADVICE[activeProvider][testResult]"), "nastavení: rada se nebere z mapy důvodů");
+  const providerPage = read("src/components/settings/ai/SettingsAiProvider.tsx");
+  assert.ok(providerPage.includes("TEST_ADVICE[activeProvider][testResult]"), "nastavení: rada se nebere z mapy důvodů");
   assert.ok(settings.includes("lastVerifiedAt"), "nastavení: neukládá lastVerifiedAt");
   assert.ok(settings.includes("verifiedKey"), "nastavení: nedrží ověřený klíč");
   assert.ok(!settings.includes("odpovídá živě"), "nastavení: pořád tvrdí „odpovídá živě\"");
   assert.ok(!settings.includes("živý dispečer"), "nastavení: pořád tvrdí „živý dispečer\"");
   assert.ok(!settings.includes("Nepodařilo se připojit"), "nastavení: zůstala obecná hláška o neúspěchu");
-  assert.ok(settings.includes("✅ Připojení funguje — klíč je platný."), "nastavení: chybí hláška o úspěchu");
+  assert.ok(providerPage.includes("✅ Připojení funguje — klíč je platný."), "nastavení: chybí hláška o úspěchu");
   const ai = read("src/lib/ai.ts");
   assert.ok(ai.includes("lastVerifiedAt?: number | null"), "ai.ts: AiSettings nemá lastVerifiedAt");
   assert.ok(ai.includes("Promise<GeminiTestResult>"), "ai.ts: test nevrací GeminiTestResult");
 });
 
-test("1.18.5: verze 1.18.5 beta všude, 1.18.4 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.5");
-  assert.equal(APP_VERSION_LABEL, "1.18.5 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.5"), "první záznam changelogu není 1.18.5");
+test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
+  assert.equal(APP_VERSION, "1.18.6");
+  assert.equal(APP_VERSION_LABEL, "1.18.6 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.6"), "první záznam changelogu není 1.18.6");
+  assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.5")), "changelog nemá záznam 1.18.5 v historii");
   assert.ok(
     CHANGELOG.some(
       (e) => e.version.startsWith("1.18.4") && e.changes.some((c) => c.includes("Kontakt")),
@@ -214,8 +216,9 @@ test("1.18.5: verze 1.18.5 beta všude, 1.18.4 zůstává v historii", () => {
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.17.0")), "changelog nemá záznam 1.17.0");
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.16.0")), "changelog nemá záznam 1.16.0");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.5");
-  assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta"), "CHANGELOG.md nemá 1.18.5 beta");
+  assert.equal(pkg.version, "1.18.6");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta"), "CHANGELOG.md nemá 1.18.6 beta");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta"), "CHANGELOG.md nemá 1.18.5 beta v historii");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.4 beta"), "CHANGELOG.md nemá 1.18.4 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.2 beta"), "CHANGELOG.md nemá 1.18.2 beta");
   assert.ok(read("DESIGN.md").includes("## Verze 1.18.0 beta"), "DESIGN.md nemá sekci 1.18.0");

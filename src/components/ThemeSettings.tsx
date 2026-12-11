@@ -22,8 +22,7 @@ export default function ThemeSettings({ value, onChange }: Props) {
     <div>
       <h3 style={{ marginTop: 24 }}>🎨 Vzhled</h3>
       <p className="sub">
-        Motiv a velikost textu se ukládají pro toto dítě. Rozložení a chování
-        aplikace zůstává v obou režimech stejné.
+        Rozložení a chování aplikace zůstává v obou režimech stejné.
       </p>
       <label>Motiv</label>
       <div className="theme-modes">

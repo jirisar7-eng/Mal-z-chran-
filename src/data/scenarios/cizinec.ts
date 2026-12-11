@@ -22,12 +22,30 @@ export const CIZINEC: Scenario = {
       ],
     },
     {
+      question: "Zvoní pořád? Slyšíš ho?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Ano, zvoní pořád.", ok: true, reply: "Dobře. Neotvírej a zůstaň v bytě." },
+        { text: "Ne, už nezvoní.", ok: true, reply: "Dobře. I tak zůstaň v bytě a neotvírej." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Poslouchej, jestli ještě zvoní.", tip: "Poslouchej, jestli někdo ještě zvoní." },
+      ],
+    },
+    {
       question: "Kde bydlíš? Řekni mi adresu.",
       skill: "uvedl-adresu",
       options: [
         { text: "{ADDR}", ok: true, reply: "Děkuji, adresu mám zapsanou." },
         { text: "Nevím, kde bydlím.", ok: false, reply: "Zkus si vzpomenout. Jak se jmenuje tvoje ulice?", tip: "Adresa je to nejdůležitější. Nauč se ji nazpaměť: ulice, číslo domu a město." },
         { text: "Doma.", ok: false, reply: "Dobře. A jak se jmenuje tvoje ulice?", tip: "„Doma“ nestačí — policie potřebuje celou adresu." },
+      ],
+    },
+    {
+      question: "Víš, kdo to je? Znáš ho?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Ne, neznám ho.", ok: true, reply: "Dobře. Neotvírej nikomu, koho neznáš." },
+        { text: "Nevím, kdo to je.", ok: false, reply: "To nevadí. Když ho neznáš, neotvírej.", tip: "Když nevíš, kdo to je, neotvírej." },
+        { text: "Je to někdo, koho znám.", ok: true, reply: "Dobře. I tak neotvírej, dokud si nejsi jistý/á." },
       ],
     },
     {
@@ -40,6 +58,15 @@ export const CIZINEC: Scenario = {
       ],
     },
     {
+      question: "Máš telefon na někoho dospělého?",
+      skill: "sel-do-bezpeci",
+      options: [
+        { text: "Ano.", ok: true, reply: "Výborně. Po tréninku to řekni někomu dospělému sám/sama." },
+        { text: "Ne, nevím číslo.", ok: true, reply: "To nevadí. Po tréninku to řekni někomu dospělému sám/sama." },
+        { text: "Mám číslo jen na někoho dospělého.", ok: true, reply: "To stačí. Po tréninku to řekni někomu dospělému sám/sama." },
+      ],
+    },
+    {
       question: "Je u tebe ještě někdo doma?",
       options: [
         { text: "Ne, jsem tu sám/sama.", ok: true, reply: "Dobře. Zůstaň v bytě, neotvírej a nech telefon zapnutý." },
@@ -49,5 +76,5 @@ export const CIZINEC: Scenario = {
     },
   ],
   closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Neotvírej nikomu, koho neznáš, a nech telefon zapnutý. Tohle byl trénink.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Tohle byl trénink.",
 };

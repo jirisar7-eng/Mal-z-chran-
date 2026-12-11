@@ -48,11 +48,11 @@ Všechny ilustrace: viewBox 240×180, stejná tloušťka čar, stejná paleta, z
   V klidném režimu (výchozí) dál žádné animace vůbec.
 - Jedna otázka na obrazovku, maximálně 3 odpovědi.
 - Stejné rozložení na každé obrazovce (kroky 1–2–3 vždy nahoře na stejném místě).
-- „Ukončit test" pořád bez potvrzovacího dialogu, pořád na stejném místě.
+- „Ukončit trénink" pořád bez potvrzovacího dialogu, pořád na stejném místě.
 - Klidný režim pořád výchozí zapnutý; předčítání jen na přání.
 - Žádné časové limity, žádná vyskakovací okna, žádná data neopouštějí zařízení.
 - Barvy: jen tokeny z `:root` v `styles.css` (modrá, oranžová akcent jen na
-  „Zavolat" a hvězdičky, červená jen na varování a „Ukončit test").
+  „Zavolat" a hvězdičky, červená jen na varování a „Ukončit trénink").
 
 ## Verze a vydání
 

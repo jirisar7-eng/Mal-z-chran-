@@ -54,7 +54,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
     <div className="card">
       <div className="quit-row">
         <button className="quit" onClick={onBack}>
-          ✕ Ukončit test
+          ✕ Ukončit trénink
         </button>
       </div>
       <h2>

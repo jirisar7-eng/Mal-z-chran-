@@ -73,14 +73,14 @@ test("1.18.4 osoby: nové obecné texty jsou přesně podle zadání", () => {
   assert.equal(byId.popalenina.description, "Někdo se opařil horkou vodou z konvice.");
   assert.equal(byId.ztraceny.description, "Ztratil jsem se a nemůžu najít nikoho známého.");
   assert.equal(byId.ztraceny.steps[0].options[0].text, "Ztratil jsem se a nemůžu najít nikoho známého.");
-  const pozarInside = byId.pozar.steps[2].options.find((o) => o.text.includes("uvnitř"));
+  const pozarInside = byId.pozar.steps[4].options.find((o) => o.text.includes("uvnitř"));
   assert.equal(pozarInside?.text, "Ano, někdo je uvnitř.");
-  const plynInside = byId.plyn.steps[3].options.find((o) => o.text.includes("uvnitř"));
+  const plynInside = byId.plyn.steps[6].options.find((o) => o.text.includes("uvnitř"));
   assert.equal(plynInside?.text, "Ano, někdo je uvnitř.");
-  assert.equal(byId["rodic-nedoma"].steps[3].question, "Máš telefon na někoho dospělého?");
-  assert.equal(byId.bezvedomi.steps[2].question, "Dýchá? Polož ucho k ústům a poslouchej.");
-  assert.equal(byId.uraz.steps[3].question, "Je ten člověk při vědomí? Mluví s tebou?");
-  assert.equal(byId.krvaceni.steps[3].question, "Je ten člověk při vědomí? Mluví s tebou?");
-  // Krok 3 scénáře „Ztratil jsem se" se nesahal — pořád jen 2 odpovědi.
-  assert.equal(byId.ztraceny.steps[2].options.length, 2);
+  assert.equal(byId["rodic-nedoma"].steps[6].question, "Máš telefon na někoho dospělého?");
+  assert.equal(byId.bezvedomi.steps[4].question, "Dýchá? Polož ucho k ústům a poslouchej.");
+  assert.equal(byId.uraz.steps[6].question, "Je ten člověk při vědomí? Mluví s tebou?");
+  assert.equal(byId.krvaceni.steps[6].question, "Je ten člověk při vědomí? Mluví s tebou?");
+  // Krok 3 scénáře „Ztratil jsem se" se nesahal — pořád jen 2 odpovědi (od 1.18.6 na indexu 4, mezi novými kroky).
+  assert.equal(byId.ztraceny.steps[4].options.length, 2);
 });

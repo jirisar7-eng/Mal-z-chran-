@@ -22,6 +22,15 @@ export const RODIC_NEDOMA: Scenario = {
       ],
     },
     {
+      question: "Je někde voda u zásuvky nebo u elektřiny?",
+      skill: "sel-do-bezpeci",
+      options: [
+        { text: "Ne, voda je jen na podlaze.", ok: true, reply: "Dobře. I tak do vody nechoď." },
+        { text: "Ano, voda je u zásuvky.", ok: true, reply: "Dobře, že jsi to řekl/a. Do vody nechoď a zásuvky se nedotýkej." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Radši do vody nechoď a na nic nesahaj.", tip: "Když nevíš, radši do vody nechoď a na nic nesahaj." },
+      ],
+    },
+    {
       question: "Kde bydlíš? Řekni mi adresu.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +40,30 @@ export const RODIC_NEDOMA: Scenario = {
       ],
     },
     {
+      question: "Jsi v bezpečí? Jsi v suchu?",
+      skill: "sel-do-bezpeci",
+      options: [
+        { text: "Ano, jsem v suchu.", ok: true, reply: "Výborně. Zůstaň, kde jsi." },
+        { text: "Ne, stojím ve vodě.", ok: true, reply: "Dobře, že jsi to řekl/a. Odejdi z vody na suché místo a zůstaň tam." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se pod sebe — stojíš ve vodě?", tip: "Podívej se, jestli stojíš v suchu." },
+      ],
+    },
+    {
       question: "Teče voda hodně? Je někde elektřina ve vodě?",
       skill: "sel-do-bezpeci",
       options: [
         { text: "Ano, teče hodně.", ok: true, reply: "Dobře. Nechoď do vody a nedotýkej se zásuvek. Zůstaň, kde jsi." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Nechoď do vody a nedotýkej se zásuvek. Zůstaň, kde jsi.", tip: "Když nevíš, radši do vody nechoď a na nic nesaháš." },
         { text: "Ne, teče jen trochu.", ok: true, reply: "Dobře. I tak do vody nechoď a zůstaň, kde jsi." },
+      ],
+    },
+    {
+      question: "Je u tebe ještě někdo doma?",
+      skill: "popsal-situaci",
+      options: [
+        { text: "Ne, jsem tu sám/sama.", ok: true, reply: "Dobře. Zůstaň, kde jsi, a nech telefon zapnutý." },
+        { text: "Ano, je tu někdo.", ok: true, reply: "Dobře. Zůstaňte spolu a nechoďte do vody." },
+        { text: "Nevím, jestli je někdo doma.", ok: false, reply: "To nevadí. Zůstaň, kde jsi, a počkej na někoho dospělého.", tip: "Když nevíš, zůstaň, kde jsi, a počkej na někoho dospělého." },
       ],
     },
     {

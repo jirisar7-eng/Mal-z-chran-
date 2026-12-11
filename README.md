@@ -57,7 +57,7 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - Klidný design bez časového tlaku — vhodný i pro děti s PAS a ADHD:
   předvídatelné rozložení, jedna otázka najednou, max. 3 odpovědi,
   žádné blikání.
-- **„✕ Ukončit test"** — viditelné tlačítko v číselníku i v hovoru,
+- **„✕ Ukončit trénink"** — viditelné tlačítko v číselníku i v hovoru,
   zastaví předčítání a vrátí domů bez uložení nedokončeného testu.
 - **Klidný režim** (v nastavení pro rodiče, výchozí zapnutý): žádné
   animace, předčítání jen na přání tlačítkem „Přečíst". Design je

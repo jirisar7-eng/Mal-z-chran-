@@ -224,21 +224,23 @@ test("1.18.5 napojení: karty v Tréninku, obrazovky v App, témata v nastavení
   }
 });
 
-test("1.18.5 verze: 1.18.5 všude, žádná zmínka o VPS v src/", () => {
+test("1.18.6 verze: 1.18.6 všude, 1.18.5 zůstává v historii, žádná zmínka o VPS v src/", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.5");
+  assert.equal(pkg.version, "1.18.6");
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('export const APP_VERSION = "1.18.5"'), "changelog.ts: APP_VERSION není 1.18.5");
-  assert.ok(changelog.includes('version: "1.18.5 beta"'), "changelog.ts: chybí záznam 1.18.5 beta");
-  assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta — 2026-12-10"), "CHANGELOG.md: chybí sekce 1.18.5");
+  assert.ok(changelog.includes('export const APP_VERSION = "1.18.6"'), "changelog.ts: APP_VERSION není 1.18.6");
+  assert.ok(changelog.includes('version: "1.18.5 beta"'), "changelog.ts: chybí záznam 1.18.5 beta v historii");
+  assert.ok(changelog.includes('version: "1.18.6 beta"'), "changelog.ts: chybí záznam 1.18.6 beta");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta — 2026-12-11"), "CHANGELOG.md: chybí sekce 1.18.6");
+  assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta — 2026-12-10"), "CHANGELOG.md: chybí sekce 1.18.5 v historii");
   const versionJson = JSON.parse(read("version.json")) as { apkUrl: string; version: string; versionCode: number };
-  assert.equal(versionJson.version, "1.18.5");
-  assert.equal(versionJson.versionCode, 21);
-  assert.equal(versionJson.apkUrl, "https://zachranar.tatovacesta.cz/maly-zachranar-1.18.5.apk");
+  assert.equal(versionJson.version, "1.18.6");
+  assert.equal(versionJson.versionCode, 22);
+  assert.equal(versionJson.apkUrl, "https://zachranar.tatovacesta.cz/maly-zachranar-1.18.6.apk");
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes('APK_VERSION = "1.18.5"'), "DownloadApkScreen: APK_VERSION není 1.18.5");
-  assert.ok(apk.includes("versionCode: 21"), "DownloadApkScreen: versionCode není 21");
-  assert.ok(read("src/components/TermsScreen.tsx").includes("Verze aplikace: 1.18.5 beta"), "TermsScreen: verze není 1.18.5");
+  assert.ok(apk.includes('APK_VERSION = "1.18.6"'), "DownloadApkScreen: APK_VERSION není 1.18.6");
+  assert.ok(apk.includes("versionCode: 22"), "DownloadApkScreen: versionCode není 22");
+  assert.ok(read("src/components/TermsScreen.tsx").includes("Verze aplikace: 1.18.6 beta"), "TermsScreen: verze není 1.18.6");
   // 0× „VPS" v src/ (kromě historických komentářů o serveru — grep přes soubory).
   const walk = (dir: string): string[] =>
     readdirSync(join(root as string, dir), { withFileTypes: true }).flatMap((e) =>

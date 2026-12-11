@@ -77,7 +77,7 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
       </ul>
       <p>
         Během číselníku a hovoru menu zmizí, aby nic neodvádělo pozornost —
-        z hovoru se odchází přes „Ukončit test". Zpět z podstránky vede
+        z hovoru se odchází přes „Ukončit trénink". Zpět z podstránky vede
         vždy na Trénink.
       </p>
 

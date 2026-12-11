@@ -32,7 +32,7 @@ function aiSettings(provider: AiSettings["provider"]): AiSettings {
     groqApiKey: provider === "groq" ? KEY : "",
     openRouterApiKey: provider === "openrouter" ? KEY : "",
     enabled: true,
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     groqModel: GROQ_MODEL,
     openRouterModel: OPENROUTER_MODEL,
     lastVerifiedAt: null,
@@ -49,7 +49,7 @@ test("isAiReady: každý poskytovatel jen se svým klíčem", () => {
   assert.equal(isAiReady({ ...aiSettings("gemini"), enabled: false }), false);
   // Staré nastavení bez nových polí: Gemini s klíčem pořád funguje.
   assert.equal(
-    isAiReady({ provider: "gemini", apiKey: KEY, enabled: true, model: "gemini-2.5-flash" }),
+    isAiReady({ provider: "gemini", apiKey: KEY, enabled: true, model: "gemini-3.5-flash-lite" }),
     true,
   );
 });
@@ -237,7 +237,7 @@ test("validateSettings: nová pole AI (groq/openrouter klíče, serverMode) se n
         groqApiKey: "gsk_test",
         openRouterApiKey: "sk-or-test",
         enabled: true,
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         groqModel: GROQ_MODEL,
         openRouterModel: OPENROUTER_MODEL,
         lastVerifiedAt: 1700000000000,

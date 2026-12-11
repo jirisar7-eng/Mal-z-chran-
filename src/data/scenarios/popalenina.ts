@@ -22,6 +22,16 @@ export const POPALENINA: Scenario = {
       ],
     },
     {
+      question: "Čím se opařil? Horkou vodou, nebo něčím jiným?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "Horkou vodou z konvice.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Horkým olejem.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se, čím se opařil.", tip: "Zkus říct, čím se opařil — třeba horkou vodou." },
+      ],
+    },
+    {
       question: "Kde jste? Řekni mi adresu.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +41,32 @@ export const POPALENINA: Scenario = {
       ],
     },
     {
+      question: "Jak velká je ta popálenina? Jako dlaň, nebo větší?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Jako dlaň.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Větší než dlaň.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u něj." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se, jak velká je červená kůže.", tip: "Porovnej popáleninu se svojí dlaní." },
+      ],
+    },
+    {
       question: "Kde ho to pálí? Je to na ruce, nebo jinde?",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Na ruce.", ok: true, reply: "Dobře. Chlaď mu ruku studenou vodou a drž ji pod ní." },
         { text: "Na noze.", ok: true, reply: "Dobře. Chlaď mu nohu studenou vodou." },
         { text: "Nevím.", ok: false, reply: "Podívej se, kde má červenou kůži. Kde ho to pálí?", tip: "Podívej se, kde má ten člověk červenou kůži — tam ho to pálí." },
+      ],
+    },
+    {
+      question: "Je ten člověk při vědomí? Mluví s tebou?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Ano, mluví.", ok: true, reply: "Výborně. Zůstaň u něj a mluv na něj." },
+        { text: "Ne, nereaguje.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u něj a poslouchej, co ti budu říkat." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Zkus na něj promluvit.", tip: "Zkus na něj promluvit — když odpoví, je při vědomí." },
       ],
     },
     {

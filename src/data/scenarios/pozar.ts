@@ -22,6 +22,16 @@ export const POZAR: Scenario = {
       ],
     },
     {
+      question: "Kde to hoří? V jaké místnosti?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "V kuchyni.", ok: true, reply: "Dobře. A kde jsi teď? Jsi venku?" },
+        { text: "V obýváku.", ok: true, reply: "Dobře. A kde jsi teď? Jsi venku?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se — v jaké místnosti jsi?", tip: "Zkus říct, v jaké místnosti hoří — třeba v kuchyni." },
+      ],
+    },
+    {
       question: "Kde to hoří? Řekni mi adresu.",
       skill: "uvedl-adresu",
       options: [
@@ -31,11 +41,31 @@ export const POZAR: Scenario = {
       ],
     },
     {
+      question: "Vidíš kouř? Je v bytě hodně kouře?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "Ano, je tu kouř.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň venku." },
+        { text: "Ne, kouř nevidím.", ok: true, reply: "Dobře. I tak zůstaň venku." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Jsi venku? Tam kouř není.", tip: "Když jsi venku, kouř tě neohrozí." },
+      ],
+    },
+    {
       question: "Je v domě ještě někdo?",
       options: [
         { text: "Ne, všichni jsou venku.", ok: true, reply: "Výborně, to je správně." },
         { text: "Ano, někdo je uvnitř.", ok: true, reply: "Dobře, že jsi to řekl. Kdyby to bylo doopravdy, hasiči by ho našli. Ty už dovnitř nechoď." },
         { text: "Nevím.", ok: false, reply: "Zkus se podívat, jestli je někdo venku s tebou.", tip: "Zkus zjistit, jestli je někdo ještě uvnitř — hasiči to potřebují vědět." },
+      ],
+    },
+    {
+      question: "Je u tebe někdo dospělý?",
+      skill: "sel-do-bezpeci",
+      pendingReview: true,
+      options: [
+        { text: "Ano, je tu někdo dospělý.", ok: true, reply: "Výborně. Zůstaňte spolu venku." },
+        { text: "Ne, jsem tu sám/sama.", ok: true, reply: "Jsi statečný/á. Zůstaň venku a nech telefon zapnutý." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Zůstaň venku a rozhlédni se, jestli je někdo u tebe.", tip: "Rozhlédni se, jestli je u tebe někdo dospělý." },
       ],
     },
     {
@@ -49,5 +79,5 @@ export const POZAR: Scenario = {
     },
   ],
   closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň venku, nechoď dovnitř a nech telefon zapnutý. Tohle byl trénink.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Tohle byl trénink.",
 };

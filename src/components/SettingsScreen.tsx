@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { IconBook, IconCalm, IconFamily, IconHome, IconLock, IconPalette, IconRobot, IconSound } from "./MenuIcons";
+import { IconBook, IconCalm, IconFamily, IconGear, IconHelp, IconHome, IconLock, IconPalette, IconPerson, IconRobot, IconSound } from "./MenuIcons";
 import SettingsAi from "./settings/SettingsAi";
+import SettingsAccount from "./settings/SettingsAccount";
 import SettingsAddress from "./settings/SettingsAddress";
 import SettingsAppearance from "./settings/SettingsAppearance";
-import SettingsSound from "./settings/SettingsSound";
 import SettingsPrivacy from "./settings/SettingsPrivacy";
+import SettingsSound from "./settings/SettingsSound";
 import SettingsTopics from "./settings/SettingsTopics";
+import { APP_VERSION_LABEL } from "../data/changelog";
 import type { Settings } from "../types";
 
 interface Props {
@@ -29,28 +31,61 @@ interface Props {
   onPinChange: () => void;
   /**
    * Přímý vstup do podstránky (1.15.1, rozšířeno 1.18.3 pro průvodce
-   * pro rodiče): "ai" otevře nastavení rovnou na AI dispečerovi,
+   * pro rodiče, 1.18.6 pro účet): "ai" otevře nastavení rovnou na AI dispečerovi,
    * ostatní hodnoty na stejnojmenné podstránce — volá se z menu Více,
    * z landingu a z průvodce pro rodiče.
    */
-  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics";
+  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account";
+  /** Otevře vlastní situace (jen PWA — plain web je nemá). */
+  onCustom?: () => void;
+  /** Otevře seznam změn (verze aplikace). */
+  onChangelog?: () => void;
+  /** Otevře nápovědu. */
+  onAppHelp?: () => void;
+  /** Otevře podmínky užití. */
+  onTerms?: () => void;
+  /** Otevře podporu. */
+  onSupport?: () => void;
+  /** Otevře kontakt. */
+  onContact?: () => void;
 }
 
-/** Podstránky nastavení — každá právě jedno téma (1.15.5). */
-type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics";
+/** Podstránky nastavení — každá právě jedno téma (1.15.5, 1.18.6). */
+type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account";
 
 /**
- * Rozcestník „Nastavení pro rodiče" (1.15.5): dřív jedna dlouhá
- * stránka se vším, teď šest krátkých podstránek podle témat.
- * Nic se neztratilo — nastavení se jen přeskládalo, každá
- * podstránka ukládá celé nastavení jako dřív.
+ * Rozcestník „Nastavení pro rodiče" (1.15.5, přeskupeno 1.18.6):
+ * dřív jedna dlouhá stránka se vším, pak šest krátkých podstránek
+ * podle témat, teď hub s oddíly — každý oddíl jedno téma, každá
+ * podstránka právě jedno téma. Nic se neztratilo — nastavení se jen
+ * přeskládalo, každá podstránka ukládá celé nastavení jako dřív.
+ *
+ * Mapa staré → nové struktury (1.18.6):
+ * - Klidný režim (přepínač v hubu) → oddíl Vzhled (přepínač zůstává
+ *   v hubu, plné nastavení je na stránce Zvuk a hovor)
+ * - AI dispečer → oddíl Volání a AI (stejná stránka, bez účtu)
+ * - Adresa a tahák → oddíl Dítě a rodina (stejná stránka)
+ * - Vzhled → oddíl Vzhled (stejná stránka)
+ * - Zvuk a hovor → oddíl Zvuk a hovor (stejná stránka)
+ * - Témata výuky → oddíl Výuka (stejná stránka); vlastní situace
+ *   jsou ve stejném oddílu (jen PWA, dřív ve Více)
+ * - Profily → oddíl Dítě a rodina (stejná obrazovka)
+ * - Soukromí a data → oddíl Data a soukromí (stejná stránka)
+ * - Rodičovský PIN → oddíl Rodič a účet (stejná změna PINu)
+ * - Účet rodiče, souhlas a ChatGPT účet (dřív sekce v AI dispečerovi)
+ *   → nová stránka „Rodič a účet" v oddílu Rodič a účet
+ * - Verze, nápověda, podmínky, podpora a kontakt (dřív ve Více)
+ *   → oddíl Aplikace (odkazy ven z nastavení, nic se nemazalo)
  */
-export default function SettingsScreen({ settings, onSave, onBack, onHelp, onProfiles, onPinChange, initialSection }: Props) {
+export default function SettingsScreen({ settings, onSave, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact }: Props) {
   const [page, setPage] = useState<SettingsPage | null>(initialSection ?? null);
   const backToHub = () => setPage(null);
 
   if (page === "ai") {
     return <SettingsAi settings={settings} onSave={onSave} onBack={backToHub} onHelp={onHelp} />;
+  }
+  if (page === "account") {
+    return <SettingsAccount settings={settings} onSave={onSave} onBack={backToHub} onHelp={(section) => onHelp(section)} />;
   }
   if (page === "address") {
     return <SettingsAddress settings={settings} onSave={onSave} onBack={backToHub} />;
@@ -73,11 +108,52 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
       <h2>Nastavení pro rodiče</h2>
       <p className="sub">Vyber téma — každé má vlastní krátkou stránku.</p>
 
+      <h3 className="section-title">Výuka</h3>
+      <button type="button" className="menu-row" onClick={() => setPage("topics")}>
+        <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
+        <span className="menu-text">
+          Témata výuky
+          <small className="menu-sub">Která témata se ukazují v Tréninku</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      {onCustom && (
+        <button type="button" className="menu-row" onClick={onCustom}>
+          <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
+          <span className="menu-text">
+            Vlastní situace
+            <small className="menu-sub">Vlastní situace od rodičů — vytvořit, upravit, smazat</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+
+      <h3 className="section-title">Volání a AI</h3>
+      <button type="button" className="menu-row" onClick={() => setPage("ai")}>
+        <span className="menu-ico" aria-hidden="true"><IconRobot size={22} /></span>
+        <span className="menu-text">
+          AI dispečer
+          <small className="menu-sub">Živé odpovědi zdarma (Groq a Cloudflare) · volný hovor</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
+      <h3 className="section-title">Zvuk a hovor</h3>
+      <button type="button" className="menu-row" onClick={() => setPage("sound")}>
+        <span className="menu-ico" aria-hidden="true"><IconSound size={22} /></span>
+        <span className="menu-text">
+          Zvuk a hovor
+          <small className="menu-sub">Předčítání, klidný režim, hlasové odpovídání</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
+      <h3 className="section-title">Vzhled</h3>
       <div className="menu-row">
         <span className="menu-ico" aria-hidden="true"><IconCalm size={22} /></span>
         <span className="menu-text">
           Klidný režim
-          <small className="menu-sub">Méně zvuků, žádné animace — platí pro všechny profily</small>
+          <small className="menu-sub">Žádné animace a jemné přechody — platí pro všechny profily, na hlas nemá vliv</small>
         </span>
         <button
           type="button"
@@ -88,12 +164,21 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
           onClick={() => onSave({ ...settings, calmMode: !(settings.calmMode ?? true) })}
         />
       </div>
-
-      <button type="button" className="menu-row" onClick={() => setPage("ai")}>
-        <span className="menu-ico" aria-hidden="true"><IconRobot size={22} /></span>
+      <button type="button" className="menu-row" onClick={() => setPage("appearance")}>
+        <span className="menu-ico" aria-hidden="true"><IconPalette size={22} /></span>
         <span className="menu-text">
-          AI dispečer
-          <small className="menu-sub">Živé odpovědi zdarma (Groq a Cloudflare)</small>
+          Vzhled
+          <small className="menu-sub">Motiv, barvy a velikost textu</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
+      <h3 className="section-title">Dítě a rodina</h3>
+      <button type="button" className="menu-row" onClick={onProfiles}>
+        <span className="menu-ico" aria-hidden="true"><IconFamily size={22} /></span>
+        <span className="menu-text">
+          Profily
+          <small className="menu-sub">Profily dětí — jména, avataři, pokrok</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -105,38 +190,26 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="menu-row" onClick={() => setPage("appearance")}>
-        <span className="menu-ico" aria-hidden="true"><IconPalette size={22} /></span>
+
+      <h3 className="section-title">Rodič a účet</h3>
+      <button type="button" className="menu-row" onClick={onPinChange}>
+        <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
         <span className="menu-text">
-          Vzhled
-          <small className="menu-sub">Motiv, barvy a velikost textu</small>
+          Rodičovský PIN
+          <small className="menu-sub">Zámek na sekci „Více" — změnit PIN</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="menu-row" onClick={() => setPage("sound")}>
-        <span className="menu-ico" aria-hidden="true"><IconSound size={22} /></span>
+      <button type="button" className="menu-row" onClick={() => setPage("account")}>
+        <span className="menu-ico" aria-hidden="true"><IconPerson size={22} /></span>
         <span className="menu-text">
-          Zvuk a hovor
-          <small className="menu-sub">Předčítání, klidný režim, hlasové odpovídání</small>
+          Rodič a účet
+          <small className="menu-sub">Účet rodiče, souhlas a ChatGPT účet</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="menu-row" onClick={() => setPage("topics")}>
-        <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
-        <span className="menu-text">
-          Témata výuky
-          <small className="menu-sub">Která témata se ukazují v Tréninku</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onProfiles}>
-        <span className="menu-ico" aria-hidden="true"><IconFamily size={22} /></span>
-        <span className="menu-text">
-          Profily
-          <small className="menu-sub">Profily dětí — jména, avataři, pokrok</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
+
+      <h3 className="section-title">Data a soukromí</h3>
       <button type="button" className="menu-row" onClick={() => setPage("privacy")}>
         <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
         <span className="menu-text">
@@ -146,14 +219,57 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <button type="button" className="menu-row" onClick={onPinChange}>
-        <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
-        <span className="menu-text">
-          Rodičovský PIN
-          <small className="menu-sub">Zámek na sekci „Více" — změnit PIN</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
+      <h3 className="section-title">Aplikace</h3>
+      {onChangelog && (
+        <button type="button" className="menu-row" onClick={onChangelog}>
+          <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>
+          <span className="menu-text">
+            Verze aplikace
+            <small className="menu-sub">Malý záchranář • verze {APP_VERSION_LABEL} — seznam změn</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+      {onAppHelp && (
+        <button type="button" className="menu-row" onClick={onAppHelp}>
+          <span className="menu-ico" aria-hidden="true"><IconHelp size={22} /></span>
+          <span className="menu-text">
+            Nápověda
+            <small className="menu-sub">Jak trénink funguje, návody a odpovědi</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+      {onTerms && (
+        <button type="button" className="menu-row" onClick={onTerms}>
+          <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
+          <span className="menu-text">
+            Podmínky užití
+            <small className="menu-sub">Pravidla používání aplikace</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+      {onSupport && (
+        <button type="button" className="menu-row" onClick={onSupport}>
+          <span className="menu-ico" aria-hidden="true"><IconHelp size={22} /></span>
+          <span className="menu-text">
+            Podpora
+            <small className="menu-sub">Pomoc a tipy pro rodiče</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+      {onContact && (
+        <button type="button" className="menu-row" onClick={onContact}>
+          <span className="menu-ico" aria-hidden="true"><IconPerson size={22} /></span>
+          <span className="menu-text">
+            Kontakt
+            <small className="menu-sub">Nahlásit chybu, dotaz nebo nápad</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
 
       <button className="btn ghost" onClick={onBack}>
         ← Zpět

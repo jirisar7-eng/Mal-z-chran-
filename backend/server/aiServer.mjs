@@ -16,8 +16,8 @@
  *   (CLOUDFLARE_ACCOUNT_ID) + API token (CLOUDFLARE_API_TOKEN).
  *   Netrénuje.
  * - OpenRouter: chat completions, model openrouter/free.
- * - Gemini: nativní generateContent, gemini-2.5-flash, při 404
- *   náhradní gemini-2.0-flash.
+ * - Gemini: nativní generateContent, gemini-3.5-flash-lite, při 404
+ *   náhradní gemini-3.6-flash.
  * - NVIDIA NIM (1.17.0): OpenAI-kompatibilní chat completions,
  *   model nvidia/nemotron-3.5-lightning-30b-a3b. Jen prototypování,
  *   trénuje — serverová cesta jen se souhlasem rodiče.
@@ -41,8 +41,8 @@ export const CLOUDFLARE_FALLBACK_MODEL =
   process.env.CLOUDFLARE_FALLBACK_MODEL ?? "@cf/meta/llama-3.1-8b-instruct-fp8";
 export const NVIDIA_MODEL = process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
 export const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
-export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
-export const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-2.0-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+export const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-3.6-flash";
 
 const GROQ_API_BASE = (process.env.GROQ_API_BASE ?? "https://api.groq.com/openai/v1").replace(/\/+$/, "");
 /** Cloudflare base URL: z env (testy), jinak z ID účtu (1.17.0). */

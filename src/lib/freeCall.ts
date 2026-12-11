@@ -28,6 +28,7 @@ import type { AiSettings } from "./ai";
 import { redactForAI } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
 import type { Persona } from "./personas";
+import { DISPATCHER_TOPICS } from "./dispatcherDb";
 
 /**
  * Věta, která je v hovoru vidět na začátku i na konci: jde jen
@@ -56,12 +57,33 @@ export function canStartFreeCall(ai: AiSettings | undefined): boolean {
  * AI se ptá a reaguje podle toho, co dítě řekne, jako když volá
  * skutečnou pomoc. Vstupy osobnosti se před vložením zredigují
  * (1.15.4, nález P0), stejně jako ve scénářovém promptu.
+ *
+ * Od 1.18.6 prompt nese databázi otázek a reakcí dispečera
+ * (lib/dispatcherDb, 14 témat D01–D14): AI pozná téma podle toho,
+ * co dítě řekne, a ptá se otázkami daného tématu v pořadí protokolu
+ * (co se stalo → kde → kdo → vědomí/dech/krvácení → nebezpečí →
+ * zůstaň na lince) a reaguje podle modelových reakcí. Ve volném
+ * hovoru vede hovor vždy Operátor Sam (112); linka a osobnost
+ * u tématu říkají, na kterou linku by dítě v dané situaci volalo.
  */
 export function buildFreeCallSystemPrompt(
   persona: Persona,
   settings?: PrivacySettings,
 ): string {
   const redact = (text: string): string => redactForAI(text, settings);
+  const database = DISPATCHER_TOPICS.map((t) => {
+    const questions = [t.openingQuestion, ...t.followUpQuestions].join(" ");
+    const reactions = t.reactions
+      .map((r) => `Když dítě řekne „${r.child}", reaguj: „${r.reply}"`)
+      .join(" ");
+    return (
+      `${t.id} ${t.title} (linka ${t.line}, ${t.persona})` +
+      `${t.needsReview ? " (čeká na odbornou revizi)" : ""}: ` +
+      `pozdrav „${t.greeting}" ` +
+      `Otázky v pořadí protokolu: ${questions} ` +
+      `${reactions}`
+    );
+  }).join("\n");
   return (
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
@@ -70,6 +92,12 @@ export function buildFreeCallSystemPrompt(
     "Toto je VOLNÝ hovor — dítě si povídá volně, bez scénáře. " +
     "Ptáš se a reaguješ podle toho, co dítě řekne, jako když volá skutečnou pomoc: co se stalo, kde jsi, jsi v bezpečí, zůstaň na lince. " +
     "Veď dítě k tomu, aby řeklo podstatné: co se stalo, kde je a kdo je zraněný. " +
+    "Drž se pořadí protokolu: nejdřív co se stalo, pak kde, pak kdo, pak vědomí, dech a krvácení, pak nebezpečí, a nakonec zůstaň na lince. " +
+    "Poznej téma podle toho, co dítě řekne, a ptej se otázkami daného tématu z databáze níže, v jejím pořadí. " +
+    "Když dítě odpoví podobně jako v databázi, reaguj stejně jako modelová reakce. " +
+    "Databáze otázek a reakcí dispečera:\n" +
+    database +
+    "\n" +
     "Jen trénink — nikomu se doopravdy nevolá. " +
     "Nikdy netvrď, že pomoc je na cestě, že už někdo jede, ani že jsi někomu zavolal/a. " +
     "Nikdy nedávej zdravotnické pokyny ani postupy první pomoci — jen uklidňuj, ptej se a veď dítě k podstatnému. " +

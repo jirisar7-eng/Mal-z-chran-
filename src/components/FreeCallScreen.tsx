@@ -197,7 +197,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
         </div>
       </div>
       <p className="hint-text">
-        Volný AI hovor — povídej si s dispečerem volně, bez scénáře. Není to scénářový trénink a nehodnotí se hvězdičkami.
+        Volný AI hovor — hlavní režim tréninku. Povídej si s dispečerem volně, bez scénáře — dispečer se ptá podle toho, co řekneš. Není to scénářový trénink a nehodnotí se hvězdičkami.
       </p>
 
       {!ended ? (

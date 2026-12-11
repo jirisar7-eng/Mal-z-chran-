@@ -56,7 +56,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
       {
         label: "Co nastavit",
-        text: "Přidejte profil pro každé dítě: jméno, věk (nepovinný), avatara, adresu a pro koho je profil (kluk, holka, nebo dospělý — určuje jen oslovení). Kdo právě hraje, přepnete na obrazovce Profily.",
+        text: "Přidejte profil pro každé dítě: jméno, věk (nepovinný), avatara, adresu a pro koho je profil (kluk, holka, nebo dospělý — určuje jen oslovení). Na obrazovce Profily přepnete, které dítě právě hraje.",
       },
       {
         label: "Proč to tak je",

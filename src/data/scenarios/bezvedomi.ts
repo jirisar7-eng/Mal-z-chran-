@@ -22,6 +22,16 @@ export const BEZVEDOMI: Scenario = {
       ],
     },
     {
+      question: "Co se stalo předtím? Spadl? Bylo mu špatně?",
+      skill: "popsal-situaci",
+      pendingReview: true,
+      options: [
+        { text: "Spadl ze židle.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Bylo mu špatně.", ok: true, reply: "Dobře. A kde jste?" },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus říct, co se stalo předtím." },
+      ],
+    },
+    {
       question: "Kde jste? Řekni mi adresu.",
       skill: "uvedl-adresu",
       options: [
@@ -31,12 +41,32 @@ export const BEZVEDOMI: Scenario = {
       ],
     },
     {
+      question: "Mluví s tebou? Reaguje, když na něj promluvíš?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Ano, mluví.", ok: true, reply: "Výborně. Mluv na něj, ať neusne." },
+        { text: "Ne, nereaguje.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň u něj a poslouchej, co ti budu říkat." },
+        { text: "Nevím.", ok: false, reply: "To nevadí. Zkus na něj promluvit.", tip: "Zkus na něj promluvit — když odpoví, je při vědomí." },
+      ],
+    },
+    {
       question: "Dýchá? Polož ucho k ústům a poslouchej.",
       skill: "overil-dech-vedomi",
       options: [
         { text: "Ano, dýchá.", ok: true, reply: "Dobře. Polož ji na bok a zůstaň u ní." },
         { text: "Nevím, jak to poznám.", ok: false, reply: "Polož ucho k ústům. Cítíš vzduch? Hýbe se hrudník?", tip: "Dýchání poznáš tak, že ucho dáš k ústům a sleduješ, jestli se hýbe hrudník." },
         { text: "Ne, nedýchá.", ok: true, reply: "Dobře, že jsi to řekl. Teď poslouchej přesně, co ti budu říkat." },
+      ],
+    },
+    {
+      question: "Hýbe se mu hrudník? Slyšíš, jak dýchá?",
+      skill: "overil-dech-vedomi",
+      pendingReview: true,
+      options: [
+        { text: "Ano, hýbe se.", ok: true, reply: "Dobře. Zůstaň u něj." },
+        { text: "Nevím, jak to poznám.", ok: false, reply: "Poslouchej u úst. Cítíš vzduch? Hýbe se hrudník?", tip: "Dýchání poznáš tak, že ucho dáš k ústům a sleduješ, jestli se hýbe hrudník." },
+        { text: "Ne, nehýbe se.", ok: true, reply: "Dobře, že jsi to řekl/a. Teď poslouchej přesně, co ti budu říkat." },
       ],
     },
     {

@@ -176,7 +176,7 @@ test("1.18.2 (hlas): texty o klidném režimu už nelžou", () => {
 
 // ---------- Proužek kroků, odpovědi, pípnutí ----------
 
-test("1.18.2: proužek kroků — vytočení + otázky, popisek „Krok X z 5 · nikam nespěcháme“", () => {
+test("1.18.2 (od 1.18.6: 7 otázek): proužek kroků — vytočení + otázky, popisek „Krok X z 8 · nikam nespěcháme“", () => {
   const call = read("src/components/CallScreen.tsx");
   assert.ok(call.includes("call-progress"), "CallScreen: chybí proužek kroků");
   assert.ok(call.includes("totalSteps = scenario.steps.length + 1"), "CallScreen: proužek není vytočení + otázky");
@@ -199,10 +199,10 @@ test("1.18.2: poslední krok každého z 10 scénářů má přesně 3 odpovědi
   assert.deepEqual(validateScenarios(SCENARIOS), [], "scénáře s 3. odpovědí neprojdou validací");
 });
 
-test("1.18.2: „✕ Ukončit test“ a odpovědi mají barvy z mockupu", () => {
+test("1.18.2: „✕ Ukončit trénink“ a odpovědi mají barvy z mockupu", () => {
   const css = read("src/styles.css");
-  assert.ok(css.includes("--quit-border: #F3C4B4"), "styles.css: Ukončit test nemá linku #F3C4B4");
-  assert.ok(css.includes("--quit-ink: #8F2F18"), "styles.css: Ukončit test nemá text #8F2F18");
+  assert.ok(css.includes("--quit-border: #F3C4B4"), "styles.css: Ukončit trénink nemá linku #F3C4B4");
+  assert.ok(css.includes("--quit-ink: #8F2F18"), "styles.css: Ukončit trénink nemá text #8F2F18");
   assert.ok(css.includes("--opt-border: #CFE3DB"), "styles.css: odpovědi nemají linku #CFE3DB");
   assert.ok(css.includes("border: 2.5px solid var(--opt-border);"), "styles.css: odpovědi nemají linku 2,5 px");
 });
