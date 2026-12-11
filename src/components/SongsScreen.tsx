@@ -7,7 +7,7 @@ import {
   downloadSongsForOffline,
   musicState,
   offlineCacheAvailable,
-  stopMusic,
+  stopMusicByUser,
   subscribeMusic,
   toggleSong,
 } from "../lib/music";
@@ -42,9 +42,8 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
     });
     return () => {
       alive = false;
-      /* Odchod z obrazovky písničku zastaví — hudbu na pozadí
-         (když je zapnutá) zase synchronizuje App. */
-      if (musicState().mode === "song") stopMusic();
+      /* Odchod z obrazovky písničku nezastavuje — hraje dál a
+         ovládá se mini přehrávačem nahoře (1.18.8). */
     };
   }, []);
 
@@ -94,7 +93,7 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
                   </small>
                 </span>
                 {isCurrent && (
-                  <button type="button" className="btn ghost small" onClick={stopMusic}>
+                  <button type="button" className="btn ghost small" onClick={stopMusicByUser}>
                     ■ Zastavit
                   </button>
                 )}

@@ -100,6 +100,12 @@ export const PHRASES_SK: Record<string, string> = {
   "Druhá verze klidné instrumentální skladby bez zpěvu.":
     "Druhá verzia pokojnej inštrumentálnej skladby bez spevu.",
   "■ Zastavit": "■ Zastaviť",
+  // Mini přehrávač (1.18.8).
+  "Právě hraje": "Práve hrá",
+  "Hudba pozastavená": "Hudba pozastavená",
+  "Pozastavit hudbu": "Pozastaviť hudbu",
+  "Pokračovat v přehrávání": "Pokračovať v prehrávaní",
+  "Zastavit hudbu": "Zastaviť hudbu",
   // Podpora — QR platba a kontrola robota (1.18.8).
   "Naskenuj v bankovní aplikaci a zvol částku.": "Naskenuj v bankovej aplikácii a zvol sumu.",
   "Zobrazit platební údaje": "Zobraziť platobné údaje",

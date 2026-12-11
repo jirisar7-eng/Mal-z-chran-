@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.18.8 beta",
     date: "2026-12-11",
     changes: [
+      "Mini přehrávač hudby: když si pustíš písničku a odejdeš z obrazovky Písniček, hudba hraje dál a nahoře se ukáže lišta s názvem skladby, pozastavením a zastavením; totéž platí pro hudbu na pozadí. Když si hudbu nikdo nepustil, lišta se neukazuje; na číselníku a v hovoru se hudba pozastaví a lišta zmizí. Hudbu jde ovládat i ze zámku obrazovky (Media Session)",
       "Z menu Více v aplikaci zmizely položky „Stáhnout aplikaci (APK)\" a „Podpořit vývoj\" — obojí je na prezentačním webu; obrazovky v aplikaci zůstávají dostupné z nápovědy",
       "Prezentační web má slovenskou verzi (přepínač CZ/SK v hlavičce, volba se pamatuje, všech 18 stránek slovensky); u tisknutelných listů na webu přibyly náhledy listů",
       "Úvodní upozornění pro rodiče při prvním vstupu a po změně verze: co ve verzi 1.18.8 beta funguje a co zatím ne (synchronizace neexistuje, APK pozastavené, obsah čeká na odbornou revizi); tlačítko Rozumím, pokračovat, znovu dostupné v nápovědě",

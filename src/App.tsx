@@ -34,6 +34,7 @@ import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
 import WhichNumberScreen from "./components/WhichNumberScreen";
 import SongsScreen from "./components/SongsScreen";
+import MiniPlayer from "./components/MiniPlayer";
 import LinkaBezpeciScreen from "./components/LinkaBezpeciScreen";
 import SpotDangerList from "./components/learning/SpotDangerList";
 import SpotDangerDetail from "./components/learning/SpotDangerDetail";
@@ -589,6 +590,9 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* Mini přehrávač hudby (1.18.8) — jen když si člověk hudbu
+          pustil; na číselníku/hovoru/hodnocení se neukazuje. */}
+      <MiniPlayer screenName={screen.name} />
       {/* Ukazatel kroků jen v průběhu tréninku (číselník, hovor,
           hodnocení) — na ostatních obrazovkách nepatří (2e). */}
       {(screen.name === "dial" || screen.name === "call" || screen.name === "freeCall" || screen.name === "score") && (

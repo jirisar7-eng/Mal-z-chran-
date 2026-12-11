@@ -71,12 +71,19 @@ let audio: HTMLAudioElement | null = null;
 let mode: PlaybackMode = null;
 let currentSongId: string | null = null;
 let ducked = false;
+/** Uživatel hudbu sám pozastavil (mini přehrávač / obrazovka písniček). */
+let pausedByUser = false;
+/** Písnička pozastavená kvůli číselníku/hovoru/hodnocení — po návratu pokračuje. */
+let suspendedByScreen = false;
+/** Hudbu na pozadí uživatel zastavil křížkem — sama se znovu nepustí. */
+let backgroundStoppedByUser = false;
 let userVolume = DEFAULT_MUSIC_VOLUME;
 let fadeTimer: ReturnType<typeof setInterval> | null = null;
 let userInteracted = false;
 const listeners = new Set<() => void>();
 
 function notify(): void {
+  updateMediaSession();
   for (const fn of listeners) fn();
 }
 
@@ -90,6 +97,8 @@ export interface MusicState {
   mode: PlaybackMode;
   songId: string | null;
   playing: boolean;
+  /** Pozastaveno uživatelem — mini přehrávač zůstává vidět. */
+  pausedByUser: boolean;
 }
 
 export function musicState(): MusicState {
@@ -97,7 +106,53 @@ export function musicState(): MusicState {
     mode,
     songId: currentSongId,
     playing: !!audio && !audio.paused && !audio.ended,
+    pausedByUser,
   };
+}
+
+/**
+ * Má být vidět mini přehrávač? Jen když si hudbu člověk pustil
+ * (písničku, nebo hudbu na pozadí zapnutou v nastavení) a není
+ * na obrazovce tréninku (číselník, hovor, hodnocení, vstup).
+ * Čistá funkce — testovatelná bez prohlížeče.
+ */
+export function isMiniPlayerVisible(
+  state: Pick<MusicState, "mode" | "songId" | "playing" | "pausedByUser">,
+  screenName: Screen["name"],
+): boolean {
+  if (!state.mode || !state.songId) return false;
+  if (MUSIC_BLOCKED_SCREENS.has(screenName)) return false;
+  return state.playing || state.pausedByUser;
+}
+
+/* ------------------------------------------------------------------ */
+/* Media Session — ovládání ze zámku obrazovky / systému               */
+/* ------------------------------------------------------------------ */
+
+function updateMediaSession(): void {
+  try {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const song = SONGS.find((x) => x.id === currentSongId);
+    if (!mode || !song) {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = "none";
+      return;
+    }
+    if (typeof MediaMetadata !== "undefined") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song.title,
+        artist: "Bezpečně se Samem",
+        album: "Písničky se Samem",
+      });
+    }
+    navigator.mediaSession.playbackState =
+      audio && !audio.paused ? "playing" : "paused";
+    navigator.mediaSession.setActionHandler("play", () => resumeMusic());
+    navigator.mediaSession.setActionHandler("pause", () => pauseMusic());
+    navigator.mediaSession.setActionHandler("stop", () => stopMusicByUser());
+  } catch {
+    /* Media Session není dostupná — mini přehrávač stačí */
+  }
 }
 
 /** První interakce uživatele — teprve pak smí startovat hudba na pozadí. */
@@ -166,6 +221,8 @@ function ensureAudio(): HTMLAudioElement | null {
       if (mode === "song") {
         mode = null;
         currentSongId = null;
+        pausedByUser = false;
+        suspendedByScreen = false;
       }
       notify();
     });
@@ -181,6 +238,8 @@ function playFile(song: Song, nextMode: PlaybackMode, loop: boolean): void {
   el.loop = loop;
   mode = nextMode;
   currentSongId = song.id;
+  pausedByUser = false;
+  suspendedByScreen = false;
   /* Start vždy z ticha s pozvolným náběhem — nikdo se nesmí leknout. */
   el.volume = 0;
   void el
@@ -197,6 +256,8 @@ export function stopMusic(): void {
   const el = audio;
   mode = null;
   currentSongId = null;
+  pausedByUser = false;
+  suspendedByScreen = false;
   if (el && !el.paused) {
     fadeTo(0, 400, () => {
       /* Mezitím mohla začít jiná skladba — tu nezastavovat. */
@@ -213,6 +274,43 @@ export function stopMusic(): void {
 }
 
 /**
+ * Zastavení uživatelem (křížek mini přehrávače / tlačítko Zastavit).
+ * Hudba na pozadí se po něm sama znovu nepustí — až když ji rodič
+ * v nastavení vypne a zase zapne.
+ */
+export function stopMusicByUser(): void {
+  if (mode === "background") backgroundStoppedByUser = true;
+  stopMusic();
+}
+
+/** Pozastavení uživatelem — skladba zůstává v mini přehrávači. */
+export function pauseMusic(): void {
+  const el = audio;
+  if (!el || !mode || el.paused) return;
+  pausedByUser = true;
+  suspendedByScreen = false;
+  fadeTo(0, 400, () => {
+    if (pausedByUser) el.pause();
+  });
+  notify();
+}
+
+/** Pokračování po pozastavení uživatelem — pozvolný náběh z ticha. */
+export function resumeMusic(): void {
+  const el = audio;
+  if (!el || !mode || !el.paused) return;
+  markUserInteracted();
+  pausedByUser = false;
+  suspendedByScreen = false;
+  el.volume = 0;
+  void el
+    .play()
+    .then(() => fadeTo(targetVolume(), MUSIC_FADE_IN_MS))
+    .catch(() => {});
+  notify();
+}
+
+/**
  * Přehrát/pozastavit skladbu na obrazovce písniček. Stejná skladba
  * se pozastaví/obnoví, jiná se pustí od začátku. Hudba na pozadí
  * se tím přebije — po odchodu z obrazovky ji App zase synchronizuje.
@@ -223,15 +321,9 @@ export function toggleSong(song: Song): void {
   if (!el) return;
   if (mode === "song" && currentSongId === song.id) {
     if (el.paused) {
-      el.volume = 0;
-      void el
-        .play()
-        .then(() => fadeTo(targetVolume(), MUSIC_FADE_IN_MS))
-        .catch(() => {});
+      resumeMusic();
     } else {
-      fadeTo(0, 400, () => {
-        if (mode === "song" && currentSongId === song.id) el.pause();
-      });
+      pauseMusic();
     }
     notify();
     return;
@@ -254,14 +346,55 @@ export function syncBackgroundMusic(
   settings: Pick<Settings, "musicEnabled" | "calmMode" | "musicTrack" | "musicVolume">,
 ): void {
   setMusicVolume(settings.musicVolume);
-  if (mode === "song") return;
-  const allowed = isBackgroundMusicAllowed(screenName, settings) && userInteracted;
+  /* Klidný režim = bez hudby, i té ručně puštěné. */
+  if (settings.calmMode) {
+    backgroundStoppedByUser = false;
+    if (mode) stopMusic();
+    return;
+  }
+  if (!settings.musicEnabled) backgroundStoppedByUser = false;
+  if (mode === "song") {
+    /* Písnička hraje dál i po odchodu z obrazovky Písniček (ovládá
+       ji mini přehrávač); na číselníku, v hovoru a při hodnocení
+       se pozastaví a po návratu sama pokračuje — pokud ji mezitím
+       nepozastavil uživatel. */
+    if (MUSIC_BLOCKED_SCREENS.has(screenName)) {
+      if (audio && !audio.paused && !pausedByUser) {
+        suspendedByScreen = true;
+        audio.pause();
+        notify();
+      }
+    } else if (suspendedByScreen && !pausedByUser) {
+      suspendedByScreen = false;
+      resumeMusic();
+    }
+    return;
+  }
+  const allowed =
+    isBackgroundMusicAllowed(screenName, settings) &&
+    userInteracted &&
+    !backgroundStoppedByUser;
   if (!allowed) {
     if (mode === "background") stopMusic();
     return;
   }
   const song = backgroundSong(settings.musicTrack as MusicTrackChoice | undefined);
-  if (mode === "background" && currentSongId === song.id && audio && !audio.paused) return;
+  if (mode === "background" && currentSongId === song.id) {
+    /* Už hraje, nebo ji uživatel pozastavil — nepouštět znovu. */
+    if (audio && !audio.paused) return;
+    if (pausedByUser) return;
+  }
+  if (mode === "background" && pausedByUser) {
+    /* Jiná skladba zvolená v nastavení, ale pozastavená zůstává. */
+    const el = ensureAudio();
+    if (el) {
+      el.src = songUrl(song);
+      el.loop = true;
+      currentSongId = song.id;
+      notify();
+    }
+    return;
+  }
   playFile(song, "background", true);
 }
 

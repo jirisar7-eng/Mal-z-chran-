@@ -1120,6 +1120,13 @@ input[type="number"] {
 .song-row .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
 .song-play { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; }
 .song-play:active { background: var(--surface-soft); }
+/* Mini přehrávač (1.18.8) — plovoucí lišta nahoře, jen když hudba hraje. */
+.mini-player { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 10px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+.mini-player-note { font-size: 24px; flex: 0 0 auto; }
+.mini-player-title { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--font-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-player-title small { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
+.mini-player-btn { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto; }
+.mini-player-btn:active { background: var(--surface-soft); }
 .volume-slider { margin: 12px 0; }
 .volume-slider label { display: block; font-weight: 700; font-size: var(--font-base); margin-bottom: 6px; }
 .volume-slider input[type="range"] { width: 100%; min-height: 56px; accent-color: #1f7a68; cursor: pointer; }

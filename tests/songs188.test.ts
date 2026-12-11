@@ -144,3 +144,34 @@ test("hlasitost: výchozí tiše 25 %, fade-in aspoň 2 s, posuvníky v UI", () 
   assert.match(read("src/components/settings/SettingsSound.tsx"), /VolumeSlider/);
   assert.match(read("src/lib/music.ts"), /fadeTo\(targetVolume\(\), MUSIC_FADE_IN_MS\)/);
 });
+
+test("mini přehrávač: jen když si člověk hudbu pustil, ne v hovoru", async () => {
+  const { isMiniPlayerVisible } = await import("../src/lib/music");
+  const playing = { mode: "song" as const, songId: "hymna-1", playing: true, pausedByUser: false };
+  assert.equal(isMiniPlayerVisible(playing, "home"), true);
+  assert.equal(isMiniPlayerVisible(playing, "songs"), true);
+  assert.equal(isMiniPlayerVisible({ ...playing, mode: "background" }, "train"), true);
+  /* Pozastavená uživatelem zůstává vidět, aby šla znovu pustit. */
+  assert.equal(isMiniPlayerVisible({ ...playing, playing: false, pausedByUser: true }, "home"), true);
+  /* Nic puštěného = žádná lišta. */
+  assert.equal(isMiniPlayerVisible({ mode: null, songId: null, playing: false, pausedByUser: false }, "home"), false);
+  /* Číselník, hovor, hodnocení a vstup: lišta se neukazuje. */
+  for (const blocked of ["dial", "call", "freeCall", "score", "landing", "installPwa"] as const) {
+    assert.equal(isMiniPlayerVisible(playing, blocked), false, blocked);
+  }
+});
+
+test("mini přehrávač je v App a odchod z Písniček hudbu nezastavuje", () => {
+  const app = read("src/App.tsx");
+  assert.match(app, /<MiniPlayer screenName=\{screen\.name\} \/>/);
+  const mini = read("src/components/MiniPlayer.tsx");
+  assert.match(mini, /aria-label="Zastavit hudbu"/);
+  assert.match(mini, /Pozastavit hudbu/);
+  const songs = read("src/components/SongsScreen.tsx");
+  assert.doesNotMatch(songs, /mode === "song"\) stopMusic/);
+  const music = read("src/lib/music.ts");
+  assert.match(music, /mediaSession/);
+  assert.match(music, /stopMusicByUser/);
+  assert.equal(PHRASES_SK["Pozastavit hudbu"], "Pozastaviť hudbu");
+  assert.equal(PHRASES_SK["Zastavit hudbu"], "Zastaviť hudbu");
+});

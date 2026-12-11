@@ -2,6 +2,7 @@
 
 ## 1.18.8 beta — 2026-12-11
 
+- Mini přehrávač hudby: puštěná písnička hraje dál i po odchodu z obrazovky Písniček a nahoře se ukáže lišta s názvem, pozastavením a zastavením (i pro hudbu na pozadí); bez puštěné hudby se lišta neukazuje, na číselníku a v hovoru hudba pozastaví a lišta zmizí; ovládání i ze zámku obrazovky (Media Session)
 - Z menu Více v aplikaci zmizely položky „Stáhnout aplikaci (APK)" a „Podpořit vývoj" — obojí je na prezentačním webu; obrazovky v aplikaci zůstávají dostupné z nápovědy
 - Prezentační web má slovenskou verzi (přepínač CZ/SK v hlavičce, volba se pamatuje, všech 18 stránek slovensky na /sk/); u tisknutelných listů na webu přibyly náhledy listů
 - Opravy z auditu za PINem: souhlas se zveřejněním podnětu je nepovinný (bez něj podnět zůstane soukromý, veřejně až po schválení), výchozí AI poskytovatel je Groq (netrénuje), potvrzení o trénování jde dokončit na stránce AI dispečera, anonymní statistiky jsou opt-in (výchozí vypnuté), starý název programu nahrazený, navigace Zpět vede na nadřazenou stránku, přepínače mají stav pro odečítač obrazovky.
