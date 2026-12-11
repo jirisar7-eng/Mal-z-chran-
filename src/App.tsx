@@ -32,6 +32,16 @@ import ParentsScreen from "./components/ParentsScreen";
 import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
+import SpotDangerList from "./components/learning/SpotDangerList";
+import SpotDangerDetail from "./components/learning/SpotDangerDetail";
+import DecisionStoriesList from "./components/learning/DecisionStoriesList";
+import DecisionStoryDetail from "./components/learning/DecisionStoryDetail";
+import SocialStoriesList from "./components/learning/SocialStoriesList";
+import SocialStoryDetail from "./components/learning/SocialStoryDetail";
+import { DECISION_STORIES } from "./data/decisionStories185";
+import { SPOT_DANGER_SCENES } from "./data/spotDanger185";
+import { SOCIAL_STORIES } from "./data/socialStories185";
+import { visibleItems } from "./data/learning185";
 import ScoreScreen from "./components/ScoreScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import { SCENARIOS } from "./data/scenarios";
@@ -575,6 +585,9 @@ export default function App() {
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onAddress={() => setScreen({ name: "address" })}
           onBadges={() => setScreen({ name: "badges" })}
+          onSpotDanger={() => setScreen({ name: "spotDanger" })}
+          onDecisionStories={() => setScreen({ name: "decisionStories" })}
+          onSocialStories={() => setScreen({ name: "socialStories" })}
         />
       )}
       {screen.name === "more" && (
@@ -658,6 +671,45 @@ export default function App() {
           initialSection={screen.section}
         />
       )}
+      {screen.name === "spotDanger" && (
+        <SpotDangerList
+          scenes={visibleItems(SPOT_DANGER_SCENES, settings.topics)}
+          total={SPOT_DANGER_SCENES.length}
+          onSelect={(scene) => setScreen({ name: "spotDangerDetail", sceneId: scene.id })}
+          onBack={goHome}
+        />
+      )}
+      {screen.name === "spotDangerDetail" &&
+        (() => {
+          const scene = SPOT_DANGER_SCENES.find((x) => x.id === screen.sceneId);
+          return scene ? <SpotDangerDetail scene={scene} onBack={() => setScreen({ name: "spotDanger" })} /> : null;
+        })()}
+      {screen.name === "decisionStories" && (
+        <DecisionStoriesList
+          stories={visibleItems(DECISION_STORIES, settings.topics)}
+          total={DECISION_STORIES.length}
+          onSelect={(story) => setScreen({ name: "decisionDetail", storyId: story.id })}
+          onBack={goHome}
+        />
+      )}
+      {screen.name === "decisionDetail" &&
+        (() => {
+          const story = DECISION_STORIES.find((x) => x.id === screen.storyId);
+          return story ? <DecisionStoryDetail story={story} onBack={() => setScreen({ name: "decisionStories" })} /> : null;
+        })()}
+      {screen.name === "socialStories" && (
+        <SocialStoriesList
+          stories={visibleItems(SOCIAL_STORIES, settings.topics)}
+          total={SOCIAL_STORIES.length}
+          onSelect={(story) => setScreen({ name: "socialDetail", storyId: story.id })}
+          onBack={goHome}
+        />
+      )}
+      {screen.name === "socialDetail" &&
+        (() => {
+          const story = SOCIAL_STORIES.find((x) => x.id === screen.storyId);
+          return story ? <SocialStoryDetail story={story} onBack={() => setScreen({ name: "socialStories" })} /> : null;
+        })()}
       {screen.name === "address" && (
         <AddressQuiz settings={settings} onBack={goHome} onPerfect={handleQuizPerfect} />
       )}

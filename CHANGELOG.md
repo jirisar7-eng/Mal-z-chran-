@@ -1,5 +1,11 @@
 # Malý záchranář — seznam změn
 
+## 1.18.5 beta — 2026-12-10
+
+- Nová výuka v Tréninku — Najdi nebezpečí (30 scén, každá 4 nebezpečná místa), Rozhodovací příběhy (30 příběhů, každá volba ukáže výsledek a poučení) a Sociální příběhy (30 klidných příběhů krok za krokem); ukazuje se 12 nejčastějších témat z každé skupiny, další témata zapne rodič v nastavení „Témata výuky"
+- Témata, která čekají na odbornou revizi (zdraví / požární bezpečnost), nesou v seznamu i v detailu odznak „Čeká na odborné schválení" — stejně jako zdravotnické tipy po hovoru
+- APK 1.18.5 (versionCode 21, SHA-256 528d8b86…5ff08, podpis shodný s 1.18.4)
+
 ## 1.18.4 beta — 2026-12-10
 
 - Kontaktní formulář „Kontakt“ ve Více (pro rodiče, za PINem) i na prezentačním webu: nahlášení chyby, dotaz nebo nápad na zlepšení — jméno nepovinné, e-mail povinný, zpráva 10–1000 znaků; zpráva se nikdy nezveřejňuje a e-mail se po vyřízení smaže (podmínky užití, bod 9.9)

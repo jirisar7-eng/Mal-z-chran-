@@ -1,7 +1,7 @@
 import { homeGreeting } from "../lib/addressing";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
-import { IconHome, IconStar } from "./MenuIcons";
+import { IconBook, IconFamily, IconHome, IconStar, IconTarget } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
@@ -34,9 +34,13 @@ interface Props {
   /** Kvíz na adresu a odznaky — v Tréninku, bez rodičovského PINu (1.18.4). */
   onAddress: () => void;
   onBadges: () => void;
+  /** Nová výuka 1.18.5 — v Tréninku, bez rodičovského PINu. */
+  onSpotDanger: () => void;
+  onDecisionStories: () => void;
+  onSocialStories: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories }: Props) {
   const adult = profile.audience === "adult";
   return (
     <>
@@ -104,6 +108,36 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <span className="menu-text">
           Moje odznaky
           <small className="menu-sub">Co už dítě zvládlo, a co ještě čeká</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onSpotDanger}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconTarget size={22} />
+        </span>
+        <span className="menu-text">
+          Najdi nebezpečí
+          <small className="menu-sub">Najdi na obrázku nebezpečná místa</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onDecisionStories}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconBook size={22} />
+        </span>
+        <span className="menu-text">
+          Rozhodovací příběhy
+          <small className="menu-sub">Rozhodni sám, co uděláš</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onSocialStories}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconFamily size={22} />
+        </span>
+        <span className="menu-text">
+          Sociální příběhy
+          <small className="menu-sub">Klidné příběhy krok za krokem</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

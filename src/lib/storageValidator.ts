@@ -15,6 +15,10 @@ import type { ThemeSettings } from "./theme";
 import { DEFAULT_AI_SETTINGS, GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL } from "./ai";
 import type { AiSettings } from "./ai";
 import {
+  ALL_LEARNING_IDS,
+} from "../data/learning185";
+import type { TopicPreferences } from "../data/learning185";
+import {
   CLOUDFLARE_MODEL,
   COHERE_MODEL,
   NVIDIA_MODEL,
@@ -285,6 +289,21 @@ function validateAi(value: unknown): AiSettings {
 }
 
 /**
+ * Preference témat výuky (1.18.5): jen známá id položek (N01–N30,
+ * R01–R30, S01–S30) a jen pravdivostní hodnoty. Neznámá id a poškozené
+ * hodnoty se zahodí; chybějící přepínač = výchozí viditelnost.
+ */
+export function validateTopics(value: unknown): TopicPreferences {
+  if (!value || typeof value !== "object") return {};
+  const known = new Set(ALL_LEARNING_IDS);
+  const out: TopicPreferences = {};
+  for (const [id, v] of Object.entries(value as Record<string, unknown>)) {
+    if (known.has(id) && typeof v === "boolean") out[id] = v;
+  }
+  return out;
+}
+
+/**
  * Nastavení: jen známé klíče a správné typy, jinak výchozí hodnoty
  * z `defaults` (stejný objekt jako DEFAULT_SETTINGS ve storage.ts).
  * Když je opt-in zdravotních poznámek vypnutý, text poznámek se neobnoví.
@@ -332,6 +351,7 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
     pictograms: asBoolean(v.pictograms, defaults.pictograms),
     statsEnabled: asBoolean(v.statsEnabled, defaults.statsEnabled),
     theme: validateTheme(v.theme),
+    topics: validateTopics(v.topics),
   };
 }
 

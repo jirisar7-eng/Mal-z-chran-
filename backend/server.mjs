@@ -873,7 +873,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.16.0 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.18.5 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
   });

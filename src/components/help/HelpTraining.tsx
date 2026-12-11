@@ -42,6 +42,34 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         </p>
       )}
 
+      <h3>Najdi nebezpečí, Rozhodovací příběhy a Sociální příběhy</h3>
+      <p>
+        V Tréninku jsou tři nové druhy výuky — každá má 30 témat, ale
+        ukazuje se jen 12 nejčastějších. Další témata zapne rodič
+        v nastavení „Témata výuky".
+      </p>
+      <ul>
+        <li>
+          <b>Najdi nebezpečí</b> — dítě si prohlédne obrázek a najde
+          4 nebezpečná místa. U každého se dozví, proč je nebezpečné
+          a co má udělat.
+        </li>
+        <li>
+          <b>Rozhodovací příběhy</b> — dítě rozhoduje, co udělá. Každá
+          volba ukáže, co by se stalo, a co si z toho vzít. Příběh jde
+          bodem po bodu, volba cestu nevětví.
+        </li>
+        <li>
+          <b>Sociální příběhy</b> — klidné příběhy krok za krokem, jeden
+          krok na jedné obrazovce. Dítě předem ví, co se stane. Žádný
+          test, žádné hodnocení, kdykoli jde přestat.
+        </li>
+      </ul>
+      <p>
+        Témata, která čekají na odborné schválení, nesou odznak „Čeká na
+        odborné schválení" — stejně jako zdravotnické tipy po hovoru.
+      </p>
+
       <h3>Krizová karta „Tahák"</h3>
       <p>
         Na domovské obrazovce je tlačítko „Můj tahák" — jedna obrazovka s tím,

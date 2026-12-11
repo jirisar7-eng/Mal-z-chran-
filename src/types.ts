@@ -1,6 +1,7 @@
 import type { AiSettings } from "./lib/ai";
 import type { BadgeId } from "./lib/badges";
 import type { ThemeSettings } from "./lib/theme";
+import type { TopicPreferences } from "./data/learning185";
 
 /** Druh piktogramu u odpovědi (1.5.0) — doplněk k textu, ne náhrada. */
 export type PictogramKind = "ano" | "ne" | "nevim" | "bezpecí" | "nebezpeci" | "telefon";
@@ -193,6 +194,12 @@ export interface Settings {
   statsEnabled: boolean;
   /** Motiv (1.6.0) — v Settings je to motiv aktivního profilu. */
   theme: ThemeSettings;
+  /**
+   * Preference témat výuky (1.18.5) — přepínač pro každou položku
+   * Najdi nebezpečí / Rozhodovací příběhy / Sociální příběhy.
+   * Chybějící přepínač = výchozí viditelnost položky.
+   */
+  topics?: TopicPreferences;
 }
 
 export interface ScenarioProgress {
@@ -212,7 +219,7 @@ export type Screen =
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
-  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" }
+  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" }
   | { name: "address" }
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }
@@ -230,7 +237,13 @@ export type Screen =
   | { name: "feedback" }
   | { name: "contact" }
   | { name: "terms" }
-  | { name: "profileEditor"; existing: ChildProfile | null };
+  | { name: "profileEditor"; existing: ChildProfile | null }
+  | { name: "spotDanger" }
+  | { name: "spotDangerDetail"; sceneId: string }
+  | { name: "decisionStories" }
+  | { name: "decisionDetail"; storyId: string }
+  | { name: "socialStories" }
+  | { name: "socialDetail"; storyId: string };
 
 export interface StepResult {
   ok: boolean;

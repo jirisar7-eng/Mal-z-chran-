@@ -70,6 +70,8 @@ export const DEFAULT_SETTINGS: Settings = {
   statsEnabled: true,
   /** Motiv (1.6.0) — výchozí světlý modrý. */
   theme: { ...DEFAULT_THEME },
+  /** Preference témat výuky (1.18.5) — prázdné = výchozí viditelnost. */
+  topics: {},
 };
 
 export function loadSettings(): Settings {

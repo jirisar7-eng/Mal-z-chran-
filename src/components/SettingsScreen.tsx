@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { IconCalm, IconFamily, IconHome, IconLock, IconPalette, IconRobot, IconSound } from "./MenuIcons";
+import { IconBook, IconCalm, IconFamily, IconHome, IconLock, IconPalette, IconRobot, IconSound } from "./MenuIcons";
 import SettingsAi from "./settings/SettingsAi";
 import SettingsAddress from "./settings/SettingsAddress";
 import SettingsAppearance from "./settings/SettingsAppearance";
 import SettingsSound from "./settings/SettingsSound";
 import SettingsPrivacy from "./settings/SettingsPrivacy";
+import SettingsTopics from "./settings/SettingsTopics";
 import type { Settings } from "../types";
 
 interface Props {
@@ -32,11 +33,11 @@ interface Props {
    * ostatní hodnoty na stejnojmenné podstránce — volá se z menu Více,
    * z landingu a z průvodce pro rodiče.
    */
-  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy";
+  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics";
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5). */
-type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy";
+type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics";
 
 /**
  * Rozcestník „Nastavení pro rodiče" (1.15.5): dřív jedna dlouhá
@@ -62,6 +63,9 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
   }
   if (page === "privacy") {
     return <SettingsPrivacy settings={settings} onSave={onSave} onBack={backToHub} />;
+  }
+  if (page === "topics") {
+    return <SettingsTopics settings={settings} onSave={onSave} onBack={backToHub} />;
   }
 
   return (
@@ -114,6 +118,14 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
         <span className="menu-text">
           Zvuk a hovor
           <small className="menu-sub">Předčítání, klidný režim, hlasové odpovídání</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={() => setPage("topics")}>
+        <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
+        <span className="menu-text">
+          Témata výuky
+          <small className="menu-sub">Která témata se ukazují v Tréninku</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

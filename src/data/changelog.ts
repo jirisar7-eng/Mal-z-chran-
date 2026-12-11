@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.4";
+export const APP_VERSION = "1.18.5";
 
-/** Verze, jak se ukazuje uživateli — 1.18.4 je kontaktní formulář, kvíz a odznaky v Tréninku bez PINu a obecné osoby ve scénářích. */
-export const APP_VERSION_LABEL = "1.18.4 beta";
+/** Verze, jak se ukazuje uživateli — 1.18.5 je nová výuka v Tréninku (Najdi nebezpečí, Rozhodovací příběhy, Sociální příběhy) a témata výuky v nastavení. */
+export const APP_VERSION_LABEL = "1.18.5 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.5 beta",
+    date: "2026-12-10",
+    changes: [
+      "Nová výuka v Tréninku — Najdi nebezpečí (30 scén, každá 4 nebezpečná místa), Rozhodovací příběhy (30 příběhů, každá volba ukáže výsledek a poučení) a Sociální příběhy (30 klidných příběhů krok za krokem); ukazuje se 12 nejčastějších témat z každé skupiny, další témata zapne rodič v nastavení „Témata výuky“",
+      "Témata, která čekají na odbornou revizi (zdraví / požární bezpečnost), nesou v seznamu i v detailu odznak „Čeká na odborné schválení“ — stejně jako zdravotnické tipy po hovoru",
+      "APK 1.18.5 (versionCode 21, SHA-256 528d8b86…5ff08, podpis shodný s 1.18.4)",
+    ],
+  },
   {
     version: "1.18.4 beta",
     date: "2026-12-10",
