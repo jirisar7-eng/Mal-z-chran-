@@ -1,10 +1,11 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useRef, useState } from "react";
 import { homeGreeting } from "../lib/addressing";
 import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
 import ReviewBadge from "./learning/ReviewBadge";
-import { IconBook, IconFamily, IconHome, IconStar, IconTarget } from "./MenuIcons";
+import { IconBook, IconFamily, IconHome, IconMusic, IconStar, IconTarget } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
@@ -45,9 +46,11 @@ interface Props {
   onWhichNumber: () => void;
   /** „Jak mluvit s Linkou bezpečí" — simulovaný rozhovor 116 111 (1.18.7). */
   onLinkaBezpeci: () => void;
+  /** „Písničky se Samem" — poslech písniček (1.18.8). */
+  onSongs: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci, onSongs }: Props) {
   const adult = profile.audience === "adult";
   /* 1.18.7: nahoře 5 nejčastějších, zbytek (18 vestavěných) za
      tlačítkem „Více témat scénářů (18)", seskupený podle 4 kategorií.
@@ -72,7 +75,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
     return (
       <button key={s.id} className={`scen cat-${cat}`} onClick={() => onSelect(s)}>
         {s.illustration ? (
-          <img className="scen-illustration" src={`/${s.illustration}`} alt="" />
+          <img className="scen-illustration" src={assetUrl(s.illustration)} alt="" />
         ) : (
           <span className="scen-cat-ico" aria-hidden="true">
             <CategoryIcon category={cat} size={56} />
@@ -98,7 +101,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
   return (
     <>
       <header className="home-head">
-        {!adult && <img className="mascot" src="/mascot.svg" alt="Sam Záchranář" width="96" height="96" />}
+        {!adult && <img className="mascot" src={assetUrl("mascot.svg")} alt="Sam Záchranář" width="96" height="96" />}
         <div>
           <h1>Bezpečně se Samem</h1>
           <p className="home-sub">{homeGreeting(profile.audience)}</p>
@@ -209,6 +212,16 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <span className="menu-text">
           Sociální příběhy
           <small className="menu-sub">Klidné příběhy krok za krokem</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={onSongs}>
+        <span className="menu-ico" aria-hidden="true">
+          <IconMusic size={22} />
+        </span>
+        <span className="menu-text">
+          Písničky se Samem
+          <small className="menu-sub">Hymna s čísly 150, 155, 158 a 112 a klidná písnička</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

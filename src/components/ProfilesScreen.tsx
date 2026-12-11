@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useState } from "react";
 import { AVATARS } from "../types";
 import type { ChildProfile, ProfilesState, Progress, Scenario } from "../types";
@@ -48,7 +49,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
         const address = [p.street, p.houseNumber, p.city].filter(Boolean).join(" ") || "Adresa nevyplněna";
         return (
           <div key={p.id} className={`profile-row${isActive ? " active" : ""}`}>
-            <img src={`/${AVATARS[p.avatar].file}`} alt={AVATARS[p.avatar].label} width="52" height="52" />
+            <img src={assetUrl(AVATARS[p.avatar].file)} alt={AVATARS[p.avatar].label} width="52" height="52" />
             <div className="profile-info">
               <div>
                 <b>{p.name}</b>

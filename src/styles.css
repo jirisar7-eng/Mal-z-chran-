@@ -1104,3 +1104,19 @@ input[type="number"] {
 .number-tile-btn span { font-size: 17px; font-weight: 700; text-align: center; }
 .tile-open { min-height: 56px; font-size: 15px; }
 .scen-illustration { aspect-ratio: 4 / 3; object-fit: contain; }
+
+/* --- Písničky se Samem (1.18.8) --- */
+.songs-group { font-size: var(--font-base); margin: 16px 0 8px; }
+.song-card { width: 100%; }
+.song-desc { font-size: var(--font-base); margin: 8px 4px 4px; }
+.song-lyrics { margin: 4px; }
+.song-lyrics summary { font-size: var(--font-base); font-weight: 700; cursor: pointer; min-height: 56px; display: flex; align-items: center; }
+.song-lyrics pre { font-family: inherit; font-size: var(--font-base); white-space: pre-wrap; margin: 8px 0; }
+.song-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; min-height: 72px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); }
+.song-row .path-text { flex: 1; min-width: 0; font-weight: 700; font-size: var(--font-base); }
+.song-row .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
+.song-play { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; }
+.song-play:active { background: var(--surface-soft); }
+.volume-slider { margin: 12px 0; }
+.volume-slider label { display: block; font-weight: 700; font-size: var(--font-base); margin-bottom: 6px; }
+.volume-slider input[type="range"] { width: 100%; min-height: 56px; accent-color: #1f7a68; cursor: pointer; }

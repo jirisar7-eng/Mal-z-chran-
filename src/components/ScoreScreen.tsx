@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import SkillsFeedback from "./SkillsFeedback";
 import { getTipsForScenario } from "../data/tips";
 import { safetyTipForScenario } from "../data/safetyTeaching";
@@ -50,7 +51,7 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
   return (
     <div className="card">
       <div className="score-head">
-        {!adult && <img src="/mascot.svg" alt="Sam Záchranář" width="64" height="64" />}
+        {!adult && <img src={assetUrl("mascot.svg")} alt="Sam Záchranář" width="64" height="64" />}
         <div>
           <h2>{title}</h2>
           <p className="sub" style={{ marginBottom: 0 }}>{headline}</p>
@@ -68,7 +69,7 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
             const def = badgeDef(id);
             return (
               <div key={id} className="badge-item">
-                <img src={`/${def.icon}`} alt={def.title} width="56" height="56" />
+                <img src={assetUrl(def.icon)} alt={def.title} width="56" height="56" />
                 <span className="badge-text">
                   <b>{def.title}</b>
                   <small>{def.description}</small>

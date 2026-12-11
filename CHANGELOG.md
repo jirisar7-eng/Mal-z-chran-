@@ -2,6 +2,9 @@
 
 ## 1.18.8 beta — 2026-12-11
 
+- Písničky se Samem: nová obrazovka s vlastními písničkami programu (hymna s čísly 150/155/158/112 ve 4 verzích, klidová „Jsme tu s tebou" ve 2 verzích a krátká znělka), dostupná z domova i z Tréninku. Písničky jdou stáhnout do aplikace pro offline poslech; do instalace se samy nestahují
+- Hudba na pozadí (nastavení Zvuk a hovor, výchozí vypnutá): vybraná písnička hraje tiše na běžných obrazovkách, při hovoru, na číselníku a při předčítání sama ztichne; klidný režim ji vypíná
+- K písničkám přibyly 4 instrumentální skladby bez zpěvu (Pochod záchranářů a Klidné místo ke snění, každá ve 2 verzích) — na obrazovce Písničky se Samem jsou ve skupině Bez zpěvu, jdou stáhnout pro offline poslech a Klidné místo ke snění je doporučená skladba pro hudbu na pozadí
 - Nový název programu: Bezpečně se Samem (dříve Malý záchranář). Trénink volání pomoci je první část programu, Sam zůstává maskotem. Adresa webu se zatím nemění
 - Volný hovor s AI dispečerem vypadá jako klasický telefonní hovor: dítě mluví mikrofonem a dispečer odpovídá hlasem, s titulky poslední věty. Psaní zůstává jen jako záloha pod tlačítkem „Psát místo mluvení"
 - Bezpečnostní brána „Jsem v bezpečí, chci volat" je pryč — z detailu situace jde dítě rovnou na číselník. Místo brány je výuková karta „Kdy jít do bezpečí" (ven / dovnitř / nahoru + zůstat u zraněného) a tip na konci situace v hodnocení. Obsah čeká na odborné schválení

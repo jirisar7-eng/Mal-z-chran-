@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useState } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
 import SamMascot from "./SamMascot";
@@ -82,7 +83,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
 
       <div className="landing-choices">
         <button type="button" className="choice-card" onClick={onWeb}>
-          <img className="choice-img" src="/illustrations/landing-web.svg" alt="" />
+          <img className="choice-img" src={assetUrl("illustrations/landing-web.svg")} alt="" />
           <span className="choice-text">
             Učit se přímo na webu
             <small className="choice-sub">Trénink hned teď v prohlížeči. Nic se neinstaluje, stačí otevřít stránku.</small>
@@ -90,7 +91,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="choice-card" onClick={onPwa}>
-          <img className="choice-img" src="/illustrations/landing-pwa.svg" alt="" />
+          <img className="choice-img" src={assetUrl("illustrations/landing-pwa.svg")} alt="" />
           <span className="choice-text">
             Nainstalovat jako aplikaci (PWA)
             <small className="choice-sub">Vlastní ikona na ploše. Funguje i offline a otevře se jako běžná aplikace.</small>
@@ -98,7 +99,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="choice-card" onClick={onApk}>
-          <img className="choice-img" src="/illustrations/landing-apk.svg" alt="" />
+          <img className="choice-img" src={assetUrl("illustrations/landing-apk.svg")} alt="" />
           <span className="choice-text">
             Stáhnout APK pro Android
             <small className="choice-sub">Aplikace do telefonu, mimo Google Play. Návod na instalaci je na další stránce.</small>

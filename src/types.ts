@@ -239,6 +239,23 @@ export interface Settings {
    * Chybějící přepínač = výchozí viditelnost položky.
    */
   topics?: TopicPreferences;
+  /**
+   * Hudba na pozadí (1.18.8) — písničky se Samem na běžných
+   * obrazovkách. Výchozí VYPNUTO; při hovoru a předčítání vždy
+   * ztichne, klidný režim ji vypíná (lib/music).
+   */
+  musicEnabled?: boolean;
+  /**
+   * Která skladba hraje na pozadí: klidné místo bez zpěvu
+   * (doporučená výchozí) / pochod bez zpěvu / klidová / hymna.
+   */
+  musicTrack?: "dream" | "march" | "calm" | "anthem";
+  /**
+   * Hlasitost písniček 0–1 (1.18.8) — výchozí tiše 0,25, aby se
+   * nikdo nelekl; uživatel si ji posuvníkem zvýší a systémová
+   * hlasitost zařízení funguje jako hlavní regulátor nad tím.
+   */
+  musicVolume?: number;
 }
 
 export interface ScenarioProgress {
@@ -260,6 +277,7 @@ export type Screen =
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
   | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" }
   | { name: "whichNumber" }
+  | { name: "songs" }
   | { name: "linkaBezpeci" }
   | { name: "address" }
   | { name: "custom" }

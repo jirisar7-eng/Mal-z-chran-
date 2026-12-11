@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { BADGES } from "../lib/badges";
 import type { BadgeId } from "../lib/badges";
 
@@ -26,7 +27,7 @@ export default function BadgesScreen({ unlocked, onBack }: Props) {
         return (
           <div key={badge.id} className={`badge-item${has ? "" : " badge-locked"}`}>
             <img
-              src={`/${badge.icon}`}
+              src={assetUrl(badge.icon)}
               alt={has ? badge.title : `${badge.title} — zatím zamčeno`}
               width="56"
               height="56"

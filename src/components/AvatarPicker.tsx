@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { AVATARS, AVATAR_IDS } from "../types";
 import type { AvatarId } from "../types";
 
@@ -19,7 +20,7 @@ export default function AvatarPicker({ value, onChange }: Props) {
           aria-checked={value === id}
           onClick={() => onChange(id)}
         >
-          <img src={`/${AVATARS[id].file}`} alt={AVATARS[id].label} width="56" height="56" />
+          <img src={assetUrl(AVATARS[id].file)} alt={AVATARS[id].label} width="56" height="56" />
           <span>{AVATARS[id].label}</span>
         </button>
       ))}

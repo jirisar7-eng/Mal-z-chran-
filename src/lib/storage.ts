@@ -76,6 +76,11 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "cs",
   /** Hlas předčítání (1.18.7) — výchozí systémový. */
   voice: { source: "system", gender: "female", geminiVoice: "Kore", speed: "normal", tone: "calm" },
+  /** Hudba na pozadí (1.18.8) — výchozí VYPNUTO, klidné místo bez zpěvu. */
+  musicEnabled: false,
+  musicTrack: "dream",
+  /** Hlasitost písniček (1.18.8) — výchozí tiše 25 %. */
+  musicVolume: 0.25,
 };
 
 export function loadSettings(): Settings {

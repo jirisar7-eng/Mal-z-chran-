@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useEffect, useRef, useState } from "react";
 import { isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
@@ -245,7 +246,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       <div className="phone-head">
         <img
           className="phone-avatar"
-          src={`/${AVATARS[persona.avatar].file}`}
+          src={assetUrl(AVATARS[persona.avatar].file)}
           alt={`${persona.name}, ${persona.title}`}
           width="120"
           height="120"
@@ -257,7 +258,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
           {stateText}
         </div>
         <div className="call-child">
-          <img src={`/${AVATARS[profile.avatar].file}`} alt={AVATARS[profile.avatar].label} width="36" height="36" />
+          <img src={assetUrl(AVATARS[profile.avatar].file)} alt={AVATARS[profile.avatar].label} width="36" height="36" />
           <span>
             Hraje: <b>{profile.name}</b>
           </span>

@@ -15,6 +15,7 @@
  */
 
 import { localize, speechLang } from "./i18n";
+import { duckMusic, unduckMusic } from "./music";
 import { pickVoiceForLanguage, speakSystem, stopSpeaking } from "./tts";
 import { DEFAULT_VOICE_SETTINGS } from "../types";
 import type { AppLanguage, Settings, VoiceSettings } from "../types";
@@ -257,6 +258,29 @@ export interface SpeakOptions {
  * při jakékoli chybě systémový TTS v jazyce aplikace.
  */
 export function speakWithVoice(text: string, settings: Settings, options: SpeakOptions = {}): void {
+  /* Hudba na pozadí při předčítání ztichne (1.18.8) — prioritou je
+     srozumitelnost hlasu; po domluvení (i při chybě) se vrátí. */
+  duckMusic();
+  let unducked = false;
+  const onEnd = () => {
+    if (!unducked) {
+      unducked = true;
+      unduckMusic();
+    }
+    options.onEnd?.();
+  };
+  /* Pojistka: kdyby prohlížeč po zrušení promluvy onEnd nezavolal,
+     hudba se po čase sama vrátí (guard výše brání dvojímu vrácení
+     hlasitosti; options.onEnd se v tom případě zavolá dvakrát jen
+     když dorazí i skutečný konec — volající s tím počítají). */
+  if (typeof setTimeout === "function") {
+    setTimeout(() => {
+      if (!unducked) {
+        unducked = true;
+        unduckMusic();
+      }
+    }, 45000);
+  }
   const language = settings.language;
   const localized = localize(text, language);
   const voice = voiceSettingsOf(settings);
@@ -267,7 +291,7 @@ export function speakWithVoice(text: string, settings: Settings, options: SpeakO
       pitch: TONE_PITCH[voice.tone],
       voiceName: voice.systemVoiceName,
       gender: voice.gender,
-      onEnd: options.onEnd,
+      onEnd,
     });
   if (!aiVoiceAvailable(settings)) {
     systemFallback();
@@ -281,13 +305,13 @@ export function speakWithVoice(text: string, settings: Settings, options: SpeakO
       if (useCache) {
         const cached = await voiceCacheGet(key);
         if (cached) {
-          playWav(cached, options.onEnd);
+          playWav(cached, onEnd);
           return;
         }
       }
       const wav = await fetchGeminiTtsWav(localized, voice, language, apiKey);
       if (useCache) void voiceCachePut(key, wav);
-      playWav(wav, options.onEnd);
+      playWav(wav, onEnd);
     } catch {
       systemFallback();
     }

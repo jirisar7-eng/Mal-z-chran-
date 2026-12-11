@@ -1,5 +1,5 @@
 import SamMascot from "./SamMascot";
-import { IconCard, IconPhone, IconStar } from "./MenuIcons";
+import { IconCard, IconMusic, IconPhone, IconStar } from "./MenuIcons";
 
 /**
  * Domovská obrazovka podle schváleného návrhu 1.18.0 (postaveno
@@ -30,9 +30,11 @@ interface Props {
   onFreeCall: () => void;
   /** Bez AI: nabídka zapnout AI dispečera v nastavení. */
   onAiSettings: () => void;
+  /** Karta „Písničky se Samem" → poslech písniček (1.18.8). */
+  onSongs: () => void;
 }
 
-export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, onFreeCall, onAiSettings }: Props) {
+export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, onFreeCall, onAiSettings, onSongs }: Props) {
   return (
     <div>
       <div className="home-top">
@@ -101,6 +103,16 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, o
           <span className="path-text">
             Moje hvězdičky
             <small className="path-sub">Co už umím</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="path-card" onClick={onSongs}>
+          <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+            <IconMusic size={28} />
+          </span>
+          <span className="path-text">
+            Písničky se Samem
+            <small className="path-sub">Poslechni si písničky o důležitých číslech</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

@@ -28,6 +28,9 @@ function versionJson() {
 }
 
 export default defineConfig({
+  // Nasazení 1.18.8: kořen domény patří prezentačnímu webu,
+  // aplikace běží pod /app/ (manifest, SW scope i cesty souborů).
+  base: "/app/",
   plugins: [
     react(),
     versionJson(),
@@ -41,17 +44,17 @@ export default defineConfig({
         description:
           "Trénink volání tísňových linek pro děti — jen simulace, nikam se doopravdy nevolá.",
         lang: "cs",
-        start_url: "/",
-        scope: "/",
+        start_url: "/app/",
+        scope: "/app/",
         display: "standalone",
         orientation: "portrait",
         background_color: "#F4F8FC",
         theme_color: "#2B6CB0",
         icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
           {
-            src: "/icons/icon-512-maskable.png",
+            src: "icons/icon-512-maskable.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
@@ -63,8 +66,24 @@ export default defineConfig({
         // takže aplikace funguje offline po první návštěvě.
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}"],
         cleanupOutdatedCaches: true,
+        // Písničky (1.18.8) nejsou v precache instalace — ukládají se
+        // runtime cache-first po prvním přehrání, nebo najednou
+        // tlačítkem „Stáhnout písničky do aplikace" (stejná cache
+        // mz-audio-v1, viz lib/music). RangeRequests kvůli posunu
+        // v skladbě a přehrávání z cache v Chrome.
+        runtimeCaching: [
+          {
+            urlPattern: /\/audio\/[^/]+\.mp3$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "mz-audio-v1",
+              expiration: { maxEntries: 16 },
+              rangeRequests: true,
+            },
+          },
+        ],
         // SPA: navigace bez sítě spadne na index.html z cache.
-        navigateFallback: "/index.html",
+        navigateFallback: "/app/index.html",
       },
     }),
   ],

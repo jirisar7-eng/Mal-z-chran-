@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useEffect, useRef, useState } from "react";
 import { buildSystemPrompt, isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
@@ -307,7 +308,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         Krok {currentStep} z {totalSteps} · nikam nespěcháme
       </p>
       <div className="call-head">
-        <img className="avatar-img" src={`/${AVATARS[persona.avatar].file}`} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
+        <img className="avatar-img" src={assetUrl(AVATARS[persona.avatar].file)} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
         <div>
           <div className="name">
             {persona.name} · {scenario.number}

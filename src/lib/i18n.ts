@@ -54,6 +54,64 @@ export const PHRASES_SK: Record<string, string> = {
   "hasiči": "hasiči",
   "policie": "polícia",
   "Kdy volat které číslo": "Kedy volať ktoré číslo",
+  // Písničky se Samem (1.18.8) — strojový překlad jako zbytek slovníku.
+  "Písničky se Samem": "Pesničky so Samom",
+  "Poslechni si písničky o důležitých číslech": "Vypočuj si pesničky o dôležitých číslach",
+  "Poslechni si písničky o číslech, která pomáhají.": "Vypočuj si pesničky o číslach, ktoré pomáhajú.",
+  "Hymna s čísly 150, 155, 158 a 112 a klidná písnička": "Hymna s číslami 150, 155, 158 a 112 a pokojná pesnička",
+  "Hymna — Neboj, víš co dělat (verze 1)": "Hymna — Neboj sa, vieš, čo robiť (verzia 1)",
+  "Hymna — Neboj, víš co dělat (verze 2)": "Hymna — Neboj sa, vieš, čo robiť (verzia 2)",
+  "Hymna — Neboj, víš co dělat (verze 3)": "Hymna — Neboj sa, vieš, čo robiť (verzia 3)",
+  "Hymna — Neboj, víš co dělat (verze 4)": "Hymna — Neboj sa, vieš, čo robiť (verzia 4)",
+  "Jsme tu s tebou (verze 1)": "Sme tu s tebou (verzia 1)",
+  "Jsme tu s tebou (verze 2)": "Sme tu s tebou (verzia 2)",
+  "Znělka — Jsme připraveni": "Znelka — Sme pripravení",
+  "Se zpěvem": "So spevom",
+  "Bez zpěvu": "Bez spevu",
+  "Pochod záchranářů (bez zpěvu, verze 1)": "Pochod záchranárov (bez spevu, verzia 1)",
+  "Pochod záchranářů (bez zpěvu, verze 2)": "Pochod záchranárov (bez spevu, verzia 2)",
+  "Klidné místo ke snění (bez zpěvu, verze 1)": "Pokojné miesto na snívanie (bez spevu, verzia 1)",
+  "Klidné místo ke snění (bez zpěvu, verze 2)": "Pokojné miesto na snívanie (bez spevu, verzia 2)",
+  "Klidné místo ke snění (bez zpěvu)": "Pokojné miesto na snívanie (bez spevu)",
+  "Pochod záchranářů (bez zpěvu)": "Pochod záchranárov (bez spevu)",
+  "Text písně": "Text pesničky",
+  "Návrh textu — v jednotlivých verzích nahrávky se může mírně lišit.":
+    "Návrh textu — v jednotlivých verziách nahrávky sa môže mierne líšiť.",
+  "Instrumentální skladba bez zpěvu.": "Inštrumentálna skladba bez spevu.",
+  "Hlavní písnička programu. Zpívá se v ní, kdy volat hasiče, záchranku, policii a kdy číslo 112.":
+    "Hlavná pesnička programu. Spieva sa v nej, kedy volať hasičov, záchranku, políciu a kedy číslo 112.",
+  "Druhá verze hymny s čísly 150, 155, 158 a 112.": "Druhá verzia hymny s číslami 150, 155, 158 a 112.",
+  "Delší verze hymny — o odvaze zavolat pomoc a zůstat na lince.":
+    "Dlhšia verzia hymny — o odvahe zavolať pomoc a zostať na linke.",
+  "Nejdelší verze hymny pro společný poslech a zpívání.":
+    "Najdlhšia verzia hymny na spoločné počúvanie a spievanie.",
+  "Klidná písnička o tom, že dítě v těžké chvíli není samo a může si říct o pomoc.":
+    "Pokojná pesnička o tom, že dieťa v ťažkej chvíli nie je samo a môže si vypýtať pomoc.",
+  "Druhá verze klidné písničky, vhodná i jako tichý podkres.":
+    "Druhá verzia pokojnej pesničky, vhodná aj ako tichý podkres.",
+  "Krátká znělka programu — Samův hudební podpis.": "Krátka znelka programu — Samov hudobný podpis.",
+  "Instrumentální pochod bez zpěvu — melodie vhodná jako podkres i k pochodování.":
+    "Inštrumentálny pochod bez spevu — melódia vhodná ako podkres aj na pochodovanie.",
+  "Druhá verze instrumentálního pochodu bez zpěvu.": "Druhá verzia inštrumentálneho pochodu bez spevu.",
+  "Klidná instrumentální skladba bez zpěvu — doporučená jako hudba na pozadí, neruší soustředění.":
+    "Pokojná inštrumentálna skladba bez spevu — odporúčaná ako hudba na pozadí, neruší sústredenie.",
+  "Druhá verze klidné instrumentální skladby bez zpěvu.":
+    "Druhá verzia pokojnej inštrumentálnej skladby bez spevu.",
+  "■ Zastavit": "■ Zastaviť",
+  "Stáhnout písničky do aplikace": "Stiahnuť pesničky do aplikácie",
+  "✓ Písničky jsou uložené v aplikaci": "✓ Pesničky sú uložené v aplikácii",
+  "Po stažení hrají písničky i bez internetu. Stahují se jen na tvoje ťuknutí, ne samy při instalaci.":
+    "Po stiahnutí hrajú pesničky aj bez internetu. Sťahujú sa len na tvoje ťuknutie, nie samy pri inštalácii.",
+  "uloženo v aplikaci": "uložené v aplikácii",
+  "Hudba na pozadí": "Hudba na pozadí",
+  "🎵 Hudba na pozadí": "🎵 Hudba na pozadí",
+  "Písničky se Samem hrají tiše na běžných obrazovkách. Při hovoru, na číselníku a při předčítání hudba sama ztichne. Klidný režim hudbu vypíná. Výchozí je vypnutá.":
+    "Pesničky so Samom hrajú ticho na bežných obrazovkách. Pri hovore, na číselníku a pri predčítaní hudba sama stíchne. Pokojný režim hudbu vypína. Predvolene je vypnutá.",
+  "Klidová — Jsme tu s tebou": "Pokojná — Sme tu s tebou",
+  "Hlasitost písniček": "Hlasitosť pesničiek",
+  "Písničky začínají potichu a hlasitost nabíhá pozvolna. Když chceš hlasitěji, posuň posuvník — hlasitost zařízení funguje jako hlavní regulátor.":
+    "Pesničky začínajú potichu a hlasitosť nabieha pozvoľna. Keď chceš hlasnejšie, posuň posuvník — hlasitosť zariadenia funguje ako hlavný regulátor.",
+  "Hymna — Neboj, víš co dělat": "Hymna — Neboj sa, vieš, čo robiť",
   "Jak mluvit s Linkou bezpečí": "Ako hovoriť s Linkou bezpečnosti",
   "Linka bezpečí": "Linka bezpečnosti",
   "Rodičovská linka": "Rodičovská linka",

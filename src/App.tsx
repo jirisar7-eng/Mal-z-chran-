@@ -33,6 +33,7 @@ import ProfileEditor from "./components/ProfileEditor";
 import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
 import WhichNumberScreen from "./components/WhichNumberScreen";
+import SongsScreen from "./components/SongsScreen";
 import LinkaBezpeciScreen from "./components/LinkaBezpeciScreen";
 import SpotDangerList from "./components/learning/SpotDangerList";
 import SpotDangerDetail from "./components/learning/SpotDangerDetail";
@@ -75,6 +76,7 @@ import { APP_VERSION } from "./data/changelog";
 import { isAiReady } from "./lib/ai";
 import { canStartFreeCall } from "./lib/freeCall";
 import { stopVoice } from "./lib/voice";
+import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
 import { applySlovakToDom } from "./lib/i18n";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -191,6 +193,31 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle("calm", settings.calmMode ?? true);
   }, [settings.calmMode]);
+
+  /* Hudba na pozadí (1.18.8): výchozí vypnutá, startuje až po první
+     interakci uživatele a jen na běžných obrazovkách; při číselníku,
+     hovoru a hodnocení se zastaví, při předčítání ztichne (lib/music).
+     Během úvodu/průvodce/PINu nehraje. */
+  const [userInteracted, setUserInteracted] = useState(false);
+  useEffect(() => {
+    const onInteract = () => {
+      markUserInteracted();
+      setUserInteracted(true);
+    };
+    window.addEventListener("pointerdown", onInteract);
+    window.addEventListener("keydown", onInteract);
+    return () => {
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("keydown", onInteract);
+    };
+  }, []);
+  useEffect(() => {
+    if (introOpen || introRevisit || guideOpen || pinScreen) {
+      syncBackgroundMusic("landing", settings);
+      return;
+    }
+    syncBackgroundMusic(screen.name, settings);
+  }, [screen.name, settings, introOpen, introRevisit, guideOpen, pinScreen, userInteracted]);
 
   /* Anonymní statistiky (1.15.0): návštěva se započítá při startu
      aplikace; odeslání na backend je best-effort a nikdy nehází. */
@@ -599,6 +626,7 @@ export default function App() {
           aiReady={canStartFreeCall(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
+          onSongs={() => setScreen({ name: "songs" })}
         />
       )}
       {screen.name === "train" && (
@@ -623,6 +651,14 @@ export default function App() {
           onSocialStories={() => setScreen({ name: "socialStories" })}
           onWhichNumber={() => setScreen({ name: "whichNumber" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
+          onSongs={() => setScreen({ name: "songs" })}
+        />
+      )}
+      {screen.name === "songs" && (
+        <SongsScreen
+          onBack={goHome}
+          volume={settings.musicVolume}
+          onVolumeChange={(musicVolume) => handleSettingsChange({ ...settings, musicVolume })}
         />
       )}
       {screen.name === "whichNumber" && (

@@ -402,6 +402,16 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
     // Jazyk a hlas předčítání (1.18.7) — jen známé hodnoty.
     language: v.language === "sk" ? "sk" : "cs",
     voice: validateVoice(v.voice),
+    // Hudba na pozadí (1.18.8) — výchozí vypnuto, jen známé hodnoty.
+    musicEnabled: asBoolean(v.musicEnabled, defaults.musicEnabled ?? false),
+    musicTrack:
+      v.musicTrack === "anthem" || v.musicTrack === "calm" || v.musicTrack === "march"
+        ? v.musicTrack
+        : "dream",
+    musicVolume:
+      typeof v.musicVolume === "number" && Number.isFinite(v.musicVolume)
+        ? Math.min(1, Math.max(0, v.musicVolume))
+        : (defaults.musicVolume ?? 0.25),
   };
 }
 

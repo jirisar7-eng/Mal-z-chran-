@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useState } from "react";
 import SafetyTeachingCard from "./SafetyTeachingCard";
 import { dialedWrongNumber } from "../lib/addressing";
@@ -57,7 +58,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
       </div>
       <h2>
         {scenario.illustration ? (
-          <img className="scen-illustration small" src={`/${scenario.illustration}`} alt={scenario.title} />
+          <img className="scen-illustration small" src={assetUrl(scenario.illustration)} alt={scenario.title} />
         ) : (
           scenario.icon
         )}{" "}

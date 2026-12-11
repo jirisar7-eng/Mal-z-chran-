@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { sttSupported } from "../../lib/stt";
 import { watchCzechVoiceAvailability } from "../../lib/tts";
+import VolumeSlider from "../VolumeSlider";
+import { setMusicVolume } from "../../lib/music";
 import type { Settings } from "../../types";
 
 interface Props {
@@ -20,6 +22,10 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
   const [calmMode, setCalmMode] = useState(settings.calmMode ?? true);
   const [sttEnabled, setSttEnabled] = useState(settings.sttEnabled ?? false);
   const [pictograms, setPictograms] = useState(settings.pictograms ?? true);
+  /** Hudba na pozadí (1.18.8) — výchozí vypnutá. */
+  const [musicEnabled, setMusicEnabled] = useState(settings.musicEnabled ?? false);
+  const [musicTrack, setMusicTrack] = useState<"dream" | "march" | "calm" | "anthem">(settings.musicTrack ?? "dream");
+  const [musicVolume, setMusicVolumeState] = useState(settings.musicVolume ?? 0.25);
   /** Dostupnost českého hlasu pro předčítání (1.18.1): null = zatím
       se neví (hlasy se načítají), true/false = je známo. */
   const [czechVoiceAvailable, setCzechVoiceAvailable] = useState<boolean | null>(null);
@@ -30,7 +36,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
   );
 
   const save = () => {
-    onSave({ ...settings, rescueButton, tts, calmMode, sttEnabled, pictograms });
+    onSave({ ...settings, rescueButton, tts, calmMode, sttEnabled, pictograms, musicEnabled, musicTrack, musicVolume });
   };
 
   return (
@@ -108,6 +114,49 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
         Text je vidět vždycky.
       </p>
+      <div className="row">
+        <button
+          className={`toggle${musicEnabled ? " on" : ""}`}
+          aria-label="Hudba na pozadí"
+          onClick={() => setMusicEnabled((v) => !v)}
+        />
+        <span>🎵 Hudba na pozadí</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Písničky se Samem hrají tiše na běžných obrazovkách. Při hovoru,
+        na číselníku a při předčítání hudba sama ztichne. Klidný režim
+        hudbu vypíná. Výchozí je vypnutá.
+      </p>
+      {musicEnabled && (
+        <div className="row" role="group" aria-label="Skladba na pozadí">
+          {(
+            [
+              ["dream", "Klidné místo ke snění (bez zpěvu)"],
+              ["march", "Pochod záchranářů (bez zpěvu)"],
+              ["calm", "Klidová — Jsme tu s tebou"],
+              ["anthem", "Hymna — Neboj, víš co dělat"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={`btn small${musicTrack === value ? " blue" : " ghost"}`}
+              aria-pressed={musicTrack === value}
+              onClick={() => setMusicTrack(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <VolumeSlider
+        value={musicVolume}
+        onChange={(v) => {
+          setMusicVolumeState(v);
+          setMusicVolume(v);
+        }}
+      />
 
       <button className="btn" onClick={save}>
         Uložit

@@ -21,6 +21,8 @@
  */
 
 /** Jména obrazovek, na kterých se výzva k aktualizaci smí ukázat. */
+import { assetUrl } from "./assetUrl";
+
 export const UPDATE_BANNER_SCREENS = ["home"] as const;
 
 export function shouldShowUpdateBanner(
@@ -111,7 +113,7 @@ export function isNewerVersion(current: string, remote: string): boolean {
 }
 
 /**
- * Kontrola nové verze při startu (1.15.5): stáhne /version.json
+ * Kontrola nové verze při startu (1.15.5): stáhne version.json z adresáře aplikace (/app/version.json)
  * (vždy čerstvý, bez cache) a porovná s běžící verzí. Při jakémkoli
  * problému (síť, chybějící soubor, neplatný JSON, stejná verze)
  * vrátí false — aplikace běží dál bez výzvy, nikdy nespadne.
@@ -123,7 +125,7 @@ export async function checkVersionJson(
   currentVersion: string,
 ): Promise<boolean> {
   try {
-    const res = await fetchFn("/version.json", { cache: "no-store" });
+    const res = await fetchFn(assetUrl("version.json"), { cache: "no-store" });
     if (!res.ok) return false;
     const info = parseVersionJson(await res.json());
     if (info === null) return false;

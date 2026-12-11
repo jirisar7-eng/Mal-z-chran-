@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { useState } from "react";
 import { LINKA_BEZPECI_INFO, LINKA_STEPS } from "../data/linkaBezpeci";
 import { speakWithVoice } from "../lib/voice";
@@ -43,7 +44,7 @@ export default function LinkaBezpeciScreen({ settings, onBack }: Props) {
       <h2>Jak mluvit s Linkou bezpečí</h2>
       <img
         className="scen-illustration"
-        src="/illustrations/linka-bezpeci.svg"
+        src={assetUrl("illustrations/linka-bezpeci.svg")}
         alt="Telefon se srdcem — Linka bezpečí"
         style={{ width: 160, height: 120 }}
       />

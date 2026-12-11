@@ -1,0 +1,141 @@
+import { useEffect, useState } from "react";
+import SamMascot from "./SamMascot";
+import VolumeSlider from "./VolumeSlider";
+import { SONGS } from "../data/songs";
+import {
+  cachedSongIds,
+  downloadSongsForOffline,
+  musicState,
+  offlineCacheAvailable,
+  stopMusic,
+  subscribeMusic,
+  toggleSong,
+} from "../lib/music";
+
+interface Props {
+  onBack: () => void;
+  /** Uložená hlasitost písniček 0–1 (výchozí tiše 0,25). */
+  volume: number | undefined;
+  onVolumeChange: (value: number) => void;
+}
+
+/**
+ * „Písničky se Samem" (1.18.8) — vlastní písničky programu:
+ * hymna s čísly 150/155/158/112, klidová skladba, znělka a
+ * instrumentální skladby bez zpěvu (pochod, klidné místo).
+ * Jedna skladba hraje najednou (sdílený přehrávač v lib/music),
+ * zastavení je vždy vidět. Písničky jdou uložit pro offline
+ * poslech (PWA cache); do instalace se nestahují samy.
+ */
+export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
+  const [, setTick] = useState(0);
+  const [cached, setCached] = useState<string[]>([]);
+  const [downloading, setDownloading] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const state = musicState();
+
+  useEffect(() => subscribeMusic(() => setTick((t) => t + 1)), []);
+  useEffect(() => {
+    let alive = true;
+    void cachedSongIds().then((ids) => {
+      if (alive) setCached(ids);
+    });
+    return () => {
+      alive = false;
+      /* Odchod z obrazovky písničku zastaví — hudbu na pozadí
+         (když je zapnutá) zase synchronizuje App. */
+      if (musicState().mode === "song") stopMusic();
+    };
+  }, []);
+
+  const allCached = cached.length >= SONGS.length;
+
+  const downloadAll = async () => {
+    setDownloading(true);
+    setProgress({ done: 0, total: SONGS.length });
+    await downloadSongsForOffline((done, total) => setProgress({ done, total }));
+    setCached(await cachedSongIds());
+    setDownloading(false);
+  };
+
+  return (
+    <div className="card">
+      <div className="hero-sam" style={{ marginBottom: 8 }}>
+        <SamMascot width={84} />
+        <h2>Písničky se Samem</h2>
+        <p>Poslechni si písničky o číslech, která pomáhají.</p>
+      </div>
+      {[
+        { heading: "Se zpěvem", songs: SONGS.filter((s) => !s.instrumental) },
+        { heading: "Bez zpěvu", songs: SONGS.filter((s) => s.instrumental) },
+      ].map((group) => (
+        <div key={group.heading}>
+          <h3 className="songs-group">{group.heading}</h3>
+          <div className="path-cards">
+            {group.songs.map((song) => {
+          const isCurrent = state.mode === "song" && state.songId === song.id;
+          const isPlaying = isCurrent && state.playing;
+          return (
+            <div key={song.id} className="song-card">
+              <div className="song-row">
+                <button
+                  type="button"
+                  className="song-play"
+                  aria-label={isPlaying ? `Pozastavit: ${song.title}` : `Přehrát: ${song.title}`}
+                  onClick={() => toggleSong(song)}
+                >
+                  <span aria-hidden="true">{isPlaying ? "⏸" : "▶"}</span>
+                </button>
+                <span className="path-text">
+                  {song.title}
+                  <small className="path-sub">
+                    {song.duration}
+                    {cached.includes(song.id) ? " · uloženo v aplikaci" : ""}
+                  </small>
+                </span>
+                {isCurrent && (
+                  <button type="button" className="btn ghost small" onClick={stopMusic}>
+                    ■ Zastavit
+                  </button>
+                )}
+              </div>
+              <p className="song-desc">{song.description}</p>
+              {song.lyrics ? (
+                <details className="song-lyrics">
+                  <summary>Text písně</summary>
+                  <p className="hint-text">
+                    Návrh textu — v jednotlivých verzích nahrávky se může mírně lišit.
+                  </p>
+                  <pre data-no-translate>{song.lyrics}</pre>
+                </details>
+              ) : (
+                <p className="hint-text">Instrumentální skladba bez zpěvu.</p>
+              )}
+            </div>
+          );
+            })}
+          </div>
+        </div>
+      ))}
+      <VolumeSlider value={volume} onChange={onVolumeChange} />
+      {offlineCacheAvailable() && (
+        <>
+          <button type="button" className="btn blue" onClick={downloadAll} disabled={downloading || allCached}>
+            {allCached
+              ? "✓ Písničky jsou uložené v aplikaci"
+              : downloading
+                ? `Stahuji písničky… ${progress?.done ?? 0} z ${progress?.total ?? SONGS.length}`
+                : "Stáhnout písničky do aplikace"}
+          </button>
+          <p className="hint-text">
+            Po stažení hrají písničky i bez internetu. Stahují se jen
+            na tvoje ťuknutí, ne samy při instalaci.
+          </p>
+        </>
+      )}
+      <button type="button" className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

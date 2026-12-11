@@ -1,3 +1,4 @@
+import { assetUrl } from "../lib/assetUrl";
 import { NUMBER_SECTIONS } from "../data/whichNumber";
 import { speakWithVoice } from "../lib/voice";
 import type { Scenario, Settings } from "../types";
@@ -48,7 +49,7 @@ export default function WhichNumberScreen({ settings, scenarios, onSelect, onBac
                       )
                     }
                   >
-                    <img src={`/${tile.illustration}`} alt="" />
+                    <img src={assetUrl(tile.illustration)} alt="" />
                     <span>{tile.label}</span>
                   </button>
                   {scenario && (
