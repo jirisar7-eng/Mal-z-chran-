@@ -1,5 +1,11 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.19 beta — 2026-12-12
+
+- Kompaktní design rodičovské části aplikace a prezentačního webu: menší nadpisy, tlačítka a mezery, takže se na obrazovku vejde víc obsahu bez zbytečného posouvání
+- V nastavení Vzhled je nový posuvník Velikost prvků (85–125 %, na mobilu do 115 %): velikost prvků rodičovské části a domova si nastavíte podle sebe, změna je vidět hned a volba se pamatuje
+- Dětský trénink je beze změny: velká tlačítka (nejméně 56 px), velký text a klidné rozložení scénářů, číselníku i hovoru zůstávají jako dosud
+
 ## 1.18.17 beta — 2026-12-12
 
 - Bezpečnostní vydání z auditu 1.18.16: registrace rodiče se aktivuje až po ověření e-mailu odkazem z e-mailu (platí 24 hodin); administrátorskou roli může mít jen účet s ověřeným e-mailem. Po ověření se z bezpečnostních důvodů zruší dosavadní přihlášení a rodič se přihlásí znovu

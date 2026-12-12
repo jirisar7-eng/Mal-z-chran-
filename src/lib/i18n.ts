@@ -186,6 +186,13 @@ export const PHRASES_SK: Record<string, string> = {
   "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
   "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
     "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
+  // Changelog 1.18.19.
+  "Kompaktní design rodičovské části aplikace a prezentačního webu: menší nadpisy, tlačítka a mezery, takže se na obrazovku vejde víc obsahu bez zbytečného posouvání":
+    "Kompaktný dizajn rodičovskej časti aplikácie a prezentačného webu: menšie nadpisy, tlačidlá a medzery, takže sa na obrazovku zmestí viac obsahu bez zbytočného posúvania",
+  "V nastavení Vzhled je nový posuvník Velikost prvků (85–125 %, na mobilu do 115 %): velikost prvků rodičovské části a domova si nastavíte podle sebe, změna je vidět hned a volba se pamatuje":
+    "V nastavení Vzhľad je nový posuvník Veľkosť prvkov (85–125 %, na mobile do 115 %): veľkosť prvkov rodičovskej časti a domova si nastavíte podľa seba, zmena je vidieť hneď a voľba sa pamätá",
+  "Dětský trénink je beze změny: velká tlačítka (nejméně 56 px), velký text a klidné rozložení scénářů, číselníku i hovoru zůstávají jako dosud":
+    "Detský tréning je bez zmeny: veľké tlačidlá (najmenej 56 px), veľký text a pokojné rozloženie scenárov, číselníka aj hovoru zostávajú ako doteraz",
   // Changelog 1.18.18.
   "Opravy z kompletního interaktivního auditu 1.18.17: tlačítko Ukončit trénink je při startu hovoru vidět na mobilu i desktopu a zůstává vidět i při posouvání odpovědí":
     "Opravy z kompletného interaktívneho auditu 1.18.17: tlačidlo Ukončiť tréning je pri štarte hovoru vidieť na mobile aj desktope a zostáva vidieť aj pri posúvaní odpovedí",
@@ -332,6 +339,14 @@ export const PHRASES_SK: Record<string, string> = {
   "Klid a vzhled": "Pokoj a vzhľad",
   "🎄 Vánoční vzhled": "🎄 Vianočný vzhľad",
   "Vánoční vzhled": "Vianočný vzhľad",
+  "Velikost prvků": "Veľkosť prvkov",
+  "Nejmenší": "Najmenšie",
+  "Větší": "Väčšie",
+  "Velikost tlačítek a textu v rodičovské části a v menu, 100 % je":
+    "Veľkosť tlačidiel a textu v rodičovskej časti a v menu, 100 % je",
+  "kompaktní velikost. Změna se ukáže hned při posouvání. Trénink":
+    "kompaktná veľkosť. Zmena sa ukáže hneď pri posúvaní. Tréning",
+  "pro dítě zůstává vždycky velký.": "pre dieťa zostáva vždy veľký.",
   "Smazat všechna data v tomto zařízení": "Zmazať všetky dáta v tomto zariadení",
   "Ano, smazat všechna data": "Áno, zmazať všetky dáta",
   "2. Bez účtu: smazání všech dat v tomto zařízení": "2. Bez účtu: zmazanie všetkých dát v tomto zariadení",

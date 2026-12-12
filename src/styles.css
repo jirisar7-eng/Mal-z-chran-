@@ -116,7 +116,7 @@ body.calm * { transition: none !important; animation: none !important; }
    jeho vlastní obrys se nezobrazuje, aby nerušil. */
 .wrap:focus { outline: none; }
 /* Spodní mezera, aby obsah nikdy nezajel pod pevnou spodní navigaci (1.12.0). */
-.wrap { max-width: 560px; margin: 0 auto; padding-bottom: 92px; }
+.wrap { max-width: 560px; margin: 0 auto; padding-bottom: calc(var(--ui-nav, 60px) + 16px); }
 /* Číselník/hovor/hodnocení (1.18.9, P2): spodní menu ani jeho
    hamburger nesmí překrývat obsah — větší spodní mezera. */
 .wrap-training { padding-bottom: 150px; }
@@ -501,7 +501,7 @@ select {
   font-family: inherit;
   text-decoration: underline;
   padding: 8px 2px;
-  min-height: 32px;
+  min-height: 44px;
 }
 
 /* --- Obrazovka „Co je nového" (seznam změn) --- */
@@ -828,7 +828,7 @@ input[type="number"] {
   max-width: 560px;
   display: flex;
   background: var(--surface);
-  border-top: 2px solid var(--border);
+  border-top: 1px solid var(--border);
   box-shadow: 0 -4px 16px rgba(34, 51, 63, 0.08);
   z-index: 20;
   padding-bottom: env(safe-area-inset-bottom, 0);
@@ -840,8 +840,8 @@ input[type="number"] {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-height: 76px;
-  padding: 10px 4px 10px;
+  min-height: var(--ui-nav, 60px);
+  padding: 6px 4px;
   background: none;
   border: none;
   cursor: pointer;
@@ -894,8 +894,8 @@ input[type="number"] {
   margin: 8px 0 16px;
 }
 .landing-hero-mascot {
-  width: 120px;
-  height: 120px;
+  width: var(--ui-hero-img, 88px);
+  height: var(--ui-hero-img, 88px);
   border-radius: var(--radius);
   background: var(--blue-soft);
   flex-shrink: 0;
@@ -905,16 +905,16 @@ input[type="number"] {
 /* Volba tří cest (1.13.0, karty 1.15.5) — velké karty s obrázkem. */
 .landing-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
 .choice-card {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 16px 14px; min-height: 72px; text-align: left;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: var(--ui-tile-pad, 10px 12px); min-height: var(--ui-tile, 60px); text-align: left;
   background: var(--surface); color: var(--ink);
-  border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer;
+  border: var(--ui-border, 1px) solid var(--border); border-radius: var(--radius); cursor: pointer;
   font: inherit;
 }
 .choice-card:active { background: var(--surface-soft); }
 .choice-img {
-  width: 84px;
-  height: 63px;
+  width: var(--ui-choice-img, 64px);
+  height: calc(var(--ui-choice-img, 64px) * 0.75);
   border-radius: 12px;
   flex-shrink: 0;
 }
@@ -956,10 +956,11 @@ input[type="number"] {
 .hero-sam {
   background: linear-gradient(180deg, var(--blue-soft), var(--surface-soft));
   border-radius: var(--radius);
-  padding: 18px 12px 12px;
+  padding: var(--ui-hero-pad, 12px 12px 10px);
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
+.hero-sam svg { width: var(--ui-hero-img, 88px); height: auto; }
 .hero-sam h2 { margin: 8px 0 4px; }
 .hero-sam p { margin: 0; color: var(--muted); }
 
@@ -1035,16 +1036,16 @@ input[type="number"] {
    (var(--font-base)), tlačítka min. 56 px (karty 72 px), radius 22 px. */
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; }
 .home-logo { display: inline-flex; align-items: center; gap: 8px; font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-weight: 800; font-size: var(--font-base); }
-.path-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-.path-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 14px; min-height: 72px; text-align: left; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; font: inherit; }
+.path-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.path-card { display: flex; align-items: center; gap: 10px; width: 100%; padding: var(--ui-tile-pad, 10px 12px); min-height: var(--ui-tile, 60px); text-align: left; background: var(--surface); color: var(--ink); border: var(--ui-border, 1px) solid var(--border); border-radius: var(--radius); cursor: pointer; font: inherit; }
 .path-card:active { background: var(--surface-soft); }
-.path-card .path-ico { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: var(--ink); }
+.path-card .path-ico { width: var(--ui-tile-ico, 44px); height: var(--ui-tile-ico, 44px); border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; color: var(--ink); }
 .path-card .path-ico svg { display: block; }
 .path-card .path-text { flex: 1; min-width: 0; font-weight: 700; font-size: var(--font-base); }
-.path-card .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
-.path-card .chev { font-size: 26px; color: var(--muted); line-height: 1; }
+.path-card .path-sub { display: block; font-weight: 400; font-size: max(15px, var(--ui-font, 14px)); color: var(--muted); }
+.path-card .chev { font-size: 22px; color: var(--muted); line-height: 1; }
 .path-card.account-card { border-color: var(--blue); background: var(--blue-soft); }
-.menu-row.account-row { border: 2px solid var(--blue); background: var(--blue-soft); }
+.menu-row.account-row { border: var(--ui-border, 1px) solid var(--blue); background: var(--blue-soft); }
 .home-note { text-align: center; color: var(--muted); font-size: var(--font-base); margin: 4px 0 16px; }
 
 /* --- Průvodce pro rodiče (1.18.3): 7 kroků nastavením --- */
@@ -1129,7 +1130,7 @@ input[type="number"] {
 .song-lyrics { margin: 4px; }
 .song-lyrics summary { font-size: var(--font-base); font-weight: 700; cursor: pointer; min-height: 56px; display: flex; align-items: center; }
 .song-lyrics pre { font-family: inherit; font-size: var(--font-base); white-space: pre-wrap; margin: 8px 0; }
-.song-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; min-height: 72px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); }
+.song-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; min-height: 72px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius); }
 .song-row .path-text { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--font-base); overflow-wrap: break-word; }
 .song-row .btn { flex: 0 0 auto; white-space: nowrap; width: auto; margin: 0; }
 .song-row .song-play { flex: 0 0 auto; }
@@ -1137,7 +1138,7 @@ input[type="number"] {
 .song-play { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; }
 .song-play:active { background: var(--surface-soft); }
 /* Mini přehrávač (1.18.8) — plovoucí lišta nahoře, jen když hudba hraje. */
-.mini-player { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 10px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+.mini-player { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
 .mini-player-note { font-size: 24px; flex: 0 0 auto; }
 .mini-player-title { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--font-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-player-title small { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1221,3 +1222,205 @@ body.calm.christmas::after { display: none; }
 @media (prefers-reduced-motion: reduce) {
   body.christmas::after { display: none; }
 }
+
+/* --- Velikost prvků (1.18.19): posuvník 85–125 % ---
+   Posuvník rodiče v Nastavení → Vzhled (ThemeSettings.uiScale,
+   výchozí 100 % = schválené kompaktní měřítko: rodičovská tlačítka
+   44 px, text 14 px, nadpisy ~19 px, PIN klávesnice 240 px).
+   applyTheme zapíše --ui-scale-requested a data-ui-scale na <html>;
+   účinné --ui-scale se na malém mobilu (< 600 px) ořízne na 115 %,
+   na tabletu/desktopu může jít na 125 % — největší hodnota tak
+   nerozbije layout ani nezpůsobí horizontální scroll.
+   Dětský trénink (scénáře, číselník, hovor, odpovědi, Ukončit
+   trénink) proměnné --ui-* NEPOUŽÍVÁ: tlačítka tam zůstávají
+   min. 56 px a text dítěte min. 17 px (vedlejší popisky min.
+   15 px) při každé poloze posuvníku. Dotykové plochy rodičovské
+   části mají podlahu 44 px i při 85 % (max() níže), dlaždice
+   domova a spodní menu podlahu 56 px. */
+:root {
+  --ui-scale-requested: 1;
+  --ui-scale: min(var(--ui-scale-requested), 1.15);
+  --ui-font: clamp(12px, calc(14px * var(--ui-scale)), 17.5px);
+  --ui-heading: clamp(16px, calc(19px * var(--ui-scale)), 24px);
+  --ui-heading-2: clamp(15px, calc(18px * var(--ui-scale)), 22.5px);
+  --ui-heading-3: clamp(13px, calc(15px * var(--ui-scale)), 19px);
+  --ui-btn: max(44px, calc(44px * var(--ui-scale)));
+  --ui-btn-font: var(--ui-font);
+  --ui-menu-row: max(44px, calc(48px * var(--ui-scale)));
+  --ui-card-pad: calc(14px * var(--ui-scale));
+  --ui-card-margin: calc(10px * var(--ui-scale));
+  --ui-row-pad: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  --ui-input-pad: calc(9px * var(--ui-scale)) calc(11px * var(--ui-scale));
+  --ui-border: 1px;
+  --ui-radius: calc(16px * var(--ui-scale));
+  --ui-pin-pad: calc(240px * var(--ui-scale));
+  --ui-pin-key: max(44px, calc(44px * var(--ui-scale)));
+  --ui-pin-font: clamp(15px, calc(18px * var(--ui-scale)), 22.5px);
+  --ui-tile: max(56px, calc(60px * var(--ui-scale)));
+  --ui-tile-ico: calc(44px * var(--ui-scale));
+  --ui-tile-pad: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  --ui-choice-img: calc(64px * var(--ui-scale));
+  --ui-nav: max(56px, calc(60px * var(--ui-scale)));
+  --ui-hero-pad: calc(12px * var(--ui-scale)) 12px calc(10px * var(--ui-scale));
+  --ui-hero-img: calc(88px * var(--ui-scale));
+  --ui-toggle-w: calc(52px * var(--ui-scale));
+  --ui-toggle-track: calc(28px * var(--ui-scale));
+  --ui-toggle-knob: calc(20px * var(--ui-scale));
+  --ui-avatar: calc(44px * var(--ui-scale));
+}
+@media (min-width: 600px) {
+  :root { --ui-scale: min(var(--ui-scale-requested), 1.25); }
+}
+/* Větší text (přístupnost) zvětší i rodičovskou část, ne jen trénink. */
+html[data-text-size="large"] {
+  --ui-font: clamp(14px, calc(16px * var(--ui-scale)), 20px);
+  --ui-heading: clamp(18px, calc(21px * var(--ui-scale)), 26px);
+}
+/* Posuvník velikosti prvků: dotyková plocha min. 44 px. */
+.ui-scale-row { display: flex; align-items: center; gap: 10px; }
+.ui-scale-row .ui-scale-end { font-size: var(--ui-font); color: var(--muted); flex-shrink: 0; }
+.ui-scale-value { font-size: var(--ui-font); font-weight: 800; min-width: 52px; text-align: center; flex-shrink: 0; }
+input[type="range"].ui-scale-slider {
+  flex: 1; min-width: 0; width: auto; min-height: 44px;
+  accent-color: var(--blue); cursor: pointer; background: transparent;
+  border: none; padding: 0;
+}
+
+/* Rodičovská část (PIN, účet, nastavení, administrace, nápověda,
+   podmínky, statistiky, podněty, profily rodiče, vlastní situace,
+   průvodce a úvod pro rodiče) — App.tsx ji označuje .wrap-compact.
+   Dětské obrazovky třídu nemají a zůstávají velké. */
+.wrap-compact { font-size: var(--ui-font); line-height: 1.45; }
+.wrap-compact h1 { font-size: var(--ui-heading); }
+.wrap-compact h2 { font-size: var(--ui-heading-2); margin-bottom: 8px; }
+.wrap-compact h3 { font-size: var(--ui-heading-3); margin-bottom: 6px; }
+.wrap-compact .card { padding: var(--ui-card-pad); margin-bottom: var(--ui-card-margin); border-radius: var(--ui-radius); }
+body.christmas .wrap-compact .card { border-width: var(--ui-border); }
+.wrap-compact .sub { margin-bottom: 10px; }
+.wrap-compact .section-title { font-size: var(--ui-heading-3); margin: 4px 0 8px; }
+.wrap-compact .btn { min-height: var(--ui-btn); padding: 10px 14px; font-size: var(--ui-btn-font); margin-top: 8px; border-radius: 12px; }
+.wrap-compact .btn.small { min-height: var(--ui-btn); padding: 8px 12px; font-size: var(--ui-btn-font); }
+.wrap-compact .btn.ghost { border-width: var(--ui-border); }
+.wrap-compact .menu-row { min-height: var(--ui-menu-row); padding: var(--ui-row-pad); margin-bottom: 8px; font-size: var(--ui-font); border-radius: 12px; gap: 10px; }
+.wrap-compact .menu-row .menu-sub { font-size: var(--ui-font); }
+.wrap-compact .menu-row .chev { font-size: 20px; }
+.wrap-compact .menu-row.account-row { border-width: var(--ui-border); }
+.wrap-compact .menu-title { font-size: var(--ui-font); margin: 14px 0 6px; }
+.wrap-compact .menu-version { font-size: var(--ui-font); }
+.wrap-compact label { font-size: var(--ui-font); margin: 8px 0 3px; }
+.wrap-compact input[type="text"],
+.wrap-compact input[type="email"],
+.wrap-compact input[type="password"],
+.wrap-compact input[type="number"],
+.wrap-compact select,
+.wrap-compact select.select,
+.wrap-compact textarea {
+  font-size: var(--ui-font);
+  padding: var(--ui-input-pad);
+  border-width: var(--ui-border);
+  border-radius: 10px;
+  min-height: var(--ui-btn);
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  width: 100%;
+}
+.wrap-compact .row { margin-top: 8px; gap: 8px; }
+.wrap-compact .row span { font-size: var(--ui-font); }
+.wrap-compact .hint { font-size: var(--ui-font); padding: 9px 11px; margin-top: 8px; }
+.wrap-compact .hint-text,
+.wrap-compact .parents,
+.wrap-compact .small-note { font-size: var(--ui-font); }
+.wrap-compact .small-note { color: var(--muted); }
+.wrap-compact .notice { font-size: var(--ui-font); padding: 9px 11px; margin-bottom: 12px; }
+.wrap-compact .check { font-size: var(--ui-font); padding: 6px 0; }
+.wrap-compact .numbers span { font-size: var(--ui-font); padding: 4px 10px; }
+.wrap-compact .train-badge { font-size: var(--ui-font); padding: 4px 10px; }
+.wrap-compact .footer-link { font-size: var(--ui-font); min-height: var(--ui-btn); padding: 8px 2px; }
+.wrap-compact .app-footer { font-size: var(--ui-font); padding: 6px 4px 12px; }
+/* Přepínač: vizuální dráha menší, dotyková plocha pořád min. 44 px. */
+.wrap-compact .toggle { width: var(--ui-toggle-w); height: var(--ui-btn); background: transparent; border-radius: 999px; }
+.wrap-compact .toggle.on { background: transparent; }
+.wrap-compact .toggle::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  transform: translateY(-50%); height: var(--ui-toggle-track);
+  border-radius: 999px; background: var(--border);
+}
+.wrap-compact .toggle.on::before { background: var(--blue); }
+.wrap-compact .toggle::after {
+  top: 50%; transform: translateY(-50%); left: 4px;
+  width: var(--ui-toggle-knob); height: var(--ui-toggle-knob);
+}
+.wrap-compact .toggle.on::after { left: calc(var(--ui-toggle-w) - var(--ui-toggle-knob) - 4px); }
+.wrap-compact .theme-modes { gap: 6px; margin: 6px 0 4px; }
+.wrap-compact .theme-mode { min-height: var(--ui-btn); min-width: 88px; padding: 8px; font-size: var(--ui-font); border-width: var(--ui-border); border-radius: 10px; }
+.wrap-compact .color-row { padding: 6px 0; gap: 10px; }
+.wrap-compact .color-row label { font-size: var(--ui-font); }
+.wrap-compact .color-row input[type="color"] { width: 48px; height: var(--ui-btn); border-width: var(--ui-border); }
+.wrap-compact .color-hex { font-size: var(--ui-font); }
+.wrap-compact .radio-row { padding: 7px 0; gap: 10px; }
+.wrap-compact .radio-row input[type="radio"],
+.wrap-compact input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--blue); }
+/* PIN klávesnice rodiče: kompaktně max. ~240 px, klávesy 44 px. */
+.wrap-compact .pin-card h3 { margin-top: 14px; }
+.wrap-compact .pin-dots { gap: 10px; margin: 12px 0; }
+.wrap-compact .pin-dot { width: 14px; height: 14px; border-width: var(--ui-border); }
+.wrap-compact .pin-pad { max-width: var(--ui-pin-pad); gap: 8px; margin: 0 auto 12px; }
+.wrap-compact .pin-key { min-height: var(--ui-pin-key); font-size: var(--ui-pin-font); border-width: var(--ui-border); border-radius: 12px; }
+/* Profily a výběr avatara v rodičovském režimu. */
+.wrap-compact .profile-chip { min-height: var(--ui-btn); padding: 4px 10px; margin-bottom: 10px; border-width: var(--ui-border); border-radius: 12px; font-size: var(--ui-font); }
+.wrap-compact .profile-chip img { width: 32px; height: 32px; }
+.wrap-compact .profile-row { padding: 8px; gap: 10px; margin-bottom: 8px; border-width: var(--ui-border); border-radius: 12px; }
+.wrap-compact .profile-row img { width: var(--ui-avatar); height: var(--ui-avatar); }
+.wrap-compact .avatar-picker { gap: 8px; margin: 6px 0 10px; }
+.wrap-compact .avatar-pick { font-size: var(--ui-font); padding: 6px 4px; border-width: var(--ui-border); border-radius: 12px; min-height: var(--ui-btn); }
+.wrap-compact .avatar-pick img { width: var(--ui-avatar); height: var(--ui-avatar); }
+/* Tabulky (poskytovatelé AI, administrace), nápověda, podmínky, changelog. */
+.wrap-compact .provider-table { font-size: var(--ui-font); margin: 8px 0; }
+.wrap-compact .provider-table th,
+.wrap-compact .provider-table td { padding: 5px 6px; }
+.wrap-compact .provider-table code { font-size: var(--ui-font); }
+.wrap-compact .help h3,
+.wrap-compact .intro-card h3,
+.wrap-compact .guide-card h3,
+.wrap-compact .changelog h3 { margin-top: 14px; }
+.wrap-compact .help p { margin-bottom: 6px; }
+.wrap-compact .help li,
+.wrap-compact .changelog li { margin-bottom: 2px; }
+.wrap-compact .help-version { font-size: var(--ui-font); margin-top: 14px; }
+.wrap-compact .intro-list li { margin-bottom: 4px; }
+.wrap-compact .guide-skip { font-size: var(--ui-font); min-height: var(--ui-btn); }
+.wrap-compact .guide-icon { width: 48px; height: 48px; }
+.wrap-compact .guide-hero { gap: 12px; }
+.wrap-compact .guide-where { padding: 9px 11px; margin-top: 14px; }
+.wrap-compact .guide-step-label { font-size: var(--ui-font); margin-bottom: 8px; }
+.wrap-compact .guide-dots { margin: 10px 0 2px; }
+/* Odznaky/statistiky/podněty v rodičovském přehledu. */
+.wrap-compact .badges-row { padding: 8px 10px; margin: 8px 0; border-width: var(--ui-border); border-radius: 12px; font-size: var(--ui-font); min-height: var(--ui-btn); }
+.wrap-compact .badge-item { padding: 7px 0; gap: 10px; }
+.wrap-compact .badge-text small { font-size: var(--ui-font); }
+.wrap-compact .new-badge { padding: 10px; border-width: var(--ui-border); border-radius: 12px; }
+/* Vlastní situace (rodičovský seznam/editor) — ne dětský seznam scénářů. */
+.wrap-compact .scen { min-height: var(--ui-menu-row); padding: var(--ui-row-pad); margin-bottom: 8px; font-size: var(--ui-font); border-radius: 12px; gap: 10px; }
+.wrap-compact .scen .scen-title { font-size: var(--ui-font); }
+.wrap-compact .scen small { font-size: var(--ui-font); }
+.wrap-compact .scen .chev { font-size: 20px; }
+.wrap-compact .scen-illustration { width: 64px; height: 48px; border-width: var(--ui-border); }
+.wrap-compact .opt { min-height: var(--ui-btn); padding: var(--ui-row-pad); font-size: var(--ui-font); border-width: var(--ui-border); margin-bottom: 8px; border-radius: 12px; }
+.wrap-compact .big-addr { font-size: var(--ui-heading-2); padding: 12px; margin-bottom: 10px; }
+.wrap-compact .quiz-q { font-size: var(--ui-heading-3); margin-bottom: 8px; }
+.wrap-compact .safety-card,
+.wrap-compact .rescue-card { padding: 12px; border-width: var(--ui-border); margin-bottom: 10px; }
+.wrap-compact .volume-slider label { font-size: var(--ui-font); }
+.wrap-compact .volume-slider input[type="range"] { min-height: var(--ui-btn); }
+.wrap-compact .mini-player { padding: 6px 8px; border-width: var(--ui-border); border-radius: 12px; }
+.wrap-compact .mini-player-btn { width: var(--ui-btn); height: var(--ui-btn); min-width: var(--ui-btn); font-size: 20px; }
+.wrap-compact .mini-player-title,
+.wrap-compact .mini-player-title small { font-size: var(--ui-font); }
+.wrap-compact .mini-player-note { font-size: 20px; }
+/* Cookies rozhoduje rodič: tlačítka podle zvoleného měřítka. */
+.cookie-banner { padding: 12px; border-width: var(--ui-border); font-size: var(--ui-font); }
+.cookie-banner p { margin-bottom: 8px; }
+.cookie-banner-actions { gap: 8px; }
+.cookie-banner-actions .btn { min-height: var(--ui-btn); padding: 10px 14px; font-size: var(--ui-btn-font); margin-top: 0; }
+.saved-toast { font-size: var(--ui-font); padding: 8px 16px; }

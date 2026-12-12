@@ -1,5 +1,5 @@
 {
-  "version": "1.18.18",
+  "version": "1.18.19",
   "versionCode": 23,
-  "changelog": "Opravy z interaktivního auditu 1.18.17 (web a PWA): viditelné Ukončit trénink, reakce na poslední odpověď, systémové zpět, jasný stav účtu a potvrzení podmínek při registraci, zakázané připojení ChatGPT účtu s vysvětlením. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
+  "changelog": "Kompaktní design rodičovské části aplikace a prezentačního webu a nový posuvník Velikost prvků (85–125 %, na mobilu do 115 %) v nastavení Vzhled. Dětský trénink je beze změny — velká tlačítka a velký text zůstávají. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
 }

@@ -299,7 +299,7 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
             <button
               type="button"
               className="btn ghost small"
-              style={{ width: "auto", minHeight: 48, marginTop: 0, padding: "8px 14px" }}
+              style={{ width: "auto", minHeight: "var(--ui-btn)", marginTop: 0, padding: "8px 14px" }}
               onClick={() => setShowKey((v) => !v)}
             >
               {showKey ? "🙈 Skrýt" : "👁️ Ukázat"}

@@ -116,7 +116,8 @@ test("1.18.1: karty domova splnuji pravidla - min. 56 px, text 17 px, radius 22 
   const css = read("src/styles.css");
   assert.ok(css.includes(".path-card"), "styles.css: chybi .path-card");
   const card = css.slice(css.indexOf(".path-card {"));
-  assert.ok(card.includes("min-height: 72px"), "path-card: tlacitko musi mit min. 56 px (karty 72 px)");
+  assert.ok(card.includes("min-height: var(--ui-tile, 60px)"), "path-card: dlazdice podle posuvniku velikosti prvku");
+  assert.ok(css.includes("--ui-tile: max(56px,"), "path-card: podlaha 56 px i pri nejmensi velikosti");
   assert.ok(card.includes("border-radius: var(--radius)"), "path-card: radius 22 px");
   assert.ok(card.includes("font-size: var(--font-base)"), "path-card: text min. 17 px");
 });

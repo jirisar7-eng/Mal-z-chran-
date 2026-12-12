@@ -16,9 +16,10 @@ const read = (rel: string) => readFileSync(join(prez, rel), "utf8");
 test("prezentace: cookies lišta nepřekrývá CTA (VIEW-031/103)", () => {
   if (!existsSync(prez)) return;
   const css = read("styles.css");
-  // Hlavní CTA a tlačítka lišty min. 56 px, lišta na desktopu nižší.
-  assert.ok(css.includes(".cta-row .btn { min-height: 56px; }"));
-  assert.ok(css.includes(".cookie-banner-actions .btn { flex: 1; min-height: 56px; }"));
+  // Kompaktní web (12. 12. 2026): hlavní CTA a tlačítka lišty
+  // 44 px, lišta na desktopu nižší.
+  assert.ok(css.includes(".cta-row .btn { min-height: 44px; }"));
+  assert.ok(css.includes(".cookie-banner-actions .btn { flex: 1; min-height: 44px; }"));
   assert.ok(css.includes(".cookie-banner { display: flex;"));
   // Odsazení obsahu pod lištou, aby šlo vše doscrollovat nad ni.
   const js = read("script.js");
@@ -31,6 +32,35 @@ test("prezentace: cookies lišta nepřekrývá CTA (VIEW-031/103)", () => {
     const cta = html.indexOf('class="cta-row"');
     const img = html.indexOf('class="hero-img"');
     assert.ok(cta !== -1 && img !== -1 && cta < img, `${rel}: CTA není před ilustrací`);
+  }
+});
+
+test("prezentace: kompaktní měřítko webu (12. 12. 2026)", () => {
+  if (!existsSync(prez)) return;
+  const css = read("styles.css");
+  // Běžné webové měřítko pro rodiče: text 15 px, nadpisy 16–22 px,
+  // hero 26 px, ovládací prvky min. 44 px, žádné 48/56px dlaždice.
+  assert.ok(css.includes("--font-base: 15px;"));
+  assert.ok(css.includes("h1 { font-size: 22px;"));
+  assert.ok(css.includes("h2 { font-size: 19px;"));
+  assert.ok(css.includes(".hero h1 { font-size: 26px; }"));
+  assert.ok(!css.includes("48px"), "zůstal 48px prvek");
+  assert.ok(!css.includes("56px"), "zůstal 56px prvek");
+  for (const sel of [
+    ".btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;",
+    ".mainnav a { display: flex; align-items: center; min-height: 44px;",
+    ".account-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;",
+    ".lang-switch a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;",
+    ".song-lyrics summary { font-weight: 700; cursor: pointer; min-height: 44px;",
+  ]) {
+    assert.ok(css.includes(sel), `chybí 44px cíl: ${sel.slice(0, 40)}`);
+  }
+  // Vánoční vzhled zůstává, jen kompaktnější.
+  assert.ok(css.includes("body.christmas::before"));
+  assert.ok(css.includes("sam-mascot-christmas.svg"));
+  // Registrace z hlavičky na všech 38 stránkách CZ+SK.
+  for (const rel of ["index.html", "sk/index.html", "podpora.html", "sk/podpora.html"]) {
+    assert.ok(read(rel).includes('href="/app/?ucet=1"'), `${rel}: chybí /app/?ucet=1`);
   }
 });
 

@@ -200,7 +200,7 @@
       fetch("/api/stats/event", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ type: "visit", appVersion: "web-1.18.18", source: captureSource() }),
+        body: JSON.stringify({ type: "visit", appVersion: "web-1.18.19", source: captureSource() }),
         keepalive: true,
       }).catch(function () {});
     } catch (e) {}

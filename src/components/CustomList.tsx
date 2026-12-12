@@ -47,7 +47,7 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
               <small>{s.description}</small>
             </span>
           </button>
-          <p style={{ fontSize: 16, marginBottom: 10 }}>
+          <p style={{ fontSize: "var(--ui-font)", marginBottom: 8 }}>
             Číslo: {s.number} ({s.numberName}) • {s.steps.length} otázky
           </p>
           <div className="row" style={{ marginTop: 0 }}>

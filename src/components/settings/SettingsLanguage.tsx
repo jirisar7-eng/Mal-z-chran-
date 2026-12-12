@@ -23,7 +23,6 @@ export default function SettingsLanguage({ settings, onSave, onBack }: Props) {
       className={`btn ${language === value ? "" : "ghost"}`}
       aria-pressed={language === value}
       onClick={() => setLanguage(value)}
-      style={{ minHeight: 56 }}
     >
       {label}
       <small className="menu-sub">{sub}</small>

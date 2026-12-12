@@ -408,6 +408,28 @@ export default function App() {
   }, [screen.name]);
   const inTraining =
     screen.name === "dial" || screen.name === "call" || screen.name === "freeCall";
+  /* Kompaktní měřítko (1.18.19): rodičovská část a informační
+     obrazovky pro rodiče dostanou .wrap-compact (velikost prvků
+     podle posuvníku velikosti prvků). Dětský trénink, scénáře, číselník, hovor,
+     hodnocení, výuka, písničky, vybarvování, tahák a domov třídu
+     nemají — tam zůstávají velká tlačítka a text dítěte. */
+  const compactScreen =
+    screen.name === "more" ||
+    screen.name === "settings" ||
+    screen.name === "help" ||
+    screen.name === "terms" ||
+    screen.name === "changelog" ||
+    screen.name === "parents" ||
+    screen.name === "support" ||
+    screen.name === "stats" ||
+    screen.name === "feedback" ||
+    screen.name === "contact" ||
+    screen.name === "downloadApk" ||
+    screen.name === "installPwa" ||
+    screen.name === "custom" ||
+    screen.name === "customEditor" ||
+    screen.name === "profileEditor" ||
+    (screen.name === "profiles" && screen.mode === "parent");
   const showTrainingNavToggle =
     !introOpen && !introRevisit && !pinScreen && inTraining;
   /* Navigace je schovaná jen během číselníku a hovoru — tam by odvedla
@@ -688,7 +710,7 @@ export default function App() {
 
   if (introOpen || introRevisit) {
     return (
-      <div className="wrap" ref={mainRef} tabIndex={-1}>
+      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
         <IntroScreen
           mode={introRevisit ? "revisit" : "firstRun"}
           onDone={() => {
@@ -710,7 +732,7 @@ export default function App() {
   }
   if (pinScreen) {
     return (
-      <div className="wrap" ref={mainRef} tabIndex={-1}>
+      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
         <ParentPinScreen
           mode={pinScreen.mode}
           apiBase={settings.ai?.apiBase ?? ""}
@@ -727,7 +749,7 @@ export default function App() {
 
   if (guideOpen) {
     return (
-      <div className="wrap" ref={mainRef} tabIndex={-1}>
+      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
         <ParentsGuide
           onClose={() => setGuideOpen(false)}
           onFinish={() => {
@@ -769,7 +791,7 @@ export default function App() {
     );
   }
   return (
-    <div className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}`} ref={mainRef} tabIndex={-1}>
+    <div className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}${compactScreen ? " wrap-compact" : ""}`} ref={mainRef} tabIndex={-1}>
       {savedNotice && (
         <div className="saved-toast" role="status">Uloženo ✓</div>
       )}

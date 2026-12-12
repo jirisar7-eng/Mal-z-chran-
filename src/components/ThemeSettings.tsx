@@ -1,4 +1,15 @@
-import { applyTheme, builtInAsCustom, matchingPreset, PRESETS, resolveMode } from "../lib/theme";
+import { useEffect, useState } from "react";
+import {
+  applyTheme,
+  builtInAsCustom,
+  clampUiScale,
+  matchingPreset,
+  PRESETS,
+  resolveMode,
+  UI_SCALE_MIN,
+  UI_SCALE_STEP,
+  uiScaleMaxForWidth,
+} from "../lib/theme";
 import type { ThemeSettings } from "../lib/theme";
 import ThemeEditor from "./ThemeEditor";
 
@@ -14,6 +25,17 @@ const MODES: { id: ThemeSettings["mode"]; label: string }[] = [
 ];
 
 export default function ThemeSettings({ value, onChange }: Props) {
+  /* Posuvník velikosti prvků (1.18.19): největší hodnota podle
+     šířky displeje — malý mobil 115 %, tablet/desktop 125 %. */
+  const [uiScaleMax, setUiScaleMax] = useState(() =>
+    uiScaleMaxForWidth(typeof window === "undefined" ? 1024 : window.innerWidth),
+  );
+  useEffect(() => {
+    const onResize = () => setUiScaleMax(uiScaleMaxForWidth(window.innerWidth));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const uiScale = clampUiScale(value.uiScale, uiScaleMax);
   const resolved = resolveMode(value.mode);
   const effective = value.custom ?? builtInAsCustom(resolved);
   const activePreset = matchingPreset(value);
@@ -55,7 +77,7 @@ export default function ThemeSettings({ value, onChange }: Props) {
             className={`theme-mode${activePreset === p.id ? " selected" : ""}`}
             aria-pressed={activePreset === p.id}
             onClick={() => {
-              const next = { ...p.theme, textSize: value.textSize };
+              const next = { ...p.theme, textSize: value.textSize, uiScale: value.uiScale };
               onChange(next);
               applyTheme(document.documentElement, next);
             }}
@@ -105,6 +127,33 @@ export default function ThemeSettings({ value, onChange }: Props) {
           Větší
         </button>
       </div>
+      <label htmlFor="ui-scale" style={{ marginTop: 16 }}>Velikost prvků</label>
+      <div className="ui-scale-row">
+        <span className="ui-scale-end">Nejmenší</span>
+        <input
+          id="ui-scale"
+          type="range"
+          className="ui-scale-slider"
+          min={UI_SCALE_MIN}
+          max={uiScaleMax}
+          step={UI_SCALE_STEP}
+          value={uiScale}
+          aria-label="Velikost prvků"
+          aria-valuetext={`${uiScale} %`}
+          onChange={(e) => {
+            const next = { ...value, uiScale: clampUiScale(Number(e.target.value), uiScaleMax) };
+            onChange(next);
+            applyTheme(document.documentElement, next);
+          }}
+        />
+        <span className="ui-scale-end">Větší</span>
+        <span className="ui-scale-value">{uiScale} %</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Velikost tlačítek a textu v rodičovské části a v menu, 100 % je
+        kompaktní velikost. Změna se ukáže hned při posouvání. Trénink
+        pro dítě zůstává vždycky velký.
+      </p>
     </div>
   );
 }

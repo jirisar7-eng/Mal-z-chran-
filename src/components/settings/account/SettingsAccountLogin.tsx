@@ -249,8 +249,8 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           display: "flex",
           alignItems: "center",
           gap: 12,
-          minHeight: 56,
-          fontSize: 16,
+          minHeight: "var(--ui-btn)",
+          fontSize: "var(--ui-font)",
           cursor: "pointer",
         }}
       >

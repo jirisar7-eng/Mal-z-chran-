@@ -54,7 +54,6 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      style={{ minHeight: 56 }}
     >
       {label}
     </button>
@@ -103,7 +102,6 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
             id="gemini-voice"
             value={voice.geminiVoice}
             onChange={(e) => patch({ geminiVoice: e.target.value })}
-            style={{ minHeight: 56, fontSize: 17 }}
           >
             {GEMINI_VOICES[voice.gender].map((v) => (
               <option key={v.name} value={v.name}>
@@ -119,7 +117,6 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
             id="system-voice"
             value={voice.systemVoiceName ?? ""}
             onChange={(e) => patch({ systemVoiceName: e.target.value || undefined })}
-            style={{ minHeight: 56, fontSize: 17 }}
           >
             <option value="">Výchozí hlas zařízení pro jazyk aplikace</option>
             {systemVoices.map((v) => (
@@ -147,7 +144,7 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       {choice("Veselý", voice.tone === "cheerful", () => patch({ tone: "cheerful" }))}
       {choice("Vážný", voice.tone === "serious", () => patch({ tone: "serious" }))}
 
-      <button className="btn ghost" onClick={preview} style={{ minHeight: 56 }}>
+      <button className="btn ghost" onClick={preview}>
         Poslechnout ukázku hlasu
       </button>
       <button className="btn" onClick={save}>

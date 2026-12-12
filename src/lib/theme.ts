@@ -13,6 +13,28 @@
 
 export type ThemeMode = "light" | "dark" | "system";
 export type TextSize = "normal" | "large";
+/** Velikost prvků rodičovské části a domova/menu (1.18.19):
+ *  posuvník v procentech, 100 % = kompaktní měřítko (rodičovská
+ *  tlačítka 44 px, text 14 px). Dětský trénink se nemění nikdy
+ *  (tlačítka min. 56 px, text min. 17 px). */
+export const UI_SCALE_MIN = 85;
+export const UI_SCALE_MAX = 125;
+/** Na malém mobilu posuvník končí níž, aby největší prvky nerozbily layout. */
+export const UI_SCALE_MOBILE_MAX = 115;
+export const UI_SCALE_STEP = 5;
+export const UI_SCALE_DEFAULT = 100;
+
+/** Největší povolená hodnota posuvníku podle šířky displeje. */
+export function uiScaleMaxForWidth(width: number): number {
+  return width < 600 ? UI_SCALE_MOBILE_MAX : UI_SCALE_MAX;
+}
+
+/** Ořízne hodnotu na rozsah a krok posuvníku; neplatná = výchozí 100 %. */
+export function clampUiScale(value: unknown, max: number = UI_SCALE_MAX): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return UI_SCALE_DEFAULT;
+  const stepped = Math.round(value / UI_SCALE_STEP) * UI_SCALE_STEP;
+  return Math.min(max, Math.max(UI_SCALE_MIN, stepped));
+}
 
 /** 5 barev, které si rodič může zvolit sám (editor v nastavení). */
 export interface CustomColors {
@@ -30,6 +52,8 @@ export interface CustomColors {
 
 export interface ThemeSettings {
   mode: ThemeMode;
+  /** Velikost prvků v % (1.18.19); chybí u starých dat = 100 %. */
+  uiScale: number;
   /** null = vestavěná paleta podle režimu; jinak vlastní barvy. */
   custom: CustomColors | null;
   textSize: TextSize;
@@ -37,6 +61,7 @@ export interface ThemeSettings {
 
 export const DEFAULT_THEME: ThemeSettings = {
   mode: "light",
+  uiScale: UI_SCALE_DEFAULT,
   custom: null,
   textSize: "normal",
 };
@@ -125,13 +150,14 @@ export const DARK_COLORS: Record<string, string> = {
 
 /** Předvolby v editoru motivu (id, popisek, celé ThemeSettings). */
 export const PRESETS: { id: string; label: string; theme: ThemeSettings }[] = [
-  { id: "green", label: "Světlý zelený", theme: { mode: "light", custom: null, textSize: "normal" } },
-  { id: "dark", label: "Tmavý zelený", theme: { mode: "dark", custom: null, textSize: "normal" } },
+  { id: "green", label: "Světlý zelený", theme: { mode: "light", uiScale: UI_SCALE_DEFAULT, custom: null, textSize: "normal" } },
+  { id: "dark", label: "Tmavý zelený", theme: { mode: "dark", uiScale: UI_SCALE_DEFAULT, custom: null, textSize: "normal" } },
   {
     id: "teal",
     label: "Teal",
     theme: {
       mode: "light",
+      uiScale: UI_SCALE_DEFAULT,
       custom: { primary: "#1F7A68", accent: "#E9A820", bg: "#EEF6F3", surface: "#FFFFFF", ink: "#18332E" },
       textSize: "normal",
     },
@@ -165,6 +191,7 @@ export function normalizeTheme(t?: Partial<ThemeSettings> | null): ThemeSettings
   if (!t) return { ...DEFAULT_THEME };
   const mode: ThemeMode = t.mode === "dark" || t.mode === "system" ? t.mode : "light";
   const textSize: TextSize = t.textSize === "large" ? "large" : "normal";
+  const uiScale = clampUiScale(t.uiScale);
   const custom = t.custom
     ? {
         primary: t.custom.primary ?? LIGHT_COLORS.blue,
@@ -174,7 +201,7 @@ export function normalizeTheme(t?: Partial<ThemeSettings> | null): ThemeSettings
         ink: t.custom.ink ?? LIGHT_COLORS.ink,
       }
     : null;
-  return { mode, custom, textSize };
+  return { mode, uiScale, custom, textSize };
 }
 
 /** Systémové nastavení tmavého režimu (pro mode "system"). */
@@ -326,6 +353,9 @@ export function applyTheme(root: HTMLElement, theme: ThemeSettings): void {
   const mode = resolveMode(theme.mode);
   root.dataset.theme = mode;
   root.dataset.textSize = theme.textSize;
+  const uiScale = clampUiScale(theme.uiScale);
+  root.dataset.uiScale = String(uiScale);
+  root.style.setProperty("--ui-scale-requested", String(uiScale / 100));
   const colors = resolveColors(theme, mode);
   if (theme.custom) {
     for (const key of COLOR_VAR_NAMES) {
