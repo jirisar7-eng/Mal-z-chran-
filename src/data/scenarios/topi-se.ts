@@ -20,7 +20,7 @@ export const TOPI_SE: Scenario = {
         {
           text: "Někdo se topí.",
           ok: true,
-          reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím."
         },
         {
           text: "Někdo je ve vodě.",

@@ -1,36 +1,47 @@
 import CategoryIcon from "./CategoryIcon";
-import { SAFETY_CARD_TITLE, SAFETY_GROUPS, SAFETY_STAY_LINE } from "../data/safetyTeaching";
+import { SAFETY_CARD_TITLE, SAFETY_GROUPS } from "../data/safetyTeaching";
+import type { Scenario } from "../types";
 
 interface Props {
-  /** Výuková věta k této situaci (dřív safetyBefore) — jen informace, žádná brána. */
-  scenarioText?: string;
+  scenario: Scenario;
 }
 
 /**
  * Výuková karta „Kdy jít do bezpečí" (1.18.8) v detailu scénáře
- * před číselníkem. Nahradila bezpečnostní bránu „Jsem v bezpečí,
- * chci volat" (rozhodnutí Jiřího 11. 12. 2026) — nic nepotvrzuje,
- * číselník je pod ní hned vidět. Obsah čeká na odbornou revizi.
+ * před číselníkem. Od 1.18.9 (P1 z auditu) je obsah podle scénáře
+ * a jeho čísla: generická věta „zůstaň u něj a volej 155" se
+ * neukazuje u policie, hasičů ani kousnutí zvířetem. Tři skupiny
+ * Ven/Dovnitř/Nahoru se ukazují jen u situací, kterých se týkají
+ * (požár, plyn, bouřka); jinak platí výuková věta scénáře.
+ * Obsah čeká na odbornou revizi.
  */
-export default function SafetyTeachingCard({ scenarioText }: Props) {
+const GROUP_SCENARIOS = new Set(["pozar", "plyn", "bourka"]);
+
+export default function SafetyTeachingCard({ scenario }: Props) {
+  const showGroups = GROUP_SCENARIOS.has(scenario.id);
   return (
     <div className="safety-card">
       <h3>
         <CategoryIcon category="bezpecnost" size={22} />
         {SAFETY_CARD_TITLE}
       </h3>
-      {scenarioText && <p className="safety-scenario">{scenarioText}</p>}
-      <ul className="safety-groups">
-        {SAFETY_GROUPS.map((g) => (
-          <li key={g.id}>
-            <span className="safety-ico" aria-hidden="true">{g.icon}</span>
-            <span>
-              <b>{g.title}:</b> {g.text}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="safety-stay">{SAFETY_STAY_LINE}</p>
+      {scenario.safetyBefore && <p className="safety-scenario">{scenario.safetyBefore}</p>}
+      {showGroups && (
+        <ul className="safety-groups">
+          {SAFETY_GROUPS.map((g) => (
+            <li key={g.id}>
+              <span className="safety-ico" aria-hidden="true">{g.icon}</span>
+              <span>
+                <b>{g.title}:</b> {g.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="safety-stay">
+        V téhle situaci volej {scenario.number} ({scenario.numberName}) — nebo
+        vždycky 112.
+      </p>
     </div>
   );
 }

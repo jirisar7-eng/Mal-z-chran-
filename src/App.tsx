@@ -16,6 +16,7 @@ import InstallPwaScreen from "./components/InstallPwaScreen";
 import LandingScreen from "./components/LandingScreen";
 import HomeScreen from "./components/HomeScreen";
 import IntroScreen from "./components/IntroScreen";
+import CookieBanner from "./components/CookieBanner";
 import ParentsGuide from "./components/ParentsGuide";
 import type { GuideTarget } from "./data/parentsGuideSteps";
 import ParentPinScreen from "./components/ParentPinScreen";
@@ -34,6 +35,7 @@ import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
 import WhichNumberScreen from "./components/WhichNumberScreen";
 import SongsScreen from "./components/SongsScreen";
+import ColoringScreen from "./components/ColoringScreen";
 import MiniPlayer from "./components/MiniPlayer";
 import LinkaBezpeciScreen from "./components/LinkaBezpeciScreen";
 import SpotDangerList from "./components/learning/SpotDangerList";
@@ -56,7 +58,7 @@ import {
 } from "./lib/storage";
 import {
   activeProfile,
-  applySettingsToProfile,
+  upsertSettingsIntoProfiles,
   loadProfilesAndSettings,
   loadProgressByProfile,
   profileToSettings,
@@ -66,7 +68,7 @@ import {
 import { loadEntryChoice, saveEntryChoice } from "./lib/entryChoice";
 import { acknowledgeIntro, hasAcknowledgedIntro } from "./lib/intro";
 import { markGuideDone, markGuideOffered, shouldOfferGuide } from "./lib/parentsGuide";
-import { isPinSet, isSessionUnlocked } from "./lib/parentPin";
+import { clearSessionUnlocked, isPinSet, isSessionUnlocked } from "./lib/parentPin";
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
 import {
   checkVersionJson,
@@ -74,10 +76,18 @@ import {
   shouldShowUpdateBanner,
 } from "./lib/updateManager";
 import { APP_VERSION } from "./data/changelog";
-import { isAiReady } from "./lib/ai";
+import { aiSetupHint } from "./lib/ai";
+import { peekPendingResetToken, peekPendingVerifyToken, savePendingResetToken, savePendingVerifyToken } from "./lib/serverAi";
+import {
+  parseAccountDeepLink,
+  resolveGuideNavigation,
+  shouldOfferGuideOnLoad,
+  shouldOpenIntroOnLoad,
+} from "./lib/deepLink";
 import { canStartFreeCall } from "./lib/freeCall";
 import { stopVoice } from "./lib/voice";
 import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
+import { resolveChristmasTheme } from "./lib/christmas";
 import { applySlovakToDom } from "./lib/i18n";
 import { applyTheme, DEFAULT_THEME } from "./lib/theme";
 import {
@@ -98,9 +108,22 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     loadEntryChoice() === null ? { name: "landing" } : { name: "home" },
   );
+  /* Přímý odkaz do Účtu rodiče (1.18.17, P1-2): ?ucet=1 z webu,
+     ?reset=<token> a #overeni=<token> z e-mailu. Rozpozná se už
+     v initializeru podle URL, aby intro/průvodce ani neblikly
+     a Účet rodiče (přes PIN) byl první, co rodič uvidí. */
+  const [accountDeepLink] = useState(() => {
+    try {
+      return parseAccountDeepLink(window.location.search, window.location.hash);
+    } catch {
+      return null;
+    }
+  });
   /* Úvodní obrazovka (1.18.0): jen při prvním spuštění; bez potvrzení
      se dál nejde. Znovu k nalezení v nápovědě (revisit = jen ke čtení). */
-  const [introOpen, setIntroOpen] = useState(() => !hasAcknowledgedIntro());
+  const [introOpen, setIntroOpen] = useState(() =>
+    shouldOpenIntroOnLoad(hasAcknowledgedIntro(), accountDeepLink),
+  );
   const [introRevisit, setIntroRevisit] = useState(false);
   /* Průvodce pro rodiče (1.18.3): nabídne se jednou po úvodní
      obrazovce při prvním spuštění (po potvrzení); kdo ho přeskočí,
@@ -108,7 +131,27 @@ export default function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   /* Rodičovský PIN na „Více" (1.18.0): kam se mířilo + v jakém režimu
      se PIN zadává (setup při prvním vstupu, unlock, change ze nastavení). */
-  const [pinScreen, setPinScreen] = useState<{ mode: PinMode; pending: Screen } | null>(null);
+  const [pinScreen, setPinScreen] = useState<{ mode: PinMode; pending: Screen } | null>(() =>
+    accountDeepLink
+      ? {
+          mode: isPinSet() ? "unlock" : "setup",
+          pending: { name: "settings", section: "account" },
+        }
+      : null,
+  );
+  /* PIN (1.18.9, P2): odemčení nepřežije reload — při startu se
+     relace vždy zamkne, PIN se zadává znovu. */
+  useEffect(() => {
+    clearSessionUnlocked();
+  }, []);
+  /* Potvrzení uložení nastavení (1.18.9, P3): Uložit už neskáče
+     domů, ukáže se „Uloženo" a rodič zůstane, kde byl. */
+  const [savedNotice, setSavedNotice] = useState(false);
+  useEffect(() => {
+    if (!savedNotice) return;
+    const t = window.setTimeout(() => setSavedNotice(false), 2500);
+    return () => window.clearTimeout(t);
+  }, [savedNotice]);
   /* PWA aktualizace (1.10.1, nález 10; logika v lib/updateManager,
      1.15.4; kontrola version.json 1.15.5): nová verze se nikdy
      nevnucuje během tréninku — banner se ukáže jen na domovské
@@ -194,6 +237,15 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle("calm", settings.calmMode ?? true);
   }, [settings.calmMode]);
+
+  /* Vánoční vzhled: statické vločky + čepice na Samovi, bez animací.
+     Výchozí zapnutý v prosinci, volba rodiče v nastavení Vzhled. */
+  useEffect(() => {
+    document.body.classList.toggle(
+      "christmas",
+      resolveChristmasTheme(settings.christmasTheme),
+    );
+  }, [settings.christmasTheme]);
 
   /* Hudba na pozadí (1.18.8): výchozí vypnutá, startuje až po první
      interakci uživatele a jen na běžných obrazovkách; při číselníku,
@@ -330,6 +382,7 @@ export default function App() {
     screen.name !== "dial" &&
     screen.name !== "call" &&
     screen.name !== "freeCall" &&
+    screen.name !== "score" &&
     screen.name !== "landing" &&
     screen.name !== "installPwa";
   /**
@@ -351,6 +404,35 @@ export default function App() {
     }
     setScreen(target);
   };
+  /* Přímý odkaz do Účtu rodiče (1.18.13 ?ucet=1, 1.18.16
+     ?reset=<token>, 1.18.17 #overeni=<token> a oprava P1-2):
+     parametry i fragment se z adresy hned uklidí (tokeny do
+     sessionStorage,
+     přežijí PIN), ať se při obnovení neotevírají znovu a token
+     nezůstane v historii. PIN obrazovka už běží z initializeru
+     výše — tady se jen uklízí adresa a ukládají tokeny; kdyby
+     PIN mezitím zmizel (odchod zpět), účet se nabídne znovu. */
+  const accountDeepLinkDone = useRef(false);
+  useEffect(() => {
+    if (accountDeepLinkDone.current) return;
+    accountDeepLinkDone.current = true;
+    if (!accountDeepLink) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("ucet");
+      params.delete("reset");
+      const query = params.toString();
+      // replaceState bez hashe uklidí i fragment #overeni=<token>,
+      // aby token nezůstal v adrese ani v historii prohlížeče.
+      window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
+      if (accountDeepLink.resetToken) savePendingResetToken(accountDeepLink.resetToken);
+      if (accountDeepLink.verifyToken) savePendingVerifyToken(accountDeepLink.verifyToken);
+      saveEntryChoice("web");
+    } catch {
+      /* neplatná adresa — aplikace běží dál jako obvykle */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const handleTab = (tab: NavTab) => {
     stopVoice();
     if (tab === "training") setScreen({ name: "home" });
@@ -362,16 +444,13 @@ export default function App() {
   const handleSaveSettings = (next: Settings) => {
     // Údaje dítěte patří aktivnímu profilu, globální nastavení zařízení
     // (předčítání, klidný režim, AI, STT, piktogramy) do mz_settings.
-    const nextProfile = applySettingsToProfile(profile, next);
-    const nextProfiles: ProfilesState = {
-      ...profiles,
-      profiles: profiles.profiles.map((p) => (p.id === profile.id ? nextProfile : p)),
-    };
+    // Uložení adresy nikdy nevytvoří druhý profil (1.18.9, P1 z auditu).
+    const nextProfiles = upsertSettingsIntoProfiles(profiles, next);
     setProfiles(nextProfiles);
     saveProfiles(nextProfiles);
     setSettings(next);
     saveSettings(next);
-    goHome();
+    setSavedNotice(true);
   };
 
   /**
@@ -380,11 +459,7 @@ export default function App() {
    * hovor běží dál.
    */
   const handleSettingsChange = (next: Settings) => {
-    const nextProfile = applySettingsToProfile(profile, next);
-    const nextProfiles: ProfilesState = {
-      ...profiles,
-      profiles: profiles.profiles.map((p) => (p.id === profile.id ? nextProfile : p)),
-    };
+    const nextProfiles = upsertSettingsIntoProfiles(profiles, next);
     setProfiles(nextProfiles);
     saveProfiles(nextProfiles);
     setSettings(next);
@@ -510,38 +585,13 @@ export default function App() {
               acknowledgeIntro();
               /* Průvodce (1.18.3): jen jednou, hned po úvodní
                  obrazovce při prvním spuštění. */
-              if (shouldOfferGuide()) {
+              if (shouldOfferGuide() && shouldOfferGuideOnLoad(accountDeepLink)) {
                 markGuideOffered();
                 setGuideOpen(true);
               }
             }
             setIntroOpen(false);
             setIntroRevisit(false);
-          }}
-        />
-      </div>
-    );
-  }
-  if (guideOpen) {
-    return (
-      <div className="wrap" ref={mainRef} tabIndex={-1}>
-        <ParentsGuide
-          onClose={() => setGuideOpen(false)}
-          onFinish={() => {
-            markGuideDone();
-            setGuideOpen(false);
-          }}
-          onGoTo={(target: GuideTarget) => {
-            /* Z kroku rovnou na místo v nastavení — přes PINovou
-               bránu jako každá jiná cesta do rodičovské části. */
-            setGuideOpen(false);
-            if (target === "profiles") goParent({ name: "profiles", mode: "parent" });
-            else if (target === "pin") goParent({ name: "settings" });
-            else if (target === "address") goParent({ name: "settings", section: "address" });
-            else if (target === "ai") goParent({ name: "settings", section: "ai" });
-            else if (target === "sound") goParent({ name: "settings", section: "sound" });
-            else if (target === "appearance") goParent({ name: "settings", section: "appearance" });
-            else goParent({ name: "settings", section: "privacy" });
           }}
         />
       </div>
@@ -564,8 +614,54 @@ export default function App() {
     );
   }
 
+  if (guideOpen) {
+    return (
+      <div className="wrap" ref={mainRef} tabIndex={-1}>
+        <ParentsGuide
+          onClose={() => setGuideOpen(false)}
+          onFinish={() => {
+            markGuideDone();
+            setGuideOpen(false);
+          }}
+          onGoTo={(target: GuideTarget) => {
+            /* Z kroku rovnou na místo v nastavení — přes PINovou
+               bránu jako každá jiná cesta do rodičovské části.
+               Čekající reset/ověření z e-mailového odkazu krok
+               průvodce nepřepíše (1.18.17, P1-2): vede do Účtu
+               rodiče, kde se reset/ověření dokončí. */
+            setGuideOpen(false);
+            const destination: Screen =
+              target === "profiles"
+                ? { name: "profiles", mode: "parent" }
+                : target === "pin"
+                  ? { name: "settings" }
+                  : target === "address"
+                    ? { name: "settings", section: "address" }
+                    : target === "ai"
+                      ? { name: "settings", section: "ai" }
+                      : target === "sound"
+                        ? { name: "settings", section: "sound" }
+                        : target === "appearance"
+                          ? { name: "settings", section: "appearance" }
+                          : { name: "settings", section: "privacy" };
+            const hasPendingAccountToken =
+              peekPendingResetToken() !== null || peekPendingVerifyToken() !== null;
+            goParent(
+              resolveGuideNavigation(hasPendingAccountToken, destination, {
+                name: "settings",
+                section: "account",
+              }),
+            );
+          }}
+        />
+      </div>
+    );
+  }
   return (
-    <div className="wrap" ref={mainRef} tabIndex={-1}>
+    <div className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}`} ref={mainRef} tabIndex={-1}>
+      {savedNotice && (
+        <div className="saved-toast" role="status">Uloženo ✓</div>
+      )}
       {showUpdateBanner && (
         <div className="card update-banner" role="status">
           <p>Je k dispozici nová verze. Aktualizovat?</p>
@@ -593,6 +689,16 @@ export default function App() {
       {/* Mini přehrávač hudby (1.18.8) — jen když si člověk hudbu
           pustil; na číselníku/hovoru/hodnocení se neukazuje. */}
       <MiniPlayer screenName={screen.name} />
+      {/* Cookies lišta (1.18.11) — jen dokud rodič nerozhodne;
+          volba se promítne do nastavení statistik. */}
+      <CookieBanner
+        language={settings.language}
+        onChoice={(accepted) => {
+          const next = { ...settings, statsEnabled: accepted };
+          setSettings(next);
+          saveSettings(next);
+        }}
+      />
       {/* Ukazatel kroků jen v průběhu tréninku (číselník, hovor,
           hodnocení) — na ostatních obrazovkách nepatří (2e). */}
       {(screen.name === "dial" || screen.name === "call" || screen.name === "freeCall" || screen.name === "score") && (
@@ -628,9 +734,11 @@ export default function App() {
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
           onBadges={() => setScreen({ name: "badges" })}
           aiReady={canStartFreeCall(settings.ai)}
+          aiHint={aiSetupHint(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onSongs={() => setScreen({ name: "songs" })}
+          onAccount={() => goParent({ name: "settings", section: "account" })}
         />
       )}
       {screen.name === "train" && (
@@ -645,7 +753,8 @@ export default function App() {
               scenario: SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)],
             })
           }
-          aiReady={isAiReady(settings.ai)}
+          aiReady={canStartFreeCall(settings.ai)}
+          aiHint={aiSetupHint(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onAddress={() => setScreen({ name: "address" })}
@@ -656,7 +765,11 @@ export default function App() {
           onWhichNumber={() => setScreen({ name: "whichNumber" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
           onSongs={() => setScreen({ name: "songs" })}
+          onColoring={() => setScreen({ name: "coloring" })}
         />
+      )}
+      {screen.name === "coloring" && (
+        <ColoringScreen onBack={() => setScreen({ name: "train" })} />
       )}
       {screen.name === "songs" && (
         <SongsScreen
@@ -679,6 +792,7 @@ export default function App() {
       {screen.name === "more" && (
         <MoreScreen
           onSettings={() => goParent({ name: "settings" })}
+          onAccount={() => goParent({ name: "settings", section: "account" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onCustom={() => goParent({ name: "custom" })}
           onParents={() => goParent({ name: "parents" })}
@@ -719,7 +833,7 @@ export default function App() {
       )}
       {screen.name === "crisisCard" && (
         <CrisisCardScreen
-          settings={settings}
+          settings={profileToSettings(profile, settings)}
           onBack={() => setScreen(screen.returnTo)}
           onPractice={() => setScreen({ name: "address" })}
         />
@@ -824,9 +938,9 @@ export default function App() {
         <Dialer
           scenario={screen.scenario}
           audience={profile.audience}
-          onCall={() => {
+          onCall={(dialedNumber) => {
             void recordTrainingStarted(screen.scenario.id);
-            setScreen({ name: "call", scenario: screen.scenario });
+            setScreen({ name: "call", scenario: screen.scenario, dialedNumber });
           }}
           onBack={goHome}
         />
@@ -834,6 +948,7 @@ export default function App() {
       {screen.name === "call" && (
         <CallScreen
           scenario={screen.scenario}
+          dialedNumber={screen.dialedNumber}
           settings={settings}
           profile={profile}
           onFinish={(results, usedRescue) => handleFinishCall(screen.scenario, results, usedRescue)}
@@ -853,7 +968,7 @@ export default function App() {
           stars={lastStars}
           newlyUnlocked={screen.newlyUnlocked ?? newlyUnlocked}
           onRetry={() => setScreen({ name: "dial", scenario: screen.scenario })}
-          onOther={goHome}
+          onOther={() => setScreen({ name: "train" })}
         />
       )}
 

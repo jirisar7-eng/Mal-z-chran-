@@ -186,6 +186,20 @@ export function isSessionUnlocked(): boolean {
   }
 }
 
+/**
+ * Zruší odemčení relace (1.18.9, P2 z auditu): App to volá při
+ * každém startu, takže odemčení nepřežije reload stránky — po
+ * obnovení je „Více" zase zamčené a PIN se zadává znovu.
+ */
+export function clearSessionUnlocked(): void {
+  try {
+    if (typeof globalThis.sessionStorage === "undefined") return;
+    globalThis.sessionStorage.removeItem(PIN_UNLOCKED_SESSION_KEY);
+  } catch {
+    /* nic */
+  }
+}
+
 /** Označí „Více" za odemčené do zavření aplikace. */
 export function markSessionUnlocked(): void {
   try {

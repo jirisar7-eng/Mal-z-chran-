@@ -204,8 +204,8 @@ test("1.18.7 slovenština: překlad, čísla beze změny, parita dat cs/sk", () 
 });
 
 test("1.18.7 opravy z živého testu a verze", () => {
-  assert.equal(APP_VERSION, "1.18.8");
-  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
+  assert.equal(APP_VERSION, "1.18.17");
+  assert.equal(APP_VERSION_LABEL, "1.18.17 beta");
   const intro = read("src/components/IntroScreen.tsx");
   assert.ok(!intro.includes("BETA · {APP_VERSION_LABEL}"), "odznak má zdvojené beta");
   const free = read("src/components/FreeCallScreen.tsx");
@@ -222,9 +222,10 @@ test("1.18.7 opravy z živého testu a verze", () => {
   const popalenina = read("src/data/scenarios/popalenina.ts");
   assert.ok(popalenina.includes("co se mu stalo — opařil se, nebo ho něco bolí?"), "B07 replika není sjednocená s pomlčkou");
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"), "chybí placeholder SHA");
-  const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl: string };
-  assert.equal(versionJson.version, "1.18.7");
+  assert.ok(apk.includes("APK) zatím není ke stažení"), "APK 1.18.7 se pořád nabízí");
+  assert.ok(!apk.includes(".apk"), "obrazovka APK odkazuje na soubor APK");
+  const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
+  assert.equal(versionJson.version, "1.18.17");
   assert.equal(versionJson.versionCode, 23);
-  assert.ok(versionJson.apkUrl.endsWith("maly-zachranar-1.18.7.apk"));
+  assert.equal(versionJson.apkUrl, undefined, "version.json nabízí vadnou APK");
 });

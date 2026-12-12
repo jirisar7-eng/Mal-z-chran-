@@ -9,6 +9,8 @@ import { APP_VERSION_LABEL } from "../data/changelog";
  */
 interface Props {
   onSettings: () => void;
+  /** Účet rodiče rovnou na registraci/přihlášení (1.18.13). */
+  onAccount: () => void;
   /** Otevře Nastavení rovnou na sekci AI dispečera (1.15.1). */
   onAiSettings: () => void;
   onCustom: () => void;
@@ -25,6 +27,7 @@ interface Props {
 
 export default function MoreScreen({
   onSettings,
+  onAccount,
   onAiSettings,
   onCustom,
   onParents,
@@ -42,6 +45,14 @@ export default function MoreScreen({
       <p className="sub">Nastavení, přehledy a všechno ostatní na jednom místě.</p>
 
       <h3 className="menu-title">Pro rodiče</h3>
+      <button type="button" className="menu-row account-row" onClick={onAccount}>
+        <span className="menu-ico" aria-hidden="true">👤</span>
+        <span className="menu-text">
+          Účet rodiče — přihlášení a registrace
+          <small className="menu-sub">E-mail a heslo, passkey nebo Google</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
       <button type="button" className="menu-row" onClick={onSettings}>
         <span className="menu-ico" aria-hidden="true">⚙️</span>
         <span className="menu-text">

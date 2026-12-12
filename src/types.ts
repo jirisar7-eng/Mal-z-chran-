@@ -256,6 +256,8 @@ export interface Settings {
    * hlasitost zařízení funguje jako hlavní regulátor nad tím.
    */
   musicVolume?: number;
+  /** Vánoční vzhled; chybí = automaticky zapnutý v prosinci. */
+  christmasTheme?: boolean;
 }
 
 export interface ScenarioProgress {
@@ -278,12 +280,13 @@ export type Screen =
   | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" }
   | { name: "whichNumber" }
   | { name: "songs" }
+  | { name: "coloring" }
   | { name: "linkaBezpeci" }
   | { name: "address" }
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }
   | { name: "dial"; scenario: Scenario }
-  | { name: "call"; scenario: Scenario }
+  | { name: "call"; scenario: Scenario; dialedNumber?: string }
   | { name: "freeCall" }
   | { name: "score"; scenario: Scenario; results: StepResult[]; newlyUnlocked: BadgeId[] }
   | { name: "crisisCard"; returnTo: Screen }

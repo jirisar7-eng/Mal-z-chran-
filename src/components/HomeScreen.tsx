@@ -1,5 +1,5 @@
 import SamMascot from "./SamMascot";
-import { IconCard, IconMusic, IconPhone, IconStar } from "./MenuIcons";
+import { IconCard, IconMusic, IconPerson, IconPhone, IconStar } from "./MenuIcons";
 
 /**
  * Domovská obrazovka podle schváleného návrhu 1.18.0 (postaveno
@@ -26,15 +26,19 @@ interface Props {
   onBadges: () => void;
   /** Volný hovor s AI dispečerem je zapnutý a jde spustit. */
   aiReady: boolean;
+  /** Přesný důvod, proč volný hovor nejde (vypnuto / chybí klíč / souhlas). */
+  aiHint: string;
   /** Hlavní karta „Zavolat dispečerovi" → volný hovor. */
   onFreeCall: () => void;
   /** Bez AI: nabídka zapnout AI dispečera v nastavení. */
   onAiSettings: () => void;
   /** Karta „Písničky se Samem" → poslech písniček (1.18.8). */
   onSongs: () => void;
+  /** Karta „Účet rodiče" → registrace/přihlášení (1.18.13, přes PIN). */
+  onAccount: () => void;
 }
 
-export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, onFreeCall, onAiSettings, onSongs }: Props) {
+export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, onFreeCall, onAiSettings, onSongs, onAccount }: Props) {
   return (
     <div>
       <div className="home-top">
@@ -71,7 +75,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, o
             </span>
             <span className="path-text">
               Zavolat dispečerovi
-              <small className="path-sub">Volný hovor s AI — nejdřív zapni AI dispečera</small>
+              <small className="path-sub">{aiHint}</small>
             </span>
             <span className="chev" aria-hidden="true">›</span>
           </button>
@@ -113,6 +117,16 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, o
           <span className="path-text">
             Písničky se Samem
             <small className="path-sub">Poslechni si písničky o důležitých číslech</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="path-card account-card" onClick={onAccount}>
+          <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+            <IconPerson size={28} />
+          </span>
+          <span className="path-text">
+            Účet rodiče — přihlášení a registrace
+            <small className="path-sub">Pro rodiče: e-mail, passkey nebo Google. Trénink funguje i bez účtu.</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

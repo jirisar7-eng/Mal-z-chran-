@@ -41,9 +41,10 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.18.8 beta</span>
+        <span class="brand-ver">web 1.18.17 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../podpora.html" data-lang="cs" hreflang="cs">CZ</a><a href="podpora.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1">Prihlásiť / Registrácia</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
         <span class="sr-only">Menu</span>
         <span aria-hidden="true">☰</span>
@@ -60,6 +61,7 @@
         <a href="o-projektu.html">O projekte</a>
         <a href="sponzori.html">Sponzori</a>
         <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a>
         <a href="podpora.html" aria-current="page" class="active">Podpora</a>
         <a href="kontakt.html">Kontakt</a>
       </nav>
@@ -69,7 +71,7 @@
     <section class="section">
       <div class="wrap">
         <h1>Podpora vývoja</h1>
-        <img class="page-illu round" src="../images/avatars/kocour.svg" alt="Avatar kocúra Míci" width="180" height="180" loading="lazy">
+        <img class="page-illu round" src="../images/rodice.webp" alt="Avatar kocúra Míci" width="180" height="180" loading="lazy">
         <p class="section-lead">Bezpečne so Samom je zadarmo, bez reklám a bez zberu osobných údajov. Keď vám pomáha, môžete podporiť jeho ďalší vývoj — alebo vznik ďalších aplikácií pre deti. Podpora je dobrovoľná; aplikácia zostane zadarmo pre všetkých, či už podporíte, alebo nie.</p>
         <div class="support-grid">
           <div class="card">
@@ -104,8 +106,9 @@
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.8 beta.</p>
-      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.17 beta.</p>
+      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
       <p class="footer-note">Len tréning. Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj 112.</p>
     </div>
@@ -150,11 +153,11 @@
       };
       var dl = document.createElement("dl");
       dl.className = "pay";
-      [["Příjemce", parts.recipient.join("")],
+      [["Príjemca", parts.recipient.join("")],
        ["IBAN", parts.iban.join("")],
        ["BIC / SWIFT", parts.bic.join("")],
        ["Banka", parts.bank.join("")],
-       ["Měna", "česká koruna (CZK)"]].forEach(function (row) {
+       ["Mena", "česká koruna (CZK)"]].forEach(function (row) {
         var dt = document.createElement("dt"); dt.textContent = row[0];
         var dd = document.createElement("dd"); dd.textContent = row[1];
         if (row[0] === "IBAN") { var bold = document.createElement("b"); bold.textContent = row[1]; dd.textContent = ""; dd.appendChild(bold); }

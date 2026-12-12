@@ -20,7 +20,7 @@ export const RODIC_NEDOMA: Scenario = {
         {
           text: "Jsem doma sám/sama a praskla trubka, teče voda.",
           ok: true,
-          reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím."
         },
         {
           text: "Něco se rozbilo.",

@@ -40,10 +40,6 @@ export default function SettingsLanguage({ settings, onSave, onBack }: Props) {
       </p>
       {choice("cs", "Čeština", "Výchozí jazyk aplikace")}
       {choice("sk", "Slovenština", "Celá aplikácia po slovensky")}
-      <p className="hint-text">
-        Slovenský překlad čeká na kontrolu rodilým mluvčím; v podmínkách
-        užití je to výslovně uvedeno.
-      </p>
       <button className="btn" onClick={save}>
         Uložit
       </button>

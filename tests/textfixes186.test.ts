@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkApkAvailable } from "../src/lib/updateManager";
 
 /**
  * Opravy textových chyb 1.18.6 (třetí průchod auditu) — statické
@@ -170,7 +169,7 @@ test("textfix 1.18.6 (6): odznak za 3 tréninky oslovuje dítě „Zvládl/a jsi
   assert.deepEqual(hits, [], `„Zvládl jsem 3 tréninky\" pořád v: ${hits.join(", ")}`);
 });
 
-test("textfix 1.18.6 (7): popisek tlačítka Stáhnout APK je vidět", () => {
+test("textfix 1.18.6 (7): popisek tlačítka odkazu je vidět (CSS)", () => {
   const css = read("src/styles.css");
   // Příčina: .help a (0,1,1) přebylo .btn (0,1,0) a obarvilo text
   // odkazu na --blue-dark — stejnou barvu, jakou má pozadí .btn.blue.
@@ -188,96 +187,24 @@ test("textfix 1.18.6 (7): popisek tlačítka Stáhnout APK je vidět", () => {
   );
   assert.ok(css.includes("text-align: center;"), "styles.css: .btn nemá text-align: center");
   assert.ok(css.includes("text-decoration: none;"), "styles.css: .btn nemá text-decoration: none");
-  const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(
-    apk.includes('className="btn blue"'),
-    "DownloadApkScreen: tlačítko není .btn.blue",
-  );
-  assert.ok(
-    apk.includes("⬇️ Stáhnout APK (verze {APK_VERSION})"),
-    "DownloadApkScreen: popisek tlačítka zmizel",
-  );
 });
 
-test("textfix 1.18.6 (8a): checkApkAvailable — HEAD, ok / 404 / chyba sítě", async () => {
-  const seen: { url: string; init: unknown }[] = [];
-  const okFetch = (async (url: string, init?: unknown) => {
-    seen.push({ url, init });
-    return { ok: true };
-  }) as unknown as typeof fetch;
-  assert.equal(
-    await checkApkAvailable(okFetch, "/maly-zachranar-1.18.6.apk"),
-    true,
-    "HEAD 200 má být dostupné",
-  );
-  assert.equal(seen[0].url, "/maly-zachranar-1.18.6.apk", "kontroluje se relativní adresa APK");
-  assert.equal(
-    (seen[0].init as { method?: string }).method,
-    "HEAD",
-    "kontrola stahuje jen hlavičky, ne 10MB soubor",
-  );
-  assert.equal(
-    (seen[0].init as { cache?: string }).cache,
-    "no-store",
-    "kontrola nesmí číst cache",
-  );
-  const notFoundFetch = (async () => ({ ok: false })) as unknown as typeof fetch;
-  assert.equal(
-    await checkApkAvailable(notFoundFetch, "/maly-zachranar-1.18.6.apk"),
-    false,
-    "HEAD 404 má být nedostupné",
-  );
-  const throwingFetch = (async () => {
-    throw new Error("síť nedostupná");
-  }) as unknown as typeof fetch;
-  assert.equal(
-    await checkApkAvailable(throwingFetch, "/maly-zachranar-1.18.6.apk"),
-    false,
-    "chyba sítě má být nedostupné, ne pád",
-  );
-});
-
-test("textfix 1.18.6 (8b): stránka APK renderuje větu podle skutečné dostupnosti", () => {
+test("1.18.17 (P0): stránka APK nic nenabízí ke stažení a helper stažení je pryč", () => {
   const apk = read("src/components/DownloadApkScreen.tsx");
+  assert.ok(apk.includes("APK) zatím není ke stažení"), "chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("známé vážné vady"), "chybí vady APK 1.18.7");
+  assert.ok(apk.includes("webovou verzi nebo PWA"), "chybí doporučení web/PWA");
+  assert.ok(!apk.includes(".apk"), "stránka APK odkazuje na soubor APK");
+  assert.ok(!apk.includes("Stáhnout APK"), "stránka APK nabízí stažení");
+  assert.ok(!apk.includes("checkApkAvailable"), "stránka APK kontroluje dostupnost souboru");
   assert.ok(
-    apk.includes("checkApkAvailable(fetch, `/maly-zachranar-${APK_VERSION}.apk`)"),
-    "DownloadApkScreen: dostupnost se nekontroluje fetchem",
+    !read("src/lib/updateManager.ts").includes("checkApkAvailable"),
+    "updateManager: checkApkAvailable zůstal",
   );
   assert.ok(
-    apk.includes('"soubor APK je k dispozici ke stažení."'),
-    "DownloadApkScreen: chybí věta pro dostupný soubor",
+    !read("src/lib/stats.ts").includes("recordApkDownload"),
+    "stats: recordApkDownload zůstal",
   );
-  assert.ok(
-    apk.includes('"soubor APK se objeví po nasazení této verze na web."'),
-    "DownloadApkScreen: chybí věta pro soubor po nasazení",
-  );
-  assert.ok(
-    apk.includes('"zjišťuji, jestli je soubor APK už na webu…"'),
-    "DownloadApkScreen: chybí věta pro stav zjišťování",
-  );
-  assert.ok(
-    apk.includes("Až bude soubor na webu, stáhněte ho tlačítkem nahoře."),
-    "DownloadApkScreen: krok 1 návodu není podmíněný",
-  );
-  assert.ok(
-    !apk.includes("Stažení bude fungovat po nasazení této verze na web"),
-    "DownloadApkScreen: stará rozporná věta o stažení pořád je",
-  );
-  assert.ok(
-    !apk.includes("APK\n        této verze je postavená, soubor se objeví"),
-    "DownloadApkScreen: stará rozporná věta o postavené APK pořád je",
-  );
-  // Tlačítko je jen ve větvi pro dostupný soubor.
-  const btnIdx = apk.indexOf('className="btn blue"');
-  const availIdx = apk.indexOf("{apkAvailable ? (");
-  const falseIdx = apk.indexOf("apkAvailable === false");
-  assert.ok(
-    availIdx >= 0 && btnIdx > availIdx && btnIdx < falseIdx,
-    "DownloadApkScreen: tlačítko není jen ve větvi pro dostupný soubor",
-  );
-  // Původ APK se neměnil (SHA doplňuje koordinátor po rebuildu).
-  assert.ok(apk.includes('APK_VERSION = "1.18.7"'), "DownloadApkScreen: APK_VERSION se změnila");
-  assert.ok(apk.includes("versionCode: 23"), "DownloadApkScreen: versionCode se změnil");
 });
 
 test("textfix 1.18.6 (9): odznaky zvýrazňují v menu Trénink, ne Profily", () => {

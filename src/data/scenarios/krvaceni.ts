@@ -17,7 +17,7 @@ export const KRVACENI: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Někdo se řízl a teče mu hodně krve.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo se řízl a teče mu hodně krve.", ok: true, reply: "Dobře, rozumím." },
         { text: "Někdo se řízl.", ok: false, reply: "Dobře. A teče mu krev hodně, nebo jen trochu?", tip: "Řekni rovnou i to, jak moc krev teče — dispečer podle toho pozná, jak moc to spěchá." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],
@@ -55,7 +55,7 @@ export const KRVACENI: Scenario = {
       question: "Přitlač mu na ránu kapesník a drž ho tam. Teče krev pořád hodně?",
       skill: "overil-dech-vedomi",
       options: [
-        { text: "Ano, pořád hodně.", ok: true, reply: "Dobře. Drž kapesník na ráně a nepouštěj. Pomoc bys úspěšně přivolal/a — tohle je trénink, nikdo doopravdy nejel." },
+        { text: "Ano, pořád hodně.", ok: true, reply: "Dobře. Drž kapesník na ráně a nepouštěj." },
         { text: "Už míň.", ok: true, reply: "Dobře. Drž kapesník na ráně, ať krev zastavíš." },
         { text: "Nevím.", ok: false, reply: "Podívej se na kapesník. Je celý od krve, nebo jen trochu?", tip: "Podívej se na kapesník — podle toho poznáš, jestli krev teče pořád hodně." },
       ],

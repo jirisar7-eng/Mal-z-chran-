@@ -25,7 +25,7 @@ test("1.18.6: Podmínky užití jsou rozcestník s 5 kategoriemi (jedna obrazovk
   const terms = read("src/components/TermsScreen.tsx");
   assert.ok(terms.includes("Podmínky užití — Bezpečně se Samem"), "chybí nadpis podmínek");
   assert.ok(terms.includes("Přečtěte si prosím celé podmínky"), "chybí úvod");
-  assert.ok(terms.includes("Poslední aktualizace: 11. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}."), "chybí datum a verze");
+  assert.ok(terms.includes("Poslední aktualizace: 12. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}."), "chybí datum a verze");
   const categories: Array<[string, string, string[]]> = [
     ["O aplikaci", "about", ["1. Úvodní ustanovení", "2. Identifikace poskytovatele", "12. Duševní vlastnictví", "13. Změny Podmínek", "15. Závěrečná ustanovení"]],
     ["Používání", "usage", ["3. Povaha služby", "5. Uživatelé a děti", "6. Práva a povinnosti uživatele", "10. Podněty od uživatelů", "11. Dostupnost, změny a ukončení služby"]],

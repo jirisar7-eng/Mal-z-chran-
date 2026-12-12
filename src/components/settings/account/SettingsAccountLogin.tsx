@@ -1,11 +1,31 @@
+import { useEffect, useRef, useState } from "react";
 import {
+  clearPendingResetToken,
+  clearPendingVerifyToken,
+  completePasswordReset,
   fetchMe,
   getSessionToken,
   loginParent,
   logoutParent,
+  peekPendingResetToken,
+  peekPendingVerifyToken,
   registerParent,
   requestPasswordReset,
+  resendVerification,
+  setSessionToken,
+  verifyEmail,
 } from "../../../lib/serverAi";
+import {
+  addPasskey,
+  deletePasskey,
+  exchangeGoogleCodeFromHash,
+  fetchGoogleEnabled,
+  isPasskeySupported,
+  listPasskeys,
+  loginWithPasskey,
+  startGoogleLogin,
+  type PasskeyInfo,
+} from "../../../lib/passkey";
 import type { AccountForm } from "./accountForm";
 
 interface Props {
@@ -15,7 +35,8 @@ interface Props {
 
 /**
  * Podstránka „Rodič a účet" — Účet rodiče (1.18.6). Právě jedno
- * téma: založení a přihlášení rodičovského účtu (e-mail + heslo).
+ * téma: založení a přihlášení rodičovského účtu (e-mail + heslo,
+ * passkey, případně Google když je na serveru nastavený).
  * Adresa backendu se nastavuje v AI dispečer → Serverová cesta.
  */
 export default function SettingsAccountLogin({ form, onBack }: Props) {
@@ -32,6 +53,134 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
     setChatgptConnected,
     persistServerState,
   } = form;
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [passkeys, setPasskeys] = useState<PasskeyInfo[]>([]);
+  const [sessionPresent, setSessionPresent] = useState(!!getSessionToken());
+  const [googleMsg, setGoogleMsg] = useState<string | null>(null);
+  const passkeySupported = isPasskeySupported();
+  // Reset hesla z e-mailového odkazu (1.18.16): token přišel
+  // v adrese ?reset=…, App ho uklidila do sessionStorage.
+  const [resetToken, setResetToken] = useState<string | null>(() => peekPendingResetToken());
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordAgain, setNewPasswordAgain] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  // Ověření e-mailu (1.18.17, P1-3): stav z registrace/přihlášení/me.
+  // null = server stav neřekl (starší backend) — pak se nic netvrdí.
+  const [emailVerified, setEmailVerified] = useState<boolean | null>(null);
+  const [verifyToken, setVerifyToken] = useState<string | null>(() => peekPendingVerifyToken());
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
+  const verifyAttemptedRef = useRef(false);
+
+  const submitNewPassword = async () => {
+    if (!resetToken || resetBusy) return;
+    if (newPassword.length < 8) {
+      setResetMsg("Nové heslo musí mít aspoň 8 znaků.");
+      return;
+    }
+    if (newPassword !== newPasswordAgain) {
+      setResetMsg("Hesla se neshodují — zkuste to prosím znovu.");
+      return;
+    }
+    setResetBusy(true);
+    setResetMsg(null);
+    try {
+      await completePasswordReset(base, resetToken, newPassword);
+      clearPendingResetToken();
+      setResetToken(null);
+      setNewPassword("");
+      setNewPasswordAgain("");
+      setResetMsg("Heslo je změněné. Teď se můžete přihlásit novým heslem.");
+    } catch (e) {
+      setResetMsg(
+        e instanceof Error
+          ? `${e.message} Odkaz platí 1 hodinu — nový si můžete poslat tlačítkem „Zapomněl/a jsem heslo“ níže.`
+          : "Reset hesla se nezdařil.",
+      );
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const refreshMe = async () => {
+    const me = await fetchMe(base);
+    if (me) {
+      setAccountEmail(me.email);
+      if (me.emailVerified !== null) setEmailVerified(me.emailVerified);
+      setServerConsentState(me.serverConsent);
+      setChatgptConnected(me.chatgptConnected);
+      persistServerState({ serverConsent: me.serverConsent, chatgptConnected: me.chatgptConnected });
+    }
+    setSessionPresent(!!getSessionToken());
+    setPasskeys(await listPasskeys(base));
+  };
+
+  // Odkaz z e-mailu na ověření e-mailu (#overeni=…, 1.18.17):
+  // App token uklidila do sessionStorage, tady se ověření dokončí
+  // hned po vstupu přes PIN. Token se po úspěchu maže; při chybě
+  // zůstává a jde to zkusit znovu (odkaz může být prošlý — pak
+  // pomůže tlačítko na nové poslání ověření níže).
+  const submitVerifyToken = async (token: string) => {
+    if (verifyBusy) return;
+    setVerifyBusy(true);
+    setVerifyMsg(null);
+    try {
+      const result = await verifyEmail(base, token);
+      clearPendingVerifyToken();
+      setVerifyToken(null);
+      setEmailVerified(true);
+      if (result.email) setAccountEmail(result.email);
+      // Backend po ověření ruší všechny sessiony účtu a novou
+      // nevrací — stará session v zařízení už neplatí (401).
+      // Smažeme ji a poctivě vyzveme k novému přihlášení, místo
+      // tvrzení, že je rodič dál přihlášený.
+      setSessionToken(null);
+      setSessionPresent(false);
+      setPasskeys([]);
+      setVerifyMsg(
+        result.message ??
+          "E-mail je ověřený. Děkujeme. Z bezpečnostních důvodů jsme vás odhlásili — přihlaste se prosím znovu e-mailem a heslem níže.",
+      );
+    } catch (e) {
+      setVerifyMsg(
+        e instanceof Error
+          ? `${e.message} Když odkaz nefunguje, nechte si poslat nový tlačítkem „Poslat ověřovací e-mail znovu“ níže.`
+          : "Ověření e-mailu se nezdařilo.",
+      );
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (!verifyToken || verifyAttemptedRef.current) return;
+    verifyAttemptedRef.current = true;
+    void submitVerifyToken(verifyToken);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Při vstupu s přihlášením zjistit i stav ověření e-mailu.
+  useEffect(() => {
+    if (getSessionToken()) void refreshMe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Návrat z Google callbacku (jednorázový kód v hash) + zjištění,
+  // jestli je Google na serveru nastavený a jaké passkey účet má.
+  useEffect(() => {
+    void fetchGoogleEnabled(base).then(setGoogleEnabled);
+    void (async () => {
+      const result = await exchangeGoogleCodeFromHash(base);
+      if (result && "email" in result) {
+        await refreshMe();
+        setGoogleMsg("Přihlášeno přes Google.");
+      } else if (result && "error" in result) {
+        setGoogleMsg(result.error);
+      }
+      setSessionPresent(!!getSessionToken());
+      setPasskeys(await listPasskeys(base));
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="card">
       <h2>👤 Účet rodiče (volitelný)</h2>
@@ -43,6 +192,117 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
       <p className="hint-text">
         Adresu backendu nastavíte v nastavení AI dispečera → Serverová cesta.
       </p>
+      {resetToken && (
+        <>
+          <h3>Nastavení nového hesla</h3>
+          <p className="sub">
+            Přišli jste z odkazu v e-mailu. Zadejte nové heslo k účtu
+            rodiče (aspoň 8 znaků), dvakrát stejně.
+          </p>
+          <label htmlFor="set-account-new-password">Nové heslo (min. 8 znaků)</label>
+          <input
+            type="password"
+            id="set-account-new-password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="Nové heslo"
+            autoComplete="new-password"
+          />
+          <label htmlFor="set-account-new-password-again">Nové heslo znovu</label>
+          <input
+            type="password"
+            id="set-account-new-password-again"
+            value={newPasswordAgain}
+            onChange={(e) => setNewPasswordAgain(e.target.value)}
+            placeholder="Nové heslo znovu"
+            autoComplete="new-password"
+          />
+          <div className="row">
+            <button
+              type="button"
+              className="btn small"
+              style={{ flex: 1, marginTop: 0 }}
+              disabled={resetBusy || newPassword.length < 8 || newPasswordAgain.length < 8}
+              onClick={() => void submitNewPassword()}
+            >
+              Nastavit nové heslo
+            </button>
+          </div>
+        </>
+      )}
+      {resetMsg && (
+        <p className="hint" style={{ marginTop: 12 }}>
+          {resetMsg}
+        </p>
+      )}
+      {verifyToken && (
+        <>
+          <h3>Ověření e-mailu</h3>
+          <p className="sub">
+            Přišli jste z ověřovacího odkazu v e-mailu. Ověření právě
+            dokončujeme…
+          </p>
+          <div className="row">
+            <button
+              type="button"
+              className="btn small"
+              style={{ flex: 1, marginTop: 0 }}
+              disabled={verifyBusy}
+              onClick={() => void submitVerifyToken(verifyToken)}
+            >
+              {verifyBusy ? "Ověřuji e-mail…" : "Zkusit ověření znovu"}
+            </button>
+          </div>
+          <p className="hint-text">
+            Když odkaz nefunguje (například vypršel), vyplňte níže
+            e-mail účtu a nechte si poslat nový ověřovací odkaz.
+          </p>
+          <div className="row">
+            <button
+              type="button"
+              className="btn ghost small"
+              style={{ flex: 1, marginTop: 0 }}
+              disabled={accountBusy || !accountEmail.trim()}
+              onClick={() =>
+                withAccountBusy(async () => resendVerification(base, accountEmail.trim()))
+              }
+            >
+              Poslat ověřovací e-mail znovu
+            </button>
+          </div>
+        </>
+      )}
+      {verifyMsg && (
+        <p className="hint" style={{ marginTop: 12 }}>
+          {verifyMsg}
+        </p>
+      )}
+      {emailVerified === false && (
+        <div className="check" role="status" style={{ marginTop: 12, marginBottom: 12 }}>
+          <b>E-mail zatím není ověřený.</b> Účet je vedený jako
+          neověřený, dokud nekliknete na ověřovací odkaz v e-mailu.
+          Ověřovací e-mail chodí, jen když je na serveru nastavené
+          odesílání e-mailů — když odkaz nepřijde, zkuste ho poslat
+          znovu a aplikace vám poctivě řekne, jestli se odeslání
+          povedlo.
+          <div className="row">
+            <button
+              type="button"
+              className="btn ghost small"
+              style={{ flex: 1, marginTop: 8 }}
+              disabled={accountBusy || !accountEmail.trim()}
+              onClick={() =>
+                withAccountBusy(async () => resendVerification(base, accountEmail.trim()))
+              }
+            >
+              Poslat ověřovací e-mail znovu
+            </button>
+          </div>
+        </div>
+      )}
+      {emailVerified === true && sessionPresent && (
+        <p className="hint-text">E-mail tohoto účtu je ověřený ✓</p>
+      )}
       <label htmlFor="set-account-email">E-mail</label>
       <input
         type="email"
@@ -69,13 +329,19 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           disabled={accountBusy || !accountEmail.trim() || accountPassword.length < 8}
           onClick={() =>
             withAccountBusy(async () => {
-              await registerParent(base, accountEmail.trim(), accountPassword);
+              const registered = await registerParent(base, accountEmail.trim(), accountPassword);
               setAccountPassword("");
-              const me = await fetchMe(base);
-              if (me) {
-                setServerConsentState(me.serverConsent);
-                setChatgptConnected(me.chatgptConnected);
-                persistServerState({ serverConsent: me.serverConsent, chatgptConnected: me.chatgptConnected });
+              setEmailVerified(registered.emailVerified);
+              setSessionPresent(true);
+              await refreshMe();
+              if (registered.emailVerified === false) {
+                return (
+                  registered.message ??
+                  "Účet založený a přihlášený. Ještě ověřte e-mail: ověřovací odkaz přijde e-mailem, pokud je na serveru nastavené odesílání e-mailů. Když odkaz nepřijde, použijte tlačítko „Poslat ověřovací e-mail znovu“ výše."
+                );
+              }
+              if (registered.emailVerified === true) {
+                return "Účet založený a přihlášený. E-mail je ověřený.";
               }
               return "Účet založený a přihlášený.";
             })
@@ -90,13 +356,13 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           disabled={accountBusy || !accountEmail.trim() || accountPassword.length < 8}
           onClick={() =>
             withAccountBusy(async () => {
-              await loginParent(base, accountEmail.trim(), accountPassword);
+              const loggedIn = await loginParent(base, accountEmail.trim(), accountPassword);
               setAccountPassword("");
-              const me = await fetchMe(base);
-              if (me) {
-                setServerConsentState(me.serverConsent);
-                setChatgptConnected(me.chatgptConnected);
-                persistServerState({ serverConsent: me.serverConsent, chatgptConnected: me.chatgptConnected });
+              setEmailVerified(loggedIn.emailVerified);
+              setSessionPresent(true);
+              await refreshMe();
+              if (loggedIn.emailVerified === false) {
+                return "Přihlášeno. E-mail zatím není ověřený — ověřte ho odkazem z e-mailu, nebo si ho nechte poslat znovu tlačítkem výše.";
               }
               return "Přihlášeno.";
             })
@@ -114,6 +380,9 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           onClick={() =>
             withAccountBusy(async () => {
               await logoutParent(base);
+              setSessionPresent(false);
+              setEmailVerified(null);
+              setPasskeys([]);
               setChatgptConnected(false);
               persistServerState({ chatgptConnected: false });
               return "Odhlášeno.";
@@ -129,14 +398,97 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           disabled={accountBusy || !accountEmail.trim()}
           onClick={() =>
             withAccountBusy(async () => {
-              const msg = await requestPasswordReset(base, accountEmail.trim());
-              return `${msg} Reset hesla e-mailem zatím neběží (není nastavené odesílání e-mailů) — odkaz přijde, až bude SMTP.`;
+              // Zpráva ze serveru je poctivá podle toho, jestli je
+              // na serveru nastavené odesílání e-mailů (1.18.16).
+              return requestPasswordReset(base, accountEmail.trim());
             })
           }
         >
           Zapomněl/a jsem heslo
         </button>
       </div>
+      <div className="row">
+        <button
+          type="button"
+          className="btn ghost small"
+          style={{ flex: 1, marginTop: 0 }}
+          disabled={accountBusy || !passkeySupported}
+          onClick={() =>
+            withAccountBusy(async () => {
+              const result = await loginWithPasskey(base, accountEmail);
+              setAccountEmail(result.email);
+              await refreshMe();
+              return "Přihlášeno passkey.";
+            })
+          }
+        >
+          🔑 Přihlásit passkey
+        </button>
+        {googleEnabled && (
+          <button
+            type="button"
+            className="btn ghost small"
+            style={{ flex: 1, marginTop: 0 }}
+            disabled={accountBusy}
+            onClick={() => startGoogleLogin(base)}
+          >
+            Přihlásit přes Google
+          </button>
+        )}
+      </div>
+      {!passkeySupported && (
+        <p className="hint-text">Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo.</p>
+      )}
+      {sessionPresent && (
+        <>
+          <div className="row">
+            <button
+              type="button"
+              className="btn ghost small"
+              style={{ flex: 1, marginTop: 0 }}
+              disabled={accountBusy || !passkeySupported}
+              onClick={() =>
+                withAccountBusy(async () => {
+                  await addPasskey(base);
+                  setPasskeys(await listPasskeys(base));
+                  return "Passkey přidaná. Příště se přihlásíte bez hesla.";
+                })
+              }
+            >
+              🔑 Přidat passkey
+            </button>
+          </div>
+          {passkeys.length > 0 && (
+            <p className="hint-text">
+              Passkey u účtu: {passkeys.length}
+              {passkeys.map((pk) => (
+                <span key={pk.id}>
+                  {" "}
+                  <button
+                    type="button"
+                    className="btn ghost small"
+                    disabled={accountBusy}
+                    onClick={() =>
+                      withAccountBusy(async () => {
+                        await deletePasskey(base, pk.id);
+                        setPasskeys(await listPasskeys(base));
+                        return "Passkey smazaná.";
+                      })
+                    }
+                  >
+                    Smazat passkey z {pk.createdAt.slice(0, 10)}
+                  </button>
+                </span>
+              ))}
+            </p>
+          )}
+        </>
+      )}
+      {googleMsg && (
+        <p className="hint" style={{ marginTop: 12 }}>
+          {googleMsg}
+        </p>
+      )}
       {accountMsg && (
         <p className="hint" style={{ marginTop: 12 }}>
           {accountMsg}

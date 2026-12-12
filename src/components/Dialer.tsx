@@ -9,7 +9,7 @@ interface Props {
   scenario: Scenario;
   /** Typ profilu (1.7.0) — oslovení ve zprávě o špatném čísle. */
   audience?: Audience;
-  onCall: () => void;
+  onCall: (dialedNumber: string) => void;
   onBack: () => void;
 }
 
@@ -32,7 +32,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
       // Pípnutí po vytočení (1.18.1) — hraje vždy, je to součást
       // simulace hovoru, ne předčítání; klidný režim ho nevypíná.
       playDialBeep();
-      onCall();
+      onCall(dialed);
       return;
     }
     if (EMERGENCY_NUMBERS.includes(dialed)) {
@@ -70,7 +70,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
 
       {/* Výuková karta (1.18.8) místo dřívější bezpečnostní brány:
           jen informace, číselník je hned pod ní. */}
-      <SafetyTeachingCard scenarioText={scenario.safetyBefore} />
+      <SafetyTeachingCard scenario={scenario} />
 
       <div className="phone-display">{dialed ? dialed.split("").join(" ") : "_ _ _"}</div>
       <div className="pad">

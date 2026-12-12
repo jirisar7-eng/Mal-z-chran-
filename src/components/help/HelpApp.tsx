@@ -10,7 +10,8 @@ interface Props {
 
 /**
  * Nápověda — Aplikace (1.15.5, dřív část jedné dlouhé nápovědy).
- * APK pro Android, podpora vývoje, o aplikaci a verze.
+ * APK pro Android (1.18.17: nedostupná, jen informace), podpora
+ * vývoje, o aplikaci a verze.
  */
 export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms }: Props) {
   return (
@@ -20,15 +21,11 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>Aplikace pro Android (APK)</h3>
       <p>
-        Bezpečně se Samem jde stáhnout i jako aplikace do telefonu — odkaz
-        ke stažení, návod na instalaci a vysvětlení, proč je aplikace
-        bezpečná, i když není z Google Play, najdete na prezentačním webu
-        v sekci Stažení. Vývoj APK je dočasně pozastavený, webová verze
-        a PWA fungují a vyvíjejí se dál.
+        Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.
       </p>
       <p>
         <button type="button" className="footer-link" onClick={onDownloadApk}>
-          Stáhnout aplikaci pro Android
+          Proč APK zatím není ke stažení
         </button>
       </p>
 

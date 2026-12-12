@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.8";
+export const APP_VERSION = "1.18.17";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.8 beta";
+export const APP_VERSION_LABEL = "1.18.17 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,9 +11,85 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.18.17 beta",
+    date: "2026-12-12",
+    changes: [
+      "Bezpečnostní vydání z auditu 1.18.16: registrace rodiče se aktivuje až po ověření e-mailu odkazem z e-mailu (platí 24 hodin); administrátorskou roli může mít jen účet s ověřeným e-mailem. Po ověření se z bezpečnostních důvodů zruší dosavadní přihlášení a rodič se přihlásí znovu",
+      "Odkaz z webu na Účet rodiče a odkazy z e-mailu (reset hesla, ověření e-mailu) otevřou rovnou Účet rodiče — úvodní obrazovka ani průvodce se jim už nepostaví do cesty",
+      "AI dispečer: serverový validátor odpovědí je přísnější — odpověď, která tvrdí, že pomoc je na cestě nebo přijíždí, se nikdy nezobrazí; platí i pro zdravotnické pokyny a žádosti o osobní údaje",
+      "Podnět od rodičů jde odeslat i soukromě bez souhlasu se zveřejněním; veřejně se ukáže jen se souhlasem a po schválení",
+      "APK 1.18.7 jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA",
+      "Podmínky užití sjednocené v aplikaci i na webu, česky i slovensky: ověření e-mailu, passkey a Google, soukromý podnět, e-mailové kopie a skutečný rozsah obsahu čekajícího na odbornou revizi",
+    ],
+  },
+  {
+    version: "1.18.16 beta",
+    date: "2026-12-12",
+    changes: [
+      "Reset hesla e-mailem: když je na serveru nastavené odesílání e-mailů, po požadavku v Účtu rodiče přijde odkaz pro nastavení nového hesla (platí 1 hodinu) a odkaz otevře rovnou formulář nového hesla. Bez nastaveného odesílání se požadavek jen uloží jako dosud — aplikace po odeslání požadavku poctivě řekne, který případ nastal, a existenci účtu nikdy neprozradí",
+      "Upozornění administrátorovi e-mailem na nový kontaktní ticket (odpovědět jde přímo na e-mail odesílatele) a na nový podnět rodiče, když je na serveru nastavené odesílání e-mailů",
+    ],
+  },
+  {
+    version: "1.18.15 beta",
+    date: "2026-12-12",
+    changes: [
+      "Role účtů (RBAC): účet rodiče je buď uživatel, nebo administrátor. Administrátor vidí v účtu sekci Administrace — čekající podněty a tickety, statistiky a správu rolí ostatních účtů. Běžný uživatel ji nevidí a server mu admin akce odmítne. První administrátor se nastaví na serveru podle e-mailu, další role mění jen administrátor a posledního administrátora nejde snížit",
+    ],
+  },
+  {
+    version: "1.18.14 beta",
+    date: "2026-12-12",
+    changes: [
+      "Statistiky nově ukazují i unikátní připojení dnes a za posledních 7 dnů — kolik různých připojení aplikaci za den navštívilo. Server při návštěvě se souhlasem se statistikami z IP adresy spočítá jen jednosměrný otisk svázaný s datem; IP adresa se neukládá a otisk se do 48 hodin smaže, dlouhodobě zůstane jen číslo za den. Není to počet lidí: domácnost nebo škola za jednou IP adresou je jedno připojení",
+    ],
+  },
+  {
+    version: "1.18.13 beta",
+    date: "2026-12-12",
+    changes: [
+      "Registrace a přihlášení jsou viditelnější: na prezentačním webu je v hlavičce každé stránky tlačítko Přihlásit / Registrace, které otevře rovnou Účet rodiče v aplikaci, a v aplikaci je karta Účet rodiče na domovské obrazovce i jako první položka ve Více. Účet je pořád dobrovolný — trénink funguje i bez něj",
+    ],
+  },
+  {
+    version: "1.18.12 beta",
+    date: "2026-12-12",
+    changes: [
+      "Přihlášení rodiče passkey (otisk prstu, obličej nebo PIN zařízení) a přes Google — vedle e-mailu a hesla, které zůstávají jako záloha; passkey jde k účtu přidat i smazat v nastavení účtu",
+      "Výraznější vánoční vzhled: velká čepice na Samovi, statická girlanda se světýlky nahoře, větší sněhové vločky v pozadí a padající sníh jen 15 vteřin po vstupu — bez blikání, v nastavení Vzhled jde vypnout, klidný režim sníh vypíná",
+      "Vánoční omalovánky se Samem ke stažení a tisku, vlastní stránka Tisk na webu a editor vybarvování v aplikaci: dítě vybarví obrázek a vytiskne ho už vybarvený",
+      "Cookies lišta pro rodiče na webu i v aplikaci: bez souhlasu žádné analytické sledování, jen nezbytné uložení v zařízení; volba se pamatuje v cookie mz_cookie_consent a jde kdykoli změnit v nastavení Soukromí a data (na webu v patě stránky)",
+      "Se souhlasem se anonymně počítá i odkud návštěvníci přišli — jen doména odkazující stránky a UTM parametry odkazu, bez cesty a bez identifikace osoby; ve statistikách jsou jen souhrnné počty podle zdroje",
+    ],
+  },
+  {
+    version: "1.18.10 beta",
+    date: "2026-12-12",
+    changes: [
+      "Najdi nebezpečí: obrázky odpovídají prostředí scény a zmizely klikací značky, které neseděly na předmětech — nebezpečí se hledá v textových možnostech",
+    ],
+  },
+  {
+    version: "1.18.10 beta",
+    date: "2026-12-11",
+    changes: [
+      "Opravy z předreleaseového auditu (P1): uložení adresy a taháku už nikdy nevytvoří druhý profil vedle aktivního a tahák vždy ukazuje aktivní profil",
+      "Mini přehrávač: písnička puštěná na obrazovce Písniček hraje dál i po odchodu (i v klidném režimu, který je výchozí) a nahoře ji jde pozastavit i zastavit; řádek hrající skladby se nerozpadá",
+      "Najdi nebezpečí je skutečné hledání: obrázek scény s klikacími místy, vedle 4 nebezpečných míst jsou 4 bezpečné věci, které dítě musí odlišit; špatná volba laskavě vysvětlí a hledá se dál",
+      "Scénáře: odpovědi už nejsou předem označené fajfkou a křížkem a správná odpověď není skoro vždy první — pořadí je pro každý krok promíchané; v Požáru dítě říká pravdu, že je doma samo",
+      "Závěry a tipy scénářů jsou podle situace a čísla — u policie a kousnutí zvířetem už nezní „zůstaň u něj a volej 155\u201c",
+      "Vytočená 112 se hlásí jako 112 a uzavírací věta dispečera zazní až na konci hovoru, ne uprostřed",
+      "Bezpečnost AI (P0): server si system prompt staví sám z povoleného seznamu (osobnost, linka, jazyk) a klientský prompt ignoruje; server navíc maže z historie jméno, PSČ a ulici s číslem popisným",
+      "Opravy z auditu (P2/P3): tmavý motiv drží i po obnovení stránky, PIN se po obnovení zadává znovu, spodní menu nepřekrývá číselník ani hodnocení, AI bez klíče říká přesně, co chybí, témata výuky a slovenština jsou úplnější, čísla u dusení (155) a povodně (150) sedí se scénáři",
+      "Drobnosti: Uložit v nastavení už neskáče domů a ukáže potvrzení, klidný režim jde přepnout bez odchodu z nastavení, smazání vlastní situace chce potvrzení, Vybrat jinou situaci vede do seznamu situací, odkazy sponzorů na webu vedou na jejich stránky",
+      "Bezpečnost AI (P0): odpověď dispečera, která tvrdí, že pomoc je na cestě nebo přijíždí (česky i slovensky), se nikdy nezobrazí — použije se bezpečná náhradní věta",
+    ],
+  },
+  {
     version: "1.18.8 beta",
     date: "2026-12-11",
     changes: [
+      "Texty o slovenštině na webu i v aplikaci jsou bez poznámek o kontrole překladu; u slovenských podmínek zůstává, že rozhodující je české znění",
       "Mini přehrávač hudby: když si pustíš písničku a odejdeš z obrazovky Písniček, hudba hraje dál a nahoře se ukáže lišta s názvem skladby, pozastavením a zastavením; totéž platí pro hudbu na pozadí. Když si hudbu nikdo nepustil, lišta se neukazuje; na číselníku a v hovoru se hudba pozastaví a lišta zmizí. Hudbu jde ovládat i ze zámku obrazovky (Media Session)",
       "Z menu Více v aplikaci zmizely položky „Stáhnout aplikaci (APK)\" a „Podpořit vývoj\" — obojí je na prezentačním webu; obrazovky v aplikaci zůstávají dostupné z nápovědy",
       "Prezentační web má slovenskou verzi (přepínač CZ/SK v hlavičce, volba se pamatuje, všech 18 stránek slovensky); u tisknutelných listů na webu přibyly náhledy listů",
@@ -40,7 +116,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Nová obrazovka „Kdy volat které číslo\" v Tréninku — piktogramové dlaždice situací podle linek 150/155/158/112, ťuknutí dlaždici přečte nahlas, tlačítko pod ní otevře scénář",
       "Nový modul „Jak mluvit s Linkou bezpečí\" — simulovaný rozhovor s konzultantem (116 111 pro děti a studenty do 26 let, zdarma, nonstop, anonymní), pro dospělé informace o Rodičovské lince 606 021 021; mimo tísňový číselník",
       "Předčítání: reproduktor u každé odpovědi v hovoru; nastavení „Hlas předčítání\" (systémový hlas, nebo AI hlas Gemini TTS se stejným klíčem jako AI dispečer; ženský/mužský hlas, konkrétní hlas, rychlost, tón; pevné texty se ukládají do mezipaměti, při chybě fallback na systémový hlas)",
-      "Slovenština: nastavení Jazyka (čeština/slovenština) a překlad celé aplikace včetně scénářů, výuky, nápovědy a podmínek; AI dispečer, předčítání i hlasové odpovídání slovensky; čísla 112/150/155/158 beze změny. Slovenský překlad čeká na kontrolu rodilým mluvčím a podmínky na právní kontrolu",
+      "Slovenština: nastavení Jazyka (čeština/slovenština) a překlad celé aplikace včetně scénářů, výuky, nápovědy a podmínek; AI dispečer, předčítání i hlasové odpovídání slovensky; čísla 112/150/155/158 beze změny. Podmínky čekají na právní kontrolu",
       "Opravy z živého testu: větší písmo (text pro dítě min. 17 px, vedlejší popisky min. 15 px), odznak verze bez zdvojeného „beta\", tlačítko Odeslat ve volném hovoru 56 px, ilustrace scénáře v poměru 4:3 bez ořezu",
       "APK 1.18.7 (versionCode 23, SHA-256 904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b)",
     ],

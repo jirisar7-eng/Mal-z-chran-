@@ -139,7 +139,7 @@ test("1.18.1: číselník volá playDialBeep před přechodem do hovoru", () => 
   const callBody = dialer.slice(dialer.indexOf("const call = ()"));
   assert.ok(callBody.includes("playDialBeep()"), "Dialer: call() nevolá playDialBeep()");
   assert.ok(
-    callBody.indexOf("playDialBeep()") < callBody.indexOf("onCall()"),
+    callBody.indexOf("playDialBeep()") < callBody.indexOf("onCall(dialed)"),
     "Dialer: pípnutí musí zaznít před onCall()",
   );
   // Jen při správném čísle — při špatném se jen ukáže nápověda.
@@ -316,9 +316,9 @@ test("1.18.2: výchozí nastavení — předčítání zapnuté, klidný režim 
 });
 
 test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
-  assert.equal(APP_VERSION, "1.18.8");
-  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.8"), "první záznam changelogu není 1.18.6");
+  assert.equal(APP_VERSION, "1.18.17");
+  assert.equal(APP_VERSION_LABEL, "1.18.17 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.17"), "první záznam changelogu není 1.18.6");
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.5")), "changelog nemá záznam 1.18.5 v historii");
   assert.ok(
     CHANGELOG.some(
@@ -329,7 +329,7 @@ test("1.18.6: verze 1.18.6 beta všude, 1.18.5 zůstává v historii", () => {
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.2")), "changelog nemá záznam 1.18.2");
   assert.ok(CHANGELOG.some((e) => e.version.startsWith("1.18.3")), "changelog nemá záznam 1.18.3");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.8");
+  assert.equal(pkg.version, "1.18.17");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta"), "CHANGELOG.md nemá 1.18.6 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta"), "CHANGELOG.md nemá 1.18.5 beta v historii");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.4 beta"), "CHANGELOG.md nemá 1.18.4 beta");

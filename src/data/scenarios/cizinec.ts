@@ -77,5 +77,5 @@ export const CIZINEC: Scenario = {
     },
   ],
   closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Tohle byl trénink.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Neotvírej nikomu, koho neznáš, a řekni to někomu dospělému. Tohle byl trénink.",
 };

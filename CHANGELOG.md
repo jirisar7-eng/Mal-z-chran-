@@ -1,7 +1,34 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.17 beta — 2026-12-12
+
+- Bezpečnostní vydání z auditu 1.18.16: registrace rodiče se aktivuje až po ověření e-mailu odkazem z e-mailu (platí 24 hodin); administrátorskou roli může mít jen účet s ověřeným e-mailem. Po ověření se z bezpečnostních důvodů zruší dosavadní přihlášení a rodič se přihlásí znovu
+- Odkaz z webu na Účet rodiče a odkazy z e-mailu (reset hesla, ověření e-mailu) otevřou rovnou Účet rodiče — úvodní obrazovka ani průvodce se jim už nepostaví do cesty
+- AI dispečer: serverový validátor odpovědí je přísnější — odpověď, která tvrdí, že pomoc je na cestě nebo přijíždí, se nikdy nezobrazí; platí i pro zdravotnické pokyny a žádosti o osobní údaje
+- Podnět od rodičů jde odeslat i soukromě bez souhlasu se zveřejněním; veřejně se ukáže jen se souhlasem a po schválení
+- APK 1.18.7 jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA
+- Podmínky užití sjednocené v aplikaci i na webu, česky i slovensky: ověření e-mailu, passkey a Google, soukromý podnět, e-mailové kopie a skutečný rozsah obsahu čekajícího na odbornou revizi
+- Technicky: ověřovací odkaz chodí fragmentem #overeni=<token> (token nejde na server ani do logů), backend po ověření ruší všechny sessiony a klient vyzve k novému přihlášení; kořenový version.json je 1.18.17 bez apkUrl (versionCode 23 = poslední APK), backend /api/version už APK 1.18.7 nenabízí
+
+## 1.18.16 beta — 2026-12-12
+
+- Odesílání e-mailů přes SMTP (server/mail.mjs, bez nové závislosti; implicitní TLS 465, STARTTLS 587, AUTH LOGIN/PLAIN): reset hesla rodiči odkazem s platností 1 hodinu (formulář nového hesla v Účtu rodiče po otevření odkazu ?reset=…) a upozornění administrátorovi na nový ticket (Reply-To na odesílatele) a podnět. Bez nastaveného SMTP na serveru vše běží jako dosud a aplikace to poctivě řekne; odpověď na reset požadavek nikdy neprozradí existenci účtu. Texty nápovědy, podmínek a úvodní obrazovky srovnané podle skutečného chování
+
+## 1.18.15 beta — 2026-12-12
+
+- Měření unikátních připojení za den: při návštěvě se souhlasem se statistikami server z IP adresy spočítá jen jednosměrný otisk (HMAC-SHA256 s tajným klíčem z prostředí serveru, datum Europe/Prague v otisku); IP se neukládá do databáze ani do logů, otisk se drží nejvýš 48 hodin a pak se smaže, dlouhodobě zůstane jen souhrnné číslo za den. Bez klíče na serveru je měření vypnuté a návštěvy se počítají dál. Statistiky ukazují unikátní připojení dnes a řadu posledních 7 dnů s vysvětlením limitů (domácnost/škola za jednou IP = jedno připojení, jen návštěvy se souhlasem = dolní odhad). Texty cookies souhlasu a podmínek CZ+SK v aplikaci i na prezentačním webu popisují otisk a mazání poctivě
+
+## 1.18.9 beta — 2026-12-11
+
+- Opravy z předreleaseového auditu (P1): uložení adresy a taháku už nikdy nevytvoří druhý profil vedle aktivního, mini přehrávač hraje dál i po odchodu z Písniček (i v klidném režimu), Najdi nebezpečí je skutečné hledání s bezpečnými věcmi k odlišení, odpovědi scénářů nejsou předem označené a pořadí je promíchané, závěry a tipy jsou podle situace a čísla, vytočená 112 se hlásí jako 112
+- Bezpečnost AI (P0): server si system prompt pro AI dispečera staví sám z povoleného seznamu (osobnost, linka, jazyk; výchozí Operátor Sam / 112 / čeština) a klientský system prompt ignoruje — klient posílá jen personaId/line/language. Server navíc z historie maže jméno („jmenuju se…", „jsem…" s velkým písmenem), PSČ a ulici s číslem popisným; jméno, telefon a e-mail ke poskytovateli nikdy nejdou
+- Opravy z auditu (P2/P3): tmavý motiv drží i po obnovení stránky, PIN se po obnovení zadává znovu, spodní menu nepřekrývá číselník ani hodnocení, AI bez klíče říká přesně, co chybí (vypnuto / chybí klíč / chybí souhlas), témata výuky prokazatelně mění seznam, slovenština doplněná o české zbytky, R01 dusí se = 155 a R18 povodeň = 150 podle scénářů, Bouřka 150 s poznámkou, že 112 funguje vždycky, N05 bez duplicitních možností, odznak Klidná hlava zmiňuje obě záchranné brzdy
+- Drobnosti (P3): Uložit v nastavení neskáče domů (potvrzení „Uloženo"), klidný režim přepnutí nevyhazuje z nastavení, smazání vlastní situace s potvrzením, Vybrat jinou situaci vede do seznamu, nápověda Soukromí mluví o zvoleném poskytovateli AI (ne jen Gemini), loga a názvy sponzorů na webu jsou odkazy, SK web: popisky Príjemca/Mena, poznámka o českých PDF v těle stránky, české linky vysvětlené, kontaktní hlášky slovensky
+- Bezpečnost AI (P0): zakázané vzory odpovědí rozšířené o „pomoc je na cestě", „sanitka/hasiči/policie jede/přijíždí" a slovenské varianty („už ide/idú", „na ceste", „prichádza") na klientu i serveru — taková odpověď se nikdy nezobrazí, použije se bezpečná náhradní věta
+
 ## 1.18.8 beta — 2026-12-11
 
+- Texty o slovenštině na webu i v aplikaci jsou bez poznámek o kontrole překladu; u slovenských podmínek zůstává, že rozhodující je české znění
 - Mini přehrávač hudby: puštěná písnička hraje dál i po odchodu z obrazovky Písniček a nahoře se ukáže lišta s názvem, pozastavením a zastavením (i pro hudbu na pozadí); bez puštěné hudby se lišta neukazuje, na číselníku a v hovoru hudba pozastaví a lišta zmizí; ovládání i ze zámku obrazovky (Media Session)
 - Z menu Více v aplikaci zmizely položky „Stáhnout aplikaci (APK)" a „Podpořit vývoj" — obojí je na prezentačním webu; obrazovky v aplikaci zůstávají dostupné z nápovědy
 - Prezentační web má slovenskou verzi (přepínač CZ/SK v hlavičce, volba se pamatuje, všech 18 stránek slovensky na /sk/); u tisknutelných listů na webu přibyly náhledy listů
@@ -26,7 +53,7 @@
 - Nová obrazovka „Kdy volat které číslo" v Tréninku — piktogramové dlaždice situací podle linek 150/155/158/112, ťuknutí dlaždici přečte nahlas, tlačítko pod ní otevře scénář
 - Nový modul „Jak mluvit s Linkou bezpečí" — simulovaný rozhovor s konzultantem (116 111 pro děti a studenty do 26 let, zdarma, nonstop, anonymní), pro dospělé informace o Rodičovské lince 606 021 021; mimo tísňový číselník
 - Předčítání: reproduktor u každé odpovědi v hovoru; nastavení „Hlas předčítání" (systémový hlas, nebo AI hlas Gemini TTS se stejným klíčem jako AI dispečer; ženský/mužský hlas, konkrétní hlas, rychlost, tón; pevné texty se ukládají do mezipaměti, při chybě fallback na systémový hlas)
-- Slovenština: nastavení Jazyka (čeština/slovenština) a překlad celé aplikace včetně scénářů, výuky, nápovědy a podmínek; AI dispečer, předčítání i hlasové odpovídání slovensky; čísla 112/150/155/158 beze změny. Slovenský překlad čeká na kontrolu rodilým mluvčím a podmínky na právní kontrolu
+- Slovenština: nastavení Jazyka (čeština/slovenština) a překlad celé aplikace včetně scénářů, výuky, nápovědy a podmínek; AI dispečer, předčítání i hlasové odpovídání slovensky; čísla 112/150/155/158 beze změny. Podmínky čekají na právní kontrolu
 - Opravy z živého testu: větší písmo (text pro dítě min. 17 px, vedlejší popisky min. 15 px), odznak verze bez zdvojeného „beta", tlačítko Odeslat ve volném hovoru 56 px, ilustrace scénáře v poměru 4:3 bez ořezu
 - APK 1.18.7 (versionCode 23, SHA-256 904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b)
 

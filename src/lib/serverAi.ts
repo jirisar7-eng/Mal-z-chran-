@@ -22,12 +22,23 @@
  * neukládá. Obsah hovorů ani klíče se nelogují — ani na klientu,
  * ani na serveru.
  *
- * Reset hesla e-mailem ZATÍM NEBĚŽÍ (není SMTP): požadavek se jen
- * zapíše na server a odkaz přijde, až bude odesílání e-mailů
- * nastavené. UI to říká poctivě (viz SettingsAi a TermsScreen).
+ * Reset hesla e-mailem (1.18.16): odkaz s tokenem chodí, jen
+ * když je na serveru nastavené odesílání e-mailů (SMTP) — server
+ * v odpovědi na požadavek poctivě řekne, jestli odkaz odešel,
+ * nebo se požadavek jen uložil. Odkaz z e-mailu (?reset=<token>)
+ * otevře Účet rodiče s formulářem nového hesla.
+ *
+ * Ověření e-mailu (1.18.17, P1-3): registrace/přihlášení/me
+ * vrací emailVerified; ověřovací odkaz z e-mailu (#overeni=<token>,
+ * fragment — token nejde na server ani do logů)
+ * otevře Účet rodiče a ověření dokončí přes
+ * POST /api/auth/verify-email {token}. Znovu poslat ověření jde
+ * přes POST /api/auth/resend-verification {email} — zpráva ze
+ * serveru je poctivá podle nastaveného odesílání e-mailů, klient
+ * odeslání nikdy netvrdí sám od sebe.
  */
 
-import { redactForAI, redactHistory } from "./privacyGuard";
+import { redactHistory } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
 import type { ChatMessage } from "./ai";
 
@@ -94,40 +105,78 @@ async function getJson<T>(
   return { status: res.status, data };
 }
 
-/** Registrace rodiče: e-mail + heslo (min. 8 znaků). Vrátí session token. */
+export interface ParentAuthResult {
+  /** Registrace (1.18.17): šel ověřovací e-mail do fronty? null = server neřekl. */
+  verificationEmailQueued: boolean | null;
+  token: string;
+  email: string;
+  /** true/false = server stav ověření e-mailu řekl; null = neřekl (starší backend). */
+  emailVerified: boolean | null;
+  /** Poctivá zpráva serveru (např. o odeslání ověřovacího e-mailu), když ji poslal. */
+  message: string | null;
+}
+
+function authResult(
+  data: {
+    token?: string;
+    email?: string;
+    emailVerified?: unknown;
+    verificationEmailQueued?: unknown;
+    message?: unknown;
+  },
+  fallbackEmail: string,
+): ParentAuthResult {
+  return {
+    token: data.token as string,
+    email: data.email ?? fallbackEmail,
+    emailVerified: typeof data.emailVerified === "boolean" ? data.emailVerified : null,
+    verificationEmailQueued:
+      typeof data.verificationEmailQueued === "boolean" ? data.verificationEmailQueued : null,
+    message: typeof data.message === "string" && data.message.trim() ? data.message : null,
+  };
+}
+
+/** Registrace rodiče: e-mail + heslo (min. 8 znaků). Vrátí session token a stav ověření e-mailu. */
 export async function registerParent(
   apiBase: string,
   email: string,
   password: string,
-): Promise<{ token: string; email: string }> {
-  const { status, data } = await postJson<{ ok: boolean; token?: string; email?: string; error?: string }>(
-    apiBase,
-    "/api/auth/register",
-    { email, password },
-  );
+): Promise<ParentAuthResult> {
+  const { status, data } = await postJson<{
+    ok: boolean;
+    token?: string;
+    email?: string;
+    emailVerified?: unknown;
+    verificationEmailQueued?: unknown;
+    message?: unknown;
+    error?: string;
+  }>(apiBase, "/api/auth/register", { email, password });
   if (status !== 201 || !data.ok || !data.token) {
     throw new Error(data.error ?? "Registrace se nezdařila.");
   }
   setSessionToken(data.token);
-  return { token: data.token, email: data.email ?? email };
+  return authResult(data, email);
 }
 
-/** Přihlášení rodiče. Vrátí session token. */
+/** Přihlášení rodiče. Vrátí session token a stav ověření e-mailu. */
 export async function loginParent(
   apiBase: string,
   email: string,
   password: string,
-): Promise<{ token: string; email: string }> {
-  const { status, data } = await postJson<{ ok: boolean; token?: string; email?: string; error?: string }>(
-    apiBase,
-    "/api/auth/login",
-    { email, password },
-  );
+): Promise<ParentAuthResult> {
+  const { status, data } = await postJson<{
+    ok: boolean;
+    token?: string;
+    email?: string;
+    emailVerified?: unknown;
+    message?: unknown;
+    error?: string;
+  }>(apiBase, "/api/auth/login", { email, password });
   if (status !== 200 || !data.ok || !data.token) {
     throw new Error(data.error ?? "Přihlášení se nezdařilo.");
   }
   setSessionToken(data.token);
-  return { token: data.token, email: data.email ?? email };
+  return authResult(data, email);
 }
 
 /** Odhlášení (smaže session na serveru i v zařízení). */
@@ -144,6 +193,9 @@ export async function logoutParent(apiBase: string): Promise<void> {
 /** Kdo je přihlášený (e-mail, souhlas, ChatGPT) — null když nikdo. */
 export async function fetchMe(apiBase: string): Promise<{
   email: string;
+  role: "user" | "admin";
+  /** true/false = server stav řekl; null = neřekl (starší backend). */
+  emailVerified: boolean | null;
   serverConsent: boolean;
   chatgptConnected: boolean;
 } | null> {
@@ -153,12 +205,23 @@ export async function fetchMe(apiBase: string): Promise<{
     const { status, data } = await getJson<{
       ok: boolean;
       email?: string;
+      role?: string;
+      emailVerified?: unknown;
       serverConsent?: boolean;
       chatgptConnected?: boolean;
     }>(apiBase, "/api/auth/me", token);
+    if (status === 401) {
+      // Stará session už neplatí (např. ověření e-mailu na serveru
+      // všechny sessiony zrušilo) — token z zařízení smažeme, aby
+      // UI netvrdilo přihlášení, které server odmítá.
+      setSessionToken(null);
+      return null;
+    }
     if (status !== 200 || !data.ok || !data.email) return null;
     return {
       email: data.email,
+      role: data.role === "admin" ? "admin" : "user",
+      emailVerified: typeof data.emailVerified === "boolean" ? data.emailVerified : null,
       serverConsent: data.serverConsent === true,
       chatgptConnected: data.chatgptConnected === true,
     };
@@ -167,7 +230,11 @@ export async function fetchMe(apiBase: string): Promise<{
   }
 }
 
-/** Požadavek na reset hesla. Poctivě: e-mail zatím neběží (není SMTP) — požadavek se jen zapíše. */
+/**
+ * Požadavek na reset hesla. Zpráva ze serveru je poctivá podle
+ * toho, jestli je na serveru nastavené odesílání e-mailů —
+ * existenci účtu nikdy neprozradí.
+ */
 export async function requestPasswordReset(apiBase: string, email: string): Promise<string> {
   const { data } = await postJson<{ ok: boolean; message?: string; error?: string }>(
     apiBase,
@@ -176,6 +243,147 @@ export async function requestPasswordReset(apiBase: string, email: string): Prom
   );
   if (!data.ok) throw new Error(data.error ?? "Požadavek se nezdařil.");
   return data.message ?? "Požadavek uložen.";
+}
+
+/** Dokončení resetu hesla tokenem z e-mailového odkazu (1.18.16). */
+export async function completePasswordReset(
+  apiBase: string,
+  token: string,
+  newPassword: string,
+): Promise<void> {
+  const { status, data } = await postJson<{ ok: boolean; error?: string }>(
+    apiBase,
+    "/api/auth/reset",
+    { token, newPassword },
+  );
+  if (status !== 200 || !data.ok) {
+    throw new Error(data.error ?? "Reset hesla se nezdařil.");
+  }
+}
+
+/**
+ * Token z odkazu ?reset=<token> (1.18.16): App ho z adresy hned
+ * uklidí a uloží sem (sessionStorage — jen tahle záložka), aby
+ * přežil rodičovský PIN na cestě do Účtu rodiče. Po dokončení
+ * resetu se maže; nikam jinam se neposílá než na /api/auth/reset.
+ */
+const PENDING_RESET_KEY = "mz_pending_reset";
+let pendingResetMemory: string | null = null;
+
+export function savePendingResetToken(token: string): void {
+  pendingResetMemory = token;
+  try {
+    globalThis.sessionStorage?.setItem(PENDING_RESET_KEY, token);
+  } catch {
+    // sessionStorage nedostupné — token drží paměť stránky.
+  }
+}
+
+export function peekPendingResetToken(): string | null {
+  if (pendingResetMemory) return pendingResetMemory;
+  try {
+    return globalThis.sessionStorage?.getItem(PENDING_RESET_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingResetToken(): void {
+  pendingResetMemory = null;
+  try {
+    globalThis.sessionStorage?.removeItem(PENDING_RESET_KEY);
+  } catch {
+    // Není co mazat.
+  }
+}
+
+/**
+ * Dokončení ověření e-mailu tokenem z e-mailového odkazu
+ * (#overeni=<token>, 1.18.17): POST /api/auth/verify-email {token}.
+ * Backend vrací 200 {ok, email, emailVerified:true, role} BEZ
+ * session — po ověření ruší všechny dosavadní sessiony účtu,
+ * takže se rodič musí přihlásit znovu; stará session dá 401.
+ */
+export async function verifyEmail(
+  apiBase: string,
+  token: string,
+): Promise<{
+  email: string | null;
+  emailVerified: true;
+  role: "user" | "admin" | null;
+  message: string | null;
+}> {
+  const { status, data } = await postJson<{
+    ok: boolean;
+    email?: string;
+    emailVerified?: unknown;
+    role?: unknown;
+    message?: unknown;
+    error?: string;
+  }>(apiBase, "/api/auth/verify-email", { token });
+  if (status !== 200 || !data.ok) {
+    throw new Error(data.error ?? "Ověření e-mailu se nezdařilo.");
+  }
+  return {
+    email: typeof data.email === "string" && data.email ? data.email : null,
+    emailVerified: true,
+    role: data.role === "admin" ? "admin" : data.role === "user" ? "user" : null,
+    message: typeof data.message === "string" && data.message.trim() ? data.message : null,
+  };
+}
+
+/**
+ * Znovu poslat ověřovací e-mail (1.18.17):
+ * POST /api/auth/resend-verification {email}. Zpráva ze serveru
+ * je poctivá podle toho, jestli je na serveru nastavené odesílání
+ * e-mailů — existenci ani stav účtu klient sám netvrdí.
+ */
+export async function resendVerification(apiBase: string, email: string): Promise<string> {
+  const { data } = await postJson<{ ok: boolean; message?: unknown; error?: string }>(
+    apiBase,
+    "/api/auth/resend-verification",
+    { email },
+  );
+  if (!data.ok) throw new Error(data.error ?? "Požadavek se nezdařil.");
+  return typeof data.message === "string" && data.message.trim()
+    ? data.message
+    : "Požadavek jsme přijali. Pokud účet s tímto e-mailem existuje a e-mail zatím není ověřený, ověřovací odkaz přijde e-mailem — jen když je na serveru nastavené odesílání e-mailů.";
+}
+
+/**
+ * Token z odkazu #overeni=<token> (1.18.17): stejně jako reset —
+ * App ho z adresy hned uklidí a uloží sem (sessionStorage), aby
+ * přežil rodičovský PIN na cestě do Účtu rodiče. Po ověření se
+ * maže; nikam jinam se neposílá než na /api/auth/verify-email.
+ */
+const PENDING_VERIFY_KEY = "mz_pending_verify";
+let pendingVerifyMemory: string | null = null;
+
+export function savePendingVerifyToken(token: string): void {
+  pendingVerifyMemory = token;
+  try {
+    globalThis.sessionStorage?.setItem(PENDING_VERIFY_KEY, token);
+  } catch {
+    // sessionStorage nedostupné — token drží paměť stránky.
+  }
+}
+
+export function peekPendingVerifyToken(): string | null {
+  if (pendingVerifyMemory) return pendingVerifyMemory;
+  try {
+    return globalThis.sessionStorage?.getItem(PENDING_VERIFY_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingVerifyToken(): void {
+  pendingVerifyMemory = null;
+  try {
+    globalThis.sessionStorage?.removeItem(PENDING_VERIFY_KEY);
+  } catch {
+    // Není co mazat.
+  }
 }
 
 /** Souhlas se serverovým hovorem/ukládáním (zákonný zástupce). */
@@ -269,18 +477,31 @@ export function isServerAiReady(ai: {
  * Když selže i ta, vyhodí výjimku — volající pak tiše použije
  * předpřipraveného dispečera.
  */
+/**
+ * Kontext pro serverový system prompt (P0 1.18.9): klient na server
+ * posílá jen personaId/line/language z allowlistu, nikdy vlastní
+ * system prompt — ten si server staví sám. Přímá cesta dál používá
+ * lokálně sestavený systemPrompt.
+ */
+export interface ServerAiContext {
+  personaId?: string;
+  line?: string;
+  language?: "cs" | "sk";
+}
+
 export async function askAiSmart(
   ai: import("./ai").AiSettings,
   systemPrompt: string,
   history: ChatMessage[],
   privacy?: PrivacySettings,
+  context?: ServerAiContext,
 ): Promise<string> {
   if (isServerAiReady(ai)) {
     try {
       return await askServerAi(
         getApiBase(ai.apiBase),
         ai.serverProvider ?? "groq",
-        systemPrompt,
+        { ...context, language: context?.language ?? privacy?.language },
         history,
         privacy,
       );
@@ -302,18 +523,25 @@ export async function askAiSmart(
 export async function askServerAi(
   apiBase: string,
   provider: "gemini" | "groq" | "cloudflare" | "nvidia" | "openrouter" | "chatgpt",
-  systemPrompt: string,
+  context: ServerAiContext,
   history: ChatMessage[],
   privacy?: PrivacySettings,
 ): Promise<string> {
   const token = getSessionToken();
   if (!token) throw new Error("Nejste přihlášeni k serveru");
-  const safeSystemPrompt = redactForAI(systemPrompt, privacy);
+  // P0 1.18.9: žádný klientský systemPrompt na server — jen
+  // personaId/line/language z allowlistu, prompt staví server.
   const safeHistory = redactHistory(history, privacy);
   const { status, data } = await postJson<{ ok: boolean; reply?: string; error?: string }>(
     apiBase,
     "/api/ai/chat",
-    { provider, systemPrompt: safeSystemPrompt, history: safeHistory },
+    {
+      provider,
+      personaId: context.personaId,
+      line: context.line,
+      language: context.language ?? privacy?.language,
+      history: safeHistory,
+    },
     token,
   );
   if (status !== 200 || !data.ok || typeof data.reply !== "string" || data.reply.trim().length === 0) {

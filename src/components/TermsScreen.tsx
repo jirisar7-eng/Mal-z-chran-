@@ -1,5 +1,13 @@
 /**
- * Podmínky užití (1.18.0, upraveno z 1.17.0) — jen ke čtení.
+ * Podmínky užití (1.18.17, upraveno z 1.18.16) — jen ke čtení.
+ * Sjednoceno s webovými podmínkami CZ (podminky.html): účet jen
+ * pro rodiče, ověření e-mailu před aktivací/admin rolí, passkey
+ * a Google, smazání účtu, HMAC otisk unikátních připojení,
+ * soukromý podnět bez souhlasu, e-mailové kopie ticketů/podnětů,
+ * synchronizace na server zatím neexistuje (9.8), skutečný
+ * rozsah zdravotnického obsahu čekajícího na revizi (4.1) a APK
+ * 1.18.7 nedostupná ke stažení kvůli známým vadám (1.1).
+ * Právní text čeká na odbornou revizi, není schválený.
  *
  * Textově podle prezentačního webu (podminky.html): poskytovatel
  * Jiří Šár, fyzická osoba, nepodnikatel, bez IČO; jen trénink,
@@ -7,7 +15,8 @@
  * AI dispečer (8.3 — adresa smí k AI jen při zapnutém AI,
  * 8.6 — serverová cesta s účtem a souhlasem, 8.7 — tabulka
  * všech použitých modelů s trénováním), GDPR (9.2 —
- * registrace dobrovolná, reset hesla e-mailem zatím neběží,
+ * registrace dobrovolná, reset hesla e-mailem jen při
+ * nastaveném odesílání e-mailů na serveru,
  * 9.8 — ukládání na server jen se souhlasem).
  * Před zveřejněním finální verze zbývá doplnit korespondenční
  * adresu poskytovatele a nechat znění zkontrolovat advokátem —
@@ -32,10 +41,16 @@ function TermsAbout() {
     <>
     <h3>1. Úvodní ustanovení</h3>
       <p>
-        1.1. Tyto podmínky užití (dále jen „Podmínky&quot;) upravují používání
-        aplikace Bezpečně se Samem — webové verze, verze PWA i aplikace pro
-        Android (dále společně jen „Aplikace&quot;) a webové prezentace na
-        adrese zachranar.tatovacesta.cz (dále jen „Web&quot;).
+        1.1. Tyto podmínky užití (dále jen „Podmínky&quot;) upravují
+        používání aplikace Bezpečně se Samem — webové verze a verze PWA
+        (dále společně jen „Aplikace&quot;) a webové prezentace na
+        adrese zachranar.tatovacesta.cz (dále jen „Web&quot;). Aplikace
+        pro Android (APK) je dočasně nedostupná ke stažení, protože
+        poslední vydaná verze 1.18.7 má známé vážné vady (ve slovenštině
+        se může zaseknout a AI dispečer v ní může spadnout); opravená
+        APK zatím neexistuje. Pokud ji máte z dřívějška nainstalovanou,
+        platí pro ni tyto Podmínky stejně a doporučujeme místo ní
+        používat webovou verzi nebo PWA.
       </p>
       <p>
         1.2. Aplikace i Web jsou poskytovány <strong>zdarma</strong>. Mezi
@@ -155,8 +170,10 @@ function TermsUsage() {
         osobních údajů se řídí čl. 8 nařízení (EU) 2016/679 (GDPR) a § 7
         zákona č. 110/2019 Sb., o zpracování osobních údajů. Souhlas se
         zpracováním osobních údajů dítěte mladšího 15 let uděluje zákonný
-        zástupce. Aplikace přitom nevyžaduje registraci ani účet a bez
-        souhlasu zákonného zástupce neukládá osobní údaje dětí na server
+        zástupce. Aplikace přitom nevyžaduje registraci ani účet —
+        registrace je dobrovolná a účet zakládá jen rodič (dospělý),
+        děti jsou profily pod rodičovským účtem — a bez souhlasu
+        zákonného zástupce neukládá osobní údaje dětí na server
         (viz oddíl 9).
       </p>
     <h3>6. Práva a povinnosti uživatele</h3>
@@ -191,9 +208,11 @@ function TermsUsage() {
         nezveřejňuje a zůstává soukromý.
       </p>
       <p>
-        10.2. Poskytovatel podněty před zveřejněním schvaluje. Neschválené
-        podněty se nezveřejňují. Poskytovatel může podnět upravit (například
-        odstranit osobní údaje) nebo odmítnout bez udání důvodu.
+        10.2. Poskytovatel podněty před zveřejněním schvaluje a veřejný
+        výpis podnětů obsahuje jen podněty se souhlasem se zveřejněním.
+        Neschválené podněty ani podněty bez souhlasu se nezveřejňují.
+        Poskytovatel může podnět upravit (například odstranit osobní
+        údaje) nebo odmítnout bez udání důvodu.
       </p>
       <p>
         10.3. Moderování obsahu od uživatelů se řídí nařízením Evropského
@@ -232,50 +251,95 @@ function TermsPrivacy() {
         GDPR) a zákonem č. 110/2019 Sb., o zpracování osobních údajů.
       </p>
       <p>
-        9.2. Aplikace <strong>nevyžaduje registraci ani účet</strong> —
-        registrace je dobrovolná. Pokrok,
-        nastavení, profily dětí, krizová karta a adresa zůstávají{" "}
-        <strong>pouze v zařízení uživatele</strong> a na server poskytovatele
-        se neodesílají — s výjimkami podle bodu 8.3 (adresa službě AI
-        při zapnutém AI dispečerovi), bodu 8.6 (serverová cesta s účtem
-        a souhlasem) a bodu 9.8 (ukládání na server
-        se souhlasem uživatele). Účet zakládá jen rodič (dospělý),
-        e-mail + heslo; děti zůstávají profily pod rodičovským účtem,
-        žádný dětský login neexistuje. Heslo se ukládá jen jako otisk
-        (hash), nikdy jako text. <strong>Reset hesla e-mailem zatím
-        neběží</strong> — není nastavené odesílání e-mailů; požadavek
-        na reset se jen uloží a odkaz přijde, až bude odesílání
-        nastavené. Účet včetně všech dat lze kdykoli smazat ze serveru
-        v nastavení AI dispečera.
+        9.2. <strong>Účet rodiče:</strong> Aplikace <strong>nevyžaduje
+        registraci ani účet</strong> — registrace je dobrovolná a
+        Aplikace funguje plně i bez účtu. Účet zakládá <strong>jen rodič
+        (dospělý)</strong>, e-mail + heslo; děti zůstávají profily pod
+        rodičovským účtem, žádný dětský login neexistuje. Heslo se na
+        serveru ukládá jen jako jednosměrný otisk (hash), nikdy jako
+        text. <strong>Ověření e-mailu:</strong> registrace se aktivuje
+        až po ověření e-mailové adresy odkazem, který přijde na uvedený
+        e-mail; do ověření je účet omezený — přihlásit se s ním lze,
+        ale nelze jím získat administrátorskou roli ani přidat
+        passkey; administrátorskou roli může mít jen účet
+        s ověřeným e-mailem. Po ověření se z bezpečnostních důvodů
+        zruší dosavadní přihlášení a rodič se přihlásí znovu.
+        <strong>Reset hesla e-mailem:</strong> funguje, jen když je na serveru poskytovatele
+        nastavené odesílání e-mailů; na e-mail účtu pak přijde
+        jednorázový odkaz pro nastavení nového hesla s platností 1
+        hodinu. Bez nastaveného odesílání se požadavek na reset jen
+        uloží a odkaz nepřijde; Aplikace po odeslání požadavku řekne,
+        který případ nastal. <strong>Passkey:</strong> přihlášený rodič
+        si k účtu může přidat passkey; na serveru se ukládá jen veřejný
+        klíč a údaje potřebné k ověření, soukromý klíč zůstává v
+        zařízení rodiče. Passkey lze v nastavení kdykoli smazat.
+        <strong>Přihlášení přes Google:</strong> pokud je na serveru
+        zapnuté, může se rodič přihlásit přes svůj Google účet; Google
+        poskytovateli předá e-mailovou adresu a potvrzení, že je
+        ověřená, a pro přihlášení platí také podmínky a zásady soukromí
+        společnosti Google. Účet se s Google přihlášením propojí jen pro
+        ověřený e-mail. <strong>Smazání účtu:</strong> účet včetně všech
+        jeho dat lze kdykoli smazat ze serveru v nastavení Aplikace;
+        smazání účtu nemění data uložená v zařízení. Pokrok, nastavení,
+        profily dětí, krizová karta a adresa zůstávají <strong>pouze v
+        zařízení uživatele</strong> a na server poskytovatele se
+        neodesílají ani nesynchronizují — s výjimkami podle bodu 8.3
+        (adresa službě AI při zapnutém AI dispečerovi) a bodu 8.6
+        (serverová cesta s účtem a souhlasem). Souhlas podle bodu 9.8
+        zatím žádnou synchronizaci nezapíná, viz bod 9.8.
       </p>
       <p>
-        9.3. <strong>Anonymní statistiky:</strong> Aplikace může odesílat na
-        server poskytovatele pouze anonymní souhrnné údaje (například počet
-        spuštěných a dokončených tréninků podle situace a počet stažení
-        APK). Tyto údaje neobsahují jména, adresy, telefonní čísla,
-        e-mailové adresy ani jiné údaje, podle kterých by šlo uživatele
-        nebo dítě identifikovat. Odesílání je výchozí vypnuté — zapnout
-        ho může jen rodič v nastavení (Soukromí a data); po vypnutí se
-        neodešle nic, ani dříve uložené události. Události se na serveru
-        uchovávají nejvýš 2 roky. Právním základem je souhlas uživatele
-        (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat
-        vypnutím v nastavení. Bez dostupného serveru
-        statistiky zůstávají jen v zařízení.
+        9.3. <strong>Anonymní statistiky:</strong> Aplikace může
+        odesílat na server poskytovatele pouze anonymní souhrnné údaje
+        (například počet spuštěných a dokončených tréninků podle
+        situace, počet stažení APK a u návštěvy anonymní zdroj — doménu
+        odkazující stránky a UTM parametry odkazu, bez cesty a bez
+        identifikace osoby; ve statistikách se ukazují jen souhrnné
+        počty podle zdroje). Pro denní počet unikátních připojení server
+        při návštěvě z IP adresy spočítá jen jednosměrný otisk (HMAC)
+        svázaný s datem; samotná IP adresa se neukládá do databáze ani do
+        logů. Otisk je pseudonymní údaj, drží se nejvýš 48 hodin a
+        pak se smaže — dlouhodobě zůstane jen souhrnné číslo unikátních
+        připojení za den. Stejná IP má každý den jiný otisk, takže dny
+        nejdou mezi sebou propojit. Tyto údaje neobsahují jména, adresy,
+        telefonní čísla, e-mailové adresy ani jiné údaje, podle kterých
+        by šlo uživatele nebo dítě identifikovat. Odesílání je výchozí
+        vypnuté a běží jen se souhlasem uživatele z cookies lišty nebo z
+        nastavení Aplikace (Soukromí a data); právním základem je
+        souhlas (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat
+        — po odvolání se neodešle nic, ani dříve uložené události. Bez
+        souhlasu se nepočítá ani otisk IP pro unikátní připojení.
+        Události se na serveru uchovávají nejvýš 2 roky. Bez dostupného
+        serveru statistiky zůstávají jen v zařízení.
       </p>
       <p>
-        9.4. <strong>Podněty od rodičů:</strong> text podnětu a nepovinný
-        kontakt na rodiče se odesílají na server poskytovatele pouze tehdy,
-        když je rodič sám odešle, a pouze za účelem vyřízení podnětu.
-        Kontaktní údaj se nikdy nezveřejňuje. Podnět se veřejně zobrazí
-        jen se souhlasem rodiče se zveřejněním a až po schválení
-        poskytovatelem; bez souhlasu zůstává soukromý. Právním základem je souhlas uživatele
-        (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat.
+        9.4. <strong>Podněty od rodičů:</strong> text podnětu a
+        nepovinný kontakt na rodiče se odesílají na server poskytovatele
+        pouze tehdy, když je rodič sám odešle, a pouze za účelem
+        vyřízení podnětu. Kontaktní údaj se nikdy nezveřejňuje. Podnět
+        se veřejně zobrazí <strong>jen se souhlasem rodiče se
+        zveřejněním a až po schválení poskytovatelem</strong>; bez
+        souhlasu se zveřejněním zůstává podnět soukromý a lze ho odeslat
+        i tak. O novém podnětu může poskytovateli přijít upozornění
+        e-mailem s kopií textu podnětu (bez kontaktního údaje), viz bod
+        9.10. Právním základem je souhlas uživatele (čl. 6 odst. 1 písm.
+        a) GDPR), který lze kdykoli odvolat.
       </p>
       <p>
-        9.5. Web ani Aplikace <strong>nepoužívají soubory cookies třetích
-        stran ani sledovací nástroje</strong> (žádná reklama, žádná
-        analytika třetích stran). Technické uložení nastavení v zařízení
-        (localStorage, SharedPreferences) je nutné pro fungování Aplikace.
+        9.5. <strong>Cookies:</strong> Web ani Aplikace nepoužívají
+        cookies třetích stran ani sledovací nástroje třetích stran
+        (žádná reklama, žádná analytika třetích stran). Nezbytná cookie
+        mz_cookie_consent si pamatuje volbu souhlasu s analytikou (12
+        měsíců) a technické uložení nastavení v zařízení (localStorage,
+        SharedPreferences) je nutné pro fungování Aplikace; přihlášení
+        rodiče si Aplikace pamatuje technickým uložením přihlašovacího
+        tokenu v zařízení, ne sledovací cookie. Analytické statistiky
+        včetně anonymního zdroje návštěvy a otisku IP pro denní počet
+        unikátních připojení běží <strong>jen se souhlasem</strong> z
+        cookies lišty nebo z nastavení Soukromí a data; bez souhlasu se
+        nic analytického neodesílá a souhlas lze kdykoli odvolat (na
+        webu odkazem Nastavení cookies v patě stránky, v Aplikaci v
+        nastavení).
       </p>
       <p>
         9.6. <strong>Práva subjektu údajů:</strong> každý, jehož osobní údaje
@@ -287,34 +351,67 @@ function TermsPrivacy() {
         osobních údajů (www.uoou.cz).
       </p>
       <p>
-        9.7. Osobní údaje se uchovávají jen po dobu nezbytnou k účelu, ke
-        kterému byly poskytnuty: podnět do jeho vyřízení a případného
-        zveřejnění (schválený podnět nejvýš 1 rok, zamítnutý se maže do 30
-        dnů, kontakt se po vyřízení smaže); anonymní statistiky nejvýš
-        2 roky. Po uplynutí této doby jsou údaje vymazány.
+        9.7. Osobní údaje se uchovávají jen po dobu nezbytnou k účelu,
+        ke kterému byly poskytnuty. Účet rodiče se uchovává do jeho
+        smazání rodičem (viz bod 9.2). Schválený podnět se uchovává
+        nejvýš 1 rok, zamítnutý se maže do 30 dnů a kontaktní údaj se po
+        vyřízení podnětu smaže; soukromý podnět bez souhlasu se
+        zveřejněním se nikdy nezveřejní a po vyřízení se maže stejně.
+        Anonymní statistiky nejsou osobními údaji a nepodléhají výmazu,
+        na serveru se však uchovávají nejvýš 2 roky. Otisk IP pro
+        unikátní připojení se drží nejvýš 48 hodin, pak se maže a
+        zůstane jen denní souhrn. E-mailové kopie podle bodu 9.10 se ve
+        schránce poskytovatele uchovávají jen po dobu vyřízení a nejdéle
+        po stejné doby jako záznam na serveru, pak se mažou. Po uplynutí
+        těchto dob jsou údaje vymazány.
       </p>
       <p>
-        9.8. <strong>Ukládání na server se souhlasem:</strong> se souhlasem
-        uživatele — u dítěte se souhlasem zákonného zástupce — se údaje
-        Aplikace (profily dětí, pokrok, nastavení, krizová karta včetně
-        adresy) mohou ukládat také do databáze poskytovatele na jeho
-        serveru, aby Aplikace fungovala stejně na všech zařízeních
-        uživatele jako jedna platforma. Bez souhlasu zůstávají údaje pouze
-        v zařízení. Souhlas lze kdykoli odvolat; po odvolání poskytovatel
-        údaje ze serveru vymaže. Právním základem je souhlas uživatele
-        (čl. 6 odst. 1 písm. a) GDPR).
+        9.8. <strong>Souhlas se serverovým ukládáním a
+        synchronizace:</strong> poctivě — <strong>synchronizace údajů
+        Aplikace na server zatím neexistuje</strong>. Profily dětí,
+        pokrok, nastavení ani krizová karta včetně adresy se na server
+        neukládají a mezi zařízeními se nepřenášejí, a to ani když rodič
+        udělí souhlas se serverovým ukládáním v nastavení. Tento souhlas
+        zatím povoluje jen serverovou cestu AI dispečera podle bodu 8.6
+        (hovor přes server poskytovatele); hovory se přitom na serveru
+        neukládají jako historie. Odvolání souhlasu serverovou cestu
+        vypne; protože se žádné údaje dítěte na serveru neukládají, není
+        po odvolání co ze serveru mazat — účet a jeho data lze smazat
+        podle bodu 9.2. Pokud poskytovatel v budoucnu ukládání nebo
+        synchronizaci na server zavede, bude to jen se souhlasem
+        uživatele — u dítěte se souhlasem zákonného zástupce — a
+        Podmínky budou předem upraveny podle oddílu 13. Právním základem
+        souhlasu je čl. 6 odst. 1 písm. a) GDPR.
       </p>
       <p>
-        9.9. <strong>Kontaktní formulář:</strong> přes obrazovku „Kontakt“
-        v menu Více může rodič poslat poskytovateli soukromou zprávu —
-        nahlášení chyby, dotaz nebo nápad na zlepšení. Ukládá se jméno
-        (nepovinné), e-mailová adresa (povinná, jinak nejde odpovědět),
-        kategorie a text zprávy, a to jen za účelem vyřízení zprávy
-        a odpovědi na ni. Zpráva se nikde nezveřejňuje. E-mailová adresa
-        se po vyřízení zprávy ze serveru smaže, text zprávy zůstává
-        u poskytovatele pro evidenci. Právním základem je souhlas
-        uživatele (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli
-        odvolat.
+        9.9. <strong>Kontaktní formulář:</strong> přes obrazovku
+        „Kontakt&quot; v menu Více může rodič poslat poskytovateli
+        soukromou zprávu — nahlášení chyby, dotaz nebo nápad na
+        zlepšení. Ukládá se jméno (nepovinné), e-mailová adresa
+        (povinná, jinak nejde odpovědět), kategorie a text zprávy, a to
+        jen za účelem vyřízení zprávy a odpovědi na ni. Zpráva se
+        nikde nezveřejňuje. Poskytovateli o ní může přijít
+        upozornění e-mailem
+        s kopií zprávy včetně jména a e-mailové adresy, aby na ni mohl
+        odpovědět, viz bod 9.10. E-mailová adresa se
+        po vyřízení zprávy ze serveru smaže, text zprávy zůstává
+        u poskytovatele pro
+        evidenci. Právním základem je souhlas uživatele (čl. 6 odst. 1
+        písm. a) GDPR), který lze kdykoli odvolat.
+      </p>
+      <p>
+        9.10. <strong>E-maily ze serveru (SMTP):</strong> pokud je na
+        serveru poskytovatele nastavené odesílání e-mailů, Aplikace může
+        posílat tyto e-maily: odkaz na ověření e-mailové adresy při
+        registraci a odkaz na reset hesla (bod 9.2) na e-mail rodiče a
+        upozornění administrátorovi na nový kontaktní ticket a na nový
+        podnět rodiče. Upozornění na ticket obsahuje kopii zprávy včetně
+        jména a e-mailové adresy odesílatele; upozornění na podnět
+        obsahuje kopii textu podnětu, kontaktní údaj se do e-mailu
+        nekopíruje. E-maily se odesílají přes poštovní server (SMTP)
+        poskytovatele a jejich kopie zůstávají ve schránce poskytovatele
+        jen po dobu vyřízení podle bodu 9.7. Žádné reklamní ani jiné
+        nevyžádané e-maily Aplikace neposílá.
       </p>
     </>
   );
@@ -422,15 +519,24 @@ function TermsLiability() {
     <>
     <h3>4. Zdravotnický obsah — zatím bez odborné revize</h3>
       <p>
-        4.1. Zdravotnické scénáře a tipy v Aplikaci — zápach plynu,
-        bezvědomí, krvácení, popáleniny a úrazy — zatím <strong>nebyly
-        odborně revidovány</strong> a <strong>nejsou návodem k poskytování
+        4.1. Zdravotnický obsah Aplikace je rozsáhlejší, než jen
+        původních pět témat: Aplikace obsahuje 13 zdravotnických scénářů
+        — zápach plynu, bezvědomí, krvácení, popáleniny, úrazy, dušení,
+        topení, alergickou reakci, zlomeninu / pád z výšky, epileptický
+        záchvat, otravu, kousnutí zvířetem a pořezání — dále 48
+        zdravotnických tipů a další kroky a výukové materiály, které
+        čekají na odborné schválení (včetně požárního obsahu, například
+        požáru a zápachu plynu). Celý tento obsah zatím <strong>nebyl
+        odborně revidován</strong> a <strong>není návodem k poskytování
         první pomoci</strong> ani zdravotnickým doporučením.
       </p>
       <p>
-        4.2. Tyto scénáře a tipy slouží výhradně jako nácvik toho, jak
-        zavolat pomoc. V Aplikaci jsou viditelně označené „Čeká na odborné
-        schválení&quot;. Po odborné revizi bude označení aktualizováno.
+        4.2. Tyto scénáře, tipy a kroky slouží výhradně jako nácvik
+        toho, jak zavolat pomoc. Informace o tom, že obsah čeká na
+        odborné schválení, je určená rodičům — je v nápovědě a nastavení
+        Aplikace a na Webu; dítěti se při tréninku žádný odznak revize
+        nezobrazuje. Obsah se nesmí prezentovat jako odborně schválený.
+        Po odborné revizi bude označení aktualizováno.
       </p>
       <p>
         4.3. Postupujte vždy podle pokynů skutečného dispečera tísňové linky
@@ -548,7 +654,14 @@ export default function TermsScreen({ onBack, language }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 11. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}.</p>
+      <p>Poslední aktualizace: 12. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}.</p>
+      <p className="hint-text">
+        <strong>Stav tohoto textu:</strong> tyto Podmínky zatím
+        <strong>neprošly odbornou právní revizí a nejsou právně
+        schválené</strong> — čekají na kontrolu advokátem a na doplnění
+        korespondenční adresy poskytovatele (viz bod 2.2). Text
+        nenahrazuje právní poradenství.
+      </p>
       {language === "sk" && (
         <p className="hint-text" data-no-translate>
           Slovenské znenie týchto podmienok čaká na právnu kontrolu.

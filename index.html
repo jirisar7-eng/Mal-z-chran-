@@ -20,6 +20,29 @@
     <meta name="apple-mobile-web-app-title" content="Záchranář" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="%BASE_URL%icons/icon-192.png" />
+    <script>
+      // Tmavý motiv hned při startu (1.18.9, P2): uložený motiv
+      // aktivního profilu se nastaví ještě před vykreslením, aby
+      // po reloadu nezůstával světlý. Jen čtení, nic se neukládá.
+      try {
+        var rawP = localStorage.getItem("mz_profiles");
+        var theme = null;
+        if (rawP) {
+          var parsed = JSON.parse(rawP);
+          var list = (parsed && parsed.profiles) || [];
+          var active = list.filter(function (p) { return p.id === parsed.activeId; })[0] || list[0];
+          if (active) theme = active.theme;
+        }
+        if (!theme) {
+          var rawS = localStorage.getItem("mz_settings");
+          if (rawS) theme = JSON.parse(rawS).theme;
+        }
+        var mode = theme && theme.mode;
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        if (theme && theme.textSize) document.documentElement.dataset.textSize = theme.textSize;
+      } catch (e) { /* úložiště nedostupné — platí světlý motiv */ }
+    </script>
     <title>Bezpečně se Samem — trénink volání pomoci</title>
   </head>
   <body>

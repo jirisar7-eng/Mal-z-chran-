@@ -101,11 +101,10 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
       </div>
 
       <p className="hint-text">
-        Vývoj Android aplikace (APK) je dočasně pozastavený. Webová verze
-        a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat
-        přes prohlížeč. O obnovení vývoje APK budeme informovat tady.{" "}
+        Vývoj Android aplikace (APK) je dočasně pozastavený a poslední APK 1.18.7 jsme kvůli známým vážným vadám stáhli — ke stažení zatím není.
+        Webová verze a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat přes prohlížeč.{" "}
         <button type="button" className="footer-link" onClick={onApk}>
-          Poslední APK 1.18.7 ke stažení
+          Proč APK zatím není ke stažení
         </button>
       </p>
       <p className="hint-text">

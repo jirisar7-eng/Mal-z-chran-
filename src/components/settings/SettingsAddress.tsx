@@ -54,7 +54,9 @@ export default function SettingsAddress({ settings, onSave, onBack }: Props) {
       <h2>🏠 Adresa a tahák</h2>
       <p className="sub">
         Adresa se použije v tréninku místo ukázkové. Všechno zůstává jen v tomto
-        zařízení.
+        zařízení. Upravuješ údaje aktivního profilu
+        {settings.childName ? ` „${settings.childName}“` : ""} — uložení
+        nevytvoří nový profil.
       </p>
       <label htmlFor="set-name">Jméno dítěte</label>
       <input

@@ -16,8 +16,8 @@
  * Uživatelské vstupy (jméno, adresa, vlastní situace) se nepřekládají:
  * DOM vrstva přeskakuje prvky s `data-no-translate` a hodnoty polí.
  *
- * POZOR: překlad je strojový (slovník + pravidla) a čeká na kontrolu
- * rodilým mluvčím — v podmínkách je to slovensky výslovně uvedeno.
+ * Překlad je slovníkový (slovník + pravidla); u slovenských podmínek
+ * je uvedeno, že rozhodující je české znění.
  */
 
 import type { AppLanguage } from "../types";
@@ -34,6 +34,99 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Reset hesla e-mailem (1.18.16).
+  "Nastavení nového hesla": "Nastavenie nového hesla",
+  "Přišli jste z odkazu v e-mailu. Zadejte nové heslo k účtu rodiče (aspoň 8 znaků), dvakrát stejně.":
+    "Prišli ste z odkazu v e-maile. Zadajte nové heslo k účtu rodiča (aspoň 8 znakov), dvakrát rovnako.",
+  "Nové heslo (min. 8 znaků)": "Nové heslo (min. 8 znakov)",
+  "Nové heslo znovu": "Nové heslo znova",
+  "Nové heslo": "Nové heslo",
+  "Nastavit nové heslo": "Nastaviť nové heslo",
+  "Heslo je změněné. Teď se můžete přihlásit novým heslem.":
+    "Heslo je zmenené. Teraz sa môžete prihlásiť novým heslom.",
+  "Nové heslo musí mít aspoň 8 znaků.": "Nové heslo musí mať aspoň 8 znakov.",
+  "Hesla se neshodují — zkuste to prosím znovu.": "Heslá sa nezhodujú — skúste to prosím znova.",
+  "Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů — aplikace po požadavku řekne, jestli odkaz odešel":
+    "Reset hesla e-mailom funguje, len keď je na serveri nastavené odosielanie e-mailov — aplikácia po požiadavke povie, či odkaz odišiel",
+  "Unikátních připojení dnes:": "Unikátnych pripojení dnes:",
+  "Unikátní připojení za posledních 7 dnů": "Unikátne pripojenia za posledných 7 dní",
+  "unikátních připojení": "unikátnych pripojení",
+  // Ověření e-mailu (1.18.17) a soukromý podnět (P1-5).
+  "Ověření e-mailu": "Overenie e-mailu",
+  "Přišli jste z ověřovacího odkazu v e-mailu. Ověření právě dokončujeme…":
+    "Prišli ste z overovacieho odkazu v e-maile. Overenie práve dokončujeme…",
+  "Ověřuji e-mail…": "Overujem e-mail…",
+  "Zkusit ověření znovu": "Skúsiť overenie znova",
+  "E-mail je ověřený. Děkujeme. Z bezpečnostních důvodů jsme vás odhlásili — přihlaste se prosím znovu e-mailem a heslem níže.":
+    "E-mail je overený. Ďakujeme. Z bezpečnostných dôvodov sme vás odhlásili — prihláste sa prosím znova e-mailom a heslom nižšie.",
+  "Když odkaz nefunguje (například vypršel), vyplňte níže e-mail účtu a nechte si poslat nový ověřovací odkaz.":
+    "Keď odkaz nefunguje (napríklad vypršal), vyplňte nižšie e-mail účtu a nechajte si poslať nový overovací odkaz.",
+  "Ověření e-mailu se nezdařilo.": "Overenie e-mailu sa nepodarilo.",
+  "E-mail zatím není ověřený.": "E-mail zatiaľ nie je overený.",
+  "Poslat ověřovací e-mail znovu": "Poslať overovací e-mail znova",
+  "E-mail tohoto účtu je ověřený ✓": "E-mail tohto účtu je overený ✓",
+  "Účet založený a přihlášený. E-mail je ověřený.":
+    "Účet založený a prihlásený. E-mail je overený.",
+  "Účet založený a přihlášený.": "Účet založený a prihlásený.",
+  "Přihlášeno. E-mail zatím není ověřený — ověřte ho odkazem z e-mailu, nebo si ho nechte poslat znovu tlačítkem výše.":
+    "Prihlásené. E-mail zatiaľ nie je overený — overte ho odkazom z e-mailu, alebo si ho nechajte poslať znova tlačidlom vyššie.",
+  "Děkujeme! Podnět jsme přijali jako soukromý — bez souhlasu se zveřejněním se veřejně neukáže.":
+    "Ďakujeme! Podnet sme prijali ako súkromný — bez súhlasu so zverejnením sa verejne neukáže.",
+  "Děkujeme! Podnět jsme přijali se souhlasem se zveřejněním — veřejně se může ukázat až po schválení.":
+    "Ďakujeme! Podnet sme prijali so súhlasom so zverejnením — verejne sa môže ukázať až po schválení.",
+  "Účet je vedený jako neověřený, dokud nekliknete na ověřovací odkaz v e-mailu.":
+    "Účet je vedený ako neoverený, kým nekliknete na overovací odkaz v e-maile.",
+  "Ověřovací e-mail chodí, jen když je na serveru nastavené odesílání e-mailů — když odkaz nepřijde, zkuste ho poslat znovu a aplikace vám poctivě řekne, jestli se odeslání povedlo.":
+    "Overovací e-mail chodí, len keď je na serveri nastavené odosielanie e-mailov — keď odkaz nepríde, skúste ho poslať znova a aplikácia vám poctivo povie, či sa odoslanie podarilo.",
+  "Účet založený a přihlášený. Ještě ověřte e-mail: ověřovací odkaz přijde e-mailem, pokud je na serveru nastavené odesílání e-mailů. Když odkaz nepřijde, použijte tlačítko „Poslat ověřovací e-mail znovu“ výše.":
+    "Účet založený a prihlásený. Ešte overte e-mail: overovací odkaz príde e-mailom, ak je na serveri nastavené odosielanie e-mailov. Keď odkaz nepríde, použite tlačidlo „Poslať overovací e-mail znova“ vyššie.",
+  "Když odkaz nefunguje, nechte si poslat nový tlačítkem":
+    "Keď odkaz nefunguje, nechajte si poslať nový tlačidlom",
+  // APK nedostupná (1.18.17, P0 auditu 1.18.16).
+  "Aplikace pro Android (APK) zatím není ke stažení":
+    "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie",
+  "Poslední vydaná APK 1.18.7 má známé vážné vady, proto jsme ji stáhli z webu a ke stažení ji nenabízíme.":
+    "Posledné vydané APK 1.18.7 má známe vážne vady, preto sme ho stiahli z webu a na stiahnutie ho neponúkame.",
+  "Webová verze a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat přes prohlížeč.":
+    "Webová verzia a PWA fungujú a vyvíjajú sa ďalej — na Androide ich môžete používať cez prehliadač.",
+  "Jaké vady APK 1.18.7 má": "Aké vady má APK 1.18.7",
+  "Ve slovenštině se aplikace může zaseknout a přestat reagovat.":
+    "V slovenčine sa aplikácia môže zaseknúť a prestať reagovať.",
+  "AI dispečer v ní může spadnout, takže hovor s dispečerem nemusí fungovat.":
+    "AI dispečer v nej môže spadnúť, takže hovor s dispečerom nemusí fungovať.",
+  "Může si držet zastaralý uložený AI model, který už nemusí fungovat.":
+    "Môže si držať zastaraný uložený AI model, ktorý už nemusí fungovať.",
+  "Vývoj Android aplikace je dočasně pozastavený a opravená APK zatím neexistuje. O obnovení vývoje APK budeme informovat tady.":
+    "Vývoj Android aplikácie je dočasne pozastavený a opravené APK zatiaľ neexistuje. O obnovení vývoja APK budeme informovať tu.",
+  "Co používat místo APK": "Čo používať namiesto APK",
+  "Trénujte přímo na webu v prohlížeči, nebo si aplikaci nainstalujte jako PWA — vlastní ikona na ploše, funguje i offline a otevře se jako běžná aplikace.":
+    "Trénujte priamo na webe v prehliadači, alebo si aplikáciu nainštalujte ako PWA — vlastná ikona na ploche, funguje aj offline a otvorí sa ako bežná aplikácia.",
+  "Pokud máte APK 1.18.7 z dřívějška nainstalovanou, doporučujeme místo ní používat webovou verzi nebo PWA.":
+    "Ak máte APK 1.18.7 z minulosti nainštalované, odporúčame namiesto neho používať webovú verziu alebo PWA.",
+  "Proč APK zatím není ke stažení": "Prečo APK zatiaľ nie je na stiahnutie",
+  "Vývoj Android aplikace (APK) je dočasně pozastavený a poslední APK 1.18.7 jsme kvůli známým vážným vadám stáhli — ke stažení zatím není.":
+    "Vývoj Android aplikácie (APK) je dočasne pozastavený a posledné APK 1.18.7 sme kvôli známym vážnym vadám stiahli — na stiahnutie zatiaľ nie je.",
+  "Dvě cesty, jak trénovat": "Dve cesty, ako trénovať",
+  "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
+  "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
+    "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
+  // Changelog 1.18.17.
+  "Bezpečnostní vydání z auditu 1.18.16: registrace rodiče se aktivuje až po ověření e-mailu odkazem z e-mailu (platí 24 hodin); administrátorskou roli může mít jen účet s ověřeným e-mailem. Po ověření se z bezpečnostních důvodů zruší dosavadní přihlášení a rodič se přihlásí znovu":
+    "Bezpečnostné vydanie z auditu 1.18.16: registrácia rodiča sa aktivuje až po overení e-mailu odkazom z e-mailu (platí 24 hodín); administrátorskú rolu môže mať len účet s overeným e-mailom. Po overení sa z bezpečnostných dôvodov zrušia doterajšie prihlásenia a rodič sa prihlási znova",
+  "Odkaz z webu na Účet rodiče a odkazy z e-mailu (reset hesla, ověření e-mailu) otevřou rovnou Účet rodiče — úvodní obrazovka ani průvodce se jim už nepostaví do cesty":
+    "Odkaz z webu na Účet rodiča a odkazy z e-mailu (reset hesla, overenie e-mailu) otvoria rovno Účet rodiča — úvodná obrazovka ani sprievodca sa im už nepostavia do cesty",
+  "AI dispečer: serverový validátor odpovědí je přísnější — odpověď, která tvrdí, že pomoc je na cestě nebo přijíždí, se nikdy nezobrazí; platí i pro zdravotnické pokyny a žádosti o osobní údaje":
+    "AI dispečer: serverový validátor odpovedí je prísnejší — odpoveď, ktorá tvrdí, že pomoc je na ceste alebo prichádza, sa nikdy nezobrazí; platí aj pre zdravotnícke pokyny a žiadosti o osobné údaje",
+  "Podnět od rodičů jde odeslat i soukromě bez souhlasu se zveřejněním; veřejně se ukáže jen se souhlasem a po schválení":
+    "Podnet od rodičov ide odoslať aj súkromne bez súhlasu so zverejnením; verejne sa ukáže len so súhlasom a po schválení",
+  "APK 1.18.7 jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA":
+    "APK 1.18.7 sme kvôli známym vážnym vadám stiahli a na stiahnutie zatiaľ nie je — na Androide používajte webovú verziu alebo PWA",
+  "Podmínky užití sjednocené v aplikaci i na webu, česky i slovensky: ověření e-mailu, passkey a Google, soukromý podnět, e-mailové kopie a skutečný rozsah obsahu čekajícího na odbornou revizi":
+    "Podmienky používania zjednotené v aplikácii aj na webe, česky aj slovensky: overenie e-mailu, passkey a Google, súkromný podnet, e-mailové kópie a skutočný rozsah obsahu čakajúceho na odbornú revíziu",
+  "Android aplikace (APK 1.18.7) jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA":
+    "Android aplikáciu (APK 1.18.7) sme kvôli známym vážnym vadám stiahli a na stiahnutie zatiaľ nie je — na Androide používajte webovú verziu alebo PWA",
+  "Android aplikace (APK 1.18.7) je kvůli známým vážným vadám stažená a ke stažení zatím není.":
+    "Android aplikácia (APK 1.18.7) je kvôli známym vážnym vadám stiahnutá a na stiahnutie zatiaľ nie je.",
   "Bezpečně se Samem": "Bezpečne so Samom",
   "Vyber, co se stalo:": "Vyber, čo sa stalo:",
   "Více témat scénářů": "Viac tém scenárov",
@@ -54,7 +147,7 @@ export const PHRASES_SK: Record<string, string> = {
   "hasiči": "hasiči",
   "policie": "polícia",
   "Kdy volat které číslo": "Kedy volať ktoré číslo",
-  // Písničky se Samem (1.18.8) — strojový překlad jako zbytek slovníku.
+  // Písničky se Samem (1.18.8).
   "Písničky se Samem": "Pesničky so Samom",
   "Vývoj APK je dočasně pozastavený, webová verze a PWA fungují a vyvíjejí se dál.":
     "Vývoj APK je dočasne pozastavený, webová verzia a PWA fungujú a vyvíjajú sa ďalej.",
@@ -147,10 +240,11 @@ export const PHRASES_SK: Record<string, string> = {
   "Uložit": "Uložiť",
   "Čeká na odborné schválení": "Čaká na odborné schválenie",
   "Zapomenutý PIN": "Zabudnutý PIN",
-  "Poslední APK 1.18.7 ke stažení": "Posledné APK 1.18.7 na stiahnutie",
   "Souhlasím se zveřejněním podnětu (nepovinné)": "Súhlasím so zverejnením podnetu (nepovinné)",
   "Co je Bezpečně se Samem": "Čo je Bezpečne so Samom",
   "Klid a vzhled": "Pokoj a vzhľad",
+  "🎄 Vánoční vzhled": "🎄 Vianočný vzhľad",
+  "Vánoční vzhled": "Vianočný vzhľad",
   "Smazat všechna data v tomto zařízení": "Zmazať všetky dáta v tomto zariadení",
   "Ano, smazat všechna data": "Áno, zmazať všetky dáta",
   "2. Bez účtu: smazání všech dat v tomto zařízení": "2. Bez účtu: zmazanie všetkých dát v tomto zariadení",
@@ -195,6 +289,17 @@ export const PHRASES_SK: Record<string, string> = {
   "Poslouchám… mluv nahlas.": "Počúvam… hovor nahlas.",
   "Konec hovoru": "Koniec hovoru",
   "Zpátky na trénink": "Späť na tréning",
+  // 1.18.9 (P2): české zbytky z auditu a nové texty.
+  "Uloženo ✓": "Uložené ✓",
+  "Opravdu smazat": "Naozaj zmazať",
+  "Vybrat jinou situaci": "Vybrať inú situáciu",
+  "Nastavit AI dispečera": "Nastaviť AI dispečera",
+  "Volný hovor s AI — AI dispečer je vypnutý, zapne ho rodič v nastavení":
+    "Voľný hovor s AI — AI dispečer je vypnutý, zapne ho rodič v nastaveniach",
+  "Volný hovor s AI — AI je zapnutá, ale v nastavení chybí klíč":
+    "Voľný hovor s AI — AI je zapnutá, ale v nastaveniach chýba kľúč",
+  "Volný hovor s AI — chybí souhlas rodiče se serverovým hovorem v nastavení":
+    "Voľný hovor s AI — chýba súhlas rodiča so serverovým hovorom v nastaveniach",
 };
 
 /** Slovník slov cs → sk (malá písmena; velká se odvodí). */
@@ -204,7 +309,7 @@ export const WORDS_SK: Record<string, string> = {
   ale: "ale", alergická: "alergická", alergie: "alergia",
   ani: "ani", ano: "áno", aplikace: "aplikácia",
   aplikaci: "aplikáciu", aplikace_: "aplikácie", asi: "asi",
-  až: "až", bez: "bez", bezpečí: "bezpečí",
+  až: "až", bez: "bez", bezpečí: "bezpečie",
   bezpečná: "bezpečná", bezpečné: "bezpečné", bezpečně: "bezpečne",
   bezpečnosti: "bezpečnosti", bezpečnost: "bezpečnosť", bezplatná: "bezplatná",
   bezvědomí: "bezvedomie", během: "počas", bolest: "bolesť",
@@ -388,14 +493,14 @@ export const WORDS_SK: Record<string, string> = {
   zlomeniny: "zlomeniny", zlomit: "zlomiť", zkus: "skús",
   zkusit: "skúsiť", zkusíš: "skúsiš", znám: "poznám",
   znáš: "poznáš", znát: "poznať", známý: "známy",
-  znovu: "znovu", zpět: "späť", zpátky: "späť",
+  znovu: "znova", zpět: "späť", zpátky: "späť",
   zůstaň: "zostaň", zůstat: "zostať", zůstanu: "zostanem",
   zůstaneš: "zostaneš", zůstává: "zostáva", zůstávají: "zostávajú",
   záchvat: "záchvat", záchvatu: "záchvatu", zvířete: "zvierata",
   zvíře: "zviera", zvířetem: "zvieratom", zvířata: "zvieratá",
   život: "život", života: "života", žít: "žiť",
   žena: "žena", ženy: "ženy", ženu: "ženu",
-  ženský: "ženský", mužský: "mužský", žebřík: "rebrík",
+  ženský: "ženský", mužský: "mužský", dál: "ďalej", hledej: "hľadaj", pryč: "preč", zvládl: "zvládol", zvládla: "zvládla", rozhlédni: "rozhliadni", pozadí: "pozadia", neotvírej: "neotváraj", počkej: "počkaj", chvíli: "chvíľu", podívej: "pozri", uloženo: "uložené", smazat: "zmazať", opravdu: "naozaj", nechat: "nechať", chybí: "chýba", zapnutá: "zapnutá", žebřík: "rebrík",
   žebříku: "rebríka", číslo_: "čísla", čísly: "číslami",
   číst: "čítať", čte: "číta", čteš: "čítaš",
   člověk__: "človek", červené: "červené", červená: "červená",

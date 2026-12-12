@@ -32,6 +32,7 @@ interface Props {
    * a klíč vložený; jinak se nabídne zapnutí v nastavení AI.
    */
   aiReady: boolean;
+  aiHint: string;
   onFreeCall: () => void;
   onAiSettings: () => void;
   /** Kvíz na adresu a odznaky — v Tréninku, bez rodičovského PINu (1.18.4). */
@@ -47,9 +48,10 @@ interface Props {
   onLinkaBezpeci: () => void;
   /** „Písničky se Samem" — poslech písniček (1.18.8). */
   onSongs: () => void;
+  onColoring: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci, onSongs }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, aiHint, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci, onSongs, onColoring }: Props) {
   const adult = profile.audience === "adult";
   /* 1.18.7: nahoře 5 nejčastějších, zbytek (18 vestavěných) za
      tlačítkem „Více témat scénářů (18)", seskupený podle 4 kategorií.
@@ -223,6 +225,14 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
+      <button type="button" className="menu-row" onClick={onColoring}>
+        <span className="menu-ico" aria-hidden="true">🎨</span>
+        <span className="menu-text">
+          Vybarvování se Samem
+          <small className="menu-sub">Vybarvi obrázek a vytiskni si ho</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
       <h2 className="section-title">Nebo si povídej volně:</h2>
       {aiReady ? (
         <>
@@ -239,11 +249,10 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <div className="card" style={{ marginTop: 0 }}>
           <p style={{ marginTop: 0 }}>
             <b>Volný hovor s AI dispečerem</b> — povídej si s dispečerem
-            volně, bez scénáře. Nejdřív zapni AI dispečera a vlož klíč
-            v nastavení.
+            volně, bez scénáře. {aiHint.replace("Volný hovor s AI — ", "")}.
           </p>
           <button className="btn ghost" onClick={onAiSettings}>
-            Zapnout AI dispečera
+            Nastavit AI dispečera
           </button>
         </div>
       )}

@@ -55,6 +55,18 @@ const GROUP_TIP_BY_SCENARIO: Record<string, string> = {
     "Pamatuj: při zápachu plynu nic elektrického nezapínej ani nevypínej, jdi ven a volej 150 až zvenku.",
   bourka:
     "Pamatuj: při bouřce zůstaň uvnitř, zavři okna a drž se dál od zásuvek a vody. Při povodni jdi nahoru a pryč od vody.",
+  kousnuti:
+    "Pamatuj: od zvířete, které kouslo, odejdi dál na bezpečné místo a volej 155. Ke zvířeti se nevracej.",
+  cizinec:
+    "Pamatuj: cizím lidem neotvírej a řekni to někomu dospělému. Když je to vážné, volej 158 nebo 112.",
+  "cizinec-odvoz":
+    "Pamatuj: k cizím autům nechoď a nikdy si nesedej. Jdi k lidem a řekni to někomu dospělému; volej 158 nebo 112.",
+  vloupani:
+    "Pamatuj: zůstaň, kde jsi, nechoď k němu a volej 158 nebo 112.",
+  sikana:
+    "Pamatuj: řekni to hned někomu dospělému. Při bezprostředním nebezpečí volej 158 nebo 112.",
+  ztraceny:
+    "Pamatuj: zůstaň, kde jsi, nikam nechoď a volej 158 nebo 112.",
 };
 
 /** Tip do hodnocení pro daný scénář, nebo null (pak se použije safetyAfter). */

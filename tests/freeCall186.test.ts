@@ -137,7 +137,7 @@ test("1.18.6 domov: volný hovor je hlavní karta, scénáře až pod ní", () =
   );
   assert.ok(home.includes("onFreeCall"), "domov: hlavní karta nevede na volný hovor");
   assert.ok(home.includes("aiReady"), "domov: karta neřeší zapnutou AI");
-  assert.ok(home.includes("Zapnout AI dispečera") || home.includes("zapni AI dispečera"), "domov: bez AI chybí nabídka zapnutí");
+  assert.ok(home.includes("aiHint"), "domov: bez AI chybí přesný důvod (aiHint)");
   const app = read("src/App.tsx");
   const homeStart = app.indexOf("<HomeScreen");
   const homeBlock = app.slice(homeStart, app.indexOf("/>", homeStart));

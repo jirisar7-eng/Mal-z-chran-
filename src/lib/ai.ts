@@ -254,6 +254,27 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
  * nepřestalo fungovat; novou volbu poskytovatele, který může
  * trénovat, bez potvrzení neuloží nastavení jako zapnutou.
  */
+/**
+ * Přesný důvod, proč volný hovor nejde spustit (1.18.9, P2 z auditu):
+ * dřív se i při zapnuté AI bez klíče psalo „nejdřív zapni AI
+ * dispečera", což mátlo. Vrací krátkou větu pro domov a Trénink.
+ */
+export function aiSetupHint(ai: AiSettings | undefined): string {
+  if (!ai || !ai.enabled || ai.provider === "off") {
+    return "Volný hovor s AI — AI dispečer je vypnutý, zapne ho rodič v nastavení";
+  }
+  if (ai.serverMode && !ai.serverConsent) {
+    return "Volný hovor s AI — chybí souhlas rodiče se serverovým hovorem v nastavení";
+  }
+  if (ai.provider === "custom" && !(ai.customBaseUrl ?? "").trim()) {
+    return "Volný hovor s AI — v nastavení chybí adresa vlastního endpointu";
+  }
+  if (ai.provider === "cloudflare" && !(ai.cloudflareAccountId ?? "").trim()) {
+    return "Volný hovor s AI — v nastavení chybí ID účtu Cloudflare";
+  }
+  return "Volný hovor s AI — AI je zapnutá, ale v nastavení chybí klíč";
+}
+
 export function isAiReady(ai: AiSettings | undefined): boolean {
   if (!ai || !ai.enabled || ai.provider === "off") return false;
   if (ai.provider === "ovh") return true;

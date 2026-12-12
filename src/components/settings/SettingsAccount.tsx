@@ -4,12 +4,15 @@ import {
   fetchMe,
   getApiBase,
   getSessionToken,
+  peekPendingResetToken,
+  peekPendingVerifyToken,
 } from "../../lib/serverAi";
 import type { Settings } from "../../types";
 import type { AccountForm } from "./account/accountForm";
 import SettingsAccountLogin from "./account/SettingsAccountLogin";
 import SettingsAccountConsent from "./account/SettingsAccountConsent";
 import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
+import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
 
 interface Props {
   settings: Settings;
@@ -19,7 +22,7 @@ interface Props {
   onHelp: (section?: "server-ai") => void;
 }
 
-type AccountSubpage = "login" | "consent" | "chatgpt";
+type AccountSubpage = "login" | "consent" | "chatgpt" | "admin";
 
 /**
  * Nastavení pro rodiče — Rodič a účet (1.18.6, dřív sekce
@@ -37,7 +40,11 @@ type AccountSubpage = "login" | "consent" | "chatgpt";
  */
 export default function SettingsAccount({ settings, onSave, onBack, onHelp }: Props) {
   const ai = settings.ai;
-  const [subpage, setSubpage] = useState<AccountSubpage | null>(null);
+  // Odkaz z e-mailu na reset hesla (1.18.16) i na ověření
+  // e-mailu (1.18.17) otevře rovnou Účet rodiče, ne rozcestník.
+  const [subpage, setSubpage] = useState<AccountSubpage | null>(() =>
+    peekPendingResetToken() || peekPendingVerifyToken() ? "login" : null,
+  );
   const [serverConsent, setServerConsentState] = useState(ai?.serverConsent ?? false);
   const [accountEmail, setAccountEmail] = useState("");
   const [accountPassword, setAccountPassword] = useState("");
@@ -45,6 +52,7 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp }: Pr
   const [accountMsg, setAccountMsg] = useState<string | null>(null);
   const [chatgptConnected, setChatgptConnected] = useState(ai?.chatgptConnected ?? false);
   const [chatgptEmail, setChatgptEmail] = useState<string | null>(null);
+  const [role, setRole] = useState<"user" | "admin">("user");
 
   // Při otevření zjistit, kdo je přihlášený a zda je připojený ChatGPT.
   useEffect(() => {
@@ -53,6 +61,7 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp }: Pr
     void fetchMe(base).then((me) => {
       if (me) {
         setAccountEmail(me.email);
+        setRole(me.role);
         setServerConsentState(me.serverConsent);
         setChatgptConnected(me.chatgptConnected);
       }
@@ -116,6 +125,8 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp }: Pr
   if (subpage === "login") return <SettingsAccountLogin form={form} onBack={backToHub} />;
   if (subpage === "consent") return <SettingsAccountConsent form={form} onBack={backToHub} />;
   if (subpage === "chatgpt") return <SettingsAccountChatgpt form={form} onBack={backToHub} />;
+  if (subpage === "admin" && role === "admin")
+    return <SettingsAccountAdmin base={base} onBack={backToHub} />;
 
   return (
     <div className="card">
@@ -141,6 +152,14 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp }: Pr
         <br />
         <span className="sub">Připojení pro serverovou cestu AI</span>
       </button>
+
+      {role === "admin" && (
+        <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("admin")}>
+          <b>🛡️ Administrace</b>
+          <br />
+          <span className="sub">Podněty, tickety, statistiky a role účtů — jen pro administrátory</span>
+        </button>
+      )}
 
       <button className="btn ghost" onClick={onBack}>
         ← Zpět

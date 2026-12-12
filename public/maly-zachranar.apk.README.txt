@@ -1,11 +1,14 @@
-Bezpečně se Samem — soubor APK pro Android
-========================================
+Bezpečně se Samem — aplikace pro Android (APK)
+==============================================
 
-Tento textový soubor je jen zástupný. Binární APK do Gitu nepatří
-(snapshot push ho neumí přenést), proto se sem při vydání nové verze
-nakopíruje skutečný soubor maly-zachranar-1.15.3.apk (verze 1.15.3,
-asi 10 MB). Název souboru obsahuje verzi, aby po stažení nevznikalo
-„maly-zachranar-android-debug.apk (1)".
+APK se zatím nenabízí ke stažení: poslední vydaná verze 1.18.7 má
+známé vážné vady (ve slovenštině se může zaseknout, AI dispečer
+v ní může spadnout) a byla stažena z webu (1.18.17, nález P0
+auditu 1.18.16). Opravená APK zatím neexistuje — na Androidu
+používejte webovou verzi nebo PWA.
 
-Odkaz na stažení na webu je /maly-zachranar-1.15.3.apk — funguje, jakmile je
-soubor v dist/. Tento README soubor se na webu nijak nezobrazuje.
+Tento textový soubor je jen zástupný, aby v public/ nezůstal
+odkaz na stažení vadné APK. Až bude opravená APK, binární soubor
+se sem při vydání nakopíruje pod názvem s verzí (snapshot push
+binárky do Gitu nepřenese) a odkaz na stažení se vrátí do
+aplikace i na web.

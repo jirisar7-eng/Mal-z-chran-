@@ -20,7 +20,7 @@ export const DITE_SAMO_DOMA: Scenario = {
         {
           text: "Jsem doma sám/sama a bojím se. Nevím, co mám dělat.",
           ok: true,
-          reply: "Dobře, rozumím. Zůstaň uvnitř a neotvírej nikomu cizímu. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím. Zůstaň uvnitř a neotvírej nikomu cizímu."
         },
         {
           text: "Jsem doma sám/sama.",

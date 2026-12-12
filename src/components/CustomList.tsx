@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { assetUrl } from "../lib/assetUrl";
 import type { Scenario } from "../types";
 import CategoryIcon, { categoryKey } from "./CategoryIcon";
@@ -16,6 +17,8 @@ interface Props {
  * Ukládá se jen do tohoto zařízení, nic se nikam neposílá.
  */
 export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, onDelete, onBack }: Props) {
+  /* Smazání vlastní situace jen s potvrzením (1.18.9, P3). */
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   return (
     <div className="card">
       <h2>Vlastní situace</h2>
@@ -51,9 +54,20 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
             <button className="btn ghost small" style={{ flex: 1 }} onClick={() => onEdit(s)}>
               Upravit
             </button>
-            <button className="btn ghost small" style={{ flex: 1 }} onClick={() => onDelete(s)}>
-              Smazat
-            </button>
+            {confirmDeleteId === s.id ? (
+              <>
+                <button className="btn ghost small" style={{ flex: 1 }} onClick={() => { setConfirmDeleteId(null); onDelete(s); }}>
+                  Opravdu smazat
+                </button>
+                <button className="btn ghost small" style={{ flex: 1 }} onClick={() => setConfirmDeleteId(null)}>
+                  Nechat
+                </button>
+              </>
+            ) : (
+              <button className="btn ghost small" style={{ flex: 1 }} onClick={() => setConfirmDeleteId(s.id)}>
+                Smazat
+              </button>
+            )}
           </div>
         </div>
       ))}

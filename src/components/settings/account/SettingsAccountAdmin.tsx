@@ -1,0 +1,175 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  decideFeedback,
+  fetchAdminStats,
+  fetchAdminUsers,
+  fetchPendingFeedback,
+  fetchPendingTickets,
+  setTicketStatus,
+  setUserRole,
+  type AdminStats,
+  type AdminUser,
+  type PendingFeedback,
+  type PendingTicket,
+} from "../../../lib/admin";
+
+interface Props {
+  base: string;
+  onBack: () => void;
+}
+
+/**
+ * Administrace (RBAC, 1.18.15) — vidí ji jen účet s rolí admin.
+ * Jedna obrazovka: statistiky, čekající podněty, tickety a role
+ * účtů. Server roli ověřuje při každém požadavku; kdyby mezitím
+ * byla odebraná, server vrátí 403 a tady se ukáže chyba.
+ */
+export default function SettingsAccountAdmin({ base, onBack }: Props) {
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [feedback, setFeedback] = useState<PendingFeedback[]>([]);
+  const [tickets, setTickets] = useState<PendingTicket[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [s, f, t, u] = await Promise.all([
+        fetchAdminStats(base),
+        fetchPendingFeedback(base),
+        fetchPendingTickets(base),
+        fetchAdminUsers(base),
+      ]);
+      setStats(s);
+      setFeedback(f);
+      setTickets(t);
+      setUsers(u);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Načtení se nezdařilo.");
+    }
+  }, [base]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const act = async (fn: () => Promise<void>, done: string) => {
+    if (busy) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      await fn();
+      setMsg(done);
+      await load();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Akce se nezdařila.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="card">
+      <h2>🛡️ Administrace</h2>
+      <p className="sub">Jen pro administrátory. Podněty, tickety, statistiky a role účtů.</p>
+      {msg && <p className="sub" role="status">{msg}</p>}
+
+      <h3>Statistiky</h3>
+      {stats ? (
+        <p className="sub">
+          Návštěvy: {stats.visits} · zahájené tréninky: {stats.trainingsStarted} · dokončené:{" "}
+          {stats.trainingsCompleted}
+          {stats.uniqueToday !== null && <> · unikátních připojení dnes: {stats.uniqueToday}</>}
+        </p>
+      ) : (
+        <p className="sub">Načítám…</p>
+      )}
+
+      <h3>Čekající podněty ({feedback.length})</h3>
+      {feedback.length === 0 && <p className="sub">Žádné čekající podněty.</p>}
+      {feedback.map((f) => (
+        <div key={f.id} className="card">
+          <p>{f.text}</p>
+          {f.contact && <p className="sub">Kontakt: {f.contact}</p>}
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => void act(() => decideFeedback(base, f.id, "approve"), "Podnět schválený.")}
+          >
+            Schválit
+          </button>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busy}
+            onClick={() => void act(() => decideFeedback(base, f.id, "reject"), "Podnět zamítnutý.")}
+          >
+            Zamítnout
+          </button>
+        </div>
+      ))}
+
+      <h3>Čekající tickety ({tickets.length})</h3>
+      {tickets.length === 0 && <p className="sub">Žádné čekající tickety.</p>}
+      {tickets.map((t) => (
+        <div key={t.id} className="card">
+          <p>
+            <b>{t.category}</b> — {t.message}
+          </p>
+          <p className="sub">
+            {t.name ?? ""} {t.email ?? ""} · stav: {t.status}
+          </p>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busy}
+            onClick={() => void act(() => setTicketStatus(base, t.id, "in_progress"), "Ticket se vyřizuje.")}
+          >
+            Vyřizuju
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => void act(() => setTicketStatus(base, t.id, "resolved"), "Ticket vyřízený.")}
+          >
+            Vyřízeno
+          </button>
+        </div>
+      ))}
+
+      <h3>Účty a role ({users.length})</h3>
+      {users.map((u) => (
+        <div key={u.id} className="card">
+          <p>
+            {u.email} — <b>{u.role === "admin" ? "administrátor" : "uživatel"}</b>
+          </p>
+          {u.role === "admin" ? (
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={busy}
+              onClick={() => void act(() => setUserRole(base, u.id, "user"), "Role změněná na uživatele.")}
+            >
+              Odebrat admina
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={busy}
+              onClick={() => void act(() => setUserRole(base, u.id, "admin"), "Účet je teď administrátor.")}
+            >
+              Udělat admina
+            </button>
+          )}
+        </div>
+      ))}
+
+      <button className="btn ghost" onClick={onBack}>
+        ← Zpět
+      </button>
+    </div>
+  );
+}

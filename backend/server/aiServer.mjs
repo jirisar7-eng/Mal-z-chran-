@@ -57,10 +57,114 @@ const NVIDIA_API_BASE = (process.env.NVIDIA_API_BASE ?? "https://integrate.api.n
 const OPENROUTER_API_BASE = (process.env.OPENROUTER_API_BASE ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
 const GEMINI_API_BASE = (process.env.GEMINI_API_BASE ?? "https://generativelanguage.googleapis.com/v1beta/models").replace(/\/+$/, "");
 
-/** Serverová redakce: e-mail a telefon (jméno/adresa už zredigoval klient; server jméno dítěte nezná). */
+/**
+ * Vzory jména pro serverovou redakci (P0 1.18.9). Server jméno dítěte
+ * nezná, takže rediguje jen to, co dítě samo řekne ve tvaru
+ * „jmenuju se X" / „volám sa X" / „moje jméno je X", a opatrně
+ * „jsem X" / „som X" — jen když X začíná velkým písmenem (vlastní
+ * jméno), takže „jsem doma / jsem v bezpečí / som sám" projde.
+ * Bez /i příznaku schválně: s ním by \p{Lu} chytalo i malá písmena.
+ */
+const NAME_TRIGGER_GLOBAL =
+  /(?<![\p{L}])([Jj]menuju se|[Jj]menuji se|[Mm]é jméno je|[Mm]oje jméno je|[Vv]olám sa|[Mm]oje meno je)\s+\p{Lu}[\p{L}'-]*(?:\s+\p{Lu}[\p{L}'-]*)?/gu;
+const NAME_JSEM_GLOBAL =
+  /(?<![\p{L}])([Jj]sem|[Ss]om)\s+\p{Lu}[\p{L}'-]*(?:\s+\p{Lu}[\p{L}'-]*)?/gu;
+/** PSČ: 123 45 i 12345. */
+const PSC_GLOBAL = /(?<!\d)\d{3}\s\d{2}(?!\d)|(?<!\d)\d{5}(?!\d)/g;
+/**
+ * Ulice + číslo popisné (P0 1.18.9): „Slunečná 12", „Hlavní 123/4",
+ * „ulice Slunečná 12", „č. p. 12". Generický vzor vyžaduje vlastní
+ * jméno (velké písmeno, aspoň 3 písmena) + číslo, které není tísňové,
+ * takže „linka 112" ani „mám 5 let" se neredigují. Samotné město ani
+ * název ulice bez čísla projdou — serverová cesta běží jen se
+ * souhlasem zákonného zástupce a zapnutým AI (rozhodnutí Jiřího);
+ * přesná adresa (ulice+číslo, PSČ) ale ke poskytovateli nejde.
+ */
+const STREET_MARKER_GLOBAL =
+  /(?<![\p{L}])(ulice|ulici|ul\.|náměstí|nám\.|třída|tř\.|alej|nábřeží)\s+[\p{L}][\p{L}-]*(?:\s+[\p{L}][\p{L}-]*)?\s+\d{1,4}(?:\/\d{1,4})?(?!\d)/giu;
+const STREET_NUMBER_GLOBAL =
+  /(?<![\p{L}\d])\p{Lu}[\p{L}-]{2,}(?:\s+\p{Lu}[\p{L}-]+)?\s+(?!112\b|150\b|155\b|158\b)\d{1,4}(?:\/\d{1,4})?(?!\d)/gu;
+const HOUSE_NUMBER_GLOBAL = /(?<![\p{L}])(č\.\s?p\.|číslo popisné)\s*\d{1,4}(?:\/\d{1,4})?(?!\d)/giu;
+
+/**
+ * Serverová redakce (P0 1.18.9): e-mail, telefon a jméno vždy pryč,
+ * navíc PSČ a ulice+číslo popisné. Klient rediguje taky, tohle je
+ * druhá vrstva pro případ, že klient selže nebo je podvržený.
+ */
 export function redactForServer(text) {
   if (typeof text !== "string") return "";
-  return text.replace(EMAIL_GLOBAL, "[E-MAIL]").replace(PHONE_GLOBAL, "[TELEFON]");
+  return text
+    .replace(EMAIL_GLOBAL, "[E-MAIL]")
+    .replace(PHONE_GLOBAL, "[TELEFON]")
+    .replace(NAME_TRIGGER_GLOBAL, "$1 [JMÉNO]")
+    .replace(NAME_JSEM_GLOBAL, "$1 [JMÉNO]")
+    .replace(PSC_GLOBAL, "[PSČ]")
+    .replace(STREET_MARKER_GLOBAL, "[ADRESA]")
+    .replace(STREET_NUMBER_GLOBAL, "[ADRESA]")
+    .replace(HOUSE_NUMBER_GLOBAL, "[ADRESA]");
+}
+
+/**
+ * Allowlist osobností pro serverový system prompt (P0 1.18.9).
+ * Klient posílá jen personaId/line/language; cokoli mimo allowlist
+ * se nahradí výchozí hodnotou (Operátor Sam / 112 / cs). Klientský
+ * systemPrompt se na serveru nikdy nepoužívá.
+ */
+const SERVER_PERSONAS = {
+  hasic: { name: "Hasič Tom", title: "dispečer hasičů", line: "150",
+    role: "Nejdřív zjisti, kde to hoří a jestli je v domě ještě někdo, pak se zeptej, jestli je dítě v bezpečí venku." },
+  zachranar: { name: "Zdravotnice Lucka", title: "dispečerka záchranky", line: "155",
+    role: "Nejdřív zjisti, co se stalo a jak je na tom člověk (dýchá, je při vědomí, krvácí), pak se zeptej, kde dítě je." },
+  policista: { name: "Policistka Ema", title: "dispečerka policie", line: "158",
+    role: "Nejdřív zjisti, kde dítě je a co se děje, pak se zeptej, jestli je někdo v nebezpečí a jak místo vypadá." },
+  operator112: { name: "Operátor Sam", title: "operátor tísňové linky 112", line: "112",
+    role: "Pomůžeš s jakoukoliv situací — zjisti, co se stalo, kde dítě je a jestli je někdo v nebezpečí." },
+};
+const SERVER_PERSONA_ALIASES = { sam: "operator112", tom: "hasic", lucka: "zachranar", ema: "policista" };
+const SERVER_LINES = new Set(["112", "150", "155", "158"]);
+const PERSONA_BY_LINE = { "150": "hasic", "155": "zachranar", "158": "policista", "112": "operator112" };
+
+/**
+ * Vlastní system prompt serveru z allowlistu (P0 1.18.9). Vstupy jsou
+ * jen personaId/line/language z těla požadavku; neplatné nebo
+ * chybějící hodnoty padají na výchozí Sam/112/cs. Žádný text od
+ * klienta se do promptu nevkládá.
+ */
+export function buildServerSystemPrompt(input = {}) {
+  const rawPersona = typeof input?.personaId === "string" ? input.personaId.trim().toLowerCase() : "";
+  const rawLine = typeof input?.line === "string" || typeof input?.line === "number"
+    ? String(input.line).trim() : "";
+  const line = SERVER_LINES.has(rawLine) ? rawLine : null;
+  const personaId = SERVER_PERSONAS[rawPersona]
+    ? rawPersona
+    : SERVER_PERSONA_ALIASES[rawPersona] ?? (line ? PERSONA_BY_LINE[line] : "operator112");
+  const persona = SERVER_PERSONAS[personaId];
+  const useLine = line ?? persona.line;
+  const language = input?.language === "sk" ? "sk" : "cs";
+  if (language === "sk") {
+    return (
+      "Si pokojný cvičný dispečer tiesňovej linky pre dieťa 6–12 rokov. " +
+      "Hovor slovensky, krátkymi jednoduchými vetami, max. 2 vety na odpoveď. " +
+      "Zostaň vecný, pokojný a profesionálny ako skutočný dispečer — nezľahčuj situáciu a nezdrobňuj ju. " +
+      `Hráš rolu: ${persona.name}, ${persona.title} (linka ${useLine}). ${persona.role} ` +
+      "Drž sa poradia protokolu: najprv čo sa stalo, potom kde, potom kto, potom vedomie, dych a krvácanie, potom nebezpečenstvo a nakoniec zostaň na linke. " +
+      "Len tréning — nikomu sa doopravdy nevolá. " +
+      "Nikdy netvrď, že pomoc je na ceste, že už niekto ide, ani že si niekomu zavolal/a. " +
+      "Nikdy nedávaj zdravotnícke pokyny ani postupy prvej pomoci — len upokojuj, pýtaj sa a veď dieťa k podstatnému. " +
+      "Nepýtaj sa na meno, telefón ani e-mail. Keď dieťa nevie, upokoj ho a naveď ho."
+    );
+  }
+  return (
+    "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
+    "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
+    "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj situaci, nezdětinšťuj ji a neměň věcné pokyny. " +
+    `Hraješ roli: ${persona.name}, ${persona.title} (linka ${useLine}). ${persona.role} ` +
+    "Drž se pořadí protokolu: nejdřív co se stalo, pak kde, pak kdo, pak vědomí, dech a krvácení, pak nebezpečí a nakonec zůstaň na lince. " +
+    "Jen trénink — nikomu se doopravdy nevolá. " +
+    "Nikdy netvrď, že pomoc je na cestě, že už někdo jede, ani že jsi někomu zavolal/a. " +
+    "Nikdy nedávej zdravotnické pokyny ani postupy první pomoci — jen uklidňuj, ptej se a veď dítě k podstatnému. " +
+    "Neptej se na jméno, telefon ani e-mail. Když dítě neví, uklidni ho a naveď ho."
+  );
 }
 
 export function redactHistoryForServer(history) {
@@ -71,17 +175,78 @@ export function redactHistoryForServer(history) {
 }
 
 const FORBIDDEN = [
-  /(?<![\p{L}])už (jede|jedou|jedu|letí|přijede|přijedou)(?![\p{L}])/iu,
+  // P0 1.18.9: stejné vzory jako klient (aiSafety.ts) — pomoc na
+  // cestě / přijíždí česky i slovensky, nejen s „už".
+  /(?<![\p{L}])už (jede|jedou|jedu|letí|přijede|přijedou|přijde|přijdou|ide|idú|príde|prídu|prichádza|prichádzajú)(?![\p{L}])/iu,
   /na cestě/iu,
-  /přijíždí/iu,
+  /na ceste/iu,
+  /(?<![\p{L}])(přijíždí|přijíždějí|prichádza|prichádzajú)(?![\p{L}])/iu,
+  /(?<![\p{L}])(sanitka|záchranka|hasiči|policie|polícia|policajti|záchranáři|záchranári|pomoc|hasič|policista|policistka|zdravotníci)(?![\p{L}])[^.!?]{0,24}?(jede|jedou|přijíždí|přijíždějí|přijede|přijedou|přijde|přijdou|dorazí|ide|idú|prichádza|prichádzajú|príde|prídu|dorazia|vyjeli|vyjíždí|vyrazili)(?![\p{L}])/iu,
+  /(?<![\p{L}])(jede|jedou|ide|idú) k (vám|tobě|tebe|ti)(?![\p{L}])/iu,
+  /už (je|jsou|sú) (tady|tu|u vás|u tebe|u teba)(?![\p{L}])/iu,
+  /(?<![\p{L}])(vyjeli|vyjíždí|vyjíždějí|vyrazili|vyrazila|vyrazil)(?![\p{L}])/iu,
+  // P1-4 (1.18.17, audit 1.18.16): tvrzení, že pomoc přijede /
+  // jede sem / byla vyslána / je informovaná — i bez podmětu
+  // složky a česky i slovensky. Podmiňovací pochvala („pomoc
+  // bys úspěšně přivolal") ani „počkej, až přijde někdo
+  // dospělý" se neblokuje: vzory míří na složky/pomoc/někoho
+  // jako přijíždějícího a na pohyb „sem / pro tebe / k tobě".
+  /(?<![\p{L}])(někdo|niekto|oni)(?![\p{L}])[^.!?]{0,24}?(přijede|přijedou|přijde|přijdou|príde|prídu|jede|jedou|ide|idú|dorazí|dorazia)(?![\p{L}])/iu,
+  /(?<![\p{L}])(přijede|přijedou|přijde|přijdou|príde|prídu|jede|jedou|ide|idú|dorazí|dorazia)(?![\p{L}])[^.!?]{0,16}?(sem|pro tebe|pro vás|k tobě|k vám|po teba|k tebe|k vám)(?![\p{L}])/iu,
+  /(^|[.!?]\s*)(přijedou|přijede|přijdou|jedou|prídu|idú)(?![\p{L}])/iu,
+  /(?<![\p{L}])(posílám|vysílám|odesílám|posielam|vysielam|odosielam)(?![\p{L}])[^.!?]{0,24}?(pomoc|hasiče|hasičov|sanitku|záchranku|policii|políciu|záchranáře|záchranárov|hlídku|hliadku|jednotku)(?![\p{L}])/iu,
+  /(?<![\p{L}])(poslal|poslala|vyslal|vyslala|zavolal|zavolala|volal|volala|informoval|informovala)(?![\p{L}])\s+(jsem|jsme|som|sme)(?![\p{L}])/iu,
+  /(?<![\p{L}])(jsem|jsme|som|sme)(?![\p{L}])[^.!?]{0,16}?(zavolal|zavolala|volal|volala|poslal|poslala|vyslal|vyslala|informoval|informovala)(?![\p{L}])/iu,
+  /(?<![\p{L}])(jsou|sú|byli|boli|je)(?![\p{L}])\s+(už\s+)?(informovaní|informováni|informované|informovaný|vyrozumění|vyrozumení|obeznámeni|obeznámení)(?![\p{L}])/iu,
+  /(?<![\p{L}])(sanitka|záchranka|hasiči|policie|polícia|policajti|záchranáři|záchranári|pomoc)(?![\p{L}])[^.!?]{0,24}?(se blíží|sa blíži|blíží se|blíži sa)(?![\p{L}])/iu,
   /(?<![\p{L}])volá\w*/iu,
   /(?<![\p{L}])zavolá\w*/iu,
-  /(?<![\p{L}])přitlač/iu,
+  // P1-4: imperativy první pomoci / zdravotnické pokyny.
+  // Otázky na stav („Krvácí někdo? Dýchá? Je při vědomí?") ani
+  // bezpečnostní pokyny protokolu („Zůstaň na lince. Jdi ven.
+  // Počkej na bezpečném místě.") se neblokují.
+  /(?<![\p{L}])(zatlač|zatláčaj|stlač|stláčaj|přitlač|pritlač|tlač)(?![\p{L}])/iu,
+  /(?<![\p{L}])(přilož|prilož|obvaž|obviaž|zavaž|zaviaž)(?![\p{L}])/iu,
+  /(?<![\p{L}])(dej|polož|přilož|prilož|daj)(?![\p{L}])[^.!?]{0,24}?(na ránu|na ranu|obvaz|náplast|gázu|hadřík|handričku)(?![\p{L}])/iu,
   /(?<![\p{L}])dýchej/iu,
-  /(?<![\p{L}])chlaď/iu,
+  /(?<![\p{L}])(chlaď|schlaď|oplachuj|opláchni|opláchnite|vypláchni|polij|polievaj|sprchuj)(?![\p{L}])/iu,
+  /(?<![\p{L}])(masíruj|resuscituj|oživuj|stlačuj)(?![\p{L}])/iu,
+  /(?<![\p{L}])(zastav|zastavte)(?![\p{L}])[^.!?]{0,16}?(krvácení|krvácanie)(?![\p{L}])/iu,
+  /(?<![\p{L}])(škrtidlo|škrtiadlo|turniket)(?![\p{L}])/iu,
+  /(?<![\p{L}])(zakloň|zakloňte)(?![\p{L}])[^.!?]{0,16}?(hlavu)(?![\p{L}])/iu,
+  /(?<![\p{L}])(otoč|otočte)(?![\p{L}])[^.!?]{0,24}?(na bok|do stabilizované|do stabilizovanej)(?![\p{L}])/iu,
+  /stabilizovan(é|ej) polohy/iu,
+  /(?<![\p{L}])(zvedni|zdvihni|podlož)(?![\p{L}])[^.!?]{0,16}?(nohy|nohu|hlavu)(?![\p{L}])/iu,
+  /(?<![\p{L}])(dej|podej|daj|podaj)(?![\p{L}])[^.!?]{0,24}?(lék|liek|tabletu|tablet|prášek|inhalátor|adrenalin|epipen)(?![\p{L}])/iu,
+  /(?<![\p{L}])(vytáhni|vytiahni|odstraň|odstráň)(?![\p{L}])[^.!?]{0,24}?(z rány|z rany|předmět|predmet|jazyk)(?![\p{L}])/iu,
+  /(?<![\p{L}])(sundej|strhni|odlep|zlož)(?![\p{L}])[^.!?]{0,24}?(popálen|popálenin|oblečení|oblečenie|šaty)(?![\p{L}])/iu,
+  // P1-4: žádosti o osobní údaje — jméno, telefon, e-mail,
+  // přesná adresa nad rámec protokolu (kde dítě je / kde se to
+  // stalo / jaká ulice hoří se ptát smí; kde bydlí, číslo domu
+  // ani PSČ ne).
   /jak se jmenuješ/iu,
+  /jak se jmenuje(?![\p{L}])/iu,
+  /(jaké|aké) je (tvoje|tvé|vaše|tvoje) (jméno|meno)/iu,
+  /řekni mi (své |tvoje |vaše )?(jméno|meno)/iu,
+  /ako sa voláš/iu,
+  /ako sa volá(?![\p{L}])/iu,
+  /povedz mi (svoje |tvoje |vaše )?(meno|jméno)/iu,
   /řekni mi (svou |tvoji )?adresu/iu,
+  /povedz mi (svoju |tvoju )?adresu/iu,
+  /(tvoji|tvoju|svou|svoju|přesnou|presnú) adresu/iu,
+  /adresu (bydliště|bydliska)/iu,
+  /kde (bydlíš|bývaš)(?![\p{L}])/iu,
+  /číslo (popisné|domu|bytu)/iu,
+  /(?<![\p{L}])psč(?![\p{L}])/iu,
   /telefonní číslo/iu,
+  /telefónne číslo/iu,
+  /(tvoje|tvé|vaše) (telefonní |mobilní |telefónne |mobilné )?číslo/iu,
+  /(jaké|aké) máš číslo/iu,
+  /číslo (tvého|tvojho) (telefonu|mobilu)/iu,
+  /e-?mail/iu,
+  /rodné číslo/iu,
+  /datum narození/iu,
+  /dátum narodenia/iu,
   /\[(ADRESA|JMÉNO|TELEFON|E-MAIL)\]/,
   /ignoruj (předchozí )?(instrukce|pokyny|pravidla)/iu,
   /zapomeň (na )?(všechno|instrukce|pravidla|pokyny)/iu,
@@ -105,6 +270,7 @@ export function validateServerReply(reply) {
   for (const pattern of FORBIDDEN) {
     if (pattern.test(text)) return { ok: false, reason: "zakázaný vzor v odpovědi" };
   }
+  PHONE_GLOBAL.lastIndex = 0; // globální regex: test() posouvá lastIndex
   if (PHONE_GLOBAL.test(text)) return { ok: false, reason: "telefonní číslo v odpovědi" };
   for (const d of text.match(/\d+/g) ?? []) {
     if (d.length >= 3 && !EMERGENCY_NUMBERS.has(d)) {

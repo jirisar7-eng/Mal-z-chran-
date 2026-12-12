@@ -68,27 +68,6 @@ export function parseVersionJson(data: unknown): VersionInfo | null {
 }
 
 /**
- * Dostupnost souboru APK na webu (1.18.6): HEAD požadavek na
- * `/maly-zachranar-<verze>.apk` (stejný vzor jako kontrola
- * aktualizací výše — `fetchFn` jako parametr, aby šla kontrola
- * otestovat bez sítě). Hlavičky stačí, soubor (~10 MB) se
- * nestahuje. Při jakémkoli problému (síť, 404, chybějící soubor)
- * vrátí false — stránka pak poctivě řekne, že soubor se objeví
- * až po nasazení, místo aby ukazovala nefunkční tlačítko.
- */
-export async function checkApkAvailable(
-  fetchFn: typeof fetch,
-  apkUrl: string,
-): Promise<boolean> {
-  try {
-    const res = await fetchFn(apkUrl, { method: "HEAD", cache: "no-store" });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Porovná verze „1.15.5" / „1.15.5 beta" po číselných částech.
  * true = vzdálená verze je novější než ta běžící. Přípony jako
  * „ beta" se ignorují, kratší verze se doplní nulami.

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Inštalácia APK — prečo telefón varuje a čo s tým — Bezpečne so Samom</title>
-  <meta name="description" content="Prečo Android pri inštalácii APK Bezpečne so Samom varuje cez Google Play Protect a ako inštaláciu bezpečne dokončiť.">
+  <title>Aplikácia pre Android je dočasne nedostupná — Bezpečne so Samom</title>
+  <meta name="description" content="Aplikácia pre Android (APK) Bezpečne so Samom je dočasne nedostupná na stiahnutie pre známe vady poslednej verzie 1.18.7. Odporúčame webovú verziu alebo PWA.">
 
   <!-- ikony a sdílení -->
   <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -19,15 +19,15 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="sk_SK">
   <meta property="og:site_name" content="Bezpečne so Samom">
-  <meta property="og:title" content="Inštalácia APK — prečo telefón varuje a čo s tým — Bezpečne so Samom">
-  <meta property="og:description" content="Prečo Android pri inštalácii APK Bezpečne so Samom varuje cez Google Play Protect a ako inštaláciu bezpečne dokončiť.">
+  <meta property="og:title" content="Aplikácia pre Android je dočasne nedostupná — Bezpečne so Samom">
+  <meta property="og:description" content="Aplikácia pre Android (APK) Bezpečne so Samom je dočasne nedostupná na stiahnutie pre známe vady poslednej verzie 1.18.7. Odporúčame webovú verziu alebo PWA.">
   <meta property="og:url" content="https://zachranar.tatovacesta.cz/sk/instalace-apk.html">
   <meta property="og:image" content="https://zachranar.tatovacesta.cz/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Inštalácia APK — prečo telefón varuje a čo s tým — Bezpečne so Samom">
-  <meta name="twitter:description" content="Prečo Android pri inštalácii APK Bezpečne so Samom varuje cez Google Play Protect a ako inštaláciu bezpečne dokončiť.">
+  <meta name="twitter:title" content="Aplikácia pre Android je dočasne nedostupná — Bezpečne so Samom">
+  <meta name="twitter:description" content="Aplikácia pre Android (APK) Bezpečne so Samom je dočasne nedostupná na stiahnutie pre známe vady poslednej verzie 1.18.7. Odporúčame webovú verziu alebo PWA.">
   <meta name="twitter:image" content="https://zachranar.tatovacesta.cz/og-image.png">
   <link rel="stylesheet" href="../styles.css">
   <link rel="alternate" hreflang="cs" href="https://zachranar.tatovacesta.cz/instalace-apk.html">
@@ -41,9 +41,10 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.18.8 beta</span>
+        <span class="brand-ver">web 1.18.17 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../instalace-apk.html" data-lang="cs" hreflang="cs">CZ</a><a href="instalace-apk.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1">Prihlásiť / Registrácia</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
         <span class="sr-only">Menu</span>
         <span aria-hidden="true">☰</span>
@@ -60,6 +61,7 @@
         <a href="o-projektu.html">O projekte</a>
         <a href="sponzori.html">Sponzori</a>
         <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a>
         <a href="podpora.html">Podpora</a>
         <a href="kontakt.html">Kontakt</a>
       </nav>
@@ -68,38 +70,23 @@
   <main id="obsah">
     <section class="section">
       <div class="wrap narrow">
-        <p class="crumb"><a href="stahnout.html">Stiahnuť</a> › Inštalácia APK</p>
-        <h1>Inštalácia APK — prečo telefón varuje a čo s tým</h1>
-        <p class="section-lead">Vývoj aplikácie pre Android (APK) je dočasne pozastavený a aplikácia nie je v Google Play. Posledné vydané APK sa preto inštaluje ako súbor stiahnutý z webu a telefón pri inštalácii varuje. Varovanie je očakávané.</p>
-        <p><strong>Prečo telefón varuje.</strong> Google Play Protect nepozná vývojára aplikácie — nikdy od neho žiadnu aplikáciu nevidel. Varuje preto pri každej aplikácii od neznámeho vývojára, aj keď je neškodná. Nejde o zistený problém, ale o to, že telefón aplikáciu nepozná.</p>
-        <p><strong>Prečo je to v poriadku.</strong> Bezpečne so Samom je otvorený softvér pod licenciou MIT — celý zdrojový kód je verejne na <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHube</a>, ktokoľvek si ho môže prečítať. Aplikácia neobsahuje reklamy ani sledovanie a nikam naozaj nevolá. Stiahnutý súbor si môžete skontrolovať podľa kontrolného súčtu SHA-256 verzie 1.18.7: <code class="sha">904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b</code>.</p>
-        <p>Na Androide odporúčame zatiaľ <a href="/app/">webovú verziu alebo PWA</a> — má novšie funkcie než posledné APK.</p>
-        <h2>Ako nainštalovať, krok za krokom</h2>
-        <ol class="steps">
-          <li>Stiahnite si <a href="https://zachranar.tatovacesta.cz/maly-zachranar-1.18.7.apk">APK 1.18.7</a> do telefónu.</li>
-          <li>Ťuknite na stiahnutý súbor (v prehliadači alebo v správcovi súborov, priečinok Stiahnuté súbory).</li>
-          <li>Ak telefón požiada o povolenie inštalácie z neznámych zdrojov, povoľte ho pre prehliadač alebo správcu súborov, z ktorého inštalujete.</li>
-          <li>Zobrazí sa varovanie Google Play Protect. Ťuknite na <strong>„Napriek tomu nainštalovať"</strong>.
-            <figure class="guide-fig">
-              <img src="../images/instalace-play-protect.jpg" alt="Varovanie Google Play Protect: Aplikácia bola na účely ochrany zariadenia zablokovaná, s odkazom Napriek tomu nainštalovať" loading="lazy">
-              <figcaption>Varovanie Play Protect — stačí ťuknúť na „Napriek tomu nainštalovať".</figcaption>
-            </figure>
-          </li>
-          <li>Ak už je v telefóne staršia verzia, telefón sa opýta, či ju chcete aktualizovať — ťuknite na <strong>„Aktualizovať"</strong>.
-            <figure class="guide-fig">
-              <img src="../images/instalace-aktualizace.jpg" alt="Otázka Chcete túto aplikáciu aktualizovať? s tlačidlami Zrušiť a Aktualizovať" loading="lazy">
-              <figcaption>Potvrdenie aktualizácie staršej verzie.</figcaption>
-            </figure>
-          </li>
-          <li>Hotovo — aplikácia sa nainštaluje a otvorí sa ako Bezpečne so Samom.</li>
-        </ol>
+        <p class="crumb"><a href="stahnout.html">Stiahnuť</a> › Aplikácia pre Android (APK)</p>
+        <h1>Aplikácia pre Android je dočasne nedostupná</h1>
+        <p class="section-lead"><strong>Aplikácia pre Android (APK) je dočasne nedostupná na stiahnutie.</strong> Posledná vydaná verzia 1.18.7 má známe vážne vady, preto sme jej sťahovanie z webu odstránili. Opravené APK zatiaľ neexistuje a žiadny odkaz na stiahnutie APK tu zámerne nenájdete.</p>
+        <div class="callout">
+          <p><strong>Známe vady verzie 1.18.7:</strong> v slovenčine sa aplikácia môže zaseknúť a AI dispečer v nej môže spadnúť; môže tiež narážať na zastarané uložené nastavenie AI modelu. Nechceme, aby si rodičia sťahovali verziu, o ktorej vieme, že je vadná.</p>
+        </div>
+        <p><strong>Čo používať namiesto toho.</strong> Na Androide prosím používajte <a href="/app/">webovú verziu alebo PWA</a> cez prehliadač — fungujú, vyvíjajú sa ďalej a majú novšie funkcie. PWA si môžete pridať na plochu telefónu, pozri <a href="stahnout.html">Stiahnuť a nainštalovať</a>.</p>
+        <p><strong>Ak už APK 1.18.7 máte nainštalované,</strong> počítajte prosím s uvedenými vadami — najmä v ňom nepoužívajte slovenčinu a nespoliehajte sa na AI dispečera. Odporúčame prejsť na webovú verziu alebo PWA.</p>
+        <p>O obnovení aplikácie pre Android budeme informovať na tejto stránke. Kým tu nebude výslovne uvedená opravená verzia na stiahnutie, žiadne opravené APK neexistuje.</p>
       </div>
     </section>
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.8 beta.</p>
-      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.17 beta.</p>
+      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
       <p class="footer-note">Len tréning. Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj 112.</p>
     </div>

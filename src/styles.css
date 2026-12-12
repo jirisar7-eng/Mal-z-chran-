@@ -117,6 +117,11 @@ body.calm * { transition: none !important; animation: none !important; }
 .wrap:focus { outline: none; }
 /* Spodní mezera, aby obsah nikdy nezajel pod pevnou spodní navigaci (1.12.0). */
 .wrap { max-width: 560px; margin: 0 auto; padding-bottom: 92px; }
+/* Číselník/hovor/hodnocení (1.18.9, P2): spodní menu ani jeho
+   hamburger nesmí překrývat obsah — větší spodní mezera. */
+.wrap-training { padding-bottom: 150px; }
+/* Potvrzení uložení nastavení (1.18.9, P3). */
+.saved-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 30; background: var(--blue-dark); color: var(--surface); font-weight: 800; font-size: 17px; padding: 12px 22px; border-radius: 999px; box-shadow: var(--shadow); }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1030,6 +1035,8 @@ input[type="number"] {
 .path-card .path-text { flex: 1; min-width: 0; font-weight: 700; font-size: var(--font-base); }
 .path-card .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
 .path-card .chev { font-size: 26px; color: var(--muted); line-height: 1; }
+.path-card.account-card { border-color: var(--blue); background: var(--blue-soft); }
+.menu-row.account-row { border: 2px solid var(--blue); background: var(--blue-soft); }
 .home-note { text-align: center; color: var(--muted); font-size: var(--font-base); margin: 4px 0 16px; }
 
 /* --- Průvodce pro rodiče (1.18.3): 7 kroků nastavením --- */
@@ -1116,7 +1123,8 @@ input[type="number"] {
 .song-lyrics pre { font-family: inherit; font-size: var(--font-base); white-space: pre-wrap; margin: 8px 0; }
 .song-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; min-height: 72px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); }
 .song-row .path-text { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--font-base); overflow-wrap: break-word; }
-.song-row .btn { flex: 0 0 auto; white-space: nowrap; }
+.song-row .btn { flex: 0 0 auto; white-space: nowrap; width: auto; margin: 0; }
+.song-row .song-play { flex: 0 0 auto; }
 .song-row .path-sub { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
 .song-play { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; }
 .song-play:active { background: var(--surface-soft); }
@@ -1124,9 +1132,84 @@ input[type="number"] {
 .mini-player { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 10px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
 .mini-player-note { font-size: 24px; flex: 0 0 auto; }
 .mini-player-title { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--font-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mini-player-title small { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); }
+.mini-player-title small { display: block; font-weight: 400; font-size: var(--font-base); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-player-btn { width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: none; background: #dff2ec; color: var(--ink); font-size: 24px; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto; }
 .mini-player-btn:active { background: var(--surface-soft); }
 .volume-slider { margin: 12px 0; }
 .volume-slider label { display: block; font-weight: 700; font-size: var(--font-base); margin-bottom: 6px; }
 .volume-slider input[type="range"] { width: 100%; min-height: 56px; accent-color: #1f7a68; cursor: pointer; }
+
+/* Najdi nebezpečí (1.18.9): obrázek scény s klikacími místy. */
+.spot-stage { position: relative; border-radius: var(--radius); overflow: hidden; }
+.spot-img { display: block; width: 100%; height: auto; }
+.spot-dot { position: absolute; transform: translate(-50%, -50%); width: 56px; height: 56px; min-width: 56px; border-radius: 50%; border: 3px solid #fff; background: rgba(31, 122, 104, 0.85); color: #fff; font-size: 24px; font-weight: 700; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+.spot-dot.found { background: #2E7D32; }
+
+/* Cookies lišta (1.18.11): pevně dole, klidná, obě volby stejně velké. */
+.cookie-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 60;
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  font-size: 15px;
+}
+.cookie-banner p { margin: 0 0 12px; }
+.cookie-banner-actions { display: flex; gap: 12px; }
+.cookie-banner-actions .btn { flex: 1; }
+
+/* Vánoční vzhled: statické vločky (žádná animace/blikání),
+   zeleno-červený proužek nahoře, čepice na Samovi.
+   Pozadí karet i text zůstávají beze změny kvůli čitelnosti. */
+.sam-hat { display: none; }
+body.christmas {
+  background:
+    url("data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20width='190'%20height='190'%20viewBox='0%200%20190%20190'><g%20stroke='%237fb8a8'%20stroke-width='3'%20stroke-linecap='round'%20opacity='0.55'><path%20d='M38%2014v44M19%2025l38%2022M57%2025L19%2047M38%2014l-7%209M38%2014l7%209M38%2058l-7-9M38%2058l7-9'/></g><g%20stroke='%23ffffff'%20stroke-width='3.4'%20stroke-linecap='round'%20opacity='0.95'><path%20d='M132%2096v56M108%20110l48%2028M156%20110l-48%2028M132%2096l-9%2011M132%2096l9%2011M132%20152l-9-11M132%20152l9-11'/></g><circle%20cx='160'%20cy='34'%20r='5'%20fill='%23fff'/><circle%20cx='66'%20cy='150'%20r='6'%20fill='%23fff'%20opacity='0.9'/><circle%20cx='104'%20cy='58'%20r='4'%20fill='%23C23B4E'%20opacity='0.35'/></svg>") 0 0 / 190px 190px,
+    radial-gradient(circle, rgba(255,255,255,.95) 3px, transparent 4px) 24px 40px / 120px 120px,
+    radial-gradient(circle, rgba(31,122,104,.28) 3px, transparent 4px) 70px 90px / 170px 170px,
+    linear-gradient(180deg, #DCEFE6 0%, var(--bg) 240px, var(--bg) 100%);
+  background-attachment: fixed;
+  border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(90deg, #1F7A68 0 44px, #C23B4E 44px 88px) 1;
+}
+body.christmas .sam-hat { display: block; }
+body.christmas .card { border-color: #1F7A68; border-width: 2px; }
+body.christmas { padding-top: 24px; }
+
+body.christmas::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 30px;
+  pointer-events: none; z-index: 60;
+  background:
+    radial-gradient(circle at 14px 20px, #C23B4E 7px, #fff 8px, transparent 9px) 0 0 / 84px 30px repeat-x,
+    radial-gradient(circle at 42px 24px, #F6C945 7px, #fff 8px, transparent 9px) 0 0 / 84px 30px repeat-x,
+    radial-gradient(circle at 70px 20px, #3E7FB8 7px, #fff 8px, transparent 9px) 0 0 / 84px 30px repeat-x,
+    radial-gradient(ellipse 46px 18px at 42px -6px, transparent 62%, #1F7A68 64%, #1F7A68 78%, transparent 80%) 0 0 / 84px 30px repeat-x;
+}
+
+/* Padající sníh jen 15 vteřin po vstupu, pak sám zmizí.
+   Klidný režim a prefers-reduced-motion ho vypínají. */
+body.christmas::after {
+  content: ""; position: fixed; inset: -60px 0 0 0; pointer-events: none; z-index: 59;
+  background:
+    radial-gradient(circle, #fff 3px, transparent 4px) 20px 0 / 130px 170px,
+    radial-gradient(circle, rgba(255,255,255,.85) 2.4px, transparent 3.4px) 80px 60px / 170px 210px,
+    radial-gradient(circle, rgba(127,184,168,.7) 2.6px, transparent 3.6px) 45px 120px / 210px 250px;
+  animation: sam-snow 15s linear forwards;
+}
+@keyframes sam-snow {
+  0% { transform: translateY(-40px); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(46vh); opacity: 0; visibility: hidden; }
+}
+body.calm.christmas::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.christmas::after { display: none; }
+}

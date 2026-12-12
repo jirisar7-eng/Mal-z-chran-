@@ -64,7 +64,7 @@ export const BADGES: BadgeDef[] = [
     id: "calm-head",
     title: "Klidná hlava",
     description: "Použil/a jsi záchrannou brzdu a hovor klidně dokončil/a.",
-    howTo: "V hovoru použij „Nevím, co říct“ a hovor dokonči.",
+    howTo: "V hovoru použij „Nevím, co říct“ nebo „Bojím se“ a hovor dokonči.",
     icon: "badges/calm.svg",
   },
   {

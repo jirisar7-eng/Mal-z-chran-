@@ -4,7 +4,8 @@ import { buildSystemPrompt, isAiReady } from "../lib/ai";
 import type { ChatMessage } from "../lib/ai";
 import { askAiSmart, isServerAiReady } from "../lib/serverAi";
 import { validateAiReply } from "../lib/aiSafety";
-import { personaForScenario } from "../lib/personas";
+import { personaForNumber } from "../lib/personas";
+import { optionOrder } from "../lib/optionOrder";
 import { redactForAI } from "../lib/privacyGuard";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
@@ -22,6 +23,8 @@ import type { ChildProfile, Scenario, Settings, StepResult } from "../types";
 
 interface Props {
   scenario: Scenario;
+  /** Číslo, které dítě vytočilo na číselníku (112 funguje vždy). */
+  dialedNumber?: string;
   settings: Settings;
   /** Aktivní dětský profil (1.5.0) — avatar a jméno v hovoru. */
   profile: ChildProfile;
@@ -48,9 +51,14 @@ interface Props {
  * Krok, který čeká na odborné schválení, nese odznak
  * Štítek revize se dítěti od 1.18.8 nezobrazuje (jen rodičům).
  */
-export default function CallScreen({ scenario, settings, profile, onFinish, onQuit, onSettingsChange }: Props) {
-  /** Cvičná osobnost dispečera podle čísla linky scénáře (1.9.0). */
-  const persona = personaForScenario(scenario);
+export default function CallScreen({ scenario, dialedNumber, settings, profile, onFinish, onQuit, onSettingsChange }: Props) {
+  /* Dispečer se hlásí podle čísla, které dítě vytočilo (1.18.9,
+     P1 z auditu): vytočená 112 se hlásí jako 112, ne jako linka
+     scénáře. Bez vytočeného čísla platí číslo scénáře. */
+  const lineNumber = dialedNumber || scenario.number;
+  const lineName =
+    lineNumber === "112" ? "tísňová linka" : scenario.numberName;
+  const persona = personaForNumber(lineNumber);
   const [stepIndex, setStepIndex] = useState(0);
   const [results, setResults] = useState<StepResult[]>([]);
   const [answering, setAnswering] = useState(false);
@@ -132,7 +140,11 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
        Přečte se představení + otázka (krok 0), jinak otázka.
        Odpovědi prvního kroku odpovídají na „co se stalo?",
        takže sedí i na představení. */
-    const question = fillAddress(step.question, settings);
+    const rawQuestion =
+      stepIndex === 0 && /^Dobrý den, tísňová linka/.test(step.question)
+        ? `Dobrý den, tísňová linka ${lineNumber}${lineNumber === "112" ? "" : `, ${lineName}`}. Co se stalo?`
+        : step.question;
+    const question = fillAddress(rawQuestion, settings);
     setCurrentQuestion(question);
     const spoken = stepIndex === 0 ? `${persona.intro} ${question}` : question;
     if (stepIndex === 0) setLastDisp(persona.intro);
@@ -195,14 +207,18 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
       const systemPrompt = buildSystemPrompt(
         scenario.title,
         scenario.description,
-        scenario.numberName,
-        scenario.number,
+        lineName,
+        lineNumber,
         persona,
         fillAddress(option.reply, settings),
         aiPrivacy,
       );
       const history = [...historyRef.current];
-      askAiSmart(ai, systemPrompt, history, aiPrivacy)
+      askAiSmart(ai, systemPrompt, history, aiPrivacy, {
+        personaId: persona.id,
+        line: lineNumber,
+        language: settings.language,
+      })
         .then((replyText) => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;
           const check = validateAiReply(replyText, option.reply);
@@ -310,7 +326,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         <img className="avatar-img" src={assetUrl(AVATARS[persona.avatar].file)} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
         <div>
           <div className="name">
-            {persona.name} · {scenario.number}
+            {persona.name} · {lineNumber}
           </div>
         </div>
       </div>
@@ -327,7 +343,7 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
         <div ref={contentRef}>
           <div className="bubble disp" aria-live="polite" aria-label="Dispečer říká">
             <div className="who">
-              {persona.name} · {scenario.number}
+              {persona.name} · {lineNumber}
             </div>
             {answering ? (
               <span className="typing">{persona.name} píše…</span>
@@ -347,12 +363,13 @@ export default function CallScreen({ scenario, settings, profile, onFinish, onQu
             <>
               {!voiceBusy && (
                 <div className="answers">
-                  {step.options.map((o, i) => {
+                  {optionOrder(scenario.id, stepIndex, step.options.length).map((origIndex, i) => {
+                    const o = step.options[origIndex];
                     const text = fillAddress(o.text, settings);
                     const pictogram = settings.pictograms !== false ? pictogramForOption(o, text) : null;
                     return (
                       <span key={i} className="opt-row">
-                        <button className="opt" onClick={() => answer(i)}>
+                        <button className="opt" onClick={() => answer(origIndex)}>
                           <span className="opt-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
                           {pictogram && <PictogramIcon kind={pictogram} />}
                           {text}

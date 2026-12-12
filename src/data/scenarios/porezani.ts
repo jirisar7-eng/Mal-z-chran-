@@ -20,7 +20,7 @@ export const POREZANI: Scenario = {
         {
           text: "Někdo se pořezal o nůž a teče mu krev z prstu.",
           ok: true,
-          reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím."
         },
         {
           text: "Někdo se pořezal.",

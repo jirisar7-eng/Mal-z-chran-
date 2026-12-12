@@ -11,7 +11,7 @@
   "private": true,
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test-api.mjs test-retention.mjs test-ai160.mjs test-ai170.mjs test-tickets.mjs",
+    "test": "node --test test-api.mjs test-retention.mjs test-ai160.mjs test-ai170.mjs test-tickets.mjs test-p0189.mjs test-passkey-google.mjs test-visitors.mjs test-rbac.mjs test-mail.mjs test-bezpecnost1817.mjs",
     "backup": "node scripts/backup.mjs"
   },
   "type": "module",

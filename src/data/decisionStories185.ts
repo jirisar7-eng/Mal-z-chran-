@@ -28,10 +28,10 @@ export const DECISION_STORIES: DecisionStory[] = [
       {
         question: "Dospělý tu není. Co uděláš?",
         options: [
-          { label: "Zavoláš 112 a řekneš, kde jsi a co se stalo.", result: "Dispečer ti řekne, co máš dělat, a zůstane s tebou na lince. Zvládl jsi to, pomoc bys úspěšně přivolal.", lesson: "Když tu nikdo dospělý není, volá se 112. Dispečer poradí." },
-          { label: "Utečeš pro pomoc ven.", result: "Venku nikoho nemusíš najít hned a ten člověk zůstane sám.", lesson: "Nejdřív volej 112. Telefon máš u sebe." },
-          { label: "Zkusíš mu pomoct sám, jak tě napadne.", result: "Bez dospělého to může ublížit.", lesson: "Pomoc patří dospělému nebo dispečerovi. Zavolej 112." },
-          { label: "Pošleš někoho jiného pro dospělého.", result: "To je dobrý nápad, ale nejdřív zavolej 112.", lesson: "Poslat někoho je dobré, ale volání je první." },
+          { label: "Zavoláš 155 a řekneš, kde jsi a co se stalo.", result: "Dispečer ti řekne, co máš dělat, a zůstane s tebou na lince. Zvládl jsi to, pomoc bys úspěšně přivolal.", lesson: "Když tu nikdo dospělý není, volá se 155. Dispečer poradí." },
+          { label: "Utečeš pro pomoc ven.", result: "Venku nikoho nemusíš najít hned a ten člověk zůstane sám.", lesson: "Nejdřív volej 155. Telefon máš u sebe." },
+          { label: "Zkusíš mu pomoct sám, jak tě napadne.", result: "Bez dospělého to může ublížit.", lesson: "Pomoc patří dospělému nebo dispečerovi. Zavolej 155." },
+          { label: "Pošleš někoho jiného pro dospělého.", result: "To je dobrý nápad, ale nejdřív zavolej 155.", lesson: "Poslat někoho je dobré, ale volání je první." },
         ],
       },
       {
@@ -563,8 +563,8 @@ export const DECISION_STORIES: DecisionStory[] = [
       {
         question: "Dospělý neodpovídá. Co uděláš?",
         options: [
-          { label: "Zavoláš 112 a řekneš, kde jsi.", result: "Dispečer ti řekne, co máš dělat. Zvládl jsi to, pomoc bys úspěšně přivolal.", lesson: "Když dospělý neodpovídá, volá se 112." },
-          { label: "Jdeš do vyššího patra.", result: "Vyšší patro je dobré, ale nejdřív zavolej 112.", lesson: "Výš je dobře, ale volání je první." },
+          { label: "Zavoláš 150 a řekneš, kde jsi.", result: "Dispečer ti řekne, co máš dělat. Zvládl jsi to, pomoc bys úspěšně přivolal.", lesson: "Když dospělý neodpovídá, volá se 150." },
+          { label: "Jdeš do vyššího patra.", result: "Vyšší patro je dobré, ale nejdřív zavolej 150.", lesson: "Výš je dobře, ale volání je první." },
         ],
       },
       {

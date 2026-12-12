@@ -22,6 +22,9 @@
  */
 
 import { APP_VERSION } from "../data/changelog";
+import { currentSource, isValidVisitSource, readConsent, type VisitSource } from "./consent";
+
+export type { VisitSource };
 
 export type StatsEventType =
   | "visit"
@@ -33,6 +36,8 @@ export interface StatsEvent {
   type: StatsEventType;
   scenarioId?: string;
   appVersion: string;
+  /** Anonymní zdroj návštěvy (1.18.11), jen u typu visit a jen se souhlasem. */
+  source?: VisitSource;
 }
 
 export interface ScenarioLocalCount {
@@ -53,12 +58,33 @@ export interface StatsSummaryScenario {
   completed: number;
 }
 
+export interface StatsSummarySource {
+  source: string;
+  visits: number;
+}
+
+/** Unikátní připojení za jeden den (1.18.15). */
+export interface StatsSummaryUniqueDay {
+  day: string;
+  uniqueVisitors: number;
+}
+
 export interface StatsSummary {
   visits: number;
   trainingsStarted: number;
   trainingsCompleted: number;
   apkDownloads: number;
   byScenario: StatsSummaryScenario[];
+  /** Souhrnné počty návštěv podle anonymního zdroje (1.18.11). */
+  bySource?: StatsSummarySource[];
+  /**
+   * Unikátní připojení dnes (1.18.15) — denní HMAC otisk IP na
+   * serveru, IP se neukládá a otisk se do 48 hodin maže.
+   * null/chybí = měření na serveru vypnuté, ne nula.
+   */
+  uniqueToday?: number | null;
+  /** Řada unikátních připojení za posledních 7 dnů včetně dneška. */
+  uniqueLast7Days?: StatsSummaryUniqueDay[] | null;
   updatedAt: string;
 }
 
@@ -75,6 +101,12 @@ export const STATS_TIMEOUT_MS = 5000;
  * vypnuto.
  */
 export function statsEnabled(): boolean {
+  // Cookies souhlas (1.18.11) má přednost: odmítnuto = nic se
+  // neodesílá, přijato = anonymní statistiky včetně zdroje návštěvy.
+  // Bez volby platí dřívější souhlas rodiče v nastavení (opt-in).
+  const consent = readConsent();
+  if (consent === "rejected") return false;
+  if (consent === "accepted") return true;
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return false;
@@ -100,6 +132,7 @@ export function isValidStatsEvent(event: unknown): event is StatsEvent {
   if (typeof e.type !== "string" || !(EVENT_TYPES as string[]).includes(e.type)) return false;
   if (typeof e.appVersion !== "string" || e.appVersion.length === 0) return false;
   if (e.scenarioId !== undefined && typeof e.scenarioId !== "string") return false;
+  if (e.source !== undefined && !isValidVisitSource(e.source)) return false;
   return true;
 }
 
@@ -274,7 +307,12 @@ export async function flushStatsQueue(
 export async function recordVisit(fetchImpl?: FetchFn): Promise<void> {
   recordLocal({ type: "visit", appVersion: APP_VERSION });
   await flushStatsQueue(fetchImpl);
-  await sendStatsEvent({ type: "visit", appVersion: APP_VERSION }, fetchImpl);
+  // Zdroj návštěvy se přikládá jen se souhlasem (sendStatsEvent
+  // bez souhlasu nic neodešle ani nezařadí do fronty).
+  await sendStatsEvent(
+    { type: "visit", appVersion: APP_VERSION, source: currentSource() },
+    fetchImpl,
+  );
 }
 
 /** Zahájení hovoru (tréninku) pro daný scénář. */
@@ -289,20 +327,30 @@ export async function recordTrainingCompleted(scenarioId: string, fetchImpl?: Fe
   await sendStatsEvent({ type: "training_completed", scenarioId, appVersion: APP_VERSION }, fetchImpl);
 }
 
-/** Kliknutí na stažení APK. */
-export async function recordApkDownload(fetchImpl?: FetchFn): Promise<void> {
-  await sendStatsEvent({ type: "apk_download", appVersion: APP_VERSION }, fetchImpl);
-}
-
 function isStatsSummary(value: unknown): value is StatsSummary {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
+  const uniqueTodayOk =
+    v.uniqueToday === undefined || v.uniqueToday === null || typeof v.uniqueToday === "number";
+  const uniqueLast7DaysOk =
+    v.uniqueLast7Days === undefined ||
+    v.uniqueLast7Days === null ||
+    (Array.isArray(v.uniqueLast7Days) &&
+      v.uniqueLast7Days.every(
+        (row) =>
+          typeof row === "object" &&
+          row !== null &&
+          typeof (row as Record<string, unknown>).day === "string" &&
+          typeof (row as Record<string, unknown>).uniqueVisitors === "number",
+      ));
   return (
     typeof v.visits === "number" &&
     typeof v.trainingsStarted === "number" &&
     typeof v.trainingsCompleted === "number" &&
     typeof v.apkDownloads === "number" &&
     Array.isArray(v.byScenario) &&
+    uniqueTodayOk &&
+    uniqueLast7DaysOk &&
     typeof v.updatedAt === "string"
   );
 }

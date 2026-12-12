@@ -32,9 +32,10 @@ export default function HelpPrivacy() {
         </li>
         <li>
           <b>AI dispečer:</b> když ho rodič zapne, posílá se zredigovaná
-          historie hovoru na Google Gemini — bez jména, telefonu
-          a e-mailu. Adresa z krizové karty se Gemini předat může, ale
-          jen když je AI zapnuté, aby dispečer vedl trénink věrněji.
+          historie hovoru zvolenému poskytovateli AI (podle nastavení —
+          např. Groq, Cloudflare, Gemini nebo jiný) — bez jména, telefonu
+          a e-mailu. Adresa z krizové karty se poskytovateli předat může,
+          ale jen když je AI zapnuté, aby dispečer vedl trénink věrněji.
           Když AI vypnete, adresa se nikam neodesílá.
         </li>
         <li>
@@ -43,7 +44,7 @@ export default function HelpPrivacy() {
         </li>
       </ul>
       <p>
-        Gemini klíč je uložený jen v tomto zařízení, ale není před jeho
+        Klíč poskytovatele AI je uložený jen v tomto zařízení, ale není před jeho
         uživatelem tajný — kdokoli, kdo má telefon v ruce, ho může
         v nastavení přečíst.
       </p>

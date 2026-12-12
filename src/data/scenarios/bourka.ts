@@ -20,7 +20,7 @@ export const BOURKA: Scenario = {
         {
           text: "Je tu velká bouřka a stoupá voda.",
           ok: true,
-          reply: "Dobře, rozumím. Jdi dovnitř nebo dál od vody. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím. Jdi dovnitř nebo dál od vody."
         },
         {
           text: "Prší.",
@@ -170,5 +170,5 @@ export const BOURKA: Scenario = {
       skill: "sel-do-bezpeci"
     }
   ],
-  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň na suchém místě a nechoď do vody. Tohle byl trénink."
+  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Při bouřce a povodni voláš 150 — hasiče; 112 funguje vždycky. Zůstaň na suchém místě a nechoď do vody. Tohle byl trénink."
 };

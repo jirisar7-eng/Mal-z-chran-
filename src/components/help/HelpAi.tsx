@@ -331,10 +331,13 @@ export default function HelpAi({ onAiSettings }: Props) {
         API klíč.
       </p>
       <p>
-        <strong>Reset hesla e-mailem zatím neběží</strong> — není
-        nastavené odesílání e-mailů. Požadavek na reset se jen uloží
-        na server a odkaz přijde, až bude SMTP. Mezitím jde účet
-        smazat (i s daty) a založit znovu.
+        <strong>Reset hesla e-mailem</strong> funguje, jen když je
+        na serveru nastavené odesílání e-mailů: po požadavku
+        v Účtu rodiče přijde odkaz pro nastavení nového hesla
+        (platí 1 hodinu) a aplikace po odeslání požadavku řekne,
+        jestli odkaz odešel. Bez nastaveného odesílání se požadavek
+        jen uloží na server a odkaz nepřijde — pak jde účet smazat
+        (i s daty) a založit znovu.
       </p>
     </div>
   );

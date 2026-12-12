@@ -20,7 +20,7 @@ export const CIZINEC_ODVOZ: Scenario = {
         {
           text: "Někdo cizí mi nabízí, že mě odveze autem.",
           ok: true,
-          reply: "Dobře, rozumím. Nechoď k autu a nesedej si. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím. Nechoď k autu a nesedej si."
         },
         {
           text: "Někdo na mě mluví.",

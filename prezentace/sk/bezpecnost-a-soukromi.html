@@ -63,9 +63,10 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.18.8 beta</span>
+        <span class="brand-ver">web 1.18.17 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../bezpecnost-a-soukromi.html" data-lang="cs" hreflang="cs">CZ</a><a href="bezpecnost-a-soukromi.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1">Prihlásiť / Registrácia</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
         <span class="sr-only">Menu</span>
         <span aria-hidden="true">☰</span>
@@ -82,6 +83,7 @@
         <a href="o-projektu.html">O projekte</a>
         <a href="sponzori.html">Sponzori</a>
         <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a>
         <a href="podpora.html">Podpora</a>
         <a href="kontakt.html">Kontakt</a>
       </nav>
@@ -91,19 +93,19 @@
     <section class="section">
       <div class="wrap narrow">
         <h1>Bezpečnosť a súkromie</h1>
-        <p class="section-lead">Aplikácia je urobená tak, aby sa rodič nemusel báť, kam putujú údaje o jeho dieťati. Osobné údaje zostávajú len v zariadení.</p>
-        <img class="page-illu" src="../images/illustrations/stranger.svg" alt="Ilustrácia: cudzí človek" width="240" height="180" loading="lazy">
+        <p class="section-lead">Aplikácia je urobená tak, aby sa rodič nemusel báť, kam putujú údaje o jeho dieťati. Údaje dieťaťa zostávajú v zariadení; na server idú len veci, ktoré rodič sám odošle alebo k nim dá súhlas (účet rodiča, podnet, kontaktná správa, anonymné štatistiky).</p>
+        <img class="page-illu" src="../images/scenare.webp" alt="Ilustrácia: dieťa a psík Sam pri dome sa učia bezpečie" width="960" height="640" loading="lazy">
         <ul class="checklist">
-          <li><strong>Všetko osobné je len v zariadení.</strong> Pokrok, hviezdičky, odznaky, nastavenia, profily, vlastné situácie aj krízová karta zostávajú v prehliadači alebo v telefóne. Ukladanie na server je možné len so súhlasom rodiča a súhlas sa dá kedykoľvek odvolať.</li>
+          <li><strong>Údaje dieťaťa zostávajú v zariadení.</strong> Pokrok, hviezdičky, odznaky, nastavenia, profily, vlastné situácie aj krízová karta zostávajú v prehliadači alebo v telefóne a na server sa nesynchronizujú. Serverová cesta AI dispečera beží len s účtom rodiča a jeho súhlasom, ktorý sa dá kedykoľvek odvolať.</li>
           <li><strong>Meno, telefón a e-mail nikdy neopúšťajú zariadenie.</strong> Pred odoslaním k AI sa vždy odstránia. Adresa sa AI môže odovzdať len vtedy, keď rodič AI zapne.</li>
           <li><strong>Registrácia je dobrovoľná a len pre rodičov.</strong> Aplikácia funguje naplno aj bez účtu; deti sú profily pod rodičovským účtom, žiadny detský login neexistuje.</li>
-          <li><strong>Žiadna analytika tretích strán, žiadne reklamy, žiadni trackeri.</strong> Štatistiky sú len anonymné súhrny — koľko sa trénovalo — bez mien, adries a detailov o deťoch. Podnety od rodičov sa verejne ukážu až po schválení.</li>
+          <li><strong>Žiadna analytika tretích strán, žiadne reklamy, žiadni trackeri.</strong> Štatistiky sú len anonymné súhrny — koľko sa trénovalo — bez mien, adries a detailov o deťoch. Podnety od rodičov sa verejne ukážu len so súhlasom so zverejnením a až po schválení; bez súhlasu zostávajú súkromné.</li>
           <li><strong>Rodičovský PIN</strong> chráni nastavenia a sekciu pre rodičov. Tréning ani krízová karta pod PINom nie sú — dieťa sa k nim dostane vždy.</li>
           <li><strong>Hlasový vstup je opt-in.</strong> Mikrofón sa zapne len po stlačení, prepis sa ukáže na potvrdenie a žiadna nahrávka sa neukladá.</li>
           <li><strong>Zdrojový kód je verejný</strong> pod licenciou MIT: <a href="https://github.com/jirisar7-eng/Mal-z-chran-">github.com/jirisar7-eng/Mal-z-chran-</a>.</li>
         </ul>
         <div class="callout">
-          <p><strong>Odborná revízia čaká.</strong> Zdravotnícke scenáre a tipy zatiaľ neboli odborne revidované a nie sú návodom na prvú pomoc. V aplikácii sú označené „Čaká na odborné schválenie" a nesmú sa prezentovať ako schválené. To isté platí pre požiarny obsah a slovenskú verziu podmienok.</p>
+          <p><strong>Odborná revízia čaká.</strong> Zdravotnícke scenáre a tipy zatiaľ neboli odborne revidované a nie sú návodom na prvú pomoc ani schváleným obsahom. Informácia o revízii je pre rodičov v nápovede a nastaveniach aplikácie; dieťaťu sa odznak nezobrazuje. To isté platí pre požiarny obsah a slovenskú verziu podmienok.</p>
         </div>
         <p>Podrobnosti sú v <a href="podminky.html">podmienkach používania</a>.</p>
       </div>
@@ -111,8 +113,9 @@
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.8 beta.</p>
-      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.17 beta.</p>
+      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
       <p class="footer-note">Len tréning. Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj 112.</p>
     </div>

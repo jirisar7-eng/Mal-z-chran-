@@ -3,6 +3,7 @@ import { applyTheme, DEFAULT_THEME } from "../../lib/theme";
 import type { ThemeSettings } from "../../lib/theme";
 import ThemeSettingsPanel from "../ThemeSettings";
 import type { Settings } from "../../types";
+import { resolveChristmasTheme } from "../../lib/christmas";
 
 interface Props {
   settings: Settings;
@@ -18,9 +19,11 @@ interface Props {
  */
 export default function SettingsAppearance({ settings, onSave, onBack }: Props) {
   const [theme, setTheme] = useState<ThemeSettings>(settings.theme ?? DEFAULT_THEME);
+  const [christmas, setChristmas] = useState(resolveChristmasTheme(settings.christmasTheme));
 
   const cancel = () => {
     applyTheme(document.documentElement, settings.theme ?? DEFAULT_THEME);
+    document.body.classList.toggle("christmas", resolveChristmasTheme(settings.christmasTheme));
     onBack();
   };
 
@@ -32,7 +35,25 @@ export default function SettingsAppearance({ settings, onSave, onBack }: Props) 
         ukáže — uloží se až tlačítkem Uložit.
       </p>
       <ThemeSettingsPanel value={theme} onChange={setTheme} />
-      <button className="btn" onClick={() => onSave({ ...settings, theme })}>
+      <div className="row" style={{ marginTop: 20 }}>
+        <button
+          className={`toggle${christmas ? " on" : ""}`}
+          role="switch"
+          aria-checked={christmas}
+          aria-label="Vánoční vzhled"
+          onClick={() => {
+            const next = !christmas;
+            setChristmas(next);
+            document.body.classList.toggle("christmas", next);
+          }}
+        />
+        <span>🎄 Vánoční vzhled</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Jemné statické vločky a čepice na Samovi — nic nebliká ani se
+        nehýbe. V prosinci je zapnutý sám, tady ho můžete vypnout.
+      </p>
+      <button className="btn" onClick={() => onSave({ ...settings, theme, christmasTheme: christmas })}>
         Uložit
       </button>
       <button className="btn ghost" onClick={cancel}>

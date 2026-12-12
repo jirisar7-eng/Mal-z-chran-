@@ -78,7 +78,7 @@ export const SPOT_DANGER_SCENES: SpotDangerScene[] = [
     review: ["health"],
     spots: [
       { label: "Fén u vody", text: "elektřina a voda k sobě nepatří. Na fén nesahej, když je u vody. Zavolej dospělého." },
-      { label: "Fén ve vodě", text: "fén ve vodě je nebezpečný. Vůbec se ho nedotýkej. Odejdi z koupelny a zavolej dospělého." },
+      { label: "Napouštějící se vana bez dozoru", text: "voda ve vaně stoupá a může přetéct. Kohoutek sám nezavírej, když se bojíš — zavolej dospělého." },
       { label: "Mokrá podlaha", text: "na mokré podlaze se snadno uklouzne. Choď pomalu a drž se. Když upadneš, zavolej dospělého." },
       { label: "Zásuvka u umyvadla", text: "do zásuvky nepatří voda ani mokré ruce. Nesahej do ní. Zavolej dospělého." },
     ],

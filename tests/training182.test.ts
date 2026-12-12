@@ -43,7 +43,7 @@ test("1.18.2 (E5): hovor ukazuje jen aktuální otázku — žádná historie ch
     "CallScreen: chybí poznámka „Odpověz, až budeš připravený. Čas neběží.“",
   );
   // Řádek dispečera: jen „Jméno · číslo“, bez dalších řádků.
-  assert.ok(call.includes("{persona.name} · {scenario.number}"), "CallScreen: řádek dispečera není „Jméno · číslo“");
+  assert.ok(call.includes("{persona.name} · {lineNumber}"), "CallScreen: řádek dispečera není „Jméno · číslo“");
 });
 
 test("1.18.2 (E5): bublina dispečera je bílá s linkou, radius 18/18/18/6; nadpis Nunito 900", () => {
@@ -213,7 +213,7 @@ test("1.18.2: pípnutí z 1.18.1 zůstává — číselník pípne před přecho
   const callBody = dialer.slice(dialer.indexOf("const call = ()"));
   assert.ok(callBody.includes("playDialBeep()"), "Dialer: call() nevolá playDialBeep()");
   assert.ok(
-    callBody.indexOf("playDialBeep()") < callBody.indexOf("onCall()"),
+    callBody.indexOf("playDialBeep()") < callBody.indexOf("onCall(dialed)"),
     "Dialer: pípnutí musí zaznít před onCall()",
   );
 });

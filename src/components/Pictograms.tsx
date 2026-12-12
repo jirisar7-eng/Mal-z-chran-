@@ -12,8 +12,9 @@ import type { DialogueOption, PictogramKind } from "../types";
 export function pictogramForOption(option: DialogueOption, filledText: string): PictogramKind | null {
   if (option.pictogram) return option.pictogram;
   const t = filledText.trim().toLowerCase();
-  if (t === "ano" || /^ano[.,!\s]/.test(t)) return "ano";
-  if (t === "ne" || /^ne[.,!\s]/.test(t)) return "ne";
+  /* „Ano"/„Ne" piktogram nedostanou (1.18.9, P1 z auditu): zelená
+     fajfka a červený křížek před odpovědí prozrazovaly správnou
+     volbu. Text odpovědi je sám o sobě jasný. */
   if (t.startsWith("nevím")) return "nevim";
   if (t.includes("nebezpeč")) return "nebezpeci";
   if (t.includes("bezpeč")) return "bezpecí";
@@ -57,7 +58,7 @@ export function PictogramIcon({ kind }: { kind: PictogramKind }) {
       return (
         <svg {...common}>
           <path d="M12 2.5 L20 5.5 V11 C20 16.5 16.5 20.5 12 21.5 C7.5 20.5 4 16.5 4 11 V5.5 Z" fill="#2B6CB0" />
-          <path d="M8.5 11.5 L11 14 L15.5 9" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12" cy="11" r="3" fill="#FFFFFF" />
         </svg>
       );
     case "nebezpeci":

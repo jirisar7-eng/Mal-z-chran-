@@ -123,6 +123,20 @@ export function applySettingsToProfile(p: ChildProfile, s: Settings): ChildProfi
   };
 }
 
+/**
+ * Uložení nastavení (vč. adresy a taháku) do AKTIVNÍHO profilu (1.18.9,
+ * P1 z auditu): nikdy nevytvoří další profil a nikdy nepřepne aktivní.
+ * Když aktivní id v seznamu chybí (poškozená data), opraví se na první
+ * profil místo přidání nového.
+ */
+export function upsertSettingsIntoProfiles(state: ProfilesState, s: Settings): ProfilesState {
+  const active = activeProfile(state);
+  return {
+    profiles: state.profiles.map((p) => (p.id === active.id ? applySettingsToProfile(p, s) : p)),
+    activeId: active.id,
+  };
+}
+
 export function saveProfiles(state: ProfilesState): void {
   localStorage.setItem(PROFILES_KEY, JSON.stringify(state));
 }
@@ -138,7 +152,13 @@ export function loadProfilesAndSettings(): { profiles: ProfilesState; settings: 
     if (raw) {
       const parsed = JSON.parse(raw) as ProfilesState;
       if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
-        const profiles = parsed.profiles.map(normalizeProfile);
+        // Duplicitní id (poškozená/starší data) se sloučí — jeden profil
+        // na id, jinak by tahák mohl ukazovat data jiného profilu (1.18.9).
+        const byId = new Map<string, ChildProfile>();
+        for (const p of parsed.profiles.map(normalizeProfile)) {
+          if (!byId.has(p.id)) byId.set(p.id, p);
+        }
+        const profiles = [...byId.values()];
         const active = profiles.find((p) => p.id === parsed.activeId) ?? profiles[0];
         return {
           profiles: { profiles, activeId: active.id },

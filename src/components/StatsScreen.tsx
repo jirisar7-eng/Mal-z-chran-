@@ -44,7 +44,10 @@ export default function StatsScreen({ onBack }: Props) {
         Co se odesílá: jen typ události (návštěva, zahájení a dokončení
         tréninku, stažení APK), id situace a verze aplikace. Žádná jména,
         adresy, telefony, e-maily ani údaje, podle kterých by šlo někoho
-        poznat. Události se na serveru uchovávají nejvýš 2 roky. Odesílání
+        poznat. Pro denní počet unikátních připojení server z IP adresy
+        návštěvy spočítá jen jednosměrný otisk — IP se neukládá a otisk
+        se do 48 hodin smaže, zůstane jen číslo za den. Události se na
+        serveru uchovávají nejvýš 2 roky. Odesílání
         jde vypnout v nastavení (Anonymní statistiky) — pak se neodešle
         nic, ani dřív uložená fronta. Lokální počítadlo na tomto zařízení
         běží dál a nikam nejde.
@@ -63,7 +66,47 @@ export default function StatsScreen({ onBack }: Props) {
             <li>Zahájených tréninků: {summary.trainingsStarted}</li>
             <li>Dokončených tréninků: {summary.trainingsCompleted}</li>
             <li>Stažení aplikace pro Android: {summary.apkDownloads}</li>
+            {typeof summary.uniqueToday === "number" && (
+              <li>Unikátních připojení dnes: {summary.uniqueToday}</li>
+            )}
           </ul>
+          {summary.uniqueLast7Days && summary.uniqueLast7Days.length > 0 && (
+            <div>
+              <h3>Unikátní připojení za posledních 7 dnů</h3>
+              <ul>
+                {summary.uniqueLast7Days.map((row) => (
+                  <li key={row.day}>
+                    {new Date(`${row.day}T12:00:00`).toLocaleDateString("cs-CZ", {
+                      day: "numeric",
+                      month: "numeric",
+                    })}{" "}
+                    — {row.uniqueVisitors} unikátních připojení
+                  </li>
+                ))}
+              </ul>
+              <p className="hint-text">
+                Unikátní připojení není počet lidí: domácnost nebo škola za
+                jednou IP adresou se počítá jako jedno připojení a jeden
+                člověk může přijít z více připojení, například z mobilních
+                dat a z domácí wifi. Počítají se jen návštěvy se souhlasem
+                se statistikami, takže číslo je dolní odhad skutečné
+                návštěvnosti. Součet jednotlivých dnů není počet
+                unikátních připojení za týden.
+              </p>
+            </div>
+          )}
+          {summary.bySource && summary.bySource.length > 0 && (
+            <div>
+              <h3>Odkud návštěvníci přišli</h3>
+              <ul>
+                {summary.bySource.map((row) => (
+                  <li key={row.source}>
+                    {row.source === "direct" ? "Přímá návštěva" : row.source} — {row.visits} návštěv
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {summary.byScenario.length > 0 && (
             <div>
               <h3>Podle situace</h3>

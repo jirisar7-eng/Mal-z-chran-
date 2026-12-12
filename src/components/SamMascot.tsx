@@ -27,6 +27,12 @@ export default function SamMascot({ width = 120, label = "Sam, maskot programu B
       <ellipse cx="42" cy="78" rx="22" ry="38" fill="#8a5a33" transform="rotate(14 42 78)" />
       <ellipse cx="158" cy="78" rx="22" ry="38" fill="#8a5a33" transform="rotate(-14 158 78)" />
       <circle cx="100" cy="92" r="62" fill="#c98d54" />
+      <g className="sam-hat" aria-hidden="true">
+        <path d="M46 58 C50 30 74 13 103 13 C125 13 141 25 151 41 C159 29 175 31 177 44 C178 55 167 61 156 56 C124 41 76 43 52 63 Z" fill="#C23B4E" />
+        <path d="M62 50 C72 30 92 21 110 24 C92 28 76 38 68 54 Z" fill="#D94F63" opacity="0.65" />
+        <rect x="39" y="47" width="122" height="21" rx="10.5" fill="#FFFFFF" stroke="#d8e6df" strokeWidth="2" transform="rotate(-4 100 57)" />
+        <circle cx="175" cy="49" r="12" fill="#FFFFFF" stroke="#d8e6df" strokeWidth="2" />
+      </g>
       <ellipse cx="100" cy="118" rx="34" ry="26" fill="#f3ddba" />
       <ellipse cx="100" cy="106" rx="13" ry="9" fill="#263238" />
       <path

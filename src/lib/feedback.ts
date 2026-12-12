@@ -2,8 +2,10 @@
  * Podněty od rodičů (1.15.0) — validace, odeslání na backend
  * a načtení schválených podnětů.
  *
- * Podnět se odešle JEN se souhlasem se zveřejněním (checkbox je
- * povinný). Kontakt je nepovinný a ukládá se odděleně od textu —
+ * Souhlas se zveřejněním je nepovinný (1.18.17, P1-5): bez něj
+ * se podnět odešle jako soukromý (publishConsent=false) a veřejně
+ * se nikdy neukáže; se souhlasem (true) se může ukázat až po
+ * schválení. Kontakt je nepovinný a ukládá se odděleně od textu —
  * nikdy se veřejně nezobrazuje. Když backend není dostupný, podnět
  * se uloží jako koncept do localStorage a rodič ho může odeslat znovu.
  * Text se na stránce vypisuje Reactem (escapovaný), nikdy přes
@@ -36,7 +38,7 @@ export interface FeedbackValidation {
   errors: string[];
 }
 
-/** Validace formuláře: text 10–1000 znaků, kontakt max. 120, souhlas povinný. */
+/** Validace formuláře: text 10–1000 znaků, kontakt max. 120; souhlas se zveřejněním je nepovinný. */
 export function validateFeedback(
   text: string,
   contact: string,

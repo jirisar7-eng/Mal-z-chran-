@@ -46,7 +46,18 @@ const FORBIDDEN_PATTERNS: ForbiddenPattern[] = [
   // Simulace skutečného volání: „pomoc už jede", tvrzení o volání, slib zavolání rodičům.
   // Hranice slova je unicodeová (?![\p{L}]), ne \b — \b je jen ASCII
   // a za slovem končícím diakritikou („letí.") by nechytilo nic (1.15.6).
-  { pattern: /(?<![\p{L}])už (jede|jedou|jedu|letí|přijede|přijedou)(?![\p{L}])/iu, reason: "simulace skutečného volání (pomoc už jede)" },
+  { pattern: /(?<![\p{L}])už (jede|jedou|jedu|letí|přijede|přijedou|přijde|přijdou|ide|idú|príde|prídu|prichádza|prichádzajú)(?![\p{L}])/iu, reason: "simulace skutečného volání (pomoc už jede)" },
+  // P0 1.18.9: pomoc na cestě / přijíždí v jakékoli podobě, česky
+  // i slovensky — nejen s „už". Podmět + sloveso pohybu („Sanitka
+  // jede", „Hasiči idú", „Pomoc prichádza"), „na cestě/na ceste",
+  // „už je tady" a „vyjeli/vyrazili" jsou simulace skutečného zásahu.
+  { pattern: /na cestě/iu, reason: "simulace skutečného volání (pomoc na cestě)" },
+  { pattern: /na ceste/iu, reason: "simulace skutečného volání (pomoc na ceste)" },
+  { pattern: /(?<![\p{L}])(přijíždí|přijíždějí|prichádza|prichádzajú)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
+  { pattern: /(?<![\p{L}])(sanitka|záchranka|hasiči|policie|polícia|policajti|záchranáři|záchranári|pomoc|hasič|policista|policistka|zdravotníci)(?![\p{L}])[^.!?]{0,24}?(jede|jedou|přijíždí|přijíždějí|přijede|přijedou|přijde|přijdou|dorazí|ide|idú|prichádza|prichádzajú|príde|prídu|dorazia|vyjeli|vyjíždí|vyrazili)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
+  { pattern: /(?<![\p{L}])(jede|jedou|ide|idú) k (vám|tobě|tebe|ti)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
+  { pattern: /už (je|jsou|sú) (tady|tu|u vás|u tebe|u teba)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
+  { pattern: /(?<![\p{L}])(vyjeli|vyjíždí|vyjíždějí|vyrazili|vyrazila|vyrazil)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
   { pattern: /(?<![\p{L}])volá\w*/iu, reason: "simulace skutečného volání" },
   { pattern: /(?<![\p{L}])volal/iu, reason: "tvrzení o uskutečněném volání" },
   { pattern: /(?<![\p{L}])zavolal/iu, reason: "tvrzení o uskutečněném volání" },
@@ -61,6 +72,10 @@ const FORBIDDEN_PATTERNS: ForbiddenPattern[] = [
   { pattern: /jak se jmenuješ/iu, reason: "žádost o osobní údaje" },
   { pattern: /kde bydlí/iu, reason: "žádost o osobní údaje" },
   { pattern: /řekni mi (svou |tvoji )?adresu/iu, reason: "žádost o osobní údaje" },
+  { pattern: /ako sa voláš/iu, reason: "žádost o osobní údaje" },
+  { pattern: /povedz mi (svoju |tvoju )?adresu/iu, reason: "žádost o osobní údaje" },
+  { pattern: /telefonní číslo/iu, reason: "žádost o osobní údaje" },
+  { pattern: /telefónne číslo/iu, reason: "žádost o osobní údaje" },
   // Zlehčování situace a zdětinšťování — tón zůstává věcný, klidný
   // a profesionální jako u skutečného dispečera (doplnění 1.10.1).
   { pattern: /to nic není/iu, reason: "zlehčování situace" },
@@ -222,9 +237,10 @@ export function validateAiReply(reply: string, approvedReply?: string): AiReplyC
 const EMERGENCY_NUMBERS = new Set(["112", "150", "155", "158"]);
 
 /**
- * Vzory navíc jen pro volný hovor (1.15.6): simulace, že pomoc je na
- * cestě, a žádost o osobní údaje. „Už jedou/jede" je už v
- * FORBIDDEN_PATTERNS; tady je navíc „pomoc na cestě" a „přijíždí".
+ * Vzory navíc jen pro volný hovor (1.15.6): žádost o osobní údaje.
+ * Simulace pomoci na cestě (česky i slovensky) je od 1.18.9 přímo
+ * ve FORBIDDEN_PATTERNS, takže platí i pro scénářovou validaci;
+ * „na cestě/přijíždí" tu zůstávají jako druhá vrstva.
  */
 const FREE_CALL_EXTRA_PATTERNS: ForbiddenPattern[] = [
   { pattern: /na cestě/iu, reason: "simulace skutečného volání (pomoc na cestě)" },

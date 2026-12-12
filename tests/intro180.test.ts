@@ -45,7 +45,7 @@ test("1.18.0 intro: prázdné úložiště = první spuštění (potvrzení chyb
   installFakeStorage();
   assert.equal(hasAcknowledgedIntro(), false);
   assert.equal(INTRO_ACK_KEY, "mz_intro_acknowledged");
-  assert.equal(INTRO_ACK_VERSION, "1.18.8");
+  assert.equal(INTRO_ACK_VERSION, "1.18.17");
 });
 
 test("1.18.0 intro: potvrzení se uloží s aktuální verzí a pak platí", () => {
@@ -107,7 +107,7 @@ test("1.18.0 intro: obsah — beta, rizika i oba seznamy, nic nevymyšleného", 
   assert.ok(src.includes("odbornou revizi"), "IntroScreen: chybí riziko odborné revize");
   assert.ok(src.includes("nikdy netvrdí, že pomoc je na cestě"), "IntroScreen: chybí pojistka AI");
   assert.ok(src.includes("nenahrazuje skutečné volání"), "IntroScreen: chybí náhrada volání");
-  assert.ok(src.includes("Reset hesla e-mailem neběží"), "IntroScreen: chybí reset hesla");
+  assert.ok(src.includes("Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů"), "IntroScreen: chybí poctivý reset hesla");
   assert.ok(src.includes("Synchronizace mezi zařízeními zatím neexistuje"), "IntroScreen: chybí synchronizace");
   assert.ok(INTRO_WORKS.length >= 5, "seznam funguje je prázdný");
   assert.ok(INTRO_WORKS.some((s) => s.includes("23 scénářů")), "funguje: chybí scénáře");

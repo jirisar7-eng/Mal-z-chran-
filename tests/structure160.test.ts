@@ -66,7 +66,8 @@ test("1.16.0: nápověda má návody Groq/OpenRouter s poctivými limity a serve
   assert.ok(!help.includes("100 dotazů za den"), "HelpAi: tvrdí neověřený limit Groq 100/den");
   assert.ok(help.includes("Claude přes účet nejde"), "HelpAi: chybí verdikt o Claude");
   assert.ok(help.includes("limited trial"), "HelpAi: chybí limited trial u ChatGPT");
-  assert.ok(help.includes("Reset hesla e-mailem zatím neběží"), "HelpAi: chybí poctivý reset hesla");
+  assert.ok(help.includes("Reset hesla e-mailem"), "HelpAi: chybí reset hesla");
+  assert.ok(help.includes("jen když je"), "HelpAi: chybí podmínka nastaveného odesílání");
 });
 
 test("1.16.0: nastavení AI má výběr poskytovatele a serverovou sekci", () => {
@@ -94,7 +95,8 @@ test("1.16.0: podmínky popisují serverovou cestu a poctivý reset hesla", () =
   const terms = read("src/components/TermsScreen.tsx");
   assert.ok(terms.includes("8.6"), "TermsScreen: chybí bod 8.6 o serverové cestě");
   assert.ok(terms.includes("registrace je dobrovolná"), "TermsScreen: chybí dobrovolná registrace");
-  assert.ok(terms.includes("Reset hesla e-mailem zatím"), "TermsScreen: chybí poctivý reset hesla");
+  assert.ok(terms.includes("Reset hesla e-mailem"), "TermsScreen: chybí reset hesla");
+  assert.ok(terms.includes("nastavené"), "TermsScreen: chybí podmínka nastaveného odesílání");
   assert.ok(terms.includes("Groq"), "TermsScreen: chybí Groq");
   assert.ok(terms.includes("OpenRouter"), "TermsScreen: chybí OpenRouter");
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");

@@ -228,20 +228,22 @@ test("1.18.5 napojení: karty v Tréninku, obrazovky v App, témata v nastavení
 
 test("1.18.6 verze: 1.18.6 všude, 1.18.5 zůstává v historii, žádná zmínka o VPS v src/", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.8");
+  assert.equal(pkg.version, "1.18.17");
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('export const APP_VERSION = "1.18.8"'), "changelog.ts: APP_VERSION není 1.18.6");
+  assert.ok(changelog.includes('export const APP_VERSION = "1.18.17"'), "changelog.ts: APP_VERSION není 1.18.6");
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "changelog.ts: chybí záznam 1.18.5 beta v historii");
   assert.ok(changelog.includes('version: "1.18.6 beta"'), "changelog.ts: chybí záznam 1.18.6 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta — 2026-12-11"), "CHANGELOG.md: chybí sekce 1.18.6");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta — 2026-12-10"), "CHANGELOG.md: chybí sekce 1.18.5 v historii");
-  const versionJson = JSON.parse(read("version.json")) as { apkUrl: string; version: string; versionCode: number };
-  assert.equal(versionJson.version, "1.18.7");
+  const versionJson = JSON.parse(read("version.json")) as { apkUrl?: string; version: string; versionCode: number };
+  assert.equal(versionJson.version, "1.18.17");
   assert.equal(versionJson.versionCode, 23);
-  assert.equal(versionJson.apkUrl, "https://zachranar.tatovacesta.cz/maly-zachranar-1.18.7.apk");
+  assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes('APK_VERSION = "1.18.7"'), "DownloadApkScreen: APK_VERSION není 1.18.6");
-  assert.ok(apk.includes("versionCode: 23"), "DownloadApkScreen: versionCode není 22");
+  assert.ok(apk.includes("APK) zatím není ke stažení"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
+  assert.ok(!apk.includes(".apk"), "DownloadApkScreen: pořád odkazuje na soubor APK");
+  assert.ok(!apk.includes("Stáhnout APK"), "DownloadApkScreen: pořád nabízí stažení APK");
   assert.ok(read("src/components/TermsScreen.tsx").includes("Verze aplikace: {APP_VERSION_LABEL}"), "TermsScreen: verze není 1.18.6");
   // 0× „VPS" v src/ (kromě historických komentářů o serveru — grep přes soubory).
   const walk = (dir: string): string[] =>

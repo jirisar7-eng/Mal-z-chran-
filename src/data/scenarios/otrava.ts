@@ -20,7 +20,7 @@ export const OTRAVA: Scenario = {
         {
           text: "Někdo něco snědl a je mu špatně.",
           ok: true,
-          reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím."
         },
         {
           text: "Někomu je špatně.",

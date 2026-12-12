@@ -31,7 +31,7 @@ npm run backup         # záloha databáze (VACUUM INTO — viz níže)
 |---|---|---|
 | GET | `/api/health` | `{ok:true}` |
 | POST | `/api/stats/event` | Anonymní událost `{type, scenarioId?, appVersion}` → 202 |
-| GET | `/api/stats/summary` | Veřejné souhrny + počty podle scénáře |
+| GET | `/api/stats/summary` | Veřejné souhrny + počty podle scénáře, zdroje a unikátní připojení (`uniqueToday`, `uniqueLast7Days`) |
 | POST | `/api/feedback` | Podnět `{text 10–1000 znaků, contact?, publishConsent:true}` → 201 |
 | GET | `/api/feedback` | Veřejně jen **schválené** podněty, bez kontaktu |
 | GET | `/api/feedback/pending` | Čekající podněty — jen s `x-admin-token` |
@@ -45,6 +45,34 @@ proxy` platí jen pro důvěryhodnou proxy (loopback a privátní
 sítě), takže limit počítá podle skutečné IP klienta a cizí
 `X-Forwarded-For` z internetu se ignoruje. Bez nastaveného
 `ADMIN_TOKEN` vrací admin endpointy 503 (správa je vypnutá).
+
+Unikátní připojení za den (1.18.15): při události `visit` se z IP
+klienta spočítá v paměti jednosměrný otisk
+`HMAC-SHA256(VISITOR_HASH_SECRET, datum Europe/Prague + "|" + IP)` a
+uloží se jen otisk s datem — IP se nikam nezapisuje, ne do databáze,
+ne do logů. Otisky se drží nejvýš 48 hodin; pak se z nich uloží jen
+souhrnné číslo za den a otisky se smažou (retence běží při `visit` a
+`summary`). Stejná IP má každý den jiný otisk, dny nejdou propojit.
+Bez `VISITOR_HASH_SECRET` v `.env` je měření vypnuté (`uniqueToday`
+i `uniqueLast7Days` jsou `null`) a návštěvy se počítají dál jako
+dřív. Metrika je „unikátní připojení", ne unikátní lidé: domácnost
+nebo škola za jednou IP je jedno připojení.
+
+## Odesílání e-mailů (SMTP, 1.18.16)
+
+Vlastní SMTP klient bez závislosti (`server/mail.mjs`, jen
+`node:net` + `node:tls`): implicitní TLS (port 465), STARTTLS
+(port 587), AUTH LOGIN i PLAIN. Posílá jen tři věci: odkaz na
+reset hesla rodiči (platnost 1 hodina), upozornění
+administrátorovi na nový ticket (Reply-To = odesílatel ticketu)
+a na nový podnět (bez kontaktu — ten je jen v administraci).
+
+Bez `SMTP_HOST` + `SMTP_FROM` v `.env` je odesílání vypnuté a
+vše běží jako dosud; částečná konfigurace ho taky vypne a při
+startu vypíše varování (bez hodnot). Selhání odeslání nikdy
+neshodí API request — chyba jde jen do logu, heslo ani reset
+token se nelogují. Nastavení pro Mailcow (schránka, uživatel =
+celá adresa, port 587 STARTTLS) je popsané v `.env.example`.
 
 ## Záloha a obnova (1.15.4)
 

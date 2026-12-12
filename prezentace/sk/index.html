@@ -64,9 +64,10 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.18.8 beta</span>
+        <span class="brand-ver">web 1.18.17 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../index.html" data-lang="cs" hreflang="cs">CZ</a><a href="index.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1">Prihlásiť / Registrácia</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
         <span class="sr-only">Menu</span>
         <span aria-hidden="true">☰</span>
@@ -83,6 +84,7 @@
         <a href="o-projektu.html">O projekte</a>
         <a href="sponzori.html">Sponzori</a>
         <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a>
         <a href="podpora.html">Podpora</a>
         <a href="kontakt.html">Kontakt</a>
       </nav>
@@ -93,7 +95,7 @@
       <div class="wrap hero-in">
         <div class="hero-text">
           <p class="eyebrow">Tréning volania tiesňových liniek pre deti</p>
-          <img class="hero-sam" src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="200" height="190">
+          <img class="hero-img" src="../images/sam-hero.webp" alt="Ilustrácia: psík Sam a dieťa s telefónom sa učia volať pomoc" width="960" height="640" fetchpriority="high">
           <h1>Bezpečne so Samom</h1>
           <p class="lead">Aplikácia, ktorá deti naučí zavolať pomoc — v pokoji, krok za krokom a bez stresu. Dieťa si vyberie situáciu, vytočí číslo a dispečer ho prevedie celým hovorom.</p>
           <p class="hero-note"><strong>Len tréning.</strong> Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj <strong>112</strong>.</p>
@@ -101,7 +103,7 @@
             <a class="btn primary" href="/app/">Otvoriť aplikáciu</a>
             <a class="btn outline" href="stahnout.html">Stiahnuť / nainštalovať</a>
           </p>
-          <p class="hero-meta">Zadarmo · bez reklám · bez registrácie · údaje len v zariadení</p>
+          <p class="hero-meta">Zadarmo · bez reklám · registrácia dobrovoľná a len pre rodičov · údaje dieťaťa v zariadení</p>
         </div>
         <div class="hero-card" aria-label="Ukážka tréningu">
           <p class="hero-card-title">Takto vyzerá tréning</p>
@@ -130,39 +132,59 @@
         <p class="section-lead">Web a PWA sú jedna platforma: rovnaký obsah a rovnaké funkcie všade. Mení sa len rozloženie podľa zariadenia.</p>
         <div class="cards3">
           <article class="card">
-            <img class="card-img" src="../images/illustrations/landing-web.svg" alt="Ilustrácia: učenie v prehliadači" width="240" height="180" loading="lazy">
+            <img class="card-img" src="../images/sam-hero.webp" alt="Ilustrácia: psík Sam a dieťa s telefónom sa učia volať pomoc" width="960" height="640" loading="lazy">
             <h3>Učiť sa priamo na webe</h3>
             <p>Otvorte aplikáciu v prehliadači a trénujete hneď — nič sa neinštaluje, nič sa neregistruje.</p>
             <p><a class="btn outline small" href="/app/">Hrať na webe</a></p>
           </article>
           <article class="card">
-            <img class="card-img" src="../images/illustrations/landing-pwa.svg" alt="Ilustrácia: aplikácia na ploche telefónu" width="240" height="180" loading="lazy">
+            <img class="card-img" src="../images/scenare.webp" alt="Ilustrácia: dieťa a psík Sam pri dome sa učia bezpečie" width="960" height="640" loading="lazy">
             <h3>Nainštalovať ako aplikáciu (PWA)</h3>
             <p>Aplikácia sa dá nainštalovať na plochu — na Androide cez Chrome, na iPhone cez Safari aj na počítači. Po prvej návšteve funguje aj offline.</p>
             <p><a class="btn outline small" href="stahnout.html">Ako nainštalovať PWA</a></p>
           </article>
         </div>
-        <p>Vývoj aplikácie pre Android (APK) je dočasne pozastavený. Webová verzia a PWA fungujú a vyvíjajú sa ďalej — na Androide ich môžete používať cez prehliadač. O obnovení vývoja APK budeme informovať tu. <a href="stahnout.html">Posledné APK 1.18.7 na stiahnutie</a></p>
+        <p><strong>Aplikácia pre Android (APK) je dočasne nedostupná na stiahnutie. Posledná vydaná verzia 1.18.7 má známe vážne vady — v slovenčine sa môže zaseknúť a AI dispečer v nej môže spadnúť — preto sme jej sťahovanie z webu odstránili. Opravené APK zatiaľ neexistuje. Na Androide prosím používajte webovú verziu alebo PWA cez prehliadač; fungujú a vyvíjajú sa ďalej. O obnovení aplikácie pre Android budeme informovať tu.</strong> <a href="stahnout.html">Viac o stiahnutí a inštalácii</a></p>
       </div>
     </section>
     <section class="section alt">
       <div class="wrap">
+        <h2>Čo aplikácia vie</h2>
+        <p class="section-lead">Zhrnutie funkcií verzie 1.18.17 beta — poctivo, vrátane toho, čo zatiaľ nevie.</p>
+        <div class="features">
+          <article class="card"><h3><a href="situace.html">23 scenárov volania</a></h3><p>Požiar, zranenie, stratenie aj dopravná nehoda. Dieťa vytočí 150, 155, 158 alebo 112 a dispečer ho prevedie hovorom krok za krokom.</p></article>
+          <article class="card"><h3><a href="ai-dispecer.html">Voľný hovor s AI dispečerom</a></h3><p>Hovor ako skutočný telefonát: dieťa hovorí, AI odpovedá hlasom. Funguje len s vlastným kľúčom a zapína ho rodič.</p></article>
+          <article class="card"><h3><a href="situace.html">Výuka hrou</a></h3><p>Nájdi nebezpečenstvo, rozhodovacie príbehy a sociálne príbehy — krátke situácie na precvičenie aj bez volania.</p></article>
+          <article class="card"><h3><a href="situace.html">Kedy volať ktoré číslo</a></h3><p>Prehľad liniek 150, 155, 158 a 112 s predčítaním a modul Linka bezpečí 116 111 (na Slovensku na tomto čísle pôsobí Linka detskej istoty).</p></article>
+          <article class="card"><h3><a href="pro-rodice.html">Ťahák, profily a odznaky</a></h3><p>Krízová karta s adresou, kvíz na zapamätanie adresy, profily detí, hviezdičky a odznaky za pokrok.</p></article>
+          <article class="card"><h3><a href="pisnicky.html">Pesničky so Samom</a>
+        <a href="tisk.html">Tlač</a></h3><p>11 pesničiek na počúvanie aj stiahnutie. V aplikácii hrajú potichu a ovládajú sa mini prehrávačom hore.</p></article>
+          <article class="card"><h3><a href="pro-rodice.html">Tlačiteľné listy</a></h3><p>5 listov A4 na stiahnutie a tlač: tiesňové čísla, ťahák na vyplnenie, omaľovánka a ďalšie. Zatiaľ len v češtine.</p></article>
+          <article class="card"><h3><a href="stahnout.html">Česky aj slovensky, aj offline</a></h3><p>Aplikácia hovorí česky a slovensky. Beží v prehliadači aj ako PWA a po stiahnutí funguje bez internetu.</p></article>
+          <article class="card"><h3><a href="bezpecnost-a-soukromi.html">Údaje dieťaťa v zariadení</a></h3><p>Profily, pokrok aj nastavenia zostávajú v zariadení; na server idú len veci so súhlasom rodiča (účet, podnet, anonymné štatistiky). Rodičovskú časť chráni PIN.</p></article>
+        </div>
+        <p>Čo zatiaľ nevie: synchronizáciu údajov medzi zariadeniami. Aplikácia pre Android (APK) je dočasne nedostupná na stiahnutie pre známe vady poslednej verzie — web a PWA fungujú ďalej. <a href="stahnout.html">Viac o stiahnutí</a></p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
         <h2>Rozcestník</h2>
         <div class="cards3">
-          <article class="card"><img class="card-img" src="../images/illustrations/lost.svg" alt="Ilustrácia: dieťa, ktoré sa stratilo" width="240" height="180" loading="lazy"><h3><a href="co-to-je.html">Čo to je</a></h3><p>O aplikácii, pre koho je a na akých princípoch stojí.</p></article>
-          <article class="card"><img class="card-img" src="../images/illustrations/fire.svg" alt="Ilustrácia: požiar v kuchyni" width="240" height="180" loading="lazy"><h3><a href="jak-to-funguje.html">Ako to funguje</a></h3><p>Priebeh tréningu krok za krokom, od výberu situácie po hodnotenie.</p></article>
-          <article class="card"><img class="card-img" src="../images/illustrations/injury.svg" alt="Ilustrácia: niekto sa zranil" width="240" height="180" loading="lazy"><h3><a href="situace.html">Situácie</a></h3><p>23 scenárov, výukové hry, Kedy volať ktoré číslo a Linka bezpečí.</p></article>
-          <article class="card"><img class="card-img" src="../images/avatars/sam.svg" alt="Avatar Operátora Sama" width="240" height="180" loading="lazy"><h3><a href="ai-dispecer.html">AI dispečer</a></h3><p>Voľný hovor ako skutočný telefonický hovor a poistky AI.</p></article>
-          <article class="card"><img class="card-img" src="../images/illustrations/stranger.svg" alt="Ilustrácia: cudzí človek" width="240" height="180" loading="lazy"><h3><a href="bezpecnost-a-soukromi.html">Bezpečnosť a súkromie</a></h3><p>Údaje len v zariadení, rodičovský PIN, odborná revízia.</p></article>
-          <article class="card"><img class="card-img" src="../images/illustrations/alone.svg" alt="Ilustrácia: dieťa samo doma" width="240" height="180" loading="lazy"><h3><a href="pro-rodice.html">Pre rodičov</a></h3><p>Nastavenia, profily, krízová karta a sprievodca.</p></article>
+          <article class="card"><img class="card-img" src="../images/sam-hero.webp" alt="Ilustrácia: psík Sam a dieťa s telefónom sa učia volať pomoc" width="960" height="640" loading="lazy"><h3><a href="co-to-je.html">Čo to je</a></h3><p>O aplikácii, pre koho je a na akých princípoch stojí.</p></article>
+          <article class="card"><img class="card-img" src="../images/dispeceri.webp" alt="Ilustrácia: hasič, zdravotníčka, policajtka a operátor tiesňových liniek" width="960" height="640" loading="lazy"><h3><a href="jak-to-funguje.html">Ako to funguje</a></h3><p>Priebeh tréningu krok za krokom, od výberu situácie po hodnotenie.</p></article>
+          <article class="card"><img class="card-img" src="../images/scenare.webp" alt="Ilustrácia: dieťa a psík Sam pri dome sa učia bezpečie" width="960" height="640" loading="lazy"><h3><a href="situace.html">Situácie</a></h3><p>23 scenárov, výukové hry, Kedy volať ktoré číslo a Linka bezpečí.</p></article>
+          <article class="card"><img class="card-img" src="../images/dispeceri.webp" alt="Ilustrácia: hasič, zdravotníčka, policajtka a operátor tiesňových liniek" width="960" height="640" loading="lazy"><h3><a href="ai-dispecer.html">AI dispečer</a></h3><p>Voľný hovor ako skutočný telefonický hovor a poistky AI.</p></article>
+          <article class="card"><img class="card-img" src="../images/scenare.webp" alt="Ilustrácia: dieťa a psík Sam pri dome sa učia bezpečie" width="960" height="640" loading="lazy"><h3><a href="bezpecnost-a-soukromi.html">Bezpečnosť a súkromie</a></h3><p>Údaje dieťaťa v zariadení, rodičovský PIN, odborná revízia.</p></article>
+          <article class="card"><img class="card-img" src="../images/rodice.webp" alt="Ilustrácia: rodič s dieťaťom vypĺňajú krízovú kartičku, vedľa nich psík Sam" width="960" height="640" loading="lazy"><h3><a href="pro-rodice.html">Pre rodičov</a></h3><p>Nastavenia, profily, krízová karta a sprievodca.</p></article>
         </div>
       </div>
     </section>
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.8 beta.</p>
-      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.17 beta.</p>
+      <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
+        <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
       <p class="footer-note">Len tréning. Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj 112.</p>
     </div>

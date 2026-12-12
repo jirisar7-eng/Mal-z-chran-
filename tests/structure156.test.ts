@@ -21,9 +21,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.18.8");
-  assert.equal(APP_VERSION_LABEL, "1.18.8 beta");
-  assert.ok(read("package.json").includes('"version": "1.18.8"'));
+  assert.equal(APP_VERSION, "1.18.17");
+  assert.equal(APP_VERSION_LABEL, "1.18.17 beta");
+  assert.ok(read("package.json").includes('"version": "1.18.17"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -73,14 +73,14 @@ test("1.15.6: vstup do volného hovoru je na domově — jen s AI+klíčem, jina
   assert.ok(list.includes("Volný hovor s AI dispečerem"), "ScenarioList: chybí volba volného hovoru");
   assert.ok(list.includes("aiReady"), "ScenarioList: chybí brána aiReady");
   assert.ok(list.includes("onFreeCall"), "ScenarioList: chybí onFreeCall");
-  assert.ok(list.includes("Zapnout AI dispečera"), "ScenarioList: chybí nabídka zapnutí AI");
+  assert.ok(list.includes("Nastavit AI dispečera") && list.includes("aiHint"), "ScenarioList: chybí nabídka nastavení AI");
   assert.ok(list.includes("onAiSettings"), "ScenarioList: chybí odkaz do nastavení AI");
   assert.ok(list.includes("AI může chybovat"), "ScenarioList: chybí upozornění, že AI může chybovat");
   const app = read("src/App.tsx");
   assert.ok(app.includes("FreeCallScreen"), "App: chybí import FreeCallScreen");
   assert.ok(app.includes('screen.name === "freeCall"'), "App: chybí obrazovka freeCall");
   assert.ok(app.includes('screen.name !== "freeCall"'), "App: menu se během volného hovoru neschovává");
-  assert.ok(app.includes("isAiReady(settings.ai)"), "App: brána se nepočítá z isAiReady");
+  assert.ok(app.includes("canStartFreeCall(settings.ai)"), "App: brána se nepočítá z canStartFreeCall");
   assert.ok(
     !app.includes("openAiSettingsFromLanding"),
     "App: zavádějící openAiSettingsFromLanding — není to OpenAI (1.15.6)",
@@ -108,12 +108,12 @@ test("1.15.6: nápověda, nastavení AI i podmínky popisují volný hovor a var
   assert.ok(!terms.includes("tel:"), "TermsScreen: žádné tel: odkazy");
 });
 
-test("1.18.6: APK je 1.18.6 — SHA-256 až po buildu", () => {
-  const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.7"'), "APK_VERSION není 1.18.6");
-  assert.ok(screen.includes("versionCode: 23"), "versionCode APK 1.18.6 není 22");
-  assert.ok(screen.includes('fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"'), "SHA-256 APK 1.18.6 je doplněné");
-  assert.ok(screen.includes("soubor APK se objeví po nasazení této verze na web."), "stránka APK nemá větu pro soubor po nasazení");
-  assert.ok(screen.includes("soubor APK je k dispozici ke stažení."), "stránka APK nemá větu pro dostupný soubor");
-  assert.ok(screen.includes("checkApkAvailable"), "stránka APK nekontroluje dostupnost souboru");
+test("1.18.17: APK 1.18.7 stažená — obrazovka jen informuje, nic ke stažení", () => {
+  const apk = read("src/components/DownloadApkScreen.tsx");
+  assert.ok(apk.includes("APK) zatím není ke stažení"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
+  assert.ok(!apk.includes(".apk"), "DownloadApkScreen: pořád odkazuje na soubor APK");
+  assert.ok(!apk.includes("Stáhnout APK"), "DownloadApkScreen: pořád nabízí stažení APK");
+  assert.ok(apk.includes("webovou verzi nebo PWA"), "stránka APK nedoporučuje web/PWA");
+  assert.ok(!read("src/lib/updateManager.ts").includes("checkApkAvailable"), "updateManager: mrtvý helper stažení APK zůstal");
 });

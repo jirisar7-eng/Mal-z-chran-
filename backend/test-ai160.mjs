@@ -13,6 +13,7 @@ import http from "node:http";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 // Stub Groq: chová se jako OpenAI-kompatibilní chat completions.
 let stubMode = "ok"; // "ok" | "fallback404" | "badReply"
@@ -250,9 +251,18 @@ test("rate limit /api/ai/chat: 21. dotaz za minutu → 429", async () => {
   assert.equal(lastStatus, 429);
 });
 
-test("OAuth ChatGPT: authorize bez přihlášení 401, s přihlášením vrátí oficiální authorize URL", async () => {
+test("OAuth ChatGPT: authorize bez přihlášení 401, neověřený 403, ověřený vrátí oficiální authorize URL", async () => {
   const noAuth = await req("/api/oauth/chatgpt/authorize");
   assert.equal(noAuth.status, 401);
+  const unverified = await req("/api/oauth/chatgpt/authorize", { headers: auth() });
+  assert.equal(unverified.status, 403);
+  assert.equal(unverified.body.code, "email_not_verified");
+  // Simulace ověření e-mailu odkazem (tok e-mailem testuje test-mail).
+  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
+  db.prepare("UPDATE users SET email_verified_at = datetime('now') WHERE email = ?").run(
+    "rodic@example.cz",
+  );
+  db.close();
   const ok = await req("/api/oauth/chatgpt/authorize", { headers: auth() });
   assert.equal(ok.status, 200);
   assert.equal(ok.body.ok, true);

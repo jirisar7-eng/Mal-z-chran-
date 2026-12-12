@@ -20,7 +20,7 @@ export const ZLOMENINA: Scenario = {
         {
           text: "Někdo spadl z výšky a bolí ho noha.",
           ok: true,
-          reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím."
         },
         {
           text: "Někdo spadl.",

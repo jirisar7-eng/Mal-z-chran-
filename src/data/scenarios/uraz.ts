@@ -17,7 +17,7 @@ export const URAZ: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Někdo spadl z kola a teče mu krev z kolena.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo spadl z kola a teče mu krev z kolena.", ok: true, reply: "Dobře, rozumím." },
         { text: "Někdo spadl.", ok: false, reply: "Dobře. A co se mu stalo — krvácí, nebo ho něco bolí?", tip: "Řekni rovnou i co se stalo: „Spadl z kola a teče mu krev." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],
@@ -56,7 +56,7 @@ export const URAZ: Scenario = {
       skill: "overil-dech-vedomi",
       options: [
         { text: "Jen trochu.", ok: true, reply: "Dobře. Přitlač mu na koleno kapesník a drž ho tam." },
-        { text: "Hodně.", ok: true, reply: "Dobře, že jsi to řekl. Přitlač mu na ránu kapesník a nepouštěj. Pomoc bys úspěšně přivolal/a — tohle je trénink, nikdo doopravdy nejel." },
+        { text: "Hodně.", ok: true, reply: "Dobře, že jsi to řekl. Přitlač mu na ránu kapesník a nepouštěj." },
         { text: "Nevím.", ok: false, reply: "Podívej se na koleno. Teče krev pomalu, nebo hodně?", tip: "Zkus se podívat, jak moc krev teče — dispečer podle toho pozná, jak moc to spěchá." },
       ],
     },

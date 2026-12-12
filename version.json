@@ -1,1 +1,5 @@
-{"apkUrl": "https://zachranar.tatovacesta.cz/maly-zachranar-1.18.7.apk", "changelog": "13 nových scénářů (celkem 23), seznam Tréninku 5 + Více témat (18), Kdy volat které číslo, Linka bezpečí, hlasy předčítání a slovenština.", "version": "1.18.7", "versionCode": 23}
+{
+  "version": "1.18.17",
+  "versionCode": 23,
+  "changelog": "Bezpečnostní vydání 1.18.17 (web a PWA): ověření e-mailu, deep link účtu, přísnější AI validátor, soukromý podnět, sjednocené podmínky. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
+}

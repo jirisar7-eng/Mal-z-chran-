@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stáhnout a nainstalovat — Bezpečně se Samem</title>
-  <meta name="description" content="Tři cesty, jak trénovat: přímo na webu, jako PWA na plochu, nebo APK pro Android. Vývoj APK je dočasně pozastavený, web a PWA pokračují.">
+  <meta name="description" content="Dvě cesty, jak trénovat: přímo na webu, nebo jako PWA na plochu. Android aplikace (APK) je dočasně nedostupná ke stažení kvůli známým vadám, web a PWA pokračují.">
 
   <!-- ikony a sdílení -->
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -20,14 +20,14 @@
   <meta property="og:locale" content="cs_CZ">
   <meta property="og:site_name" content="Bezpečně se Samem">
   <meta property="og:title" content="Stáhnout a nainstalovat — Bezpečně se Samem">
-  <meta property="og:description" content="Tři cesty, jak trénovat: přímo na webu, jako PWA na plochu, nebo APK pro Android. Vývoj APK je dočasně pozastavený, web a PWA pokračují.">
+  <meta property="og:description" content="Dvě cesty, jak trénovat: přímo na webu, nebo jako PWA na plochu. Android aplikace (APK) je dočasně nedostupná ke stažení kvůli známým vadám, web a PWA pokračují.">
   <meta property="og:url" content="https://zachranar.tatovacesta.cz/stahnout.html">
   <meta property="og:image" content="https://zachranar.tatovacesta.cz/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Stáhnout a nainstalovat — Bezpečně se Samem">
-  <meta name="twitter:description" content="Tři cesty, jak trénovat: přímo na webu, jako PWA na plochu, nebo APK pro Android. Vývoj APK je dočasně pozastavený, web a PWA pokračují.">
+  <meta name="twitter:description" content="Dvě cesty, jak trénovat: přímo na webu, nebo jako PWA na plochu. Android aplikace (APK) je dočasně nedostupná ke stažení kvůli známým vadám, web a PWA pokračují.">
   <meta name="twitter:image" content="https://zachranar.tatovacesta.cz/og-image.png">
   <script type="application/ld+json">
 {
@@ -52,10 +52,10 @@
     },
     {
       "@type": "Question",
-      "name": "Proč je vývoj APK pozastavený?",
+      "name": "Proč není Android aplikace (APK) ke stažení?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Vývoj Android aplikace (APK) je dočasně pozastavený. Webová verze a PWA fungují a vyvíjejí se dál."
+        "text": "Poslední vydaná verze APK 1.18.7 má známé vážné vady, proto jsme její stahování odstranili a opravená APK zatím neexistuje. Webová verze a PWA fungují a vyvíjejí se dál."
       }
     }
   ]
@@ -73,9 +73,10 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="images/sam-mascot.svg" alt="Sam, maskot programu Bezpečně se Samem" width="44" height="42"></span>
         <span class="brand-name">Bezpečně se Samem</span>
-        <span class="brand-ver">web 1.18.8 beta</span>
+        <span class="brand-ver">web 1.18.17 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="stahnout.html" data-lang="cs" class="active" aria-current="true">CZ</a><a href="sk/stahnout.html" data-lang="sk" hreflang="sk">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1">Přihlásit / Registrace</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
         <span class="sr-only">Menu</span>
         <span aria-hidden="true">☰</span>
@@ -92,6 +93,7 @@
         <a href="o-projektu.html">O projektu</a>
         <a href="sponzori.html">Sponzoři</a>
         <a href="pisnicky.html">Písničky</a>
+        <a href="tisk.html">Tisk</a>
         <a href="podpora.html">Podpora</a>
         <a href="kontakt.html">Kontakt</a>
       </nav>
@@ -101,30 +103,29 @@
     <section class="section">
       <div class="wrap">
         <h1>Stáhnout a nainstalovat</h1>
-        <p class="section-lead">Web a PWA (verze 1.18.8) jsou jedna platforma se stejným obsahem a funkcemi; mění se jen rozložení podle zařízení. Aplikace pro Android (APK 1.18.7) je starší a její vývoj je dočasně pozastavený — nové funkce teď dostává webová verze.</p>
+        <p class="section-lead">Web a PWA (verze 1.18.17) jsou jedna platforma se stejným obsahem a funkcemi; mění se jen rozložení podle zařízení. Android aplikace (APK) je dočasně nedostupná ke stažení — poslední verze 1.18.7 má známé vážné vady a opravená APK zatím neexistuje.</p>
         <div class="cards3">
           <article class="card">
-            <img class="card-img" src="images/illustrations/landing-web.svg" alt="Ilustrace: učení v prohlížeči" width="240" height="180" loading="lazy">
+            <img class="card-img" src="images/sam-hero.webp" alt="Ilustrace: pejsek Sam a dítě s telefonem se učí volat pomoc" width="960" height="640" loading="lazy">
             <h3>Učit se přímo na webu</h3>
             <p>Otevřete aplikaci v prohlížeči a trénujete hned — nic se neinstaluje, nic se neregistruje.</p>
             <p><a class="btn primary small" href="/app/">Hrát na webu</a></p>
           </article>
           <article class="card">
-            <img class="card-img" src="images/illustrations/landing-pwa.svg" alt="Ilustrace: aplikace na ploše telefonu" width="240" height="180" loading="lazy">
+            <img class="card-img" src="images/scenare.webp" alt="Ilustrace: dítě a pejsek Sam u domu se učí bezpečí" width="960" height="640" loading="lazy">
             <h3>Nainstalovat jako aplikaci (PWA)</h3>
             <p>Otevřete aplikaci v prohlížeči a zvolte instalaci: na Androidu v Chrome „Nainstalovat aplikaci", na iPhonu v Safari Sdílet → Přidat na plochu, na počítači ikonu instalace v adresním řádku. Po první návštěvě funguje i offline a má vlastní ikonu.</p>
             <p><a class="btn outline small" href="/app/">Nainstalovat PWA</a></p>
           </article>
           <article class="card">
-            <img class="card-img" src="images/illustrations/landing-apk.svg" alt="Ilustrace: aplikace pro Android" width="240" height="180" loading="lazy">
-            <h3>APK pro Android</h3>
-            <p><strong>Vývoj Android aplikace (APK) je dočasně pozastavený. Webová verze a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat přes prohlížeč. O obnovení vývoje APK budeme informovat tady.</strong></p>
-            <p>Poslední vydané APK (1.18.7) je dál ke stažení, ale nové funkce a opravy teď dostává webová verze. Aplikace zatím není v Google Play.</p>
-            <p><a class="btn outline small" href="instalace-apk.html">Instalace APK a varování telefonu</a></p>
+            <img class="card-img" src="images/dispeceri.webp" alt="Ilustrace: hasič, zdravotnice, policistka a operátor tísňových linek" width="960" height="640" loading="lazy">
+            <h3>Android aplikace (APK) — dočasně nedostupná</h3>
+            <p><strong>Android aplikace (APK) je dočasně nedostupná ke stažení. Poslední vydaná verze 1.18.7 má známé vážné vady — ve slovenštině se může zaseknout a AI dispečer v ní může spadnout — proto jsme její stahování z webu odstranili. Opravená APK zatím neexistuje. Na Androidu prosím používejte webovou verzi nebo PWA přes prohlížeč; fungují a vyvíjejí se dál. O obnovení Android aplikace budeme informovat tady.</strong></p>
+            <p><a class="btn outline small" href="instalace-apk.html">Proč APK není ke stažení</a></p>
           </article>
         </div>
         <p><strong>Zařízení Apple</strong> (iPhone, iPad) používají webovou verzi — nativní aplikace pro iOS nebude.</p>
-        <p>Aktuální webová verze: <strong>1.18.8 beta</strong>.</p>
+        <p>Aktuální webová verze: <strong>1.18.17 beta</strong>.</p>
         <h2>Ke stažení a tisku</h2>
         <p>Tisknutelné listy A4 se Samem pro děti — na lednici, do pokojíčku nebo na vybarvení. Stačí vytisknout doma.</p>
         <div class="cards3">
@@ -133,6 +134,11 @@
           <article class="card"><a href="tisk/sam-omalovanka.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-omalovanka.png" alt="Náhled listu: Sam omalovánka" width="600" height="849" loading="lazy"></a><h3>Sam omalovánka</h3><p>Sam a tísňová čísla jen v obrysech, k vybarvení.</p><p><a class="btn outline small" href="tisk/sam-omalovanka.pdf">Stáhnout PDF</a></p></article>
           <article class="card"><a href="tisk/sam-kdy-jit-do-bezpeci.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-kdy-jit-do-bezpeci.png" alt="Náhled listu: Kdy jít do bezpečí" width="600" height="849" loading="lazy"></a><h3>Kdy jít do bezpečí</h3><p>Ven při požáru a plynu, dovnitř při bouřce, nahoru při povodni.</p><p><a class="btn outline small" href="tisk/sam-kdy-jit-do-bezpeci.pdf">Stáhnout PDF</a></p></article>
           <article class="card"><a href="tisk/sam-co-reknu-dispecerovi.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-co-reknu-dispecerovi.png" alt="Náhled listu: Co řeknu dispečerovi" width="600" height="849" loading="lazy"></a><h3>Co řeknu dispečerovi</h3><p>Co se stalo, kde jsem, kdo je zraněný, zůstat na lince.</p><p><a class="btn outline small" href="tisk/sam-co-reknu-dispecerovi.pdf">Stáhnout PDF</a></p></article>
+          <article class="card"><a href="tisk/sam-vanoce-stromecek.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-vanoce-stromecek.png" alt="Náhled listu: Sam u stromečku" width="600" height="849" loading="lazy"></a><h3>Sam u stromečku</h3><p>Vánoční omalovánka — stromeček a ozdoby.</p><p><a class="btn outline small" href="tisk/sam-vanoce-stromecek.pdf">Stáhnout PDF</a></p></article>
+          <article class="card"><a href="tisk/sam-vanoce-sanky.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-vanoce-sanky.png" alt="Náhled listu: Sam se sáňkami" width="600" height="849" loading="lazy"></a><h3>Sam se sáňkami</h3><p>Vánoční omalovánka — sáňky a sníh.</p><p><a class="btn outline small" href="tisk/sam-vanoce-sanky.pdf">Stáhnout PDF</a></p></article>
+          <article class="card"><a href="tisk/sam-vanoce-darky.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-vanoce-darky.png" alt="Náhled listu: Sam s dárky" width="600" height="849" loading="lazy"></a><h3>Sam s dárky</h3><p>Vánoční omalovánka — dárky a mašle.</p><p><a class="btn outline small" href="tisk/sam-vanoce-darky.pdf">Stáhnout PDF</a></p></article>
+          <article class="card"><a href="tisk/sam-vanoce-snehulak.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-vanoce-snehulak.png" alt="Náhled listu: Sam a sněhulák" width="600" height="849" loading="lazy"></a><h3>Sam a sněhulák</h3><p>Vánoční omalovánka — sněhulák s mrkví.</p><p><a class="btn outline small" href="tisk/sam-vanoce-snehulak.pdf">Stáhnout PDF</a></p></article>
+          <article class="card"><a href="tisk/sam-vanoce-hvezda.pdf"><img class="card-img tisk-nahled" src="images/tisk-nahledy/sam-vanoce-hvezda.png" alt="Náhled listu: Sam s vánoční hvězdou" width="600" height="849" loading="lazy"></a><h3>Sam s vánoční hvězdou</h3><p>Vánoční omalovánka — velká hvězda.</p><p><a class="btn outline small" href="tisk/sam-vanoce-hvezda.pdf">Stáhnout PDF</a></p></article>
         </div>
 
       </div>
@@ -140,8 +146,9 @@
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečně se Samem</strong> — práce studia Synthesis, součást projektu „Táta má právo". Webová verze 1.18.8 beta.</p>
-      <p><a href="/app/">Otevřít aplikaci</a> · <a href="stahnout.html">Stáhnout</a> · <a href="pisnicky.html">Písničky</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmínky užití</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p><img class="footer-sam" src="images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečně se Samem</strong> — práce studia Synthesis, součást projektu „Táta má právo". Webová verze 1.18.17 beta.</p>
+      <p><a href="/app/">Otevřít aplikaci</a> · <a href="stahnout.html">Stáhnout</a> · <a href="pisnicky.html">Písničky</a>
+        <a href="tisk.html">Tisk</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmínky užití</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzoři: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
       <p class="footer-note">Jen trénink. Aplikace nikam doopravdy nevolá. Když se něco stane doopravdy, volej 112.</p>
     </div>

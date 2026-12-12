@@ -1,6 +1,8 @@
+import { assetUrl } from "../../lib/assetUrl";
 import { useState } from "react";
 import type { SpotDangerScene } from "../../data/learning185";
-import SpotDangerArt from "./SpotDangerArt";
+import { spotChoices, spotImage } from "../../data/spotDangerChoices";
+import type { SpotChoice } from "../../data/spotDangerChoices";
 
 interface Props {
   scene: SpotDangerScene;
@@ -8,20 +10,24 @@ interface Props {
 }
 
 /**
- * Detail scény „Najdi nebezpečí" (1.18.5): obrázek, 4 nebezpečná
- * místa jako tlačítka. Ťuknutí na místo ukáže, proč je nebezpečné
- * a co má dítě udělat. Když dítě najde všechna 4, přijde shrnutí
- * s pochvalou v podmiňovacím způsobu. Žádné časové omezení,
+ * Detail scény „Najdi nebezpečí" (1.18.5; přepracováno 1.18.9,
+ * opraveno 1.18.10 po retestu): obrázek je ilustrace prostředí
+ * bez klikacích značek — značky v mřížce neseděly na předmětech.
+ * 4 nebezpečná místa a 4 bezpečné věci jako textové volby — dítě
+ * musí rozlišovat, ne jen odklikávat. Špatná volba laskavě vysvětlí, že
+ * věc je bezpečná, a hledá se dál. Žádné časové omezení,
  * žádné hodnocení hvězdičkami.
  */
 export default function SpotDangerDetail({ scene, onBack }: Props) {
+  const choices = spotChoices(scene);
   const [found, setFound] = useState<string[]>([]);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<SpotChoice | null>(null);
   const allFound = found.length === scene.spots.length;
-
-  const tap = (label: string) => {
-    setOpen(label);
-    if (!found.includes(label)) setFound([...found, label]);
+  const tap = (choice: SpotChoice) => {
+    setOpen(choice);
+    if (choice.danger && !found.includes(choice.label)) {
+      setFound([...found, choice.label]);
+    }
   };
 
   return (
@@ -31,45 +37,50 @@ export default function SpotDangerDetail({ scene, onBack }: Props) {
       </h2>
       <p className="sub">{scene.environment}</p>
       <div className="card" style={{ marginTop: 0 }}>
-        <SpotDangerArt environment={scene.environment} description={scene.illustration} large />
+        <div className="spot-stage">
+          <img
+            className="spot-img"
+            src={assetUrl(spotImage(scene))}
+            alt={`Ilustrace prostředí: ${scene.environment}`}
+          />
+        </div>
         <p className="hint-text" style={{ marginBottom: 0 }}>
-          {scene.illustration}
+          Obrázek ukazuje prostředí. Nebezpečí hledej v možnostech pod ním.
         </p>
       </div>
       <p>
-        Najdi 4 nebezpečná místa. Ťukni na místo, které je nebezpečné.
+        Najdi 4 nebezpečná místa. Vyber z možností pod obrázkem.
+        Ne všechno je nebezpečné.
       </p>
       <p className="hint-text">
         Našel jsi {found.length} ze {scene.spots.length}. Nikam nespěcháme.
       </p>
+      {open && (
+        <div className="card" style={{ marginTop: 0 }} aria-live="polite">
+          <p style={{ margin: 0 }}>
+            <b>{open.label}:</b> {open.text}
+          </p>
+        </div>
+      )}
       <div className="path">
-        {scene.spots.map((spot) => {
-          const isFound = found.includes(spot.label);
-          const isOpen = open === spot.label;
+        {choices.map((choice) => {
+          const isFound = choice.danger && found.includes(choice.label);
           return (
-            <div key={spot.label}>
-              <button
-                type="button"
-                className="scen"
-                aria-pressed={isFound}
-                onClick={() => tap(spot.label)}
-              >
-                <span className="scen-text">
-                  <span className="scen-title">
-                    {isFound ? "✓ " : ""}
-                    {spot.label}
-                  </span>
+            <button
+              key={choice.label}
+              type="button"
+              className="scen"
+              aria-pressed={isFound}
+              onClick={() => tap(choice)}
+            >
+              <span className="scen-text">
+                <span className="scen-title">
+                  {isFound ? "✓ " : ""}
+                  {choice.label}
                 </span>
-                <span className="chev" aria-hidden="true">›</span>
-              </button>
-              {isOpen && (
-                <div className="card" style={{ marginTop: 0 }}>
-                  <p style={{ margin: 0 }}>
-                    <b>{spot.label}:</b> {spot.text}
-                  </p>
-                </div>
-              )}
-            </div>
+              </span>
+              <span className="chev" aria-hidden="true">›</span>
+            </button>
           );
         })}
       </div>

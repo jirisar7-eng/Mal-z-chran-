@@ -35,6 +35,7 @@ export default function FeedbackScreen({ onBack }: Props) {
   const [publishConsent, setPublishConsent] = useState(draft?.publishConsent ?? false);
   const [errors, setErrors] = useState<string[]>([]);
   const [sent, setSent] = useState(false);
+  const [sentPublishConsent, setSentPublishConsent] = useState(false);
   const [savedOffline, setSavedOffline] = useState(false);
   const [sending, setSending] = useState(false);
   const [approved, setApproved] = useState<FeedbackItem[] | null>(null);
@@ -64,6 +65,7 @@ export default function FeedbackScreen({ onBack }: Props) {
     setSending(false);
     if (result.ok) {
       clearFeedbackDraft();
+      setSentPublishConsent(publishConsent);
       setSent(true);
       setSavedOffline(false);
       setText("");
@@ -87,7 +89,9 @@ export default function FeedbackScreen({ onBack }: Props) {
 
       {sent ? (
         <div className="check" role="status">
-          Děkujeme! Podnět jsme přijali. Veřejně se ukáže jen se souhlasem se zveřejněním a až po schválení.
+          {sentPublishConsent
+            ? "Děkujeme! Podnět jsme přijali se souhlasem se zveřejněním — veřejně se může ukázat až po schválení."
+            : "Děkujeme! Podnět jsme přijali jako soukromý — bez souhlasu se zveřejněním se veřejně neukáže."}
         </div>
       ) : (
         <div>

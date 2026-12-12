@@ -17,7 +17,7 @@ export const BEZVEDOMI: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Někdo leží na zemi a nereaguje.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo leží na zemi a nereaguje.", ok: true, reply: "Dobře, rozumím." },
         { text: "Někdo je nemocný.", ok: false, reply: "Dobře. A co se s ní děje? Leží? Mluví?", tip: "Řekni rovnou, co vidíš: „Někdo leží na zemi a nereaguje." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Jdi k tomu člověku a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde ten člověk je a jestli se hýbe." },
       ],

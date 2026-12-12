@@ -10,6 +10,14 @@
  *   apk_download), volitelně id scénáře, verze aplikace. Žádná jména,
  *   adresy, IP adresy ani identifikátory zařízení se neukládají.
  *   Retence: nejvýš 2 roky, pak se mažou (purge).
+ * - Unikátní připojení za den (1.18.14, jen se souhlasem klienta a
+ *   jen když je nastavený VISITOR_HASH_SECRET): při události visit
+ *   se z IP klienta spočítá v paměti jednosměrný otisk
+ *   HMAC-SHA256(klíč, datum Europe/Prague + "|" + IP) a uloží se jen
+ *   otisk s datem. IP se nikam nezapisuje — ne do databáze, ne do
+ *   logů. Otisky se drží nejvýš 48 hodin; pak se z nich uloží jen
+ *   souhrnné číslo za den a otisky se smažou. Dny nejdou propojit
+ *   (datum je součástí otisku), žádný User-Agent ani fingerprinting.
  * - Podněty rodičů: text, nepovinný kontakt, souhlas se zveřejněním,
  *   stav (pending / approved / rejected). Kontakt se NIKDY nevrací
  *   ve veřejném výpisu a po vyřízení podnětu (schválení/zamítnutí)
@@ -21,7 +29,11 @@
  *   HOST        adresa (výchozí 127.0.0.1 — jen lokálně, ven ho pouští důvěryhodná proxy)
  *   DATA_DIR    adresář pro SQLite soubor (výchozí ./data)
  *   ADMIN_TOKEN token pro schvalování podnětů a správu ticketů (hlavička x-admin-token);
- *               když není nastavený, jsou admin endpointy vypnuté (503)
+ *               admin endpointy přijmou i session účtu s rolí admin (RBAC, 1.18.15)
+ *   ADMIN_EMAILS e-maily prvních administrátorů oddělené čárkou (RBAC, 1.18.15);
+ *               účet s tímto e-mailem se povýší na admina až po ověření
+ *               e-mailu (1.18.17) — registrace sama admina nikdy nedá.
+ *               Odebrání z env roli neruší — roli mění jen admin
  *   APK_URL     adresa aktuální APK pro kontrolu aktualizací v Androidu
  *               (výchozí https://zachranar.tatovacesta.cz/maly-zachranar-<verze>.apk)
  *   APP_CHANGELOG krátké shrnutí aktuální verze pro kontrolu aktualizací
@@ -36,6 +48,33 @@
  *               model z katalogu účtu (GET /v1/models)
  *   GROQ_API_BASE / OPENROUTER_API_BASE / GEMINI_API_BASE
  *               jen pro testy — přepíše base URL poskytovatele
+ *   PASSKEY_RP_ID / PASSKEY_ORIGINS
+ *               WebAuthn passkey (výchozí zachranar.tatovacesta.cz)
+ *   VISITOR_HASH_SECRET tajný klíč pro denní HMAC otisk IP při měření
+ *               unikátních připojení (1.18.14); bez něj je měření
+ *               vypnuté a návštěvy se počítají dál jako dřív. Klíč
+ *               nikdy do databáze ani do repozitáře, jen do .env
+ *               (např. openssl rand -hex 32)
+ *   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+ *               přihlášení přes Google; bez nich je vypnuté a
+ *               tlačítko se v aplikaci neukáže. Volitelně
+ *               GOOGLE_REDIRECT_URI (výchozí
+ *               https://zachranar.tatovacesta.cz/api/auth/google/callback)
+ *   SMTP_HOST / SMTP_FROM
+ *               odesílání e-mailů (1.18.16): ověření e-mailu
+ *               účtu (1.18.17), reset hesla a upozornění
+ *               adminovi na ticket/podnět. Bez obou je odesílání
+ *               vypnuté; účet pak zůstane neověřený (omezená
+ *               session, nikdy admin) a API to poctivě řekne.
+ *               Dál SMTP_PORT (výchozí 587), SMTP_SECURE
+ *               (none|starttls|tls, výchozí podle portu),
+ *               SMTP_USER + SMTP_PASS (u Mailcow uživatel =
+ *               celá adresa schránky), SMTP_ADMIN_TO (kam chodí
+ *               upozornění; výchozí ADMIN_EMAILS, jinak
+ *               SMTP_FROM). Heslo nikdy do logu ani do Gitu.
+ *   APP_BASE_URL základ adresy aplikace pro odkaz v reset
+ *               e-mailu (výchozí
+ *               https://zachranar.tatovacesta.cz/app/)
  *
  * Verze pro kontrolu aktualizací (GET /api/version, 1.15.5): čte se
  * z package.json (version + versionCode) — při vydání nové verze se
@@ -45,28 +84,36 @@
  * důvěryhodnou proxy — loopback a privátní sítě. Rate limit pak vidí
  * skutečnou IP klienta z X-Forwarded-For, ne IP proxy.
  */
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
+  consumeEmailVerificationToken,
   createAuthTables,
+  createEmailVerificationToken,
   createResetToken,
   createSession,
   deleteResetToken,
   deleteSession,
   deleteUserData,
   getResetTokenUser,
+  ensureAdminRoles,
   getSessionUser,
   hashPassword,
+  lastEmailVerificationTokenAt,
+  markEmailVerified,
+  normalizeRole,
+  parseAdminEmails,
   isValidEmail,
   verifyPassword,
 } from "./server/auth.mjs";
 import {
+  buildServerSystemPrompt,
   callProvider,
-  redactForServer,
   redactHistoryForServer,
   validateServerReply,
 } from "./server/aiServer.mjs";
@@ -86,6 +133,27 @@ import {
   storeChatgptTokens,
   verifyIdToken,
 } from "./server/chatgpt.mjs";
+import {
+  PASSKEY_RP_ID,
+  PASSKEY_RP_NAME,
+  consumePasskeyChallenge,
+  createPasskeyChallenge,
+  createPasskeyTables,
+  fromB64url,
+  verifyPasskeyAssertion,
+  verifyPasskeyRegistration,
+} from "./server/passkey.mjs";
+import { createMailer, parseMailConfig } from "./server/mail.mjs";
+import {
+  consumeGoogleLoginCode,
+  consumeGoogleState,
+  createGoogleLoginCode,
+  createGoogleTables,
+  exchangeGoogleCode,
+  googleEnabled,
+  startGoogleLogin,
+  verifyGoogleIdToken,
+} from "./server/google.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), ".");
 
@@ -109,14 +177,28 @@ loadEnv();
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const APP_VERSION = pkg.version;
 const APP_VERSION_CODE = Number(pkg.versionCode ?? 0);
-const APK_URL =
-  process.env.APK_URL ?? `https://zachranar.tatovacesta.cz/maly-zachranar-${APP_VERSION}.apk`;
+// APK 1.18.7 má kritické vady a ke stažení se nenabízí (P0
+// auditu 1.18.16, oprava 1.18.17): výchozí apkUrl je prázdná,
+// dokud nebude opravená APK; pak ji nastaví APK_URL v prostředí.
+const APK_URL = process.env.APK_URL ?? "";
 const APP_CHANGELOG = process.env.APP_CHANGELOG ?? "";
 
 const PORT = Number(process.env.PORT ?? "3001");
 const HOST = process.env.HOST ?? "127.0.0.1";
 const DATA_DIR = process.env.DATA_DIR ?? join(root, "data");
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "";
+/** První administrátoři podle e-mailu (RBAC, 1.18.15). */
+const ADMIN_EMAILS = parseAdminEmails(process.env.ADMIN_EMAILS ?? "");
+/**
+ * Odesílání e-mailů přes SMTP (1.18.16): reset hesla + upozornění
+ * adminovi na ticket/podnět. Bez SMTP_HOST + SMTP_FROM je tiše
+ * vypnuté; částečná konfigurace taky (varování při startu, bez
+ * hodnot). Selhání odeslání nikdy neshodí API request.
+ */
+const mailConfig = parseMailConfig(process.env, ADMIN_EMAILS);
+const mailer = createMailer(mailConfig);
+/** Klíč pro denní otisk IP (1.18.14); prázdný = měření unikátních připojení vypnuté. */
+const VISITOR_HASH_SECRET = process.env.VISITOR_HASH_SECRET ?? "";
 /** Serverová cesta AI (1.16.0): redirect pro SIWC a klíč pro šifrování ChatGPT tokenů. */
 const CHATGPT_REDIRECT_URI =
   process.env.CHATGPT_REDIRECT_URI ?? "https://zachranar.tatovacesta.cz/api/oauth/chatgpt/callback";
@@ -163,9 +245,148 @@ try {
   // Sloupec už existuje — migrace proběhla dřív.
 }
 
+// Migrace 1.18.11: anonymní zdroj návštěvy (doména referreru + UTM).
+// Jen souhrnné počty ve statistikách, žádná identifikace osoby.
+for (const col of ["source_referrer", "utm_source", "utm_medium", "utm_campaign"]) {
+  try {
+    db.exec(`ALTER TABLE events ADD COLUMN ${col} TEXT`);
+  } catch {
+    // Sloupec už existuje — migrace proběhla dřív.
+  }
+}
+
 // Tabulky pro účty rodičů, souhlas a ChatGPT (1.16.0).
 createAuthTables(db);
+ensureAdminRoles(db, ADMIN_EMAILS);
 createChatgptTables(db);
+createPasskeyTables(db);
+createGoogleTables(db);
+
+/**
+ * Unikátní připojení za den (1.18.14) — denní HMAC otisk IP.
+ * Tabulka otisků drží jen (den, visitor_hash); po uzavření dne a
+ * nejpozději do 48 hodin se otisky agregují do denního souhrnu a
+ * smažou. Dlouhodobě zůstane jen číslo za den.
+ */
+export function createVisitorTables(database) {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS visitor_day_hashes (
+      day TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      PRIMARY KEY (day, visitor_hash)
+    );
+    CREATE TABLE IF NOT EXISTS visitor_day_summaries (
+      day TEXT PRIMARY KEY,
+      unique_visitors INTEGER NOT NULL
+    );
+  `);
+}
+createVisitorTables(db);
+
+/** Kalendářní den v Europe/Prague jako YYYY-MM-DD. */
+export function pragueDay(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Prague",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+/** Den posunutý o delta dnů (aritmetika nad datem YYYY-MM-DD). */
+export function shiftDay(day, delta) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
+}
+
+/**
+ * Jednosměrný otisk IP pro daný den. Datum v otisku znamená, že
+ * stejná IP má každý den jiný otisk a dny nejdou mezi sebou propojit.
+ * IP se používá jen tady v paměti, nikam se nezapisuje.
+ */
+export function visitorHash(secret, day, ip) {
+  const clean = String(ip).replace(/^::ffff:/, "");
+  return createHmac("sha256", secret).update(`${day}|${clean}`).digest("hex");
+}
+
+/**
+ * Retence otisků 48 hodin (1.18.14): dny starší než včerejšek se
+ * agregují do denního souhrnu a otisky se smažou. Otisk vzniklý
+ * těsně po půlnoci dne D se tak smaže při první návštěvě / souhrnu
+ * dne D+2, tedy nejpozději ~48 hodin po vzniku. Vrací počet
+ * agregovaných dnů a smazaných otisků.
+ */
+export function aggregateExpiredVisitorDays(database = db, now = new Date()) {
+  const cutoff = shiftDay(pragueDay(now), -1); // agreguj dny < včerejšek
+  const days = database
+    .prepare("SELECT day, COUNT(*) AS n FROM visitor_day_hashes WHERE day < ? GROUP BY day")
+    .all(cutoff);
+  if (days.length === 0) return { days: 0, hashes: 0 };
+  let hashes = 0;
+  database.exec("BEGIN");
+  try {
+    for (const row of days) {
+      database
+        .prepare(
+          `INSERT INTO visitor_day_summaries (day, unique_visitors) VALUES (?, ?)
+           ON CONFLICT(day) DO UPDATE SET unique_visitors = MAX(unique_visitors, excluded.unique_visitors)`,
+        )
+        .run(row.day, row.n);
+      hashes += row.n;
+    }
+    database.prepare("DELETE FROM visitor_day_hashes WHERE day < ?").run(cutoff);
+    database.exec("COMMIT");
+  } catch (err) {
+    database.exec("ROLLBACK");
+    throw err;
+  }
+  return { days: days.length, hashes };
+}
+
+/**
+ * Započítá návštěvu do unikátních připojení dnešního dne.
+ * Bez tajného klíče je měření vypnuté a nic se neukládá (návštěva
+ * samotná se počítá dál v events). Opakovaná návštěva ze stejné IP
+ * tentýž den počet nezvýší (INSERT OR IGNORE nad primárním klíčem).
+ */
+export function recordUniqueVisit(database, ip, now = new Date(), secret = VISITOR_HASH_SECRET) {
+  if (!secret || !ip) return false;
+  aggregateExpiredVisitorDays(database, now);
+  const day = pragueDay(now);
+  database
+    .prepare("INSERT OR IGNORE INTO visitor_day_hashes (day, visitor_hash) VALUES (?, ?)")
+    .run(day, visitorHash(secret, day, ip));
+  return true;
+}
+
+/**
+ * Unikátní připojení: dnešek + řada posledních 7 dnů (včetně
+ * dneška) ze souhrnů a dosud neagregovaných otisků. Bez tajného
+ * klíče vrací null — měření je vypnuté, ne nula. Součet denních
+ * čísel není týdenní unikátní číslo, proto řada po dnech.
+ */
+export function uniqueVisitorsSummary(database = db, now = new Date(), secret = VISITOR_HASH_SECRET) {
+  aggregateExpiredVisitorDays(database, now);
+  if (!secret) return null;
+  const today = pragueDay(now);
+  const countFor = (day) => {
+    const summary = database
+      .prepare("SELECT unique_visitors AS n FROM visitor_day_summaries WHERE day = ?")
+      .get(day);
+    if (summary) return summary.n;
+    return database
+      .prepare("SELECT COUNT(*) AS n FROM visitor_day_hashes WHERE day = ?")
+      .get(day).n;
+  };
+  const last7Days = [];
+  for (let i = 6; i >= 0; i -= 1) {
+    const day = shiftDay(today, -i);
+    last7Days.push({ day, uniqueVisitors: countFor(day) });
+  }
+  return { uniqueToday: countFor(today), uniqueLast7Days: last7Days };
+}
 
 /**
  * Retence (1.15.4) — jak dlouho se co uchovává, pak se maže:
@@ -209,8 +430,9 @@ purgeExpired();
 
 export const EVENT_TYPES = ["visit", "training_started", "training_completed", "apk_download"];
 export const SCENARIO_IDS = [
-  "pozar", "uraz", "bezvedomi", "ztraceny", "nehoda",
-  "cizinec", "popalenina", "krvaceni", "plyn", "rodic-nedoma",
+  "pozar", "uraz", "bezvedomi", "ztraceny", "nehoda", "cizinec", "popalenina", "krvaceni", "plyn", "rodic-nedoma",
+  "alergie", "bourka", "cizinec-odvoz", "dite-samo-doma", "dusi-se", "kousnuti", "otrava", "porezani", "sikana", "topi-se",
+  "vloupani", "zachvat", "zlomenina",
 ];
 
 function isValidEvent(body) {
@@ -227,6 +449,25 @@ function isValidEvent(body) {
   if (typeof body.appVersion !== "string" || body.appVersion.length === 0 || body.appVersion.length > 32) {
     return "Neplatná verze aplikace.";
   }
+  // Anonymní zdroj návštěvy (1.18.11): jen doména + UTM v bezpečném
+  // tvaru. Cokoli jiného (cesta, parametry, identifikátory) odmítneme.
+  if (body.source !== undefined && body.source !== null) {
+    const src = body.source;
+    if (typeof src !== "object") return "Neplatný zdroj návštěvy.";
+    const domainOk =
+      src.referrerDomain === "direct" ||
+      (typeof src.referrerDomain === "string" &&
+        src.referrerDomain.length <= 100 &&
+        /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(src.referrerDomain));
+    if (!domainOk) return "Neplatný zdroj návštěvy.";
+    for (const key of ["utmSource", "utmMedium", "utmCampaign"]) {
+      if (src[key] !== undefined && src[key] !== null) {
+        if (typeof src[key] !== "string" || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(src[key])) {
+          return "Neplatný zdroj návštěvy.";
+        }
+      }
+    }
+  }
   return null;
 }
 
@@ -240,8 +481,11 @@ function isValidFeedback(body) {
       return "Kontakt může mít nejvýš 120 znaků.";
     }
   }
-  if (body.publishConsent !== true) {
-    return "Odeslání podnětu vyžaduje souhlas se zveřejněním po schválení.";
+  // Souhlas se zveřejněním je nepovinný (1.18.17, audit P1-5):
+  // soukromý podnět bez souhlasu musí jít odeslat. Chybějící
+  // hodnota znamená false, přítomná musí být boolean.
+  if (body.publishConsent !== undefined && typeof body.publishConsent !== "boolean") {
+    return "Souhlas se zveřejněním musí být true nebo false.";
   }
   return null;
 }
@@ -278,6 +522,20 @@ function isValidTicket(body) {
 const WRITE_LIMIT = 30;
 const WINDOW_MS = 60_000;
 const hits = new Map();
+function makeRateLimit(limit, bucket) {
+  return (req, res, next) => {
+    const ip = req.ip ?? "unknown";
+    const now = Date.now();
+    const key = bucket + ":" + ip;
+    const list = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+    list.push(now);
+    hits.set(key, list);
+    if (list.length > limit) {
+      return res.status(429).json({ ok: false, error: "Příliš mnoho požadavků, zkuste to za chvíli." });
+    }
+    next();
+  };
+}
 function rateLimit(req, res, next) {
   const ip = req.ip ?? "unknown";
   const now = Date.now();
@@ -326,6 +584,49 @@ function authUser(req) {
   return getSessionUser(db, token);
 }
 
+/**
+ * Role podle ADMIN_EMAILS — jen pro OVĚŘENÝ e-mail (1.18.17).
+ * Registrace e-mailem a heslem ověřená není, takže nový účet je
+ * vždy user; admin z ADMIN_EMAILS vznikne až ověřením e-mailu
+ * (odkazem nebo přes Google).
+ */
+function roleForEmail(email, emailVerified) {
+  return emailVerified && ADMIN_EMAILS.includes(String(email).toLowerCase())
+    ? "admin"
+    : "user";
+}
+
+/**
+ * Srovnání role účtu s ověřením e-mailu (1.18.17): ověřený účet
+ * z ADMIN_EMAILS povýší, neověřený admin se bezpečnostně sníží
+ * (i kdyby byl poslední — ochrana posledního admina platí jen
+ * pro ruční snížení ověřeného admina). Volá se při přihlášení,
+ * /me a v requireAdmin, takže stará session admina neudrží.
+ */
+function promoteIfAdminEmail(user) {
+  if (!user) return user;
+  if (user.emailVerified !== true) {
+    if (user.role === "admin") {
+      db.prepare("UPDATE users SET role = 'user' WHERE id = ?").run(user.id);
+      user.role = "user";
+    }
+    return user;
+  }
+  if (roleForEmail(user.email, true) === "admin" && user.role !== "admin") {
+    db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(user.id);
+    user.role = "admin";
+  }
+  return user;
+}
+
+/** Odeslání ověřovacího e-mailu (fire-and-forget, token jen v e-mailu). */
+function queueVerificationEmail(userId, email) {
+  if (!mailer.enabled) return false;
+  const token = createEmailVerificationToken(db, userId);
+  void mailer.sendVerificationEmail(email, token);
+  return true;
+}
+
 function requireAuth(req, res, next) {
   const user = authUser(req);
   if (!user) return res.status(401).json({ ok: false, error: "Nejste přihlášeni." });
@@ -346,7 +647,14 @@ function isValidAiChat(body) {
   if (typeof body.provider !== "string" || !AI_PROVIDERS.includes(body.provider)) {
     return "Neznámý poskytovatel AI.";
   }
-  if (typeof body.systemPrompt !== "string" || body.systemPrompt.length === 0 || body.systemPrompt.length > 4000) {
+  // P0 1.18.9: klientský systemPrompt se přijímá jen kvůli zpětné
+  // kompatibilitě starých klientů a nikdy se nepoužije — server si
+  // prompt staví sám z allowlistu personaId/line/language. Když je
+  // přítomný, musí to být řetězec do 4000 znaků (limit těla).
+  if (
+    body.systemPrompt !== undefined &&
+    (typeof body.systemPrompt !== "string" || body.systemPrompt.length > 4000)
+  ) {
     return "Neplatný system prompt.";
   }
   if (!Array.isArray(body.history) || body.history.length > 30) {
@@ -364,9 +672,9 @@ function isValidAiChat(body) {
 }
 
 /**
- * Důvěryhodná proxy (1.15.4, nález P1): důvěryhodná proxy je jediná
+ * Důvěryhodná proxy (1.15.4, nález P1): Caddy v Dockeru je jediná
  * proxy před backendem. Důvěřujeme jen jí — tj. jen když je přímý
- * protějšek spojení na loopbacku nebo v privátní síti (interní síť,
+ * protějšek spojení na loopbacku nebo v privátní síti (Docker bridge,
  * Tailscale, LAN). Cizí X-Forwarded-For z internetu se pak ignoruje
  * a rate limit neomezuje všechny uživatele najednou ani nejde obejít
  * podvrženou hlavičkou.
@@ -410,11 +718,27 @@ export function createApp() {
   app.post("/api/stats/event", rateLimit, (req, res) => {
     const error = isValidEvent(req.body);
     if (error) return res.status(400).json({ ok: false, error });
-    db.prepare("INSERT INTO events (type, scenario_id, app_version) VALUES (?, ?, ?)").run(
+    const src = req.body.type === "visit" ? req.body.source ?? null : null;
+    db.prepare(
+      "INSERT INTO events (type, scenario_id, app_version, source_referrer, utm_source, utm_medium, utm_campaign) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).run(
       req.body.type,
       req.body.scenarioId ?? null,
       req.body.appVersion,
+      src?.referrerDomain ?? null,
+      src?.utmSource ?? null,
+      src?.utmMedium ?? null,
+      src?.utmCampaign ?? null,
     );
+    if (req.body.type === "visit") {
+      // Unikátní připojení (1.18.14): jen otisk IP, IP se nikam
+      // nezapisuje. Selhání měření nesmí shodit samotnou návštěvu.
+      try {
+        recordUniqueVisit(db, req.ip);
+      } catch {
+        // Měření je vedlejší — návštěva už je uložená.
+      }
+    }
     res.status(202).json({ ok: true });
   });
 
@@ -430,13 +754,33 @@ export function createApp() {
       )
       .all()
       .map((r) => ({ scenarioId: r.scenarioId, started: r.started, completed: r.completed }));
+    const bySource = db
+      .prepare(
+        `SELECT COALESCE(utm_source, source_referrer) AS source, COUNT(*) AS visits
+           FROM events
+          WHERE type = 'visit' AND COALESCE(utm_source, source_referrer) IS NOT NULL
+          GROUP BY source ORDER BY visits DESC, source ASC LIMIT 50`,
+      )
+      .all()
+      .map((r) => ({ source: r.source, visits: r.visits }));
     const updated = db.prepare("SELECT MAX(created_at) AS m FROM events").get();
+    // Unikátní připojení (1.18.14): null = měření na serveru vypnuté
+    // (chybí VISITOR_HASH_SECRET), ne nula návštěvníků.
+    let unique = null;
+    try {
+      unique = uniqueVisitorsSummary(db);
+    } catch {
+      unique = null;
+    }
     res.json({
       visits: byType.visit ?? 0,
       trainingsStarted: byType.training_started ?? 0,
       trainingsCompleted: byType.training_completed ?? 0,
       apkDownloads: byType.apk_download ?? 0,
       byScenario,
+      bySource,
+      uniqueToday: unique?.uniqueToday ?? null,
+      uniqueLast7Days: unique?.uniqueLast7Days ?? null,
       updatedAt: updated?.m ?? null,
     });
   });
@@ -447,29 +791,118 @@ export function createApp() {
     const contact = typeof req.body.contact === "string" && req.body.contact.trim() !== ""
       ? req.body.contact.trim()
       : null;
+    const publishConsent = req.body.publishConsent === true;
     const result = db
-      .prepare("INSERT INTO feedback (text, contact, publish_consent) VALUES (?, ?, 1)")
-      .run(req.body.text.trim(), contact);
-    res.status(201).json({ ok: true, id: Number(result.lastInsertRowid) });
+      .prepare("INSERT INTO feedback (text, contact, publish_consent) VALUES (?, ?, ?)")
+      .run(req.body.text.trim(), contact, publishConsent ? 1 : 0);
+    const id = Number(result.lastInsertRowid);
+    // Upozornění adminovi (1.18.16) — fire-and-forget, selhání
+    // odeslání nesmí ovlivnit uložení ani odpověď.
+    void mailer.notifyFeedback({
+      id,
+      text: req.body.text.trim(),
+      hasContact: !!contact,
+      publishConsent,
+    });
+    res.status(201).json({ ok: true, id, publishConsent });
   });
 
-  /** Veřejný výpis: jen schválené podněty, bez kontaktu. */
+  /**
+   * Veřejný výpis: jen schválené podněty SE souhlasem se
+   * zveřejněním (1.18.17), bez kontaktu. Soukromý podnět se
+   * veřejně neukáže nikdy, ani po schválení.
+   */
   app.get("/api/feedback", (_req, res) => {
     const rows = db
-      .prepare("SELECT id, text, created_at AS createdAt FROM feedback WHERE status = 'approved' ORDER BY id DESC LIMIT 100")
+      .prepare(
+        "SELECT id, text, created_at AS createdAt FROM feedback WHERE status = 'approved' AND publish_consent = 1 ORDER BY id DESC LIMIT 100",
+      )
       .all();
     res.json({ feedback: rows });
   });
 
+  /**
+   * Admin přístup (RBAC, 1.18.15): buď hlavička x-admin-token
+   * (ADMIN_TOKEN, jako dřív), nebo přihlášený účet s rolí admin.
+   * Běžný přihlášený uživatel dostane 403, nepřihlášený 401.
+   */
   function requireAdmin(req, res, next) {
-    if (!ADMIN_TOKEN) {
+    if (ADMIN_TOKEN && req.get("x-admin-token") === ADMIN_TOKEN) {
+      req.adminVia = "token";
+      return next();
+    }
+    const user = promoteIfAdminEmail(authUser(req));
+    if (user?.role === "admin" && user.emailVerified === true) {
+      req.user = user;
+      req.adminVia = "session";
+      return next();
+    }
+    if (user) return res.status(403).json({ ok: false, error: "Tato akce je jen pro administrátory." });
+    if (!ADMIN_TOKEN && ADMIN_EMAILS.length === 0) {
       return res.status(503).json({ ok: false, error: "Správa podnětů není na serveru zapnutá." });
     }
-    if (req.get("x-admin-token") !== ADMIN_TOKEN) {
-      return res.status(401).json({ ok: false, error: "Neplatný token." });
-    }
-    next();
+    return res.status(401).json({ ok: false, error: "Neplatný token." });
   }
+
+  /** Seznam účtů a rolí — jen admin (RBAC, 1.18.15). */
+  app.get("/api/admin/users", requireAdmin, (_req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT id, email, role, email_verified_at AS emailVerifiedAt, created_at AS createdAt FROM users ORDER BY id ASC",
+      )
+      .all()
+      .map((r) => ({
+        id: r.id,
+        email: r.email,
+        role: normalizeRole(r.role),
+        emailVerified: r.emailVerifiedAt !== null,
+        createdAt: r.createdAt,
+      }));
+    res.json({ ok: true, users: rows });
+  });
+
+  /**
+   * Změna role účtu — jen admin (RBAC, 1.18.15). Posledního admina
+   * nejde snížit, aby správa nezůstala bez administrátora; přes
+   * ADMIN_TOKEN to jde vždy jako nouzová cesta, když admin existuje.
+   */
+  app.post("/api/admin/users/:id/role", requireAdmin, (req, res) => {
+    const role = req.body?.role;
+    if (role !== "user" && role !== "admin") {
+      return res.status(400).json({ ok: false, error: "Role musí být user nebo admin." });
+    }
+    const target = db
+      .prepare("SELECT id, email, role, email_verified_at AS emailVerifiedAt FROM users WHERE id = ?")
+      .get(req.params.id);
+    if (!target) return res.status(404).json({ ok: false, error: "Účet nenalezen." });
+    const targetVerified = target.emailVerifiedAt !== null;
+    // Adminem smí být jen ověřený účet (1.18.17) — ani ručním
+    // povýšením jiným adminem.
+    if (role === "admin" && !targetVerified) {
+      return res.status(409).json({
+        ok: false,
+        code: "email_not_verified",
+        error: "Administrátorem může být jen účet s ověřeným e-mailem.",
+      });
+    }
+    if (role === "user" && normalizeRole(target.role) === "admin" && targetVerified) {
+      // Ochrana posledního admina počítá jen ověřené adminy;
+      // snížení neověřeného admina (bezpečnostní) nikdy neblokuje.
+      const admins = db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND email_verified_at IS NOT NULL",
+        )
+        .get().n;
+      if (admins <= 1) {
+        return res.status(409).json({ ok: false, error: "Posledního administrátora nejde snížit." });
+      }
+    }
+    db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role, target.id);
+    res.json({
+      ok: true,
+      user: { id: target.id, email: target.email, role, emailVerified: targetVerified },
+    });
+  });
 
   app.post("/api/feedback/:id/approve", requireAdmin, (req, res) => {
     const result = db
@@ -510,8 +943,11 @@ export function createApp() {
   /** Čekající podněty — jen pro Jiřího (moderace z Termuxu). */
   app.get("/api/feedback/pending", requireAdmin, (_req, res) => {
     const rows = db
-      .prepare("SELECT id, text, contact, created_at AS createdAt FROM feedback WHERE status = 'pending' ORDER BY id ASC")
-      .all();
+      .prepare(
+        "SELECT id, text, contact, publish_consent AS publishConsent, created_at AS createdAt FROM feedback WHERE status = 'pending' ORDER BY id ASC",
+      )
+      .all()
+      .map((r) => ({ ...r, publishConsent: r.publishConsent === 1 }));
     res.json({ feedback: rows });
   });
 
@@ -519,7 +955,8 @@ export function createApp() {
   // Soukromá pošta od rodičů (chyba / dotaz / nápad): na rozdíl od
   // podnětů se nikdy nezveřejňuje. E-mail je povinný (jinak nejde
   // odpovědět) a po vyřízení ticketu se z databáze smaže, text
-  // zůstává pro evidenci. Žádná e-mailová upozornění — není SMTP.
+  // zůstává pro evidenci. Nový ticket pošle upozornění adminovi
+  // e-mailem, když je nastavené SMTP (1.18.16).
 
   /** Veřejné odeslání ticketu — stejný rate limit jako podněty (30/min z IP). */
   app.post("/api/tickets", rateLimit, (req, res) => {
@@ -532,7 +969,17 @@ export function createApp() {
     const result = db
       .prepare("INSERT INTO tickets (name, email, category, message) VALUES (?, ?, ?, ?)")
       .run(name, req.body.email.trim(), req.body.category, req.body.message.trim());
-    res.status(201).json({ ok: true, id: Number(result.lastInsertRowid) });
+    const id = Number(result.lastInsertRowid);
+    // Upozornění adminovi (1.18.16) — fire-and-forget s Reply-To
+    // na odesílatele; selhání nesmí ovlivnit uložení ani odpověď.
+    void mailer.notifyTicket({
+      id,
+      name,
+      email: req.body.email.trim(),
+      category: req.body.category,
+      message: req.body.message.trim(),
+    });
+    res.status(201).json({ ok: true, id });
   });
 
   /** Všechny tickety — jen pro Jiřího (e-mail je vidět jen adminovi, nikdy veřejně). */
@@ -584,8 +1031,17 @@ export function createApp() {
 
   // ── Účty rodičů a souhlas (1.16.0) ──────────────────────────────
 
-  /** Registrace rodiče: e-mail + heslo (min. 8 znaků). Heslo jen jako scrypt hash. */
-  app.post("/api/auth/register", (req, res) => {
+  /**
+   * Registrace rodiče: e-mail + heslo (min. 8 znaků). Heslo jen
+   * jako scrypt hash. Účet vzniká NEOVĚŘENÝ (1.18.17): role je
+   * vždy user (i pro e-mail z ADMIN_EMAILS) a na adresu jde
+   * ověřovací odkaz platný 24 hodin. Session neověřeného účtu
+   * je omezená — admin endpointy vrací 403 a passkey přidat
+   * nejde, dokud e-mail není ověřený. Bez SMTP se žádný odkaz
+   * neposílá a odpověď to poctivě řekne; účet plně aktivní
+   * nevznikne ani tehdy.
+   */
+  app.post("/api/auth/register", makeRateLimit(10, "auth"), (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     if (!isValidEmail(email)) return res.status(400).json({ ok: false, error: "Neplatná e-mailová adresa." });
@@ -593,22 +1049,98 @@ export function createApp() {
     const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
     if (existing) return res.status(409).json({ ok: false, error: "Účet s tímto e-mailem už existuje." });
     const result = db
-      .prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)")
+      .prepare("INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'user')")
       .run(email, hashPassword(password));
-    const token = createSession(db, Number(result.lastInsertRowid));
-    res.status(201).json({ ok: true, token, email });
+    const userId = Number(result.lastInsertRowid);
+    const verificationEmailQueued = queueVerificationEmail(userId, email);
+    const token = createSession(db, userId);
+    res.status(201).json({
+      ok: true,
+      token,
+      email,
+      role: "user",
+      emailVerified: false,
+      verificationEmailQueued,
+      message: verificationEmailQueued
+        ? "Účet je založený. Na váš e-mail jsme poslali ověřovací odkaz platný 24 hodin — bez ověření účet není plně aktivní."
+        : "Účet je založený, ale odesílání e-mailů není na serveru zapnuté, takže e-mail zatím ověřit nejde a účet není plně aktivní.",
+    });
+  });
+
+  /**
+   * Ověření e-mailu tokenem z odkazu (1.18.17). Token je
+   * jednorázový a platí 24 hodin. Po ověření se všechny dosavadní
+   * sessiony účtu ruší (registraci mohl založit někdo jiný než
+   * majitel schránky) a klient se přihlásí znovu; teprve tehdy
+   * může účet z ADMIN_EMAILS dostat roli admin.
+   */
+  app.post("/api/auth/verify-email", makeRateLimit(10, "verify"), (req, res) => {
+    const token = typeof req.body?.token === "string" ? req.body.token : "";
+    const user = consumeEmailVerificationToken(db, token);
+    if (!user) {
+      return res.status(400).json({
+        ok: false,
+        code: "invalid_verification_token",
+        error: "Neplatný nebo vypršelý ověřovací odkaz. Požádejte o nový.",
+      });
+    }
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+    const verified = promoteIfAdminEmail({ ...user, emailVerified: true });
+    res.json({ ok: true, email: user.email, emailVerified: true, role: verified.role });
+  });
+
+  /**
+   * Opětovné odeslání ověřovacího odkazu (1.18.17). Odpověď je
+   * vždy stejná a neprozradí, jestli účet existuje nebo už je
+   * ověřený. Na jeden účet nejde poslat častěji než jednou za
+   * minutu; nový odkaz ruší předchozí. Bez SMTP se nic neposílá
+   * a zpráva to řekne (stejná pro všechny adresy).
+   */
+  app.post("/api/auth/resend-verification", makeRateLimit(5, "verify-resend"), (req, res) => {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    if (mailer.enabled && isValidEmail(email)) {
+      const row = db
+        .prepare("SELECT id, email_verified_at AS emailVerifiedAt FROM users WHERE email = ?")
+        .get(email);
+      if (row && row.emailVerifiedAt === null) {
+        const last = lastEmailVerificationTokenAt(db, row.id);
+        if (last === null || Date.now() - last >= EMAIL_VERIFICATION_RESEND_COOLDOWN_MS) {
+          queueVerificationEmail(row.id, email);
+        }
+      }
+    }
+    res.json({
+      ok: true,
+      message: mailer.enabled
+        ? "Pokud účet s tímto e-mailem existuje a není ověřený, poslali jsme na něj nový ověřovací odkaz. Odkaz platí 24 hodin."
+        : "Odesílání e-mailů není na serveru zapnuté, ověřovací odkaz zatím poslat nejde.",
+    });
   });
 
   /** Přihlášení rodiče. Špatný e-mail i heslo hlásí stejně (neprozradit, co existuje). */
-  app.post("/api/auth/login", (req, res) => {
+  app.post("/api/auth/login", makeRateLimit(10, "auth"), (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body?.password === "string" ? req.body.password : "";
-    const row = db.prepare("SELECT id AS id, email AS email, password_hash AS hash FROM users WHERE email = ?").get(email);
+    const row = db
+      .prepare(
+        "SELECT id AS id, email AS email, password_hash AS hash, role AS role, email_verified_at AS emailVerifiedAt FROM users WHERE email = ?",
+      )
+      .get(email);
     if (!row || !verifyPassword(password, row.hash)) {
       return res.status(401).json({ ok: false, error: "Nesprávný e-mail nebo heslo." });
     }
+    // Neověřený účet se přihlásit smí, ale session je omezená
+    // (emailVerified:false, admin 403, bez passkey) — klient
+    // ukáže výzvu k ověření. Odmítnout přihlášení úplně by
+    // rodiče po registraci zbytečně zamklo venku.
+    const user = promoteIfAdminEmail({
+      id: row.id,
+      email: row.email,
+      role: normalizeRole(row.role),
+      emailVerified: row.emailVerifiedAt !== null,
+    });
     const token = createSession(db, row.id);
-    res.json({ ok: true, token, email: row.email });
+    res.json({ ok: true, token, email: row.email, role: user.role, emailVerified: user.emailVerified });
   });
 
   /** Odhlášení (smaže session). */
@@ -622,34 +1154,52 @@ export function createApp() {
   /** Kdo je přihlášený: e-mail, souhlas, ChatGPT. */
   app.get("/api/auth/me", requireAuth, (req, res) => {
     const chatgpt = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
+    const passkeyCount = db
+      .prepare("SELECT COUNT(*) AS n FROM passkey_credentials WHERE user_id = ?")
+      .get(req.user.id).n;
+    const google = db.prepare("SELECT email FROM google_accounts WHERE user_id = ?").get(req.user.id);
+    promoteIfAdminEmail(req.user);
     res.json({
       ok: true,
       email: req.user.email,
+      role: normalizeRole(req.user.role),
+      emailVerified: req.user.emailVerified === true,
       serverConsent: hasServerConsent(req.user.id),
       chatgptConnected: !!chatgpt && hasPlanUsageScope(chatgpt.scope),
+      passkeyCount,
+      googleConnected: !!google,
+      googleEnabled: googleEnabled(),
     });
   });
 
   /**
-   * Požadavek na reset hesla (1.16.0). POCTIVĚ: odeslání e-mailu
-   * zatím neběží (není SMTP) — požadavek se jen zapíše a odkaz
-   * přijde, až bude odesílání nastavené. Odpověď nikdy neprozradí,
-   * jestli účet existuje.
+   * Požadavek na reset hesla (1.16.0, e-mail 1.18.16). Když je
+   * nastavené SMTP, pošle se odkaz s tokenem (platnost 1 hodina)
+   * na e-mail účtu; bez SMTP se požadavek jen zapíše jako dosud.
+   * Odpověď nikdy neprozradí, jestli účet existuje, ani jestli
+   * odeslání uspělo — zpráva je poctivá jen o tom, zda je
+   * odesílání na serveru zapnuté. Odeslání běží fire-and-forget,
+   * chyba SMTP request neshodí ani nezdrží.
    */
-  app.post("/api/auth/reset-request", (req, res) => {
+  app.post("/api/auth/reset-request", makeRateLimit(5, "reset"), (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     if (isValidEmail(email)) {
       const row = db.prepare("SELECT id AS id FROM users WHERE email = ?").get(email);
-      if (row) createResetToken(db, row.id);
+      if (row) {
+        const token = createResetToken(db, row.id);
+        if (mailer.enabled) void mailer.sendResetEmail(email, token);
+      }
     }
     res.json({
       ok: true,
-      message: "Požadavek uložen. Odkaz na reset zatím e-mailem nechodí — přijde, až bude nastavené odesílání e-mailů.",
+      message: mailer.enabled
+        ? "Pokud účet s tímto e-mailem existuje, poslali jsme na něj odkaz pro nastavení nového hesla. Odkaz platí 1 hodinu."
+        : "Požadavek uložen. Odkaz na reset zatím e-mailem nechodí — přijde, až bude nastavené odesílání e-mailů.",
     });
   });
 
   /** Dokončení resetu hesla tokenem (funguje, jakmile se token k rodiči dostane). */
-  app.post("/api/auth/reset", (req, res) => {
+  app.post("/api/auth/reset", makeRateLimit(10, "auth"), (req, res) => {
     const token = typeof req.body?.token === "string" ? req.body.token : "";
     const password = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
     if (password.length < 8) return res.status(400).json({ ok: false, error: "Heslo musí mít aspoň 8 znaků." });
@@ -657,8 +1207,324 @@ export function createApp() {
     if (!userId) return res.status(400).json({ ok: false, error: "Neplatný nebo vypršelý odkaz." });
     db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), userId);
     deleteResetToken(db, token);
+    db.prepare("DELETE FROM reset_tokens WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+    // Reset odkaz chodí jen do schránky účtu, takže dokončený
+    // reset prokazuje vlastnictví e-mailu stejně jako ověřovací
+    // odkaz (1.18.17) — účet se tím ověří.
+    markEmailVerified(db, userId);
+    const row = db.prepare("SELECT email, role FROM users WHERE id = ?").get(userId);
+    if (row) {
+      promoteIfAdminEmail({
+        id: userId,
+        email: row.email,
+        role: normalizeRole(row.role),
+        emailVerified: true,
+      });
+    }
+    res.json({ ok: true, emailVerified: true });
+  });
+
+  // ── Passkey (WebAuthn) ──────────────────────────────────────────
+  // Přidání passkey k přihlášenému účtu + přihlášení passkey
+  // (discoverable credential). E-mail + heslo zůstává jako záloha.
+  // Přidat passkey smí jen OVĚŘENÝ účet (1.18.17): passkey
+  // navázaná na neověřenou registraci na cizí e-mail by po
+  // ověření majitelem schránky zůstala útočníkovi jako trvalý
+  // přístup. Přihlášení starou passkey neověřeného účtu session
+  // dá, ale omezenou — admin z ní nikdy nevznikne.
+
+  function requireVerifiedEmail(req, res, next) {
+    if (req.user?.emailVerified !== true) {
+      return res.status(403).json({
+        ok: false,
+        code: "email_not_verified",
+        error: "Nejdřív ověřte e-mailovou adresu účtu odkazem z e-mailu.",
+      });
+    }
+    next();
+  }
+
+  app.post("/api/auth/passkey/register/options", requireAuth, requireVerifiedEmail, makeRateLimit(10, "passkey"), (req, res) => {
+    const existing = db
+      .prepare("SELECT credential_id AS id, transports FROM passkey_credentials WHERE user_id = ?")
+      .all(req.user.id);
+    res.json({
+      ok: true,
+      challenge: createPasskeyChallenge(db, "register", req.user.id),
+      rp: { id: PASSKEY_RP_ID, name: PASSKEY_RP_NAME },
+      user: {
+        id: Buffer.from(String(req.user.id)).toString("base64url"),
+        name: req.user.email,
+        displayName: req.user.email,
+      },
+      pubKeyCredParams: [
+        { type: "public-key", alg: -7 },
+        { type: "public-key", alg: -257 },
+        { type: "public-key", alg: -8 },
+      ],
+      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+      attestation: "none",
+      excludeCredentials: existing.map((c) => ({
+        type: "public-key",
+        id: c.id,
+        transports: c.transports ? JSON.parse(c.transports) : undefined,
+      })),
+      timeout: 300000,
+    });
+  });
+
+  app.post("/api/auth/passkey/register/verify", requireAuth, requireVerifiedEmail, makeRateLimit(10, "passkey"), (req, res) => {
+    try {
+      const r = req.body?.response ?? {};
+      const verified = verifyPasskeyRegistration({
+        clientDataJSON: fromB64url(r.clientDataJSON),
+        attestationObject: fromB64url(r.attestationObject),
+      });
+      const challenge = consumePasskeyChallenge(db, verified.challenge, "register");
+      if (!challenge || challenge.userId !== req.user.id) {
+        return res.status(400).json({ ok: false, error: "Výzva passkey vypršela, zkuste to znovu." });
+      }
+      if (req.body?.id !== verified.credentialId) {
+        return res.status(400).json({ ok: false, error: "Passkey neodpovídá registraci." });
+      }
+      const transports = Array.isArray(r.transports)
+        ? r.transports.filter((t) => typeof t === "string").slice(0, 8)
+        : null;
+      db.prepare(
+        `INSERT INTO passkey_credentials (credential_id, user_id, public_key_jwk, alg, sign_count, transports)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(credential_id) DO UPDATE SET
+           public_key_jwk = excluded.public_key_jwk, alg = excluded.alg,
+           sign_count = excluded.sign_count, transports = excluded.transports
+         WHERE passkey_credentials.user_id = excluded.user_id`,
+      ).run(
+        verified.credentialId,
+        req.user.id,
+        JSON.stringify(verified.publicKeyJwk),
+        verified.alg,
+        verified.signCount,
+        transports ? JSON.stringify(transports) : null,
+      );
+      const row = db
+        .prepare("SELECT user_id AS userId FROM passkey_credentials WHERE credential_id = ?")
+        .get(verified.credentialId);
+      if (!row || row.userId !== req.user.id) {
+        return res.status(409).json({ ok: false, error: "Tahle passkey už patří jinému účtu." });
+      }
+      res.status(201).json({ ok: true });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message ?? "Registrace passkey se nezdařila." });
+    }
+  });
+
+  app.post("/api/auth/passkey/login/options", makeRateLimit(10, "passkey"), (req, res) => {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    let allowCredentials = [];
+    let userId = null;
+    if (email) {
+      const user = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+      if (user) {
+        userId = user.id;
+        allowCredentials = db
+          .prepare("SELECT credential_id AS id, transports FROM passkey_credentials WHERE user_id = ?")
+          .all(user.id)
+          .map((c) => ({
+            type: "public-key",
+            id: c.id,
+            transports: c.transports ? JSON.parse(c.transports) : undefined,
+          }));
+      }
+    }
+    res.json({
+      ok: true,
+      challenge: createPasskeyChallenge(db, "login", userId),
+      rpId: PASSKEY_RP_ID,
+      allowCredentials,
+      userVerification: "preferred",
+      timeout: 300000,
+    });
+  });
+
+  app.post("/api/auth/passkey/login/verify", makeRateLimit(10, "passkey"), (req, res) => {
+    try {
+      const credentialId = typeof req.body?.id === "string" ? req.body.id : "";
+      const row = db
+        .prepare(
+          `SELECT c.user_id AS userId, c.public_key_jwk AS jwk, c.alg AS alg,
+                  c.sign_count AS signCount, u.email AS email, u.role AS role,
+                  u.email_verified_at AS emailVerifiedAt
+             FROM passkey_credentials c JOIN users u ON u.id = c.user_id
+            WHERE c.credential_id = ?`,
+        )
+        .get(credentialId);
+      if (!row) return res.status(401).json({ ok: false, error: "Passkey není u žádného účtu." });
+      const r = req.body?.response ?? {};
+      const verified = verifyPasskeyAssertion({
+        clientDataJSON: fromB64url(r.clientDataJSON),
+        authenticatorData: fromB64url(r.authenticatorData),
+        signature: fromB64url(r.signature),
+        publicKeyJwk: JSON.parse(row.jwk),
+        alg: row.alg,
+      });
+      const challenge = consumePasskeyChallenge(db, verified.challenge, "login");
+      if (!challenge || (challenge.userId !== null && challenge.userId !== row.userId)) {
+        return res.status(400).json({ ok: false, error: "Výzva passkey vypršela, zkuste to znovu." });
+      }
+      if (r.userHandle) {
+        const handle = fromB64url(r.userHandle).toString("utf8");
+        if (handle !== String(row.userId)) {
+          return res.status(401).json({ ok: false, error: "Passkey patří jinému účtu." });
+        }
+      }
+      // Sign count: klonovaný autentikátor poznáme podle nerostoucího čítače.
+      if (verified.signCount > 0 && row.signCount > 0 && verified.signCount <= row.signCount) {
+        return res.status(401).json({ ok: false, error: "Passkey byla odmítnuta (čítač podpisů)." });
+      }
+      db.prepare(
+        "UPDATE passkey_credentials SET sign_count = ?, last_used_at = datetime('now') WHERE credential_id = ?",
+      ).run(Math.max(verified.signCount, row.signCount), credentialId);
+      const user = promoteIfAdminEmail({
+        id: row.userId,
+        email: row.email,
+        role: normalizeRole(row.role),
+        emailVerified: row.emailVerifiedAt !== null,
+      });
+      const token = createSession(db, row.userId);
+      res.json({ ok: true, token, email: row.email, role: user.role, emailVerified: user.emailVerified });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message ?? "Přihlášení passkey se nezdařilo." });
+    }
+  });
+
+  app.get("/api/auth/passkey/list", requireAuth, (req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT credential_id AS id, created_at AS createdAt, last_used_at AS lastUsedAt FROM passkey_credentials WHERE user_id = ? ORDER BY created_at",
+      )
+      .all(req.user.id);
+    res.json({ ok: true, passkeys: rows });
+  });
+
+  app.post("/api/auth/passkey/delete", requireAuth, (req, res) => {
+    const id = typeof req.body?.id === "string" ? req.body.id : "";
+    const result = db
+      .prepare("DELETE FROM passkey_credentials WHERE credential_id = ? AND user_id = ?")
+      .run(id, req.user.id);
+    if (result.changes === 0) return res.status(404).json({ ok: false, error: "Passkey nenalezena." });
     res.json({ ok: true });
+  });
+
+  // ── Přihlášení přes Google ──────────────────────────────────────
+  // Jen když je nastavený GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET.
+
+  app.get("/api/auth/google/status", (_req, res) => {
+    res.json({ ok: true, enabled: googleEnabled() });
+  });
+
+  app.get("/api/auth/google/start", makeRateLimit(10, "google"), (_req, res) => {
+    if (!googleEnabled()) return res.status(503).json({ ok: false, error: "Přihlášení přes Google není nastavené." });
+    res.redirect(startGoogleLogin(db));
+  });
+
+  app.get("/api/auth/google/callback", makeRateLimit(10, "google"), async (req, res) => {
+    const fail = (msg) =>
+      res.redirect(`/app/#google_error=${encodeURIComponent(msg)}`);
+    if (!googleEnabled()) return fail("Přihlášení přes Google není nastavené.");
+    const state = consumeGoogleState(db, typeof req.query.state === "string" ? req.query.state : "");
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    if (!state || !code) return fail("Přihlášení přes Google vypršelo, zkuste to znovu.");
+    try {
+      const tokens = await exchangeGoogleCode({ code, codeVerifier: state.codeVerifier });
+      if (!tokens.id_token) return fail("Google nevrátil identitu.");
+      const identity = await verifyGoogleIdToken(tokens.id_token, { nonce: state.nonce });
+      // Najít účet: podle Google sub, jinak podle ověřeného e-mailu
+      // (propojení s existujícím účtem), jinak založit nový.
+      // Google ID token má email_verified ověřený ve
+      // verifyGoogleIdToken, takže shodná adresa je ověřená
+      // i pro nás (1.18.17).
+      let user = db
+        .prepare(
+          `SELECT u.id AS id, u.email AS email, u.role AS role,
+                  u.email_verified_at AS emailVerifiedAt
+             FROM google_accounts g JOIN users u ON u.id = g.user_id WHERE g.google_sub = ?`,
+        )
+        .get(identity.sub);
+      if (user) {
+        if (user.email === identity.email && user.emailVerifiedAt === null) {
+          markEmailVerified(db, user.id);
+          user.emailVerifiedAt = "verified";
+        }
+        promoteIfAdminEmail({
+          id: user.id,
+          email: user.email,
+          role: normalizeRole(user.role),
+          emailVerified: user.emailVerifiedAt !== null,
+        });
+      }
+      if (!user) {
+        user = db
+          .prepare("SELECT id, email, role, email_verified_at AS emailVerifiedAt FROM users WHERE email = ?")
+          .get(identity.email);
+        if (!user) {
+          const result = db
+            .prepare(
+              "INSERT INTO users (email, password_hash, role, email_verified_at) VALUES (?, ?, ?, datetime('now'))",
+            )
+            .run(
+              identity.email,
+              hashPassword(randomBytes(32).toString("hex")),
+              roleForEmail(identity.email, true),
+            );
+          user = { id: Number(result.lastInsertRowid), email: identity.email };
+        } else if (user.emailVerifiedAt === null) {
+          // Propojení s existujícím NEOVĚŘENÝM účtem (audit
+          // P1-3): registraci mohl založit někdo jiný než majitel
+          // schránky, takže jeho heslo, sessiony, tokeny i staré
+          // passkey se zneplatní a účet se ověří přes Google.
+          db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(
+            hashPassword(randomBytes(32).toString("hex")),
+            user.id,
+          );
+          db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+          db.prepare("DELETE FROM reset_tokens WHERE user_id = ?").run(user.id);
+          db.prepare("DELETE FROM passkey_credentials WHERE user_id = ?").run(user.id);
+          markEmailVerified(db, user.id);
+          promoteIfAdminEmail({
+            id: user.id,
+            email: user.email,
+            role: normalizeRole(user.role),
+            emailVerified: true,
+          });
+        }
+        db.prepare(
+          `INSERT INTO google_accounts (user_id, google_sub, email) VALUES (?, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET google_sub = excluded.google_sub, email = excluded.email`,
+        ).run(user.id, identity.sub, identity.email);
+      }
+      const loginCode = createGoogleLoginCode(db, user.id);
+      res.redirect(`/app/#google_code=${encodeURIComponent(loginCode)}`);
+    } catch {
+      fail("Přihlášení přes Google se nezdařilo.");
+    }
+  });
+
+  /** Výměna jednorázového kódu z callbacku za session token. */
+  app.post("/api/auth/google/exchange", makeRateLimit(10, "google"), (req, res) => {
+    const userId = consumeGoogleLoginCode(db, typeof req.body?.code === "string" ? req.body.code : "");
+    if (!userId) return res.status(400).json({ ok: false, error: "Kód přihlášení vypršel, zkuste to znovu." });
+    const row = db
+      .prepare("SELECT id, email, role, email_verified_at AS emailVerifiedAt FROM users WHERE id = ?")
+      .get(userId);
+    if (!row) return res.status(400).json({ ok: false, error: "Účet neexistuje." });
+    const user = promoteIfAdminEmail({
+      id: row.id,
+      email: row.email,
+      role: normalizeRole(row.role),
+      emailVerified: row.emailVerifiedAt !== null,
+    });
+    const token = createSession(db, user.id);
+    res.json({ ok: true, token, email: user.email, role: user.role, emailVerified: user.emailVerified });
   });
 
   /** Souhlas zákonného zástupce se serverovým hovorem/ukládáním. */
@@ -698,7 +1564,13 @@ export function createApp() {
     if (!aiRateLimit(req.user.id, res)) return;
     const error = isValidAiChat(req.body);
     if (error) return res.status(400).json({ ok: false, error });
-    const systemPrompt = redactForServer(req.body.systemPrompt);
+    // P0 1.18.9: prompt staví server z allowlistu; klientský
+    // systemPrompt (když ho starý klient pošle) se ignoruje.
+    const systemPrompt = buildServerSystemPrompt({
+      personaId: req.body.personaId,
+      line: req.body.line,
+      language: req.body.language,
+    });
     const history = redactHistoryForServer(req.body.history);
     let accessToken = null;
     if (req.body.provider === "chatgpt") {
@@ -753,7 +1625,10 @@ export function createApp() {
    * První registrace: client_id=dynamic_agent_client; příště se
    * použije vydané client_id z DB.
    */
-  app.get("/api/oauth/chatgpt/authorize", requireAuth, (req, res) => {
+  // Připojení ChatGPT účtu jen k ověřenému účtu (1.18.17) —
+  // stejně jako passkey, tokeny nesmí zůstat na neověřené
+  // registraci na cizí e-mail.
+  app.get("/api/oauth/chatgpt/authorize", requireAuth, requireVerifiedEmail, (req, res) => {
     const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
     const state = randomToken();
     const nonce = randomToken();
@@ -780,7 +1655,7 @@ export function createApp() {
    * Vrátí jednoduchou HTML stránku (okno se otevřelo z nastavení).
    * ODCHYLKA: oficiální open-source postup počítá s loopback
    * callbackem na 127.0.0.1; hostovaný callback vyžaduje schválení
-   * OpenAI (limited trial).
+   * OpenAI (limited trial) — viz DEPLOY-1.17.0.md.
    */
   app.get("/api/oauth/chatgpt/callback", async (req, res) => {
     const { code, state, client_id: callbackClientId, error } = req.query;
@@ -873,8 +1748,12 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Bezpečně se Samem — backend 1.18.7 běží na http://${HOST}:${PORT}`);
+    console.log(`Bezpečně se Samem — backend 1.18.17 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
+    for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);
+    console.log(
+      `Odesílání e-mailů: ${mailer.enabled ? "zapnuté (SMTP nastavené)" : "vypnuté — pro reset hesla a upozornění nastav SMTP_HOST a SMTP_FROM v .env"}`,
+    );
   });
 }

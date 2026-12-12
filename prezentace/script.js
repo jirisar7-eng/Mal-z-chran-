@@ -26,6 +26,26 @@
   var form = document.getElementById("contact-form");
   if (!form) return;
   var status = document.getElementById("contact-status");
+  var sk = (document.documentElement.lang || "").indexOf("sk") === 0;
+  var T = sk ? {
+    name: "Meno je príliš dlhé — najviac 100 znakov.",
+    emailReq: "E-mail je povinný — inak vám nemôžeme odpovedať.",
+    emailBad: "E-mail nevyzerá správne — skontrolujte ho, prosím.",
+    category: "Vyberte kategóriu správy.",
+    short: "Správa je príliš krátka — napíšte aspoň 10 znakov.",
+    long: "Správa je príliš dlhá — najviac 1000 znakov.",
+    ok: "Ďakujeme! Správa je odoslaná, ozveme sa na zadaný e-mail.",
+    fail: "Správu sa teraz nepodarilo odoslať — server nie je dostupný. Skúste to prosím o chvíľu znova."
+  } : {
+    name: "Jméno je moc dlouhé — nejvíc 100 znaků.",
+    emailReq: "E-mail je povinný — jinak vám nemůžeme odpovědět.",
+    emailBad: "E-mail nevypadá správně — zkontrolujte ho, prosím.",
+    category: "Vyberte kategorii zprávy.",
+    short: "Zpráva je moc krátká — napište aspoň 10 znaků.",
+    long: "Zpráva je moc dlouhá — nejvíc 1000 znaků.",
+    ok: "Děkujeme! Zpráva je odeslaná, ozveme se na zadaný e-mail.",
+    fail: "Zprávu se teď nepodařilo odeslat — server není dostupný. Zkuste to prosím za chvíli znovu."
+  };
   var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function show(msg, isError) {
@@ -40,14 +60,14 @@
     var email = form.elements.email.value.trim();
     var category = form.elements.category.value;
     var message = form.elements.message.value.trim();
-    if (name.length > 100) return show("Jméno je moc dlouhé — nejvíc 100 znaků.", true);
-    if (!email) return show("E-mail je povinný — jinak vám nemůžeme odpovědět.", true);
-    if (!emailRe.test(email)) return show("E-mail nevypadá správně — zkontrolujte ho, prosím.", true);
+    if (name.length > 100) return show(T.name, true);
+    if (!email) return show(T.emailReq, true);
+    if (!emailRe.test(email)) return show(T.emailBad, true);
     if (["bug", "question", "idea", "other"].indexOf(category) === -1) {
-      return show("Vyberte kategorii zprávy.", true);
+      return show(T.category, true);
     }
-    if (message.length < 10) return show("Zpráva je moc krátká — napište aspoň 10 znaků.", true);
-    if (message.length > 1000) return show("Zpráva je moc dlouhá — nejvíc 1000 znaků.", true);
+    if (message.length < 10) return show(T.short, true);
+    if (message.length > 1000) return show(T.long, true);
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
     fetch("/api/tickets", {
@@ -61,10 +81,10 @@
       })
       .then(function () {
         form.reset();
-        show("Děkujeme! Zpráva je odeslaná, ozveme se na zadaný e-mail.", false);
+        show(T.ok, false);
       })
       .catch(function () {
-        show("Zprávu se teď nepodařilo odeslat — server není dostupný. Zkuste to prosím za chvíli znovu.", true);
+        show(T.fail, true);
       })
       .finally(function () {
         btn.disabled = false;
@@ -88,4 +108,169 @@
     var target = document.querySelector('.lang-switch a[data-lang="' + stored + '"]');
     if (target) location.replace(target.getAttribute("href"));
   }
+})();
+
+// Cookies lišta + anonymní zdroj návštěvy (1.18.15).
+// Bez souhlasu žádné analytické sledování — jen nezbytná cookie
+// mz_cookie_consent s volbou (12 měsíců, path=/, sdílená s aplikací).
+// Se souhlasem se pošle jen anonymní návštěva: doména odkazující
+// stránky (bez cesty) + UTM parametry. Žádná identifikace osoby.
+(function () {
+  var sk = document.documentElement.lang === "sk";
+  var T = sk
+    ? {
+        text: "Pre rodičov: používame len nevyhnutné uloženie v zariadení. S vaším súhlasom budeme anonymne počítať návštevy a odkiaľ návštevníci prišli (len doména odkazu a UTM parametre, bez identifikácie osoby). So súhlasom sa z IP adresy vypočíta len jednosmerný odtlačok pre denný počet unikátnych pripojení — IP sa neukladá a odtlačok sa do 48 hodín vymaže. Bez súhlasu nič analytické neodosielame.",
+        accept: "Súhlasím",
+        reject: "Nesúhlasím",
+        settings: "Nastavenie cookies",
+        label: "Súhlas s cookies",
+      }
+    : {
+        text: "Pro rodiče: používáme jen nezbytné uložení v zařízení. S vaším souhlasem budeme anonymně počítat návštěvy a odkud návštěvníci přišli (jen doména odkazu a UTM parametry, bez identifikace osoby). Se souhlasem se z IP adresy spočítá jen jednosměrný otisk pro denní počet unikátních připojení — IP se neukládá a otisk se do 48 hodin smaže. Bez souhlasu nic analytického neodesíláme.",
+        accept: "Souhlasím",
+        reject: "Nesouhlasím",
+        settings: "Nastavení cookies",
+        label: "Souhlas s cookies",
+      };
+
+  function readConsent() {
+    var parts = (document.cookie || "").split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var eq = parts[i].indexOf("=");
+      if (eq === -1) continue;
+      if (parts[i].slice(0, eq).trim() !== "mz_cookie_consent") continue;
+      var v = parts[i].slice(eq + 1).trim();
+      if (v === "accepted" || v === "rejected") return v;
+    }
+    try {
+      var stored = localStorage.getItem("mz_cookie_consent");
+      if (stored === "accepted" || stored === "rejected") return stored;
+    } catch (e) {}
+    return null;
+  }
+
+  function writeConsent(choice) {
+    var secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      "mz_cookie_consent=" + choice + "; Max-Age=" + 365 * 24 * 60 * 60 +
+      "; Path=/; SameSite=Lax" + secure;
+    try { localStorage.setItem("mz_cookie_consent", choice); } catch (e) {}
+  }
+
+  function sanitizeUtm(value) {
+    if (!value) return undefined;
+    var clean = value.trim().toLowerCase();
+    return /^[a-z0-9][a-z0-9._-]{0,63}$/.test(clean) ? clean : undefined;
+  }
+
+  function captureSource() {
+    var domain = "direct";
+    try {
+      if (document.referrer) {
+        var host = new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, "");
+        var own = location.hostname.toLowerCase().replace(/^www\./, "");
+        if (host && host !== own &&
+            /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host)) {
+          domain = host;
+        }
+      }
+    } catch (e) {}
+    var params = new URLSearchParams(location.search);
+    var source = { referrerDomain: domain };
+    var u = sanitizeUtm(params.get("utm_source"));
+    var m = sanitizeUtm(params.get("utm_medium"));
+    var c = sanitizeUtm(params.get("utm_campaign"));
+    if (u) source.utmSource = u;
+    if (m) source.utmMedium = m;
+    if (c) source.utmCampaign = c;
+    return source;
+  }
+
+  function sendVisit() {
+    try {
+      fetch("/api/stats/event", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: "visit", appVersion: "web-1.18.17", source: captureSource() }),
+        keepalive: true,
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function showBanner() {
+    if (document.querySelector(".cookie-banner")) return;
+    var banner = document.createElement("div");
+    banner.className = "cookie-banner";
+    banner.setAttribute("role", "region");
+    banner.setAttribute("aria-label", T.label);
+    var p = document.createElement("p");
+    p.textContent = T.text;
+    var actions = document.createElement("div");
+    actions.className = "cookie-banner-actions";
+    var yes = document.createElement("button");
+    yes.type = "button";
+    yes.className = "btn primary";
+    yes.textContent = T.accept;
+    var no = document.createElement("button");
+    no.type = "button";
+    no.className = "btn outline";
+    no.textContent = T.reject;
+    yes.addEventListener("click", function () {
+      writeConsent("accepted");
+      banner.remove();
+      sendVisit();
+    });
+    no.addEventListener("click", function () {
+      writeConsent("rejected");
+      banner.remove();
+    });
+    actions.appendChild(yes);
+    actions.appendChild(no);
+    banner.appendChild(p);
+    banner.appendChild(actions);
+    document.body.appendChild(banner);
+  }
+
+  // Odkaz v patě pro pozdější změnu volby.
+  var footer = document.querySelector("footer");
+  if (footer) {
+    var link = document.createElement("button");
+    link.type = "button";
+    link.className = "cookie-settings-link";
+    link.textContent = T.settings;
+    link.addEventListener("click", showBanner);
+    footer.appendChild(link);
+  }
+
+  var consent = readConsent();
+  if (consent === "accepted") sendVisit();
+  else if (consent === null) showBanner();
+})();
+
+// Vánoční vzhled: v prosinci zapnutý sám, přepínač v patičce
+// volbu uloží (mz-christmas). Statické vločky, žádné animace.
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("mz-christmas"); } catch (e) {}
+  var on = saved === null ? new Date().getMonth() === 11 : saved === "on";
+  document.body.classList.toggle("christmas", on);
+  var sk = (document.documentElement.lang || "").indexOf("sk") === 0;
+  var footer = document.querySelector("footer .wrap") || document.querySelector("footer");
+  if (!footer) return;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "xmas-toggle";
+  btn.setAttribute("role", "switch");
+  function label() {
+    btn.setAttribute("aria-checked", on ? "true" : "false");
+    btn.textContent = "🎄 " + (sk ? "Vianočný vzhľad" : "Vánoční vzhled") + ": " + (on ? (sk ? "zapnutý" : "zapnutý") : (sk ? "vypnutý" : "vypnutý"));
+  }
+  label();
+  btn.addEventListener("click", function () {
+    on = !on;
+    document.body.classList.toggle("christmas", on);
+    try { localStorage.setItem("mz-christmas", on ? "on" : "off"); } catch (e) {}
+    label();
+  });
+  footer.appendChild(btn);
 })();

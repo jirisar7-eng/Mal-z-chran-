@@ -346,8 +346,12 @@ export function syncBackgroundMusic(
   settings: Pick<Settings, "musicEnabled" | "calmMode" | "musicTrack" | "musicVolume">,
 ): void {
   setMusicVolume(settings.musicVolume);
-  /* Klidný režim = bez hudby, i té ručně puštěné. */
-  if (settings.calmMode) {
+  /* Klidný režim vypíná hudbu na pozadí. Písničku, kterou si člověk
+     sám pustil na obrazovce Písniček, ale nezastaví — hraje dál
+     i po odchodu a ovládá ji mini přehrávač (1.18.9, P1 z auditu:
+     klidný režim je výchozí zapnutý, takže dřív každá písnička po
+     odchodu ztichla a mini přehrávač zmizel). */
+  if (settings.calmMode && mode !== "song") {
     backgroundStoppedByUser = false;
     if (mode) stopMusic();
     return;

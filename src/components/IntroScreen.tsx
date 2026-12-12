@@ -35,10 +35,9 @@ export const INTRO_WORKS: string[] = [
 /** Co nefunguje / není hotové / není ověřené — poctivě sem, ne do „funguje". */
 export const INTRO_NOT_WORKING: string[] = [
   "Synchronizace mezi zařízeními zatím neexistuje — data jsou jen v tomto zařízení",
-  "Android aplikace (APK 1.18.7) je pozastavená a starší než webová verze; vývoj APK je dočasně zastavený",
+  "Android aplikace (APK 1.18.7) jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA",
   "Obsah (zdraví, požární bezpečnost, výuková karta) čeká na odbornou revizi — není odborně schválený",
-  "Reset hesla e-mailem neběží (není nastavené odesílání e-mailů)",
-  "Slovenský překlad je strojový a čeká na kontrolu rodilým mluvčím",
+  "Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů — aplikace po požadavku řekne, jestli odkaz odešel",
 ];
 
 export default function IntroScreen({ mode, onDone }: Props) {
@@ -69,7 +68,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
         <li>AI dispečer je jen trénink a nikdy netvrdí, že pomoc je na cestě.</li>
         <li>Aplikace nenahrazuje skutečné volání ani první pomoc — v krizi volejte 112.</li>
         <li>Synchronizace mezi zařízeními zatím neexistuje — data jsou jen v tomto zařízení.</li>
-        <li>Android aplikace (APK 1.18.7) je pozastavená a starší než webová verze.</li>
+        <li>Android aplikace (APK 1.18.7) je kvůli známým vážným vadám stažená a ke stažení zatím není.</li>
       </ul>
 
       <h3>Co funguje</h3>

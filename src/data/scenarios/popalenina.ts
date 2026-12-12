@@ -17,7 +17,7 @@ export const POPALENINA: Scenario = {
       question: "Dobrý den, tísňová linka 155, záchranka. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Někdo se opařil horkou vodou z konvice.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Někdo se opařil horkou vodou z konvice.", ok: true, reply: "Dobře, rozumím." },
         { text: "Někdo je nemocný.", ok: false, reply: "Dobře. A co se mu stalo — opařil se, nebo ho něco bolí?", tip: "Řekni rovnou, co se stalo: „Někdo se opařil horkou vodou." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Podívej se na něj a řekni mi, co vidíš.", tip: "Zkus popsat, co vidíš — kde je ten člověk a co ho bolí." },
       ],

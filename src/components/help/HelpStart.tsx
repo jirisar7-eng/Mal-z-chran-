@@ -81,10 +81,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         vždy na Trénink.
       </p>
 
-      <h3>Tři cesty, jak trénovat</h3>
+      <h3>Dvě cesty, jak trénovat</h3>
       <p>
         Když web poprvé otevřete, ukáže se úvodní stránka: co je Bezpečně se Samem, pro koho je a jak trénink funguje. Na ní si vyberete
-        jednu ze tří cest:
+        jednu ze dvou cest:
       </p>
       <ul>
         <li>
@@ -95,11 +95,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
           <b>Nainstalovat jako aplikaci (PWA)</b> — ikona na ploše,
           aplikace funguje i offline
         </li>
-        <li>
-          <b>Stáhnout APK pro Android</b> — aplikace do telefonu, mimo
-          Google Play
-        </li>
       </ul>
+      <p>
+        Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.
+      </p>
       <p>
         Volba se zapamatuje: když jste si vybrali učení na webu, při
         další návštěvě se trénink otevře rovnou. Z menu Více jde kdykoliv

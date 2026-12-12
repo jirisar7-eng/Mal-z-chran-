@@ -20,7 +20,7 @@ export const VLOUPANI: Scenario = {
         {
           text: "Někdo cizí je u nás doma. Slyším ho.",
           ok: true,
-          reply: "Dobře, rozumím. Zůstaň, kde jsi, a nechoď k němu. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím. Zůstaň, kde jsi, a nechoď k němu."
         },
         {
           text: "Někdo je u nás.",
@@ -158,7 +158,7 @@ export const VLOUPANI: Scenario = {
         {
           text: "Bojím se.",
           ok: true,
-          reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň, kde jsi — pomoc bys úspěšně přivolal/a. Tohle je trénink, nikdo doopravdy nejel."
+          reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň, kde jsi."
         },
         {
           text: "Ne, půjdu ven.",

@@ -97,8 +97,8 @@ test("1.15.5: žádná absolutní tvrzení o datech", () => {
     assert.ok(!src.includes("nic neodesílá"), `${file}: absolutní „nic neodesílá"`);
   }
   assert.ok(
-    read("src/components/DownloadApkScreen.tsx").includes("s výjimkami v dalším bodě"),
-    "DownloadApkScreen: chybí poctivé znění s výjimkami",
+    read("src/components/DownloadApkScreen.tsx").includes("známé vážné vady"),
+    "DownloadApkScreen: chybí poctivé znění o vadách APK",
   );
 });
 
@@ -120,20 +120,19 @@ test("1.15.5: ilustrace situací jsou větší a s rámečkem", () => {
   assert.ok(list.includes("size={56}"), "ScenarioList: náhradní ikona kategorie nemá 56 px");
 });
 
-test("1.18.6: version.json v kořeni repa je aktuální vydání 1.18.6, APK je 1.18.6 (SHA-256 až po buildu)", () => {
+test("1.18.17: version.json v kořeni repa je vydání 1.18.17 bez apkUrl (APK stažená)", () => {
   // Soubor pro kontrolu aktualizací v Androidu z Gitu (raw.githubusercontent.com):
   // dist/version.json se do Gitu nedostane (dist/ je ignorovaný), proto je
   // zdrojový version.json tady v kořeni — pushne se s repozitářem.
-  // Verze tu sleduje aktuální vydání (1.18.6, versionCode 22).
-  // Nabízená APK (DownloadApkScreen.APK_VERSION) je 1.18.6 — SHA-256
-  // souboru je zatím prázdné, doplní se po buildu APK.
+  // 1.18.17 (P0 auditu 1.18.16): vadná APK 1.18.7 se nenabízí, takže
+  // apkUrl chybí (Android pak nabídne jen web) a versionCode zůstává
+  // 23 = poslední APK, aby nainstalovaná 1.18.7 nehlásila aktualizaci.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.18.7", "version.json: verze není 1.18.7");
+  assert.equal(v.version, "1.18.17", "version.json: verze není 1.18.17");
   assert.equal(v.versionCode, 23, "version.json: versionCode není 23");
-  const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes('APK_VERSION = "1.18.7"'), "APK_VERSION není 1.18.6");
-  assert.ok(screen.includes("versionCode: 23"), "versionCode APK 1.18.6 není 22");
-  assert.ok(screen.includes('fileSha256: "904d5a9e0f3a90283dc979afa2cfc19740ab27a3be41a1ee7cbc080ba3c4ab9b"'), "SHA-256 APK 1.18.6 je doplněné");
-  assert.equal(v.apkUrl, `https://zachranar.tatovacesta.cz/maly-zachranar-${v.version}.apk`, "version.json: apkUrl");
+  assert.equal(v.apkUrl, undefined, "version.json: apkUrl musí chybět");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
+  const screen = read("src/components/DownloadApkScreen.tsx");
+  assert.ok(screen.includes("APK) zatím není ke stažení"), "obrazovka APK: chybí nedostupnost");
+  assert.ok(!screen.includes(".apk"), "obrazovka APK: pořád odkazuje na soubor APK");
 });

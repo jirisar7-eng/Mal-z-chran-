@@ -20,7 +20,7 @@ export const SIKANA: Scenario = {
         {
           text: "Někdo mi ubližuje a vyhrožuje mi.",
           ok: true,
-          reply: "Dobře, rozumím. Řekni to hned někomu dospělému. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím. Řekni to hned někomu dospělému."
         },
         {
           text: "Někdo je na mě zlý.",
@@ -158,7 +158,7 @@ export const SIKANA: Scenario = {
         {
           text: "Bojím se.",
           ok: true,
-          reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň u lidí — pomoc bys úspěšně přivolal/a. Tohle je trénink, nikdo doopravdy nejel."
+          reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň u lidí."
         },
         {
           text: "Ne, je pořád u mě.",

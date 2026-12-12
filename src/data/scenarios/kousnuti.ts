@@ -20,7 +20,7 @@ export const KOUSNUTI: Scenario = {
         {
           text: "Někoho kousl pes do ruky.",
           ok: true,
-          reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel."
+          reply: "Dobře, rozumím."
         },
         {
           text: "Kouslo někoho zvíře.",
@@ -172,5 +172,5 @@ export const KOUSNUTI: Scenario = {
       skill: "sel-do-bezpeci"
     }
   ],
-  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň u něj, mluv na něj a nech telefon zapnutý. Tohle byl trénink."
+  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň dál od zvířete, ránu si nech ošetřit od dospělého a nech telefon zapnutý. Tohle byl trénink."
 };

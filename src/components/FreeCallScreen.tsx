@@ -153,7 +153,11 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
          před zobrazením validace, při chybě tichý fallback. */
       const systemPrompt = buildFreeCallSystemPrompt(persona, aiPrivacy);
       const history = [...historyRef.current];
-      askAiSmart(ai, systemPrompt, history, aiPrivacy)
+      askAiSmart(ai, systemPrompt, history, aiPrivacy, {
+        personaId: persona.id,
+        line: persona.number,
+        language: settings.language,
+      })
         .then((replyText) => {
           const check = validateFreeCallReply(replyText);
           deliver(check.ok ? replyText : FREE_CALL_FALLBACK_REPLY);

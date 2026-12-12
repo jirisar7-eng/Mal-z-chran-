@@ -42,12 +42,15 @@ test("health odpoví ok", async () => {
   assert.equal(body.ok, true);
 });
 
-test("version vrátí aktuální vydání pro automatické aktualizace (1.18.7)", async () => {
+test("version vrátí aktuální vydání pro automatické aktualizace (APK stažená, 1.18.17)", async () => {
   const { status, body } = await req("/api/version");
   assert.equal(status, 200);
+  // package.json backendu nese verzi poslední APK pro kontrolu
+  // aktualizací v Androidu, ne verzi webového vydání.
   assert.equal(body.version, "1.18.7");
   assert.equal(body.versionCode, 23);
-  assert.match(body.apkUrl, /^https:\/\/zachranar\.tatovacesta\.cz\/maly-zachranar-1.18.7.apk$/);
+  // Vadná APK 1.18.7 se nenabízí: bez APK_URL v prostředí prázdná.
+  assert.equal(body.apkUrl, "");
   assert.equal(typeof body.changelog, "string");
 });
 
@@ -75,14 +78,21 @@ test("event → summary: počítadla rostou, souhrn podle scénáře", async () 
   assert.equal(body.trainingsCompleted, 1);
   assert.equal(body.apkDownloads, 1);
   assert.deepEqual(body.byScenario, [{ scenarioId: "pozar", started: 1, completed: 1 }]);
+  // 1.18.14: bez VISITOR_HASH_SECRET je měření unikátních připojení
+  // vypnuté (null, ne nula) a návštěva se počítá dál.
+  assert.equal(body.uniqueToday, null);
+  assert.equal(body.uniqueLast7Days, null);
 });
 
 test("feedback: validace, odeslání, schválení, veřejný výpis bez kontaktu", async () => {
   const short = await req("/api/feedback", { method: "POST", body: JSON.stringify({ text: "krátké", publishConsent: true }) });
   assert.equal(short.status, 400);
 
+  // Soukromý podnět bez souhlasu jde odeslat (1.18.17, P1-5),
+  // ale veřejně se neukáže ani po schválení.
   const noConsent = await req("/api/feedback", { method: "POST", body: JSON.stringify({ text: "Toto je dostatečně dlouhý podnět od rodiče.", publishConsent: false }) });
-  assert.equal(noConsent.status, 400);
+  assert.equal(noConsent.status, 201);
+  assert.equal(noConsent.body.publishConsent, false);
 
   const created = await req("/api/feedback", {
     method: "POST",
@@ -108,8 +118,15 @@ test("feedback: validace, odeslání, schválení, veřejný výpis bez kontaktu
   assert.equal(approved.status, 200);
 
   // Po schválení je podnět veřejný — a kontakt v něm není.
+  const approvePrivate = await req(`/api/feedback/${noConsent.body.id}/approve`, {
+    method: "POST",
+    body: "{}",
+    headers: { "x-admin-token": "test-token-123" },
+  });
+  assert.equal(approvePrivate.status, 200);
+
   const after = await req("/api/feedback");
-  assert.equal(after.body.feedback.length, 1);
+  assert.equal(after.body.feedback.length, 1, "soukromý podnět se veřejně neukáže");
   assert.equal(after.body.feedback[0].text, "Přidejte prosím situaci s bouřkou, dítě se jí bojí.");
   assert.equal("contact" in after.body.feedback[0], false);
 
@@ -186,4 +203,45 @@ test("admin mazání podnětu: bez tokenu 401, s tokenem smaže, opakovaně 404"
     headers: { "x-admin-token": "test-token-123" },
   });
   assert.equal(again.status, 404);
+});
+
+test("fáze A: všech 23 scénářů projde statistikami", async () => {
+  for (const id of ["alergie","bourka","cizinec-odvoz","dite-samo-doma","dusi-se","kousnuti","otrava","porezani","sikana","topi-se","vloupani","zachvat","zlomenina"]) {
+    const r = await req("/api/stats/event", { method: "POST", body: JSON.stringify({ type: "training_started", scenarioId: id, appVersion: "1.18.10" }) });
+    assert.equal(r.status, 202, id);
+  }
+});
+
+test("fáze A: rate limit na přihlášení (11. pokus 429)", async () => {
+  let last;
+  for (let i = 0; i < 11; i++) {
+    last = await req("/api/auth/login", { method: "POST", body: JSON.stringify({ email: "x@example.cz", password: "spatne123" }) });
+  }
+  assert.equal(last.status, 429);
+});
+
+test("1.18.11 zdroj návštěvy: doména + UTM, souhrn bySource, neplatný tvar 400", async () => {
+  const ok = await req("/api/stats/event", { method: "POST", body: JSON.stringify({
+    type: "visit", appVersion: "1.18.11",
+    source: { referrerDomain: "facebook.com", utmSource: "facebook", utmMedium: "social", utmCampaign: "beta-1" },
+  }) });
+  assert.equal(ok.status, 202);
+  const direct = await req("/api/stats/event", { method: "POST", body: JSON.stringify({
+    type: "visit", appVersion: "web-1.18.11", source: { referrerDomain: "direct" },
+  }) });
+  assert.equal(direct.status, 202);
+  for (const badSource of [
+    { referrerDomain: "facebook.com/groups/1" },
+    { referrerDomain: "direct", utmSource: "a b" },
+    { referrerDomain: "https://facebook.com" },
+  ]) {
+    const bad = await req("/api/stats/event", { method: "POST", body: JSON.stringify({
+      type: "visit", appVersion: "1.18.11", source: badSource,
+    }) });
+    assert.equal(bad.status, 400, JSON.stringify(badSource));
+  }
+  const { body } = await req("/api/stats/summary");
+  assert.ok(Array.isArray(body.bySource));
+  assert.ok(body.bySource.some((r) => r.source === "facebook" && r.visits >= 1));
+  assert.ok(body.bySource.some((r) => r.source === "direct" && r.visits >= 1));
 });

@@ -412,6 +412,9 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
       typeof v.musicVolume === "number" && Number.isFinite(v.musicVolume)
         ? Math.min(1, Math.max(0, v.musicVolume))
         : (defaults.musicVolume ?? 0.25),
+    ...(typeof v.christmasTheme === "boolean"
+      ? { christmasTheme: v.christmasTheme }
+      : {}),
   };
 }
 

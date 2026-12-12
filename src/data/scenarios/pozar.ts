@@ -9,7 +9,7 @@ export const POZAR: Scenario = {
   safetyAfter: "Zůstaň venku, nechoď dovnitř a nech telefon zapnutý — dispečer může volat zpátky.",
   category: "pozar",
   title: "Požár",
-  description: "V kuchyni začalo hořet.",
+  description: "Jsi doma sám/sama a v kuchyni začalo hořet.",
   number: "150",
   numberName: "hasiči",
   steps: [
@@ -17,7 +17,7 @@ export const POZAR: Scenario = {
       question: "Dobrý den, tísňová linka 150, hasiči. Co se stalo?",
       skill: "popsal-situaci",
       options: [
-        { text: "Hoří nám v kuchyni.", ok: true, reply: "Dobře, rozumím. Zvládl/a jsi to — pomoc bys úspěšně přivolal/a. Tohle byl trénink, nikdo doopravdy nejel." },
+        { text: "Hoří nám v kuchyni.", ok: true, reply: "Dobře, rozumím." },
         { text: "Nevím, co se děje.", ok: false, reply: "To nevadí. Zkus mi říct, co vidíš. Hoří někde oheň?", tip: "Zkus říct, co přesně vidíš — třeba: „Hoří nám v kuchyni." },
         { text: "Chci si jen hrát.", ok: false, reply: "Na tísňovou linku voláme jen když se něco doopravdy stalo.", tip: "Na tísňovou linku voláme jen doopravdy. Při tréninku si ale můžeš všechno v klidu vyzkoušet." },
       ],
@@ -64,8 +64,8 @@ export const POZAR: Scenario = {
       skill: "sel-do-bezpeci",
       pendingReview: true,
       options: [
-        { text: "Ano, je tu někdo dospělý.", ok: true, reply: "Výborně. Zůstaňte spolu venku." },
         { text: "Ne, jsem tu sám/sama.", ok: true, reply: "Jsi statečný/á. Zůstaň venku a nech telefon zapnutý." },
+        { text: "Ano, je tu někdo dospělý.", ok: false, reply: "V tomhle příběhu jsi doma sám/sama. Dispečerovi vždycky říkej pravdu — pak ti může líp pomoct.", tip: "Dispečerovi vždycky říkej pravdu. Když jsi sám/sama, řekni to." },
         { text: "Nevím.", ok: false, reply: "To nevadí. Zůstaň venku a rozhlédni se, jestli je někdo u tebe.", tip: "Rozhlédni se, jestli je u tebe někdo dospělý." },
       ],
     },
@@ -74,11 +74,11 @@ export const POZAR: Scenario = {
       skill: "sel-do-bezpeci",
       options: [
         { text: "Ano, jsem venku.", ok: true, reply: "Skvěle. Zůstaň venku a nechoď dovnitř." },
-        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň venku — pomoc bys úspěšně přivolal/a. Tohle je trénink, nikdo doopravdy nejel." },
+        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň venku." },
         { text: "Ne, jsem ještě uvnitř.", ok: false, reply: "Dobře, že jsi to řekl. Jdi hned ven, nic si neber a zavři za sebou dveře.", tip: "Když hoří, běž hned ven a zůstaň venku." },
       ],
     },
   ],
   closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Tohle byl trénink.",
+    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Venku v bezpečí počkej a telefon nech zapnutý. Tohle byl trénink.",
 };
