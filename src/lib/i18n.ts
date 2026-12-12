@@ -193,6 +193,8 @@ export const PHRASES_SK: Record<string, string> = {
     "V nastavení Vzhľad je nový posuvník Veľkosť prvkov (85–125 %, na mobile do 115 %): veľkosť prvkov rodičovskej časti a domova si nastavíte podľa seba, zmena je vidieť hneď a voľba sa pamätá",
   "Dětský trénink je beze změny: velká tlačítka (nejméně 56 px), velký text a klidné rozložení scénářů, číselníku i hovoru zůstávají jako dosud":
     "Detský tréning je bez zmeny: veľké tlačidlá (najmenej 56 px), veľký text a pokojné rozloženie scenárov, číselníka aj hovoru zostávajú ako doteraz",
+  "Oprava odesílání e-mailů (ověření účtu, reset hesla, upozornění) přes interní poštovní server se self-signed certifikátem: server si certifikát připne a ověřování TLS zůstává zapnuté":
+    "Oprava odosielania e-mailov (overenie účtu, reset hesla, upozornenia) cez interný poštový server so self-signed certifikátom: server si certifikát pripne a overovanie TLS zostáva zapnuté",
   // Changelog 1.18.18.
   "Opravy z kompletního interaktivního auditu 1.18.17: tlačítko Ukončit trénink je při startu hovoru vidět na mobilu i desktopu a zůstává vidět i při posouvání odpovědí":
     "Opravy z kompletného interaktívneho auditu 1.18.17: tlačidlo Ukončiť tréning je pri štarte hovoru vidieť na mobile aj desktope a zostáva vidieť aj pri posúvaní odpovedí",

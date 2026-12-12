@@ -20,6 +20,14 @@
  *                 "Bezpečně se Samem <sam@tatovacesta.cz>"
  *   SMTP_ADMIN_TO kam chodí upozornění (čárkou oddělené); výchozí
  *                 ADMIN_EMAILS, jinak SMTP_FROM
+ *   SMTP_TLS_CA_FILE cesta k PEM souboru s CA/certifikátem
+ *                 interního poštovního serveru (1.18.19) — pro
+ *                 self-signed certifikát Mailcow v interní síti.
+ *                 Ověřování TLS zůstává zapnuté
+ *                 (rejectUnauthorized: true), jen se důvěřuje
+ *                 tomuto konkrétnímu certifikátu. Bez nastavení
+ *                 se ověřuje proti systémovým CA jako dosud.
+ *                 Soubor patří jen na server, nikdy do Gitu.
  *   APP_BASE_URL  základ adresy aplikace pro odkaz v reset e-mailu
  *                 (výchozí https://zachranar.tatovacesta.cz/app/)
  *
@@ -31,6 +39,7 @@
  */
 import net from "node:net";
 import tls from "node:tls";
+import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 
 /** Celkový limit jednoho odeslání (připojení + protokol). */
@@ -70,12 +79,13 @@ export function parseMailConfig(env = process.env, adminEmails = []) {
   const pass = get("SMTP_PASS");
   const adminToRaw = get("SMTP_ADMIN_TO");
   const secureRaw = get("SMTP_SECURE").toLowerCase();
+  const tlsCaFile = get("SMTP_TLS_CA_FILE");
   const portRaw = get("SMTP_PORT");
   const appBaseUrl = get("APP_BASE_URL") || DEFAULT_APP_BASE_URL;
 
   const warnings = [];
   const anySmtp =
-    host || from || user || pass || adminToRaw || secureRaw || portRaw;
+    host || from || user || pass || adminToRaw || secureRaw || portRaw || tlsCaFile;
 
   let port = 587;
   if (portRaw) {
@@ -126,6 +136,23 @@ export function parseMailConfig(env = process.env, adminEmails = []) {
   }
   if (adminTo.length === 0) adminTo = [addressOf(from)];
 
+  // Interní poštovní server se self-signed certifikátem (1.18.19):
+  // PEM se načte hned při startu. Když soubor chybí nebo není
+  // čitelný, odesílání se vypne (fail closed) — nikdy se tiše
+  // nespadne na neověřené TLS.
+  let tlsCa = null;
+  if (tlsCaFile) {
+    try {
+      tlsCa = readFileSync(tlsCaFile, "utf8");
+      if (!tlsCa.includes("BEGIN CERTIFICATE")) throw new Error("není PEM");
+    } catch {
+      warnings.push(
+        "SMTP_TLS_CA_FILE nejde přečíst nebo není PEM certifikát — odesílání e-mailů je vypnuté.",
+      );
+      return { enabled: false, warnings, appBaseUrl };
+    }
+  }
+
   let ehloName = "zachranar.tatovacesta.cz";
   try {
     ehloName = new URL(appBaseUrl).hostname || ehloName;
@@ -146,6 +173,7 @@ export function parseMailConfig(env = process.env, adminEmails = []) {
     adminTo,
     appBaseUrl,
     ehloName,
+    tlsCa,
   };
 }
 
@@ -241,10 +269,38 @@ export function buildMessage(config, { to, subject, text, replyTo, date = new Da
   return `${headers.join("\r\n")}\r\n\r\n${body}\r\n`;
 }
 
-/** Chyba SMTP bez citlivých dat: jen fáze a kód odpovědi serveru. */
+/**
+ * Chyba SMTP bez citlivých dat: jen fáze a kód (odpověď serveru
+ * nebo kód chyby spojení/TLS, např. DEPTH_ZERO_SELF_SIGNED_CERT).
+ * Nikdy heslo, adresy ani obsah zprávy.
+ */
 function smtpError(stage, code) {
-  const suffix = code ? ` (odpověď serveru ${code})` : "";
-  return new Error(`Odeslání e-mailu selhalo: ${stage}${suffix}.`);
+  const suffix = code ? ` (kód ${code})` : "";
+  const err = new Error(`Odeslání e-mailu selhalo ve fázi ${stage}${suffix}.`);
+  err.stage = stage;
+  if (code) err.code = String(code);
+  return err;
+}
+
+/**
+ * Volby pro tls.connect (1.18.19). Ověřování certifikátu je vždy
+ * zapnuté. S připnutou CA (SMTP_TLS_CA_FILE) se navíc přijme
+ * starý certifikát jen s CN bez SAN, pokud CN přesně odpovídá
+ * SMTP_HOST — řetěz je ukotvený v připnutém certifikátu, takže
+ * to není oslabení: jiný certifikát neprojde.
+ */
+function tlsOptions(config) {
+  const options = { servername: config.host, rejectUnauthorized: true };
+  if (config.tlsCa) {
+    options.ca = config.tlsCa;
+    options.checkServerIdentity = (hostname, cert) => {
+      const standard = tls.checkServerIdentity(hostname, cert);
+      if (!standard) return undefined;
+      if (cert?.subject?.CN === hostname) return undefined;
+      return standard;
+    };
+  }
+  return options;
 }
 
 /**
@@ -263,9 +319,10 @@ export function sendMail(config, message, { timeoutMs = SMTP_TIMEOUT_MS } = {}) 
     let buffer = "";
     let settled = false;
     let waiter = null; // { resolve, reject } čekající na odpověď
+    let stage = "připojení"; // pro log chyby (fáze + kód, bez tajemství)
 
     const timer = setTimeout(() => {
-      fail(smtpError("vypršel časový limit"));
+      fail(smtpError(stage, "ETIMEDOUT"));
     }, timeoutMs);
 
     function cleanup() {
@@ -332,9 +389,9 @@ export function sendMail(config, message, { timeoutMs = SMTP_TIMEOUT_MS } = {}) 
     function attach(sock) {
       socket = sock;
       socket.on("data", onData);
-      socket.on("error", () => fail(smtpError("chyba spojení")));
+      socket.on("error", (err) => fail(smtpError(stage, err?.code)));
       socket.on("close", () => {
-        if (!settled) fail(smtpError("spojení se uzavřelo před dokončením"));
+        if (!settled) fail(smtpError(stage, "ECONNRESET"));
       });
     }
 
@@ -346,11 +403,12 @@ export function sendMail(config, message, { timeoutMs = SMTP_TIMEOUT_MS } = {}) 
       });
     }
 
-    async function command(line, stage, expected) {
+    async function command(line, commandStage, expected) {
+      stage = commandStage;
       const replyPromise = readReply();
       socket.write(`${line}\r\n`);
       const reply = await replyPromise;
-      if (!expected.includes(reply.code)) throw smtpError(stage, reply.code);
+      if (!expected.includes(reply.code)) throw smtpError(commandStage, reply.code);
       return reply;
     }
 
@@ -403,12 +461,13 @@ export function sendMail(config, message, { timeoutMs = SMTP_TIMEOUT_MS } = {}) 
             tls.connect({
               host: config.host,
               port: config.port,
-              servername: config.host,
+              ...tlsOptions(config),
             }),
           );
         } else {
           attach(net.connect({ host: config.host, port: config.port }));
         }
+        stage = "uvítání serveru";
         const greeting = await readReply();
         if (greeting.code !== 220) throw smtpError("server nepřijal spojení", greeting.code);
 
@@ -423,11 +482,12 @@ export function sendMail(config, message, { timeoutMs = SMTP_TIMEOUT_MS } = {}) 
           const plainSocket = socket;
           plainSocket.removeAllListeners("data");
           buffer = "";
-          const secureSocket = tls.connect({ socket: plainSocket, servername: config.host });
+          stage = "STARTTLS handshake";
+          const secureSocket = tls.connect({ socket: plainSocket, ...tlsOptions(config) });
           attach(secureSocket);
           await new Promise((res, rej) => {
             secureSocket.once("secureConnect", res);
-            secureSocket.once("error", () => rej(smtpError("chyba TLS spojení")));
+            secureSocket.once("error", (err) => rej(smtpError("STARTTLS handshake", err?.code)));
           });
           ext = await ehlo();
         }
