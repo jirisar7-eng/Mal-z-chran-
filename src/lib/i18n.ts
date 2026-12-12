@@ -43,6 +43,11 @@ export const PHRASES_SK: Record<string, string> = {
   "V klidu a krok za krokem.": "V pokoji a krok za krokom.",
   "Účet rodiče — přihlášení a registrace": "Účet rodiča — prihlásenie a registrácia",
   "Účet rodiče": "Účet rodiča",
+  "Krok 1 ze 2: Zadej nový PIN": "Krok 1 z 2: Zadaj nový PIN",
+  "Krok 2 ze 2: Zadej PIN znovu pro potvrzení": "Krok 2 z 2: Zadaj PIN znova na potvrdenie",
+  "Teď zadej stejný PIN ještě jednou pro potvrzení.": "Teraz zadaj rovnaký PIN ešte raz na potvrdenie.",
+  "PINy se neshodují. Zkus to znovu, v klidu.": "PINy sa nezhodujú. Skús to znova, v pokoji.",
+  "Nový PIN znovu pro potvrzení": "Nový PIN znova na potvrdenie",
   "Tohle je jen cvičení. Skutečná pomoc se volá na 112.":
     "Toto je len cvičenie. Skutočná pomoc sa volá na 112.",
   "Jazyk celé aplikace": "Jazyk celej aplikácie",

@@ -17,6 +17,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Kompaktní design rodičovské části aplikace a prezentačního webu: menší nadpisy, tlačítka a mezery, takže se na obrazovku vejde víc obsahu bez zbytečného posouvání",
       "V nastavení Vzhled je nový posuvník Velikost prvků (85–125 %, na mobilu do 115 %): velikost prvků rodičovské části a domova si nastavíte podle sebe, změna je vidět hned a volba se pamatuje",
       "Oprava odesílání e-mailů (ověření účtu, reset hesla, upozornění) přes interní poštovní server se self-signed certifikátem: server si certifikát připne a ověřování TLS zůstává zapnuté",
+      "Nastavení rodičovského PINu má jeden společný číselník: první zadání je zelené, potvrzení PINu oranžové a krok je vždy napsaný i textem, takže je fáze poznat na první pohled",
       "Dětský trénink je beze změny: velká tlačítka (nejméně 56 px), velký text a klidné rozložení scénářů, číselníku i hovoru zůstávají jako dosud",
     ],
   },

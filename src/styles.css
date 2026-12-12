@@ -1030,6 +1030,25 @@ input[type="number"] {
 }
 .pin-key:active { background: var(--surface-soft); border-color: var(--blue); }
 .pin-key:disabled { opacity: 0.45; cursor: default; }
+/* Jeden společný číselník PINu (1.18.19): první zadání klidná
+   zelená/teal, potvrzení teplá oranžová/jantarová. Barva není
+   jediný signál — krok je vždy i textem (Krok 1/2 ze 2). */
+.pin-variant-first { --pin-accent: var(--blue); --pin-accent-dark: var(--blue-dark); --pin-accent-soft: var(--blue-soft); }
+.pin-variant-confirm { --pin-accent: var(--accent); --pin-accent-dark: var(--warn-ink); --pin-accent-soft: var(--accent-soft); }
+.pin-card.pin-variant-first h2, .pin-card.pin-variant-confirm h2 { color: var(--pin-accent-dark); }
+.pin-step-title { text-align: center; font-weight: 800; color: var(--pin-accent-dark); margin: 4px 0 2px; }
+.pin-pad-wrap.pin-variant-first .pin-dot,
+.pin-pad-wrap.pin-variant-confirm .pin-dot { border-color: var(--pin-accent); }
+.pin-pad-wrap.pin-variant-first .pin-dot.filled,
+.pin-pad-wrap.pin-variant-confirm .pin-dot.filled { background: var(--pin-accent); border-color: var(--pin-accent); }
+.pin-pad-wrap.pin-variant-first .pin-key,
+.pin-pad-wrap.pin-variant-confirm .pin-key {
+  background: var(--pin-accent-soft); border-color: var(--pin-accent); color: var(--pin-accent-dark);
+}
+.pin-pad-wrap.pin-variant-first .pin-key:active,
+.pin-pad-wrap.pin-variant-confirm .pin-key:active {
+  background: var(--pin-accent); border-color: var(--pin-accent-dark); color: var(--surface);
+}
 
 /* --- Domovská obrazovka podle návrhu 1.18.0 (postaveno v 1.18.1):
    hero se Samem a tři karty cest dovnitř aplikace. Text min. 17 px

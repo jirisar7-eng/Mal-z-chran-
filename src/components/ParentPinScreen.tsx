@@ -50,18 +50,21 @@ function PinPad({
   onChange,
   disabled,
   label,
+  variant = "base",
 }: {
   value: string;
   onChange: (next: string) => void;
   disabled: boolean;
   label: string;
+  /** Barevná fáze jednoho společného číselníku (1.18.19). */
+  variant?: "base" | "first" | "confirm";
 }) {
   const press = (d: string) => {
     if (disabled || value.length >= PIN_LENGTH) return;
     onChange(value + d);
   };
   return (
-    <div>
+    <div className={`pin-pad-wrap pin-variant-${variant}`}>
       <div className="pin-dots" aria-label={label}>
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
           <span key={i} className={i < value.length ? "pin-dot filled" : "pin-dot"} />
@@ -94,7 +97,8 @@ function PinPad({
 export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Props) {
   const [step, setStep] = useState<PinMode | "forgot" | "forgotLogin">(mode);
   const [pin, setPinInput] = useState("");
-  const [pinAgain, setPinAgainInput] = useState("");
+  const [firstPin, setFirstPin] = useState("");
+  const [setupStep, setSetupStep] = useState<1 | 2>(1);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [lockedSeconds, setLockedSeconds] = useState(() => lockoutSecondsLeft());
@@ -111,7 +115,8 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
 
   const resetInputs = () => {
     setPinInput("");
-    setPinAgainInput("");
+    setFirstPin("");
+    setSetupStep(1);
   };
 
   /** Nový PIN se zadává dvakrát (nastavení i změna po ověření starého). */
@@ -174,6 +179,15 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
     if (busy) return;
     if (step === "unlock" || step === "change") {
       if (pin.length === PIN_LENGTH) void checkPin(pin);
+    } else if (step === "setup" && pin.length === PIN_LENGTH) {
+      if (setupStep === 1) {
+        setFirstPin(pin);
+        setPinInput("");
+        setSetupStep(2);
+        setMessage("Teď zadej stejný PIN ještě jednou pro potvrzení.");
+      } else {
+        void saveNewPin(firstPin, pin);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin]);
@@ -214,7 +228,9 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
           : "Zadej rodičovský PIN";
 
   return (
-    <div className="card pin-card">
+    <div
+      className={`card pin-card${step === "setup" ? ` pin-variant-${setupStep === 1 ? "first" : "confirm"}` : ""}`}
+    >
       <div className="intro-hero">
         <SamMascot width={72} />
         <div>
@@ -315,19 +331,22 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
             PIN má 4 číslice. Chrání nastavení, AI dispečera, adresu,
             profily a data před dítětem. Trénink ani tahák se nezamykají.
           </p>
-          {message && <p className="hint">{message}</p>}
-          <p className="hint-text">Zadej nový PIN:</p>
-          <PinPad value={pin} onChange={setPinInput} disabled={busy} label="Nový PIN" />
-          <p className="hint-text">Zadej ho ještě jednou:</p>
-          <PinPad value={pinAgain} onChange={setPinAgainInput} disabled={busy} label="Nový PIN znovu" />
-          <button
-            type="button"
-            className="btn"
-            disabled={busy || pin.length !== PIN_LENGTH || pinAgain.length !== PIN_LENGTH}
-            onClick={() => void saveNewPin(pin, pinAgain)}
+          {message && <p className="hint" role="status">{message}</p>}
+          <p
+            className={`pin-step-title pin-variant-${setupStep === 1 ? "first" : "confirm"}`}
+            aria-live="polite"
           >
-            Uložit PIN
-          </button>
+            {setupStep === 1
+              ? "Krok 1 ze 2: Zadej nový PIN"
+              : "Krok 2 ze 2: Zadej PIN znovu pro potvrzení"}
+          </p>
+          <PinPad
+            value={pin}
+            onChange={setPinInput}
+            disabled={busy}
+            label={setupStep === 1 ? "Nový PIN" : "Nový PIN znovu pro potvrzení"}
+            variant={setupStep === 1 ? "first" : "confirm"}
+          />
           <p className="small-note">
             PIN se uloží jen jako hash se solí v tomto zařízení. Zapamatuj si
             ho — bez rodičovského účtu ho nejde obnovit.
