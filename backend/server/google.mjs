@@ -62,20 +62,33 @@ export function createGoogleTables(db) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
+  // Migrace souhlasu s podmínkami (UCET-027): verze podmínek, se
+  // kterou rodič souhlasil před přesměrováním na Google. Bez ní
+  // callback nový účet nezaloží (jen přihlásí existující).
+  try {
+    db.exec("ALTER TABLE google_oauth_states ADD COLUMN terms_version TEXT");
+  } catch {
+    // Sloupec už existuje — migrace proběhla dřív.
+  }
 }
 
 const hash = (v) => createHash("sha256").update(v).digest("hex");
 const expiry = (ms) => new Date(Date.now() + ms).toISOString().slice(0, 19).replace("T", " ");
 
-/** Začátek přihlášení: uloží state/nonce/PKCE a vrátí Google URL. */
-export function startGoogleLogin(db) {
+/**
+ * Začátek přihlášení: uloží state/nonce/PKCE a vrátí Google URL.
+ * termsVersion (UCET-027) je verze podmínek, se kterou rodič
+ * výslovně souhlasil v registraci před přesměrováním; volající
+ * (server.mjs) sem pustí jen aktuální verzi, jinak null.
+ */
+export function startGoogleLogin(db, termsVersion = null) {
   const state = randomBytes(32).toString("base64url");
   const nonce = randomBytes(32).toString("base64url");
   const codeVerifier = randomBytes(32).toString("base64url");
   const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
   db.prepare(
-    "INSERT INTO google_oauth_states (state_hash, nonce, code_verifier, expires_at) VALUES (?, ?, ?, ?)",
-  ).run(hash(state), nonce, codeVerifier, expiry(10 * 60 * 1000));
+    "INSERT INTO google_oauth_states (state_hash, nonce, code_verifier, expires_at, terms_version) VALUES (?, ?, ?, ?, ?)",
+  ).run(hash(state), nonce, codeVerifier, expiry(10 * 60 * 1000), termsVersion);
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: GOOGLE_REDIRECT_URI,
@@ -91,12 +104,12 @@ export function startGoogleLogin(db) {
   return `${GOOGLE_AUTH_URL}?${params.toString()}`;
 }
 
-/** Jednorázové spotřebování state; vrací { nonce, codeVerifier } nebo null. */
+/** Jednorázové spotřebování state; vrací { nonce, codeVerifier, termsVersion } nebo null. */
 export function consumeGoogleState(db, state) {
   if (typeof state !== "string" || !state) return null;
   const row = db
     .prepare(
-      "SELECT nonce, code_verifier AS codeVerifier FROM google_oauth_states WHERE state_hash = ? AND expires_at > datetime('now')",
+      "SELECT nonce, code_verifier AS codeVerifier, terms_version AS termsVersion FROM google_oauth_states WHERE state_hash = ? AND expires_at > datetime('now')",
     )
     .get(hash(state));
   db.prepare("DELETE FROM google_oauth_states WHERE state_hash = ?").run(hash(state));

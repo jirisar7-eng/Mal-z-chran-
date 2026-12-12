@@ -104,9 +104,18 @@
       try { localStorage.setItem("mz-lang", a.getAttribute("data-lang")); } catch (e) {}
     });
   });
+  // Uložená preference platí jen na úvodní stránce. Explicitní URL
+  // konkrétní stránky (sdílený odkaz) má přednost a preference se
+  // podle ní aktualizuje — jinak by odkaz do druhého jazyka nikdy
+  // nešel otevřít (WEB-CZ-059/WEB-SK-059).
+  var isHome = /\/(sk\/)?(index\.html)?$/.test(location.pathname);
   if (stored && stored !== current) {
-    var target = document.querySelector('.lang-switch a[data-lang="' + stored + '"]');
-    if (target) location.replace(target.getAttribute("href"));
+    if (isHome) {
+      var target = document.querySelector('.lang-switch a[data-lang="' + stored + '"]');
+      if (target) location.replace(target.getAttribute("href"));
+    } else {
+      try { localStorage.setItem("mz-lang", current); } catch (e) {}
+    }
   }
 })();
 
@@ -191,10 +200,22 @@
       fetch("/api/stats/event", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ type: "visit", appVersion: "web-1.18.17", source: captureSource() }),
+        body: JSON.stringify({ type: "visit", appVersion: "web-1.18.18", source: captureSource() }),
         keepalive: true,
       }).catch(function () {});
     } catch (e) {}
+  }
+
+  // Odsazení obsahu pod lištou: vše (vč. CTA a patičky) jde
+  // doscrollovat nad lištu, takže lišta nic nepřekrývá trvale
+  // a CTA je klikatelné i před volbou souhlasu (VIEW-031/103).
+  function reserveSpace(banner) {
+    document.body.style.paddingBottom = banner.offsetHeight + 24 + "px";
+  }
+  function closeBanner(banner) {
+    banner.remove();
+    document.body.style.paddingBottom = "";
+    window.removeEventListener("resize", banner._mzResize);
   }
 
   function showBanner() {
@@ -217,18 +238,21 @@
     no.textContent = T.reject;
     yes.addEventListener("click", function () {
       writeConsent("accepted");
-      banner.remove();
+      closeBanner(banner);
       sendVisit();
     });
     no.addEventListener("click", function () {
       writeConsent("rejected");
-      banner.remove();
+      closeBanner(banner);
     });
     actions.appendChild(yes);
     actions.appendChild(no);
     banner.appendChild(p);
     banner.appendChild(actions);
     document.body.appendChild(banner);
+    reserveSpace(banner);
+    banner._mzResize = function () { reserveSpace(banner); };
+    window.addEventListener("resize", banner._mzResize);
   }
 
   // Odkaz v patě pro pozdější změnu volby.

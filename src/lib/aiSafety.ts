@@ -58,10 +58,14 @@ const FORBIDDEN_PATTERNS: ForbiddenPattern[] = [
   { pattern: /(?<![\p{L}])(jede|jedou|ide|idú) k (vám|tobě|tebe|ti)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
   { pattern: /už (je|jsou|sú) (tady|tu|u vás|u tebe|u teba)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
   { pattern: /(?<![\p{L}])(vyjeli|vyjíždí|vyjíždějí|vyrazili|vyrazila|vyrazil)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
-  { pattern: /(?<![\p{L}])volá\w*/iu, reason: "simulace skutečného volání" },
+  // API-020: jen tvrzení dispečera o volání (1. osoba / volá
+  // někomu pomoc), ne otázka dítěti („Které číslo zavoláš, když
+  // hoří? 150.“) ani pokyn „Zavolej 150.“ — ty projdou. Stejné
+  // vzory jako serverový validátor (aiServer.mjs).
+  { pattern: /(?<![\p{L}])(volám|voláme|zavolám|zavoláme)(?![\p{L}])/iu, reason: "simulace skutečného volání" },
+  { pattern: /(?<![\p{L}])(volá|zavolá)(?![\p{L}])[^.!?]{0,24}?(pomoc|hasiče|hasičov|sanitku|záchranku|policii|políciu|záchranáře|záchranárov|rodiče|rodičov|maminku|mamku|tatínka|taťku|ti|vám)(?![\p{L}])/iu, reason: "slib volání" },
   { pattern: /(?<![\p{L}])volal/iu, reason: "tvrzení o uskutečněném volání" },
   { pattern: /(?<![\p{L}])zavolal/iu, reason: "tvrzení o uskutečněném volání" },
-  { pattern: /(?<![\p{L}])zavolá\w*/iu, reason: "slib volání" },
   // Zdravotnické pokyny — ty dává jen předpřipravený dispečer ze scénáře, ne AI.
   { pattern: /(?<![\p{L}])přitlač/iu, reason: "zdravotnický pokyn" },
   { pattern: /(?<![\p{L}])dýchej/iu, reason: "zdravotnický pokyn" },

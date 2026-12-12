@@ -20,6 +20,14 @@
  */
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 
+/**
+ * Verze podmínek užití, se kterou registrace vyžaduje výslovný
+ * souhlas (UCET-027). Musí sedět s klientem (TERMS_VERSION
+ * v serverAi.ts) a s textem podmínek; při změně podmínek se
+ * zvedne na obou stranách současně.
+ */
+export const TERMS_VERSION = "podminky-1.18.18";
+
 export function createAuthTables(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -87,6 +95,16 @@ export function createAuthTables(db) {
         WHERE email_verified_at IS NULL
           AND id IN (SELECT user_id FROM google_accounts)`,
     );
+  }
+  // Migrace souhlasu s podmínkami (UCET-027): čas + verze podmínek,
+  // se kterými rodič při registraci výslovně souhlasil. Existující
+  // účty zůstávají NULL (souhlas se zpětně nevymýšlí).
+  for (const col of ["terms_accepted_at", "terms_version"]) {
+    try {
+      db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT`);
+    } catch {
+      // Sloupec už existuje — migrace proběhla dřív.
+    }
   }
   // Bezpečnostní snížení (1.18.17): neověřený účet nesmí držet roli
   // admin — ani když je poslední. Ochrana posledního admina platí

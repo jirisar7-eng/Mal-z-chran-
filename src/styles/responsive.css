@@ -17,7 +17,10 @@
  * `overflow-x: hidden` na html/body a `max-width: 100%` na obrázky.
  */
 
-html, body { overflow-x: hidden; }
+/* overflow-x: clip (ne hidden): hidden na body ruší position: sticky
+   horního řádku hovoru a Ukončit trénink odjede s obsahem
+   (retest 1.18.18 VIEW-036/108). clip horizontální scroll dál brání. */
+html, body { overflow-x: clip; }
 img, svg { max-width: 100%; }
 
 /* --- Malé telefony (< 360 px): o kousek menší okraje, nic jiného --- */

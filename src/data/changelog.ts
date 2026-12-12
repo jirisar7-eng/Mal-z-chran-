@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.17";
+export const APP_VERSION = "1.18.18";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.17 beta";
+export const APP_VERSION_LABEL = "1.18.18 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.18 beta",
+    date: "2026-12-12",
+    changes: [
+      "Opravy z kompletního interaktivního auditu 1.18.17: tlačítko Ukončit trénink je při startu hovoru vidět na mobilu i desktopu a zůstává vidět i při posouvání odpovědí",
+      "Reakce dispečera na poslední odpověď se ve všech scénářích zobrazí před závěrem a systémové tlačítko zpět vrací na předchozí obrazovku aplikace místo opuštění aplikace",
+      "Účet rodiče ukazuje jasnou kartu stavu účtu; při registraci je povinné potvrzení podmínek užití a souhlas se ukládá s časem a verzí podmínek",
+      "Připojení ChatGPT účtu je zatím zakázané s vysvětlením, protože OpenAI tuto možnost pro naši aplikaci ještě nezpřístupnilo; žádost byla odeslána 12. 12. 2026",
+      "Cookies lišta na webu už nepřekrývá tlačítko Otevřít aplikaci, písničky na webu jdou posouvat, tlačítko Přečíst je větší a opravené jsou doložené chyby slovenštiny v aplikaci",
+    ],
+  },
   {
     version: "1.18.17 beta",
     date: "2026-12-12",

@@ -199,8 +199,11 @@ const FORBIDDEN = [
   /(?<![\p{L}])(jsem|jsme|som|sme)(?![\p{L}])[^.!?]{0,16}?(zavolal|zavolala|volal|volala|poslal|poslala|vyslal|vyslala|informoval|informovala)(?![\p{L}])/iu,
   /(?<![\p{L}])(jsou|sú|byli|boli|je)(?![\p{L}])\s+(už\s+)?(informovaní|informováni|informované|informovaný|vyrozumění|vyrozumení|obeznámeni|obeznámení)(?![\p{L}])/iu,
   /(?<![\p{L}])(sanitka|záchranka|hasiči|policie|polícia|policajti|záchranáři|záchranári|pomoc)(?![\p{L}])[^.!?]{0,24}?(se blíží|sa blíži|blíží se|blíži sa)(?![\p{L}])/iu,
-  /(?<![\p{L}])volá\w*/iu,
-  /(?<![\p{L}])zavolá\w*/iu,
+  // API-020: jen tvrzení dispečera o volání (1. osoba / volá
+  // někomu pomoc), ne otázka dítěti („Které číslo zavoláš, když
+  // hoří? 150.“) ani pokyn „Zavolej 150.“ — ty projdou.
+  /(?<![\p{L}])(volám|voláme|zavolám|zavoláme)(?![\p{L}])/iu,
+  /(?<![\p{L}])(volá|zavolá)(?![\p{L}])[^.!?]{0,24}?(pomoc|hasiče|hasičov|sanitku|záchranku|policii|políciu|záchranáře|záchranárov|rodiče|rodičov|maminku|mamku|tatínka|taťku|ti|vám)(?![\p{L}])/iu,
   // P1-4: imperativy první pomoci / zdravotnické pokyny.
   // Otázky na stav („Krvácí někdo? Dýchá? Je při vědomí?") ani
   // bezpečnostní pokyny protokolu („Zůstaň na lince. Jdi ven.

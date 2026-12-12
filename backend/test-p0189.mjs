@@ -71,7 +71,7 @@ let token = "";
 test("registrace + souhlas pro P0 testy", async () => {
   const reg = await req("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email: "p0@example.cz", password: "tajne-heslo-123" }),
+    body: JSON.stringify({ email: "p0@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
   });
   assert.equal(reg.status, 201);
   token = reg.body.token;

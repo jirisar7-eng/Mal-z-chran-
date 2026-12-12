@@ -4,6 +4,7 @@ import {
   clearPendingVerifyToken,
   completePasswordReset,
   fetchMe,
+  getKnownAccountEmail,
   getSessionToken,
   loginParent,
   logoutParent,
@@ -12,6 +13,7 @@ import {
   registerParent,
   requestPasswordReset,
   resendVerification,
+  setKnownAccountEmail,
   setSessionToken,
   verifyEmail,
 } from "../../../lib/serverAi";
@@ -38,6 +40,15 @@ interface Props {
  * téma: založení a přihlášení rodičovského účtu (e-mail + heslo,
  * passkey, případně Google když je na serveru nastavený).
  * Adresa backendu se nastavuje v AI dispečer → Serverová cesta.
+ *
+ * Stav účtu (UCET-026): karta nahoře ve všech stavech — bez účtu,
+ * účet známý v zařízení ale nepřihlášený, přihlášený, neověřený
+ * e-mail, administrátor. Registrace a přihlášení jsou oddělené
+ * režimy; přihlášenému se registrační/přihlašovací formulář
+ * vůbec nenabízí. Registrace vyžaduje výslovný souhlas
+ * s podmínkami užití s odkazem na jejich znění (UCET-027),
+ * včetně založení účtu přes Google. Passkey účet nezakládá —
+ * přidává se jen k přihlášenému účtu.
  */
 export default function SettingsAccountLogin({ form, onBack }: Props) {
   const {
@@ -52,12 +63,19 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
     setServerConsentState,
     setChatgptConnected,
     persistServerState,
+    onTerms,
+    refreshAccountState,
   } = form;
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const [passkeys, setPasskeys] = useState<PasskeyInfo[]>([]);
   const [sessionPresent, setSessionPresent] = useState(!!getSessionToken());
   const [googleMsg, setGoogleMsg] = useState<string | null>(null);
   const passkeySupported = isPasskeySupported();
+  // Oddělené režimy (UCET-026): registrace × přihlášení.
+  const [mode, setMode] = useState<"login" | "register">("login");
+  // Souhlas s podmínkami při registraci (UCET-027).
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [role, setRole] = useState<"user" | "admin">("user");
   // Reset hesla z e-mailového odkazu (1.18.16): token přišel
   // v adrese ?reset=…, App ho uklidila do sessionStorage.
   const [resetToken, setResetToken] = useState<string | null>(() => peekPendingResetToken());
@@ -107,6 +125,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
     const me = await fetchMe(base);
     if (me) {
       setAccountEmail(me.email);
+      setRole(me.role);
       if (me.emailVerified !== null) setEmailVerified(me.emailVerified);
       setServerConsentState(me.serverConsent);
       setChatgptConnected(me.chatgptConnected);
@@ -114,6 +133,9 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
     }
     setSessionPresent(!!getSessionToken());
     setPasskeys(await listPasskeys(base));
+    // Hub si stav načte taky — ověřený admin uvidí Administraci
+    // hned po návratu, bez reloadu (UCET-018).
+    await refreshAccountState();
   };
 
   // Odkaz z e-mailu na ověření e-mailu (#overeni=…, 1.18.17):
@@ -130,14 +152,19 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
       clearPendingVerifyToken();
       setVerifyToken(null);
       setEmailVerified(true);
-      if (result.email) setAccountEmail(result.email);
+      if (result.email) {
+        setAccountEmail(result.email);
+        setKnownAccountEmail(result.email);
+      }
       // Backend po ověření ruší všechny sessiony účtu a novou
       // nevrací — stará session v zařízení už neplatí (401).
       // Smažeme ji a poctivě vyzveme k novému přihlášení, místo
       // tvrzení, že je rodič dál přihlášený.
       setSessionToken(null);
       setSessionPresent(false);
+      setRole("user");
       setPasskeys([]);
+      await refreshAccountState();
       setVerifyMsg(
         result.message ??
           "E-mail je ověřený. Děkujeme. Z bezpečnostních důvodů jsme vás odhlásili — přihlaste se prosím znovu e-mailem a heslem níže.",
@@ -181,9 +208,80 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const knownEmail = getKnownAccountEmail();
+  const statusCard = (
+    <div className="check" role="status" style={{ marginBottom: 12 }}>
+      {sessionPresent ? (
+        <>
+          <b>
+            Přihlášeno{accountEmail ? ` jako ${accountEmail}` : ""}
+            {role === "admin" ? " (administrátor)" : ""}
+          </b>
+          {emailVerified === false && (
+            <> E-mail zatím není ověřený — ověřte ho odkazem z e-mailu.</>
+          )}
+          {emailVerified === true && <> E-mail je ověřený ✓</>}
+          {emailVerified === null && (
+            <> Stav ověření e-mailu se zatím nepodařilo zjistit.</>
+          )}
+        </>
+      ) : knownEmail ? (
+        <>
+          <b>Nejste přihlášeni.</b> Účet {knownEmail} je v tomto zařízení
+          známý — přihlaste se níže.
+        </>
+      ) : (
+        <>
+          <b>Nejste přihlášeni.</b> Aplikace funguje plně i bez účtu, jen
+          lokálně. Účet si můžete založit, nebo se přihlásit, pokud už ho
+          máte.
+        </>
+      )}
+    </div>
+  );
+
+  const termsCheckbox = (
+    <>
+      <label
+        htmlFor="set-account-terms"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          minHeight: 56,
+          fontSize: 16,
+          cursor: "pointer",
+        }}
+      >
+        <input
+          type="checkbox"
+          id="set-account-terms"
+          checked={termsAccepted}
+          onChange={(e) => setTermsAccepted(e.target.checked)}
+          style={{ width: 24, height: 24, flexShrink: 0 }}
+        />
+        <span>Souhlasím s podmínkami užití</span>
+      </label>
+      <p className="hint-text">
+        {onTerms ? (
+          <button type="button" className="footer-link" onClick={onTerms}>
+            Přečíst podmínky užití →
+          </button>
+        ) : (
+          <a href="/podminky.html" target="_blank" rel="noopener noreferrer">
+            Přečíst podmínky užití →
+          </a>
+        )}{" "}
+        Bez souhlasu účet založit nejde.
+      </p>
+    </>
+  );
+
   return (
     <div className="card">
       <h2>👤 Účet rodiče (volitelný)</h2>
+      {statusCard}
       <p className="sub">
         Účet zakládá jen rodič (dospělý), e-mail + heslo. Děti zůstávají
         profily pod účtem, žádný dětský login. Heslo se ukládá jen jako
@@ -277,7 +375,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           {verifyMsg}
         </p>
       )}
-      {emailVerified === false && (
+      {emailVerified === false && sessionPresent && (
         <div className="check" role="status" style={{ marginTop: 12, marginBottom: 12 }}>
           <b>E-mail zatím není ověřený.</b> Účet je vedený jako
           neověřený, dokud nekliknete na ověřovací odkaz v e-mailu.
@@ -300,145 +398,177 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
           </div>
         </div>
       )}
-      {emailVerified === true && sessionPresent && (
-        <p className="hint-text">E-mail tohoto účtu je ověřený ✓</p>
+
+      {!sessionPresent && (
+        <>
+          <div className="row" role="group" aria-label="Registrace nebo přihlášení">
+            <button
+              type="button"
+              className={mode === "login" ? "btn small" : "btn ghost small"}
+              style={{ flex: 1, marginTop: 0 }}
+              aria-pressed={mode === "login"}
+              onClick={() => setMode("login")}
+            >
+              Přihlášení
+            </button>
+            <button
+              type="button"
+              className={mode === "register" ? "btn small" : "btn ghost small"}
+              style={{ flex: 1, marginTop: 0 }}
+              aria-pressed={mode === "register"}
+              onClick={() => setMode("register")}
+            >
+              Registrace
+            </button>
+          </div>
+          <h3>{mode === "register" ? "Založení účtu" : "Přihlášení k účtu"}</h3>
+          <label htmlFor="set-account-email">E-mail</label>
+          <input
+            type="email"
+            id="set-account-email"
+            value={accountEmail}
+            onChange={(e) => setAccountEmail(e.target.value)}
+            placeholder="rodic@example.cz"
+            autoComplete="email"
+          />
+          <label htmlFor="set-account-password">Heslo (min. 8 znaků)</label>
+          <input
+            type="password"
+            id="set-account-password"
+            value={accountPassword}
+            onChange={(e) => setAccountPassword(e.target.value)}
+            placeholder="Heslo"
+            autoComplete={mode === "register" ? "new-password" : "current-password"}
+          />
+          {mode === "register" && termsCheckbox}
+          {mode === "register" ? (
+            <div className="row">
+              <button
+                type="button"
+                className="btn small"
+                style={{ flex: 1, marginTop: 0 }}
+                disabled={
+                  accountBusy ||
+                  !accountEmail.trim() ||
+                  accountPassword.length < 8 ||
+                  !termsAccepted
+                }
+                onClick={() =>
+                  withAccountBusy(async () => {
+                    const registered = await registerParent(
+                      base,
+                      accountEmail.trim(),
+                      accountPassword,
+                      termsAccepted,
+                    );
+                    setAccountPassword("");
+                    setTermsAccepted(false);
+                    setEmailVerified(registered.emailVerified);
+                    setSessionPresent(true);
+                    await refreshMe();
+                    if (registered.emailVerified === false) {
+                      return (
+                        registered.message ??
+                        "Účet založený a přihlášený. Ještě ověřte e-mail: ověřovací odkaz přijde e-mailem, pokud je na serveru nastavené odesílání e-mailů. Když odkaz nepřijde, použijte tlačítko „Poslat ověřovací e-mail znovu“ výše."
+                      );
+                    }
+                    if (registered.emailVerified === true) {
+                      return "Účet založený a přihlášený. E-mail je ověřený.";
+                    }
+                    return "Účet založený a přihlášený.";
+                  })
+                }
+              >
+                Založit účet
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn small"
+                  style={{ flex: 1, marginTop: 0 }}
+                  disabled={accountBusy || !accountEmail.trim() || accountPassword.length < 8}
+                  onClick={() =>
+                    withAccountBusy(async () => {
+                      const loggedIn = await loginParent(base, accountEmail.trim(), accountPassword);
+                      setAccountPassword("");
+                      setEmailVerified(loggedIn.emailVerified);
+                      setSessionPresent(true);
+                      await refreshMe();
+                      if (loggedIn.emailVerified === false) {
+                        return "Přihlášeno. E-mail zatím není ověřený — ověřte ho odkazem z e-mailu, nebo si ho nechte poslat znovu tlačítkem výše.";
+                      }
+                      return "Přihlášeno.";
+                    })
+                  }
+                >
+                  Přihlásit se
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  style={{ flex: 1, marginTop: 0 }}
+                  disabled={accountBusy || !accountEmail.trim()}
+                  onClick={() =>
+                    withAccountBusy(async () => {
+                      // Zpráva ze serveru je poctivá podle toho, jestli je
+                      // na serveru nastavené odesílání e-mailů (1.18.16).
+                      return requestPasswordReset(base, accountEmail.trim());
+                    })
+                  }
+                >
+                  Zapomněl/a jsem heslo
+                </button>
+              </div>
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  style={{ flex: 1, marginTop: 0 }}
+                  disabled={accountBusy || !passkeySupported}
+                  onClick={() =>
+                    withAccountBusy(async () => {
+                      const result = await loginWithPasskey(base, accountEmail);
+                      setAccountEmail(result.email);
+                      setSessionPresent(true);
+                      await refreshMe();
+                      return "Přihlášeno passkey.";
+                    })
+                  }
+                >
+                  🔑 Přihlásit passkey
+                </button>
+              </div>
+              {!passkeySupported && (
+                <p className="hint-text">Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo.</p>
+              )}
+            </>
+          )}
+          {googleEnabled && (
+            <div className="row">
+              <button
+                type="button"
+                className="btn ghost small"
+                style={{ flex: 1, marginTop: 0 }}
+                disabled={accountBusy || (mode === "register" && !termsAccepted)}
+                onClick={() => startGoogleLogin(base, mode === "register" && termsAccepted)}
+              >
+                {mode === "register" ? "Založit účet přes Google" : "Přihlásit přes Google"}
+              </button>
+            </div>
+          )}
+          {googleEnabled && mode === "login" && (
+            <p className="hint-text">
+              Přihlášení přes Google funguje pro účet, který už existuje.
+              Nový účet přes Google založíte v Registraci po souhlasu
+              s podmínkami.
+            </p>
+          )}
+        </>
       )}
-      <label htmlFor="set-account-email">E-mail</label>
-      <input
-        type="email"
-        id="set-account-email"
-        value={accountEmail}
-        onChange={(e) => setAccountEmail(e.target.value)}
-        placeholder="rodic@example.cz"
-        autoComplete="email"
-      />
-      <label htmlFor="set-account-password">Heslo (min. 8 znaků)</label>
-      <input
-        type="password"
-        id="set-account-password"
-        value={accountPassword}
-        onChange={(e) => setAccountPassword(e.target.value)}
-        placeholder="Heslo"
-        autoComplete="current-password"
-      />
-      <div className="row">
-        <button
-          type="button"
-          className="btn ghost small"
-          style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !accountEmail.trim() || accountPassword.length < 8}
-          onClick={() =>
-            withAccountBusy(async () => {
-              const registered = await registerParent(base, accountEmail.trim(), accountPassword);
-              setAccountPassword("");
-              setEmailVerified(registered.emailVerified);
-              setSessionPresent(true);
-              await refreshMe();
-              if (registered.emailVerified === false) {
-                return (
-                  registered.message ??
-                  "Účet založený a přihlášený. Ještě ověřte e-mail: ověřovací odkaz přijde e-mailem, pokud je na serveru nastavené odesílání e-mailů. Když odkaz nepřijde, použijte tlačítko „Poslat ověřovací e-mail znovu“ výše."
-                );
-              }
-              if (registered.emailVerified === true) {
-                return "Účet založený a přihlášený. E-mail je ověřený.";
-              }
-              return "Účet založený a přihlášený.";
-            })
-          }
-        >
-          Založit účet
-        </button>
-        <button
-          type="button"
-          className="btn ghost small"
-          style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !accountEmail.trim() || accountPassword.length < 8}
-          onClick={() =>
-            withAccountBusy(async () => {
-              const loggedIn = await loginParent(base, accountEmail.trim(), accountPassword);
-              setAccountPassword("");
-              setEmailVerified(loggedIn.emailVerified);
-              setSessionPresent(true);
-              await refreshMe();
-              if (loggedIn.emailVerified === false) {
-                return "Přihlášeno. E-mail zatím není ověřený — ověřte ho odkazem z e-mailu, nebo si ho nechte poslat znovu tlačítkem výše.";
-              }
-              return "Přihlášeno.";
-            })
-          }
-        >
-          Přihlásit se
-        </button>
-      </div>
-      <div className="row">
-        <button
-          type="button"
-          className="btn ghost small"
-          style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !getSessionToken()}
-          onClick={() =>
-            withAccountBusy(async () => {
-              await logoutParent(base);
-              setSessionPresent(false);
-              setEmailVerified(null);
-              setPasskeys([]);
-              setChatgptConnected(false);
-              persistServerState({ chatgptConnected: false });
-              return "Odhlášeno.";
-            })
-          }
-        >
-          Odhlásit se
-        </button>
-        <button
-          type="button"
-          className="btn ghost small"
-          style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !accountEmail.trim()}
-          onClick={() =>
-            withAccountBusy(async () => {
-              // Zpráva ze serveru je poctivá podle toho, jestli je
-              // na serveru nastavené odesílání e-mailů (1.18.16).
-              return requestPasswordReset(base, accountEmail.trim());
-            })
-          }
-        >
-          Zapomněl/a jsem heslo
-        </button>
-      </div>
-      <div className="row">
-        <button
-          type="button"
-          className="btn ghost small"
-          style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !passkeySupported}
-          onClick={() =>
-            withAccountBusy(async () => {
-              const result = await loginWithPasskey(base, accountEmail);
-              setAccountEmail(result.email);
-              await refreshMe();
-              return "Přihlášeno passkey.";
-            })
-          }
-        >
-          🔑 Přihlásit passkey
-        </button>
-        {googleEnabled && (
-          <button
-            type="button"
-            className="btn ghost small"
-            style={{ flex: 1, marginTop: 0 }}
-            disabled={accountBusy}
-            onClick={() => startGoogleLogin(base)}
-          >
-            Přihlásit přes Google
-          </button>
-        )}
-      </div>
-      {!passkeySupported && (
-        <p className="hint-text">Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo.</p>
-      )}
+
       {sessionPresent && (
         <>
           <div className="row">
@@ -457,7 +587,31 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
             >
               🔑 Přidat passkey
             </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              style={{ flex: 1, marginTop: 0 }}
+              disabled={accountBusy}
+              onClick={() =>
+                withAccountBusy(async () => {
+                  await logoutParent(base);
+                  setSessionPresent(false);
+                  setEmailVerified(null);
+                  setRole("user");
+                  setPasskeys([]);
+                  setChatgptConnected(false);
+                  persistServerState({ chatgptConnected: false });
+                  await refreshAccountState();
+                  return "Odhlášeno.";
+                })
+              }
+            >
+              Odhlásit se
+            </button>
           </div>
+          {!passkeySupported && (
+            <p className="hint-text">Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo.</p>
+          )}
           {passkeys.length > 0 && (
             <p className="hint-text">
               Passkey u účtu: {passkeys.length}

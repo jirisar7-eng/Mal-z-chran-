@@ -4,7 +4,7 @@
  * admin sekci v účtu vůbec nevidí. ADMIN_TOKEN se v aplikaci
  * nepoužívá — ten zůstává pro správu z Termuxu.
  */
-import { getSessionToken } from "./serverAi";
+import { fetchOrNetworkError, getSessionToken } from "./serverAi";
 
 export type Role = "user" | "admin";
 
@@ -19,6 +19,8 @@ export interface PendingFeedback {
   id: number;
   text: string;
   contact: string | null;
+  /** Souhlas se zveřejněním (UCET-019) — admin ho vidí před rozhodnutím. */
+  publishConsent: boolean;
   createdAt: string;
 }
 
@@ -46,7 +48,7 @@ async function adminFetch<T>(
 ): Promise<T> {
   const token = getSessionToken();
   if (!token) throw new Error("Nejdřív se přihlaste.");
-  const res = await fetch(`${apiBase}${path}`, {
+  const res = await fetchOrNetworkError(`${apiBase}${path}`, {
     method: options.method ?? "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -106,7 +108,7 @@ export async function setTicketStatus(
 }
 
 export async function fetchAdminStats(apiBase: string): Promise<AdminStats> {
-  const res = await fetch(`${apiBase}/api/stats/summary`);
+  const res = await fetchOrNetworkError(`${apiBase}/api/stats/summary`);
   const data = (await res.json().catch(() => null)) as AdminStats | null;
   if (!res.ok || !data) throw new Error("Statistiky se nepodařilo načíst.");
   return data;

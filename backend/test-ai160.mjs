@@ -87,7 +87,7 @@ async function req(path, options = {}) {
 async function register(email, password = "tajne-heslo-123") {
   return req("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, termsAccepted: true, termsVersion: "podminky-1.18.18" }),
   });
 }
 
@@ -109,12 +109,12 @@ test("registrace: 201 + token, duplikát 409, krátké heslo 400, špatný e-mai
 test("přihlášení: špatné heslo 401, správné 200 + token", async () => {
   const wrong = await req("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic@example.cz", password: "spatne-heslo" }),
+    body: JSON.stringify({ email: "rodic@example.cz", password: "spatne-heslo", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
   });
   assert.equal(wrong.status, 401);
   const ok = await req("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123" }),
+    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
   });
   assert.equal(ok.status, 200);
   assert.match(ok.body.token, /^[0-9a-f]{64}$/);
@@ -124,7 +124,7 @@ let token = "";
 test("přihlášení pro další testy", async () => {
   const { body } = await req("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123" }),
+    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
   });
   token = body.token;
   assert.ok(token);
@@ -251,7 +251,7 @@ test("rate limit /api/ai/chat: 21. dotaz za minutu → 429", async () => {
   assert.equal(lastStatus, 429);
 });
 
-test("OAuth ChatGPT: authorize bez přihlášení 401, neověřený 403, ověřený vrátí oficiální authorize URL", async () => {
+test("OAuth ChatGPT: authorize bez přihlášení 401, neověřený 403, ověřený poctivě 503 (UCET-025)", async () => {
   const noAuth = await req("/api/oauth/chatgpt/authorize");
   assert.equal(noAuth.status, 401);
   const unverified = await req("/api/oauth/chatgpt/authorize", { headers: auth() });
@@ -263,15 +263,15 @@ test("OAuth ChatGPT: authorize bez přihlášení 401, neověřený 403, ověře
     "rodic@example.cz",
   );
   db.close();
+  // UCET-025: OpenAI přístup zatím nezpřístupnilo — tok se
+  // nespouští, žádná authorize URL, poctivé vysvětlení.
   const ok = await req("/api/oauth/chatgpt/authorize", { headers: auth() });
-  assert.equal(ok.status, 200);
-  assert.equal(ok.body.ok, true);
-  assert.ok(ok.body.authorizeUrl.startsWith("https://auth.openai.com/api/accounts/authorize?"));
-  assert.ok(ok.body.authorizeUrl.includes("client_id=dynamic_agent_client"));
-  assert.ok(ok.body.authorizeUrl.includes("agent_name_hint="));
-  assert.ok(ok.body.authorizeUrl.includes("ext_agent_host_id="));
-  assert.ok(ok.body.authorizeUrl.includes("code_challenge_method=S256"));
-  assert.ok(ok.body.authorizeUrl.includes("resource=https%3A%2F%2Fapi.openai.com%2Fv1"));
+  assert.equal(ok.status, 503);
+  assert.equal(ok.body.ok, false);
+  assert.equal(ok.body.code, "chatgpt_not_available");
+  assert.equal(ok.body.authorizeUrl, undefined);
+  assert.match(ok.body.error, /12\. 12\. 2026/);
+  assert.match(ok.body.error, /jiného poskytovatele/);
 });
 
 test("OAuth ChatGPT: callback s neznámým state 400, status nepřipojeno, refresh 404", async () => {

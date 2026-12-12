@@ -44,6 +44,33 @@ import type { ChatMessage } from "./ai";
 
 const SESSION_KEY = "mz_server_session";
 
+/**
+ * Verze podmínek užití pro souhlas při registraci (UCET-027).
+ * Musí sedět se serverem (TERMS_VERSION v server/auth.mjs)
+ * a s textem podmínek; při změně podmínek se zvedne na obou
+ * stranách současně.
+ */
+export const TERMS_VERSION = "podminky-1.18.18";
+
+/**
+ * Poctivá hláška při výpadku sítě/serveru (UCET-028) — nikdy
+ * syrové anglické „Failed to fetch" z prohlížeče.
+ */
+export const NETWORK_ERROR_MESSAGE =
+  "Server teď neodpovídá — zkontrolujte připojení a zkuste to znovu. Trénink funguje i bez účtu.";
+
+/** fetch, který síťovou chybu přeloží na českou hlášku (UCET-028). */
+export async function fetchOrNetworkError(
+  input: string,
+  init?: RequestInit,
+): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new Error(NETWORK_ERROR_MESSAGE);
+  }
+}
+
 /** Base URL backendu: z nastavení, jinak stejný origin jako web. */
 export function getApiBase(apiBase?: string): string {
   const base = (apiBase ?? "").trim().replace(/\/+$/, "");
@@ -57,6 +84,33 @@ export function getSessionToken(): string | null {
     return globalThis.localStorage.getItem(SESSION_KEY);
   } catch {
     return null;
+  }
+}
+
+const KNOWN_ACCOUNT_EMAIL_KEY = "mz_account_email";
+
+/**
+ * E-mail účtu, který se v tomto zařízení už registroval nebo
+ * přihlásil (UCET-026): po odhlášení tak obrazovka účtu poctivě
+ * řekne „účet je známý, nejste přihlášeni" místo dojmu, že účet
+ * neexistuje. Maže se při smazání účtu ze serveru.
+ */
+export function getKnownAccountEmail(): string | null {
+  try {
+    if (typeof globalThis.localStorage === "undefined") return null;
+    return globalThis.localStorage.getItem(KNOWN_ACCOUNT_EMAIL_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setKnownAccountEmail(email: string | null): void {
+  try {
+    if (typeof globalThis.localStorage === "undefined") return;
+    if (email) globalThis.localStorage.setItem(KNOWN_ACCOUNT_EMAIL_KEY, email);
+    else globalThis.localStorage.removeItem(KNOWN_ACCOUNT_EMAIL_KEY);
+  } catch {
+    // Uložení selhalo — stav účtu se pak ukáže jako neznámý.
   }
 }
 
@@ -81,7 +135,7 @@ async function postJson<T>(
   body: unknown,
   token?: string | null,
 ): Promise<{ status: number; data: T }> {
-  const res = await fetch(`${apiBase}${path}`, {
+  const res = await fetchOrNetworkError(`${apiBase}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -98,7 +152,7 @@ async function getJson<T>(
   path: string,
   token?: string | null,
 ): Promise<{ status: number; data: T }> {
-  const res = await fetch(`${apiBase}${path}`, {
+  const res = await fetchOrNetworkError(`${apiBase}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   const data = (await res.json().catch(() => ({ ok: false, error: "Neplatná odpověď serveru." }))) as T;
@@ -136,12 +190,21 @@ function authResult(
   };
 }
 
-/** Registrace rodiče: e-mail + heslo (min. 8 znaků). Vrátí session token a stav ověření e-mailu. */
+/**
+ * Registrace rodiče: e-mail + heslo (min. 8 znaků) + výslovný
+ * souhlas s podmínkami užití (UCET-027). Bez souhlasu registraci
+ * odmítne klient i server (400 terms_not_accepted). Vrátí session
+ * token a stav ověření e-mailu.
+ */
 export async function registerParent(
   apiBase: string,
   email: string,
   password: string,
+  termsAccepted: boolean,
 ): Promise<ParentAuthResult> {
+  if (!termsAccepted) {
+    throw new Error("Účet jde založit, jen když souhlasíte s podmínkami užití.");
+  }
   const { status, data } = await postJson<{
     ok: boolean;
     token?: string;
@@ -150,11 +213,17 @@ export async function registerParent(
     verificationEmailQueued?: unknown;
     message?: unknown;
     error?: string;
-  }>(apiBase, "/api/auth/register", { email, password });
+  }>(apiBase, "/api/auth/register", {
+    email,
+    password,
+    termsAccepted: true,
+    termsVersion: TERMS_VERSION,
+  });
   if (status !== 201 || !data.ok || !data.token) {
     throw new Error(data.error ?? "Registrace se nezdařila.");
   }
   setSessionToken(data.token);
+  setKnownAccountEmail(email);
   return authResult(data, email);
 }
 
@@ -176,6 +245,7 @@ export async function loginParent(
     throw new Error(data.error ?? "Přihlášení se nezdařilo.");
   }
   setSessionToken(data.token);
+  setKnownAccountEmail(data.email ?? email);
   return authResult(data, email);
 }
 
@@ -411,6 +481,7 @@ export async function deleteMyServerData(apiBase: string): Promise<void> {
   );
   if (status !== 200 || !data.ok) throw new Error(data.error ?? "Výmaz se nezdařil.");
   setSessionToken(null);
+  setKnownAccountEmail(null);
 }
 
 /** Stav připojení ChatGPT účtu na serveru. */

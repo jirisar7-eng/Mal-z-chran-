@@ -1,5 +1,5 @@
 /**
- * Bezpečně se Samem — backend pro anonymní statistiky a podněty rodičů (1.15.0,
+ * Malý záchranář — backend pro anonymní statistiky a podněty rodičů (1.15.0,
  * bezpečnostní hotfix 1.15.4) + účty rodičů a serverová cesta AI (1.16.0).
  *
  * Malý projekt: Node + Express + SQLite (vestavěný node:sqlite, žádná
@@ -26,7 +26,7 @@
  *
  * Prostředí (.env, nikdy do Gitu):
  *   PORT        port, na kterém backend poslouchá (výchozí 3001)
- *   HOST        adresa (výchozí 127.0.0.1 — jen lokálně, ven ho pouští důvěryhodná proxy)
+ *   HOST        adresa (výchozí 127.0.0.1 — jen lokálně, ven ho pouští Caddy)
  *   DATA_DIR    adresář pro SQLite soubor (výchozí ./data)
  *   ADMIN_TOKEN token pro schvalování podnětů a správu ticketů (hlavička x-admin-token);
  *               admin endpointy přijmou i session účtu s rolí admin (RBAC, 1.18.15)
@@ -80,7 +80,7 @@
  * z package.json (version + versionCode) — při vydání nové verze se
  * zvedne spolu s webem a Androidem.
  *
- * Za důvěryhodnou proxy (1.15.4): `trust proxy` platí jen pro
+ * Za proxy (Caddy v Dockeru, 1.15.4): `trust proxy` platí jen pro
  * důvěryhodnou proxy — loopback a privátní sítě. Rate limit pak vidí
  * skutečnou IP klienta z X-Forwarded-For, ne IP proxy.
  */
@@ -92,6 +92,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
+  TERMS_VERSION,
   consumeEmailVerificationToken,
   createAuthTables,
   createEmailVerificationToken,
@@ -118,17 +119,11 @@ import {
   validateServerReply,
 } from "./server/aiServer.mjs";
 import {
-  SIWC_RESOURCE,
-  SIWC_SCOPE,
-  buildAuthorizeUrl,
-  codeChallengeS256,
   createChatgptTables,
   deleteChatgptTokens,
   exchangeCode,
   getChatgptTokens,
-  getHostId,
   hasPlanUsageScope,
-  newCodeVerifier,
   refreshTokens,
   storeChatgptTokens,
   verifyIdToken,
@@ -561,11 +556,6 @@ function aiRateLimit(userId, res) {
     return false;
   }
   return true;
-}
-
-/** Náhodný token pro OAuth state/nonce (1.16.0). */
-function randomToken() {
-  return randomBytes(32).toString("base64url");
 }
 
 /** Escapování textu do HTML (callback stránka, 1.16.0). */
@@ -1046,11 +1036,22 @@ export function createApp() {
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     if (!isValidEmail(email)) return res.status(400).json({ ok: false, error: "Neplatná e-mailová adresa." });
     if (password.length < 8) return res.status(400).json({ ok: false, error: "Heslo musí mít aspoň 8 znaků." });
+    // UCET-027: bez výslovného souhlasu s aktuálními podmínkami
+    // účet nevznikne — vynuceno i na API, ne jen checkboxem v UI.
+    if (req.body?.termsAccepted !== true || req.body?.termsVersion !== TERMS_VERSION) {
+      return res.status(400).json({
+        ok: false,
+        code: "terms_not_accepted",
+        error: "Účet jde založit, jen když souhlasíte s podmínkami užití. Zaškrtněte prosím souhlas v registraci.",
+      });
+    }
     const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
     if (existing) return res.status(409).json({ ok: false, error: "Účet s tímto e-mailem už existuje." });
     const result = db
-      .prepare("INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'user')")
-      .run(email, hashPassword(password));
+      .prepare(
+        "INSERT INTO users (email, password_hash, role, terms_accepted_at, terms_version) VALUES (?, ?, 'user', datetime('now'), ?)",
+      )
+      .run(email, hashPassword(password), TERMS_VERSION);
     const userId = Number(result.lastInsertRowid);
     const verificationEmailQueued = queueVerificationEmail(userId, email);
     const token = createSession(db, userId);
@@ -1060,6 +1061,7 @@ export function createApp() {
       email,
       role: "user",
       emailVerified: false,
+      termsVersion: TERMS_VERSION,
       verificationEmailQueued,
       message: verificationEmailQueued
         ? "Účet je založený. Na váš e-mail jsme poslali ověřovací odkaz platný 24 hodin — bez ověření účet není plně aktivní."
@@ -1422,9 +1424,13 @@ export function createApp() {
     res.json({ ok: true, enabled: googleEnabled() });
   });
 
-  app.get("/api/auth/google/start", makeRateLimit(10, "google"), (_req, res) => {
+  app.get("/api/auth/google/start", makeRateLimit(10, "google"), (req, res) => {
     if (!googleEnabled()) return res.status(503).json({ ok: false, error: "Přihlášení přes Google není nastavené." });
-    res.redirect(startGoogleLogin(db));
+    // UCET-027: souhlas s podmínkami z registrace (jen aktuální
+    // verze) se uloží ke state; bez něj callback nový účet
+    // nezaloží, jen přihlásí existující.
+    const termsVersion = req.query.termsVersion === TERMS_VERSION ? TERMS_VERSION : null;
+    res.redirect(startGoogleLogin(db, termsVersion));
   });
 
   app.get("/api/auth/google/callback", makeRateLimit(10, "google"), async (req, res) => {
@@ -1467,14 +1473,23 @@ export function createApp() {
           .prepare("SELECT id, email, role, email_verified_at AS emailVerifiedAt FROM users WHERE email = ?")
           .get(identity.email);
         if (!user) {
+          // UCET-027: nový účet přes Google vznikne, jen když
+          // rodič před přesměrováním souhlasil s podmínkami
+          // v registraci. Jinak poctivá chyba, žádný účet.
+          if (state.termsVersion !== TERMS_VERSION) {
+            return fail(
+              "Účet s tímto Google e-mailem zatím neexistuje. Nejdřív ho založte v registraci a potvrďte podmínky užití — pak se přes Google přihlásíte.",
+            );
+          }
           const result = db
             .prepare(
-              "INSERT INTO users (email, password_hash, role, email_verified_at) VALUES (?, ?, ?, datetime('now'))",
+              "INSERT INTO users (email, password_hash, role, email_verified_at, terms_accepted_at, terms_version) VALUES (?, ?, ?, datetime('now'), datetime('now'), ?)",
             )
             .run(
               identity.email,
               hashPassword(randomBytes(32).toString("hex")),
               roleForEmail(identity.email, true),
+              TERMS_VERSION,
             );
           user = { id: Number(result.lastInsertRowid), email: identity.email };
         } else if (user.emailVerifiedAt === null) {
@@ -1496,6 +1511,11 @@ export function createApp() {
             role: normalizeRole(user.role),
             emailVerified: true,
           });
+        }
+        if (state.termsVersion === TERMS_VERSION) {
+          db.prepare(
+            "UPDATE users SET terms_accepted_at = datetime('now'), terms_version = ? WHERE id = ? AND terms_accepted_at IS NULL",
+          ).run(TERMS_VERSION, user.id);
         }
         db.prepare(
           `INSERT INTO google_accounts (user_id, google_sub, email) VALUES (?, ?, ?)
@@ -1615,6 +1635,9 @@ export function createApp() {
     const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
     res.json({
       ok: true,
+      // UCET-025: připojení zatím není dostupné (OpenAI přístup
+      // nezpřístupnilo) — klient tlačítko drží vypnuté.
+      available: false,
       connected: !!tokens && hasPlanUsageScope(tokens.scope),
       email: tokens?.email ?? null,
     });
@@ -1628,25 +1651,18 @@ export function createApp() {
   // Připojení ChatGPT účtu jen k ověřenému účtu (1.18.17) —
   // stejně jako passkey, tokeny nesmí zůstat na neověřené
   // registraci na cizí e-mail.
-  app.get("/api/oauth/chatgpt/authorize", requireAuth, requireVerifiedEmail, (req, res) => {
-    const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
-    const state = randomToken();
-    const nonce = randomToken();
-    const codeVerifier = newCodeVerifier();
-    const clientId = tokens?.clientId ?? "dynamic_agent_client";
-    db.prepare(
-      "INSERT INTO oauth_states (state, user_id, code_verifier, nonce, redirect_uri, client_id) VALUES (?, ?, ?, ?, ?, ?)",
-    ).run(state, req.user.id, codeVerifier, nonce, CHATGPT_REDIRECT_URI, clientId);
-    const authorizeUrl = buildAuthorizeUrl({
-      clientId,
-      hostId: getHostId(db),
-      redirectUri: CHATGPT_REDIRECT_URI,
-      state,
-      nonce,
-      codeChallenge: codeChallengeS256(codeVerifier),
-      idTokenHint: tokens?.idToken ?? undefined,
+  app.get("/api/oauth/chatgpt/authorize", requireAuth, requireVerifiedEmail, (_req, res) => {
+    // UCET-025: OpenAI zatím nezpřístupnilo Sign in with ChatGPT
+    // pro tuto aplikaci (žádost odeslána 12. 12. 2026, rozšíření
+    // plánováno na začátek 4. čtvrtletí). Tok se vůbec nespouští —
+    // poctivé odmítnutí místo rozbitého redirect_uri. Po schválení
+    // se sem vrátí původní PKCE tok ze server/chatgpt.mjs.
+    return res.status(503).json({
+      ok: false,
+      code: "chatgpt_not_available",
+      error:
+        "Připojení ChatGPT účtu zatím není dostupné. OpenAI zatím nezpřístupnilo Sign in with ChatGPT pro naši aplikaci; žádost jsme odeslali 12. 12. 2026 a rozšíření přístupu je plánováno na začátek 4. čtvrtletí. AI dispečer mezitím funguje přes jiného poskytovatele.",
     });
-    res.json({ ok: true, authorizeUrl });
   });
 
   /**
@@ -1739,6 +1755,9 @@ export function createApp() {
     if (err?.type === "entity.parse.failed") {
       return res.status(400).json({ ok: false, error: "Neplatný JSON." });
     }
+    if (err?.type === "entity.too.large") {
+      return res.status(413).json({ ok: false, error: "Požadavek je příliš velký." });
+    }
     res.status(500).json({ ok: false, error: "Chyba serveru." });
   });
 
@@ -1748,7 +1767,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Bezpečně se Samem — backend 1.18.17 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.18.18 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);

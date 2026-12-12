@@ -10,6 +10,7 @@ import { redactForAI } from "../lib/privacyGuard";
 import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
 import { shouldAutoSpeak } from "../lib/tts";
+import { closingBubbleText } from "../lib/closingReply";
 import { speakWithVoice, stopVoice } from "../lib/voice";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
@@ -153,8 +154,17 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex]);
 
-  /* Posuneme poslední část hovoru do záběru, aby byly odpovědi hned vidět. */
+  /* Posuneme poslední část hovoru do záběru, aby byly odpovědi hned
+     vidět — ale ne při startu hovoru (1.18.18, P1 VIEW-036/108):
+     hovor začíná nahoře, aby bylo vidět „Ukončit trénink", a scroll
+     na začátek při změně obrazovky řeší App. Horní řádek je navíc
+     sticky (styles.css). */
   useEffect(() => {
+    /* Při startu hovoru (krok 0, před první odpovědí) se nescrolluje
+       vůbec — efekty nastavení otázky/reakce by jinak hned po startu
+       posunuly odpovědi do záběru a Ukončit trénink zmizí nahoru
+       (retest 1.18.18 VIEW-036/108). */
+    if (stepIndex === 0 && !answering && !done) return;
     contentRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
   }, [lastDisp, currentQuestion, answering]);
 
@@ -167,10 +177,11 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
       setAnswering(false);
       if (stepIndex + 1 >= scenario.steps.length) {
         const closing = fillAddress(scenario.closing, settings);
-        const closingText = scenario.safetyAfter
-          ? `${closing}\nPo hovoru: ${scenario.safetyAfter}`
-          : closing;
-        setLastDisp(closingText);
+        /* Reakce na poslední odpověď se zobrazí před závěrem
+           (1.18.18, P2 z auditu 1.18.17): dřív ji závěr přepsal
+           dřív, než ji dítě stihlo vidět — bublina ukázala jen
+           „píše…" a rovnou závěr. */
+        setLastDisp(closingBubbleText(replyText, closing, scenario.safetyAfter));
         shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(closing, settings);
         setDone(true);
         setResults(nextResults);

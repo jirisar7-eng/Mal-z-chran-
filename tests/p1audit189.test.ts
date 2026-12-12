@@ -23,11 +23,11 @@ const root = candidates.find((c) => existsSync(join(c, "package.json"))) ?? cand
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 test("1.18.9 verze a changelog", () => {
-  assert.equal(APP_VERSION, "1.18.17");
-  assert.equal(APP_VERSION_LABEL, "1.18.17 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.17"));
+  assert.equal(APP_VERSION, "1.18.18");
+  assert.equal(APP_VERSION_LABEL, "1.18.18 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.18"));
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "1.18.17");
+  assert.equal(pkg.version, "1.18.18");
 });
 
 test("P1-1 uložení adresy nevytvoří druhý profil, tahák = aktivní profil", () => {

@@ -34,6 +34,82 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Doložené chyby z auditu 1.18.17 (VIEW-117 až 120, PARITA-009,
+  // APP-139): české zbytky a špatné tvary na domově, v seznamu
+  // scénářů, na číselníku, v hovoru a v nastavení jazyka.
+  // Není to odborný překlad celé aplikace — jen oprava doložených
+  // chyb; revize rodilým mluvčím dál chybí.
+  "Ahoj! Já jsem Sam.": "Ahoj! Ja som Sam.",
+  "V klidu a krok za krokem.": "V pokoji a krok za krokom.",
+  "Účet rodiče — přihlášení a registrace": "Účet rodiča — prihlásenie a registrácia",
+  "Účet rodiče": "Účet rodiča",
+  "Tohle je jen cvičení. Skutečná pomoc se volá na 112.":
+    "Toto je len cvičenie. Skutočná pomoc sa volá na 112.",
+  "Jazyk celé aplikace": "Jazyk celej aplikácie",
+  "jsou v obou jazycích stejná": "sú v oboch jazykoch rovnaké",
+  "Zkusíme si zavolat pomoc?": "Skúsime si zavolať pomoc?",
+  "Ahoj, jsem Sam. Co se stalo? Zkusíme si zavolat pomoc?":
+    "Ahoj, som Sam. Čo sa stalo? Skúsime si zavolať pomoc?",
+  "Ztratil jsem se a nemůžu najít nikoho známého.":
+    "Stratil som sa a nemôžem nájsť nikoho známeho.",
+  "Srazilo se auto s kolem a cyklista leží na silnici.":
+    "Zrazilo sa auto s bicyklom a cyklista leží na ceste.",
+  "Srazilo se auto s kolem, cyklista leží na silnici.":
+    "Zrazilo sa auto s bicyklom, cyklista leží na ceste.",
+  "auto s kolem": "auto s bicyklom",
+  "Nejdřív jdi ven a zavři za sebou dveře. Nikdy se nevracej dovnitř pro věci.":
+    "Najprv choď von a zatvor za sebou dvere. Nikdy sa nevracaj dovnútra po veci.",
+  "Požár nebo zápach plynu — jdi ven z budovy a volej až zvenku. Nikdy nejezdi výtahem a nevracej se pro věci.":
+    "Požiar alebo zápach plynu — choď von z budovy a volaj až zvonku. Nikdy nejazdi výťahom a nevracaj sa po veci.",
+  "Bouřka — zůstaň uvnitř, zavři okna a drž se dál od oken, zásuvek a vody.":
+    "Búrka — zostaň vnútri, zatvor okná a drž sa ďalej od okien, zásuviek a vody.",
+  "Povodeň — jdi nahoru a pryč od vody. Nechoď do zaplavených míst ani do sklepa.":
+    "Povodeň — choď hore a preč od vody. Nechoď do zaplavených miest ani do pivnice.",
+  "V téhle situaci volej": "V tejto situácii volaj",
+  "Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj, dokud ti to neřekne. Tohle je jen trénink, nic se doopravdy nevolá.":
+    "Po vytočení počuješ pípnutie a potom sa ozve dispečer. Nezavesuj, kým ti to nepovie. Toto je len tréning, nič sa naozaj nevolá.",
+  "Chci si jen hrát.": "Chcem sa len hrať.",
+  "Nastavení, přehledy a všechno ostatní na jednom místě.":
+    "Nastavenia, prehľady a všetko ostatné na jednom mieste.",
+  "Pro rodiče — přehled pokroku": "Pre rodičov — prehľad pokroku",
+  "Vytvořit situaci na míru svému dítěti": "Vytvoriť situáciu na mieru svojmu dieťaťu",
+  // Účet/admin (UCET-018/019/025/026/027/028).
+  "Připojení ChatGPT účtu zatím není dostupné.": "Pripojenie ChatGPT účtu zatiaľ nie je dostupné.",
+  "OpenAI zatím nezpřístupnilo Sign in with ChatGPT pro naši aplikaci. Žádost o přístup jsme odeslali 12. 12. 2026; OpenAI plánuje rozšíření přístupu na začátek 4. čtvrtletí. Dokud přístup neschválí, tlačítko zůstává vypnuté a přihlášení k ChatGPT se neotevře.":
+    "OpenAI zatiaľ nesprístupnilo Sign in with ChatGPT pre našu aplikáciu. Žiadosť o prístup sme odoslali 12. 12. 2026; OpenAI plánuje rozšírenie prístupu na začiatok 4. štvrťroka. Kým prístup neschváli, tlačidlo zostáva vypnuté a prihlásenie k ChatGPT sa neotvorí.",
+  "AI dispečer mezitím funguje přes jiného poskytovatele — vyberete ho v nastavení AI dispečera.":
+    "AI dispečer medzitým funguje cez iného poskytovateľa — vyberiete ho v nastavení AI dispečera.",
+  "Připojení zatím není dostupné — vysvětlení uvnitř": "Pripojenie zatiaľ nie je dostupné — vysvetlenie vnútri",
+  "Nejste přihlášeni.": "Nie ste prihlásení.",
+  "je v tomto zařízení známý — přihlaste se níže.": "je v tomto zariadení známy — prihláste sa nižšie.",
+  "je v tomto zařízení známý — přihlaste se na stránce Účet rodiče.": "je v tomto zariadení známy — prihláste sa na stránke Účet rodiča.",
+  "Aplikace funguje plně i bez účtu, jen lokálně. Účet si můžete založit, nebo se přihlásit, pokud už ho máte.":
+    "Aplikácia funguje plne aj bez účtu, len lokálne. Účet si môžete založiť, alebo sa prihlásiť, ak ho už máte.",
+  "Aplikace funguje plně i bez účtu, jen lokálně. Účet si můžete založit, nebo se přihlásit, pokud už ho máte — na stránce Účet rodiče.":
+    "Aplikácia funguje plne aj bez účtu, len lokálne. Účet si môžete založiť, alebo sa prihlásiť, ak ho už máte — na stránke Účet rodiča.",
+  "Přihlášeno jako": "Prihlásené ako",
+  "(administrátor)": "(administrátor)",
+  "E-mail zatím není ověřený — ověřte ho odkazem z e-mailu.": "E-mail zatiaľ nie je overený — overte ho odkazom z e-mailu.",
+  "E-mail zatím není ověřený — ověřte ho odkazem z e-mailu na stránce Účet rodiče.":
+    "E-mail zatiaľ nie je overený — overte ho odkazom z e-mailu na stránke Účet rodiča.",
+  "E-mail je ověřený ✓": "E-mail je overený ✓",
+  "Stav ověření e-mailu se zatím nepodařilo zjistit.": "Stav overenia e-mailu sa zatiaľ nepodarilo zistiť.",
+  "Registrace": "Registrácia",
+  "Založení účtu": "Založenie účtu",
+  "Přihlášení k účtu": "Prihlásenie k účtu",
+  "Souhlasím s podmínkami užití": "Súhlasím s podmienkami používania",
+  "Přečíst podmínky užití →": "Prečítať podmienky používania →",
+  "Bez souhlasu účet založit nejde.": "Bez súhlasu účet založiť nejde.",
+  "Účet jde založit, jen když souhlasíte s podmínkami užití.": "Účet sa dá založiť, len keď súhlasíte s podmienkami používania.",
+  "Založit účet přes Google": "Založiť účet cez Google",
+  "Přihlášení přes Google funguje pro účet, který už existuje. Nový účet přes Google založíte v Registraci po souhlasu s podmínkami.":
+    "Prihlásenie cez Google funguje pre účet, ktorý už existuje. Nový účet cez Google založíte v Registrácii po súhlase s podmienkami.",
+  "Se souhlasem ke zveřejnění — po schválení se může ukázat veřejně.":
+    "So súhlasom so zverejnením — po schválení sa môže ukázať verejne.",
+  "Soukromý podnět — bez souhlasu se zveřejněním, veřejně se neukáže ani po schválení.":
+    "Súkromný podnet — bez súhlasu so zverejnením, verejne sa neukáže ani po schválení.",
+  "Server teď neodpovídá — zkontrolujte připojení a zkuste to znovu. Trénink funguje i bez účtu.":
+    "Server teraz neodpovedá — skontrolujte pripojenie a skúste to znova. Tréning funguje aj bez účtu.",
   // Reset hesla e-mailem (1.18.16).
   "Nastavení nového hesla": "Nastavenie nového hesla",
   "Přišli jste z odkazu v e-mailu. Zadejte nové heslo k účtu rodiče (aspoň 8 znaků), dvakrát stejně.":
@@ -110,6 +186,17 @@ export const PHRASES_SK: Record<string, string> = {
   "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
   "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
     "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
+  // Changelog 1.18.18.
+  "Opravy z kompletního interaktivního auditu 1.18.17: tlačítko Ukončit trénink je při startu hovoru vidět na mobilu i desktopu a zůstává vidět i při posouvání odpovědí":
+    "Opravy z kompletného interaktívneho auditu 1.18.17: tlačidlo Ukončiť tréning je pri štarte hovoru vidieť na mobile aj desktope a zostáva vidieť aj pri posúvaní odpovedí",
+  "Reakce dispečera na poslední odpověď se ve všech scénářích zobrazí před závěrem a systémové tlačítko zpět vrací na předchozí obrazovku aplikace místo opuštění aplikace":
+    "Reakcia dispečera na poslednú odpoveď sa vo všetkých scenároch zobrazí pred záverom a systémové tlačidlo späť vracia na predchádzajúcu obrazovku aplikácie namiesto opustenia aplikácie",
+  "Účet rodiče ukazuje jasnou kartu stavu účtu; při registraci je povinné potvrzení podmínek užití a souhlas se ukládá s časem a verzí podmínek":
+    "Účet rodiča ukazuje jasnú kartu stavu účtu; pri registrácii je povinné potvrdenie podmienok používania a súhlas sa ukladá s časom a verziou podmienok",
+  "Připojení ChatGPT účtu je zatím zakázané s vysvětlením, protože OpenAI tuto možnost pro naši aplikaci ještě nezpřístupnilo; žádost byla odeslána 12. 12. 2026":
+    "Pripojenie ChatGPT účtu je zatiaľ zakázané s vysvetlením, pretože OpenAI túto možnosť pre našu aplikáciu ešte nesprístupnilo; žiadosť bola odoslaná 12. 12. 2026",
+  "Cookies lišta na webu už nepřekrývá tlačítko Otevřít aplikaci, písničky na webu jdou posouvat, tlačítko Přečíst je větší a opravené jsou doložené chyby slovenštiny v aplikaci":
+    "Cookies lišta na webe už neprekrýva tlačidlo Otvoriť aplikáciu, pesničky na webe idú posúvať, tlačidlo Prečítať je väčšie a opravené sú doložené chyby slovenčiny v aplikácii",
   // Changelog 1.18.17.
   "Bezpečnostní vydání z auditu 1.18.16: registrace rodiče se aktivuje až po ověření e-mailu odkazem z e-mailu (platí 24 hodin); administrátorskou roli může mít jen účet s ověřeným e-mailem. Po ověření se z bezpečnostních důvodů zruší dosavadní přihlášení a rodič se přihlásí znovu":
     "Bezpečnostné vydanie z auditu 1.18.16: registrácia rodiča sa aktivuje až po overení e-mailu odkazom z e-mailu (platí 24 hodín); administrátorskú rolu môže mať len účet s overeným e-mailom. Po overení sa z bezpečnostných dôvodov zrušia doterajšie prihlásenia a rodič sa prihlási znova",
@@ -392,7 +479,7 @@ export const WORDS_SK: Record<string, string> = {
   od: "od", odpověď: "odpoveď", odpovědi: "odpovede",
   odpovědět: "odpovedať", odpověz: "odpovedz", odkud: "odkiaľ",
   odvoz: "odvoz", odveze: "odvezie", okno: "okno",
-  okna: "okna", okolo: "okolo", on: "on",
+  okna: "okná", okolo: "okolo", on: "on",
   ona: "ona", oni: "oni", ony: "ony",
   otrava: "otrava", otravy: "otravy", otevřít: "otvoriť",
   otevři: "otvor", pak: "potom", pamatuj: "pamätaj",
@@ -579,6 +666,23 @@ export const WORDS_SK: Record<string, string> = {
   čtvrtý: "štvrtý", pátý: "piaty", šestý: "šiesty",
   sedmý: "siedmy", osmý: "ôsmy", devátý: "deviaty",
   desátý: "desiaty",
+  // 1.18.18 (VIEW-117 až 120, APP-139): tvary z doložených chyb.
+  já: "ja", klidu: "pokoji", skutečná: "skutočná",
+  přihlášení: "prihlásenie", registrace: "registrácia",
+  registraci: "registráciu", zkusíme: "skúsime",
+  ztratil: "stratil", nemůžu: "nemôžem", známého: "známeho",
+  srazilo: "zrazilo", hodnocení: "hodnotenie",
+  dovnitř: "dovnútra", nahoru: "hore", výtahem: "výťahom",
+  nejezdi: "nejazdi", zvenku: "zvonku", dokud: "kým",
+  nezavěšuj: "nezavesuj", neřekne: "nepovie",
+  uslyšíš: "počuješ", pípnutí: "pípnutie", doopravdy: "naozaj",
+  chci: "chcem", hrát: "hrať", vypnutý: "vypnutý",
+  přehledy: "prehľady", přehled: "prehľad", vytvořit: "vytvoriť",
+  míru: "mieru", svému: "svojmu", podmínky: "podmienky",
+  obou: "oboch", jazycích: "jazykoch", stejná: "rovnaká",
+  téhle: "tejto", nevracej: "nevracaj", oken: "okien",
+  zásuvek: "zásuviek", míst: "miest", sklepa: "pivnice",
+  cvičení: "cvičenie", sebou: "sebou",
 };
 
 function applyCase(source: string, translated: string): string {
@@ -612,6 +716,25 @@ function ruleTranslate(word: string): string {
 const PHRASE_KEYS = Object.keys(PHRASES_SK).sort((a, b) => b.length - a.length);
 
 /**
+ * Fráze se nahrazují jen na hranicích slov (1.18.18, VIEW-119/120):
+ * dřív prostý split/join přepisoval i vnitřek jiných slov —
+ * fráze „Ne" → „Nie" tak z „Nejdřív" udělala „Niejdrív"
+ * a z „Nezavěšuj" „Niezavešuj". Regex se kompiluje jednou
+ * pro každou frázi a použije se jen když je fráze v textu
+ * obsažená (includes níže), takže se nic nekompiluje znovu
+ * při každém překladu.
+ */
+const PHRASE_REGEXES = new Map<string, RegExp>(
+  PHRASE_KEYS.map((key) => [
+    key,
+    new RegExp(
+      String.raw`(?<![\p{L}])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\p{L}])`,
+      "gu",
+    ),
+  ]),
+);
+
+/**
  * Cache překladů (1.18.8): DOM vrstva překládá při každé mutaci,
  * stejné texty se opakují (nadpisy, tlačítka, titulky). Slovník
  * frází je předpočítaný jednou (PHRASE_KEYS) a fráze se nahrazují
@@ -628,8 +751,19 @@ export function translateSk(text: string): string {
   const cached = TRANSLATE_CACHE.get(text);
   if (cached !== undefined) return cached;
   let out = text;
+  /* Přeložené fráze se před slovníkem slov schovají za placeholder
+     (1.18.18): jinak slovník přepisoval i slovenský výstup fráze —
+     „V pokoji" (z „V klidu") se přes české „pokoji" = izbe
+     změnilo na „V izbe". Placeholder není písmeno, takže ho
+     slovníkový průchod nechá být, a na konci se vrátí zpět. */
+  const phraseHits: string[] = [];
   for (const key of PHRASE_KEYS) {
-    if (out.includes(key)) out = out.split(key).join(PHRASES_SK[key]);
+    if (out.includes(key)) {
+      out = out.replace(PHRASE_REGEXES.get(key) as RegExp, () => {
+        phraseHits.push(PHRASES_SK[key]);
+        return `\uE000${phraseHits.length - 1}\uE001`;
+      });
+    }
   }
   out = out.replace(/[\p{L}][\p{L}'’-]*/gu, (word) => {
     const lower = word.toLowerCase();
@@ -637,6 +771,7 @@ export function translateSk(text: string): string {
     if (hit) return applyCase(word, hit);
     return ruleTranslate(word);
   });
+  out = out.replace(/\uE000(\d+)\uE001/g, (_, index: string) => phraseHits[Number(index)]);
   if (TRANSLATE_CACHE.size >= TRANSLATE_CACHE_LIMIT) TRANSLATE_CACHE.clear();
   TRANSLATE_CACHE.set(text, out);
   return out;

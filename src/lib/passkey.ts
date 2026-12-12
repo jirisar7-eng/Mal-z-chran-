@@ -11,7 +11,13 @@
  * Po callbacku přijde v hash jednorázový kód, ten se vymění
  * za session token a z adresy se hned smaže.
  */
-import { getSessionToken, setSessionToken } from "./serverAi";
+import {
+  fetchOrNetworkError,
+  getSessionToken,
+  setKnownAccountEmail,
+  setSessionToken,
+  TERMS_VERSION,
+} from "./serverAi";
 
 async function postJson<T>(
   apiBase: string,
@@ -19,7 +25,7 @@ async function postJson<T>(
   body: unknown,
   token?: string | null,
 ): Promise<{ status: number; data: T }> {
-  const res = await fetch(`${apiBase}${path}`, {
+  const res = await fetchOrNetworkError(`${apiBase}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -191,6 +197,7 @@ export async function loginWithPasskey(
     throw new Error(verify.data.error ?? "Přihlášení passkey se nezdařilo.");
   }
   setSessionToken(verify.data.token);
+  if (verify.data.email) setKnownAccountEmail(verify.data.email);
   return { token: verify.data.token, email: verify.data.email ?? email ?? "" };
 }
 
@@ -239,9 +246,17 @@ export async function fetchGoogleEnabled(apiBase: string): Promise<boolean> {
   }
 }
 
-/** Přesměruje na Google přihlášení (celá stránka). */
-export function startGoogleLogin(apiBase: string): void {
-  window.location.href = `${apiBase}/api/auth/google/start`;
+/**
+ * Přesměruje na Google přihlášení (celá stránka). S termsAccepted
+ * (registrace, UCET-027) se serveru předá verze podmínek, se
+ * kterou rodič souhlasil — bez ní Google nový účet nezaloží,
+ * jen přihlásí existující.
+ */
+export function startGoogleLogin(apiBase: string, termsAccepted = false): void {
+  const query = termsAccepted
+    ? `?termsVersion=${encodeURIComponent(TERMS_VERSION)}`
+    : "";
+  window.location.href = `${apiBase}/api/auth/google/start${query}`;
 }
 
 /**
@@ -268,5 +283,6 @@ export async function exchangeGoogleCodeFromHash(
     return { error: data.error ?? "Přihlášení přes Google se nezdařilo." };
   }
   setSessionToken(data.token);
+  if (data.email) setKnownAccountEmail(data.email);
   return { email: data.email ?? "" };
 }

@@ -27,4 +27,12 @@ export interface AccountForm {
   withAccountBusy: (fn: () => Promise<string>) => void;
   persistServerState: (next: { serverConsent?: boolean; chatgptConnected?: boolean }) => void;
   onHelp: (section?: "server-ai") => void;
+  /** Otevře podmínky užití (odkaz u souhlasu při registraci, UCET-027). */
+  onTerms?: () => void;
+  /**
+   * Znovu načte stav účtu v hubu (role, e-mail, ověření) — po
+   * přihlášení/registraci/odhlášení, aby ověřený admin viděl
+   * Administraci hned, bez reloadu stránky (UCET-018).
+   */
+  refreshAccountState: () => Promise<void>;
 }

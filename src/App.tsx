@@ -85,6 +85,7 @@ import {
   shouldOpenIntroOnLoad,
 } from "./lib/deepLink";
 import { canStartFreeCall } from "./lib/freeCall";
+import { historyEntryFor, resolvePopState } from "./lib/navigationHistory";
 import { stopVoice } from "./lib/voice";
 import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
 import { resolveChristmasTheme } from "./lib/christmas";
@@ -105,9 +106,40 @@ export default function App() {
      návštěvě bez uložené volby. Jakmile je volba uložená, domovem je
      vždycky landing z návrhu (HomeScreen) — volba platforem se už
      nikdy neplete do domovské obrazovky. */
-  const [screen, setScreen] = useState<Screen>(() =>
+  const [screen, setScreenRaw] = useState<Screen>(() =>
     loadEntryChoice() === null ? { name: "landing" } : { name: "home" },
   );
+  /* Systémové zpět (1.18.18, P2 z auditu 1.18.17): každá změna
+     obrazovky se zapíše do historie prohlížeče (stejné URL,
+     obrazovka v history.state — lib/navigationHistory), aby zpět
+     z hovoru vedlo na číselník a ze seznamu domů, ne ven
+     z aplikace. Záznam se zakládá až po úklidu deep link adresy
+     níže, takže tokeny z ?reset=/#overeni= se do historie nikdy
+     nedostanou. Obnovení z popstate jde přes setScreenRaw, aby
+     se historie při zpět znovu nepřepisovala. */
+  const screenRef = useRef(screen);
+  useEffect(() => {
+    screenRef.current = screen;
+  }, [screen]);
+  const historyReadyRef = useRef(false);
+  const pushHistory = (next: Screen) => {
+    if (!historyReadyRef.current) return;
+    try {
+      window.history.pushState(
+        historyEntryFor(next),
+        "",
+        window.location.pathname + window.location.search + window.location.hash,
+      );
+    } catch {
+      /* historie nedostupná — aplikace běží dál bez ní */
+    }
+  };
+  const setScreen = (next: Screen) => {
+    const changed = JSON.stringify(next) !== JSON.stringify(screenRef.current);
+    screenRef.current = next;
+    setScreenRaw(next);
+    if (changed) pushHistory(next);
+  };
   /* Přímý odkaz do Účtu rodiče (1.18.17, P1-2): ?ucet=1 z webu,
      ?reset=<token> a #overeni=<token> z e-mailu. Rozpozná se už
      v initializeru podle URL, aby intro/průvodce ani neblikly
@@ -210,13 +242,22 @@ export default function App() {
   const [badgesByProfile, setBadgesByProfile] = useState<Record<string, BadgeId[]>>(loadBadgesByProfile);
   const [newlyUnlocked, setNewlyUnlocked] = useState<BadgeId[]>([]);
 
-  /* Přístupnost (1.15.4): po změně obrazovky se fokus přesune na
-     hlavní kontejner, aby čtečka obrazovky i klávesnice začínaly na
-     nové obrazovce — ne tam, kde skončila ta předchozí. */
+  /* Přístupnost (1.15.4) a viditelné „Ukončit trénink" (1.18.18,
+     P1 VIEW-036/108 z auditu 1.18.17): po změně obrazovky se fokus
+     přesune na hlavní kontejner a stránka se posune na začátek —
+     dřív po přechodu z číselníku na hovor zůstal scroll z číselníku
+     a tlačítko Ukončit trénink bylo nad viditelnou oblastí.
+     Výjimka: nápověda otevřená rovnou do sekce (návod na klíč)
+     si svůj posun na sekci drží. Horní řádek hovoru/číselníku je
+     navíc sticky (styles.css), takže Ukončit trénink zůstává
+     vidět i při scrollu odpovědí. */
   const mainRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     mainRef.current?.focus({ preventScroll: true });
-  }, [screen.name]);
+    if (!(screen.name === "help" && screen.section)) {
+      window.scrollTo(0, 0);
+    }
+  }, [screen]);
 
   /* Slovenština (1.18.7): překladová vrstva nad zobrazenými texty
      (lib/i18n). V češtině se nic nepřekládá. Při přepnutí zpět na
@@ -433,6 +474,76 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  /* Historie pro systémové zpět (1.18.18): zakládá se až tady,
+     po úklidu deep link adresy výše — replaceState proto nese
+     už vyčištěné URL bez tokenů a stav jen počáteční obrazovku.
+     Zpět přes rodičovskou obrazovku bez odemčené relace znovu
+     nabídne PIN (stejná brána jako goParent), cizí záznam nechá
+     aplikaci doma; přes otevřené intro/průvodce/PIN zpět nejdřív
+     zavře jen tu vrstvu (první spuštění intra přeskočit nejde). */
+  useEffect(() => {
+    try {
+      window.history.replaceState(
+        historyEntryFor(screenRef.current),
+        "",
+        window.location.pathname + window.location.search + window.location.hash,
+      );
+      historyReadyRef.current = true;
+    } catch {
+      /* historie nedostupná — aplikace běží dál bez ní */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      stopVoice();
+      if (introOpen || introRevisit || guideOpen || pinScreen) {
+        const overlay = introRevisit ? "intro" : guideOpen ? "guide" : pinScreen ? "pin" : null;
+        if (overlay === "intro") setIntroRevisit(false);
+        else if (overlay === "guide") setGuideOpen(false);
+        else if (overlay === "pin") setPinScreen(null);
+        /* introOpen (první spuštění) se zpět nepřeskakuje. */
+        pushHistory(screenRef.current);
+        return;
+      }
+      const action = resolvePopState(event.state, isSessionUnlocked());
+      if (action.kind === "restore") {
+        screenRef.current = action.screen;
+        setScreenRaw(action.screen);
+        return;
+      }
+      if (action.kind === "pin") {
+        const home: Screen = { name: "home" };
+        screenRef.current = home;
+        setScreenRaw(home);
+        try {
+          window.history.replaceState(
+            historyEntryFor(home),
+            "",
+            window.location.pathname + window.location.search + window.location.hash,
+          );
+        } catch {
+          /* historie nedostupná */
+        }
+        setPinScreen({
+          mode: isPinSet() ? "unlock" : "setup",
+          pending: action.screen,
+        });
+        return;
+      }
+      const home: Screen = { name: "home" };
+      screenRef.current = home;
+      setScreenRaw(home);
+      pushHistory(home);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [introOpen, introRevisit, guideOpen, pinScreen]);
+  /* Otevření intra/průvodce/PINu taky začíná nahoře (1.18.18). */
+  useEffect(() => {
+    if (introOpen || introRevisit || guideOpen || pinScreen) window.scrollTo(0, 0);
+  }, [introOpen, introRevisit, guideOpen, pinScreen]);
   const handleTab = (tab: NavTab) => {
     stopVoice();
     if (tab === "training") setScreen({ name: "home" });

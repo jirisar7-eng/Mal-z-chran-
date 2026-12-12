@@ -87,7 +87,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
     return <SettingsAi settings={settings} onSave={onSave} onBack={backToHub} onHelp={onHelp} />;
   }
   if (page === "account") {
-    return <SettingsAccount settings={settings} onSave={onSave} onBack={backToHub} onHelp={(section) => onHelp(section)} />;
+    return <SettingsAccount settings={settings} onSave={onSave} onBack={backToHub} onHelp={(section) => onHelp(section)} onTerms={onTerms} />;
   }
   if (page === "address") {
     return <SettingsAddress settings={settings} onSave={onSave} onBack={backToHub} />;

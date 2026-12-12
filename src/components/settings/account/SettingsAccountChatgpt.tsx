@@ -1,4 +1,4 @@
-import { disconnectChatgpt, getChatgptAuthorizeUrl, getSessionToken } from "../../../lib/serverAi";
+import { disconnectChatgpt, getSessionToken } from "../../../lib/serverAi";
 import type { AccountForm } from "./accountForm";
 
 interface Props {
@@ -9,6 +9,13 @@ interface Props {
 /**
  * Podstránka „Rodič a účet" — ChatGPT účet (1.18.6). Právě jedno
  * téma: připojení ChatGPT účtu pro serverovou cestu AI dispečera.
+ *
+ * UCET-025: OpenAI zatím nezpřístupnilo Sign in with ChatGPT pro
+ * tuto aplikaci (žádost odeslána 12. 12. 2026, rozšíření přístupu
+ * plánováno na začátek 4. čtvrtletí). Tlačítko Připojit je proto
+ * zašedlé a neklikatelné a server authorize tok odmítá — žádný
+ * rozbitý externí tok ani tvrzení o otevřeném přihlášení. Dřív
+ * připojený účet jde dál odpojit.
  */
 export default function SettingsAccountChatgpt({ form, onBack }: Props) {
   const {
@@ -26,8 +33,16 @@ export default function SettingsAccountChatgpt({ form, onBack }: Props) {
   return (
     <div className="card">
       <h2>💬 ChatGPT účet (serverová cesta)</h2>
+      <div className="check" role="status" style={{ marginBottom: 12 }}>
+        <b>Připojení ChatGPT účtu zatím není dostupné.</b> OpenAI zatím
+        nezpřístupnilo Sign in with ChatGPT pro naši aplikaci. Žádost o
+        přístup jsme odeslali 12. 12. 2026; OpenAI plánuje rozšíření
+        přístupu na začátek 4. čtvrtletí. Dokud přístup neschválí,
+        tlačítko zůstává vypnuté a přihlášení k ChatGPT se neotevře.
+      </div>
       <p className="sub">
-        Připojený ChatGPT účet volá server místo svého klíče.
+        AI dispečer mezitím funguje přes jiného poskytovatele — vyberete
+        ho v nastavení AI dispečera.
       </p>
       <p className="hint-text">
         Stav:{" "}
@@ -36,34 +51,16 @@ export default function SettingsAccountChatgpt({ form, onBack }: Props) {
             ? `Připojeno${chatgptEmail ? ` (${chatgptEmail})` : ""}`
             : "Nepřipojeno"}
         </b>
-        . Jen Plus/Pro, jen Responses API, vyžaduje schválení OpenAI
-        (limited trial pro hostované aplikace). Claude přes účet nejde —
-        jen přes API klíč z Console (ten v této verzi nepřidáváme).
+        .
       </p>
-      {!getSessionToken() && (
-        <p className="hint-text">
-          Tlačítka jsou zatím neaktivní: nejdřív se přihlaste
-          k rodičovskému účtu (podstránka Přihlášení) a udělte souhlas
-          se serverovým ukládáním. Bez účtu a souhlasu ChatGPT účet
-          připojit nejde.
-        </p>
-      )}
-      {getSessionToken() && chatgptConnected && (
-        <p className="hint-text">Účet je připojený — připojit znovu jde až po odpojení.</p>
-      )}
       <div className="row">
         <button
           type="button"
           className="btn ghost small"
           style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !getSessionToken() || chatgptConnected}
-          onClick={() =>
-            withAccountBusy(async () => {
-              const url = await getChatgptAuthorizeUrl(base);
-              window.open(url, "_blank", "noopener");
-              return "Otevřeli jsme přihlášení k ChatGPT — po schválení se vraťte sem a stav se obnoví při dalším otevření nastavení.";
-            })
-          }
+          disabled
+          aria-disabled="true"
+          title="Připojení ChatGPT účtu zatím není dostupné"
         >
           Připojit ChatGPT účet
         </button>

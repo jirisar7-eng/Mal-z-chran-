@@ -209,7 +209,7 @@ test("P1-3 register/login/me vrací emailVerified (i null u staršího backendu)
     };
   });
   try {
-    const registered = await registerParent("", "rodic@example.cz", "heslo-123");
+    const registered = await registerParent("", "rodic@example.cz", "heslo-123", true);
     assert.equal(registered.emailVerified, false);
     assert.equal(registered.verificationEmailQueued, true);
     assert.match(registered.message ?? "", /ověřovací odkaz/);
@@ -223,7 +223,7 @@ test("P1-3 register/login/me vrací emailVerified (i null u staršího backendu)
   const old = mockFetch(() => ({ status: 201, json: { ok: true, token: "t", email: "a@b.cz" } }));
   const storage2 = installStorage();
   try {
-    assert.equal((await registerParent("", "a@b.cz", "heslo-123")).emailVerified, null);
+    assert.equal((await registerParent("", "a@b.cz", "heslo-123", true)).emailVerified, null);
   } finally {
     old.restore();
     storage2.restore();
@@ -342,6 +342,6 @@ test("P0 APK 1.18.7: v klientském kódu není odkaz na stažení .apk", () => {
   const landing = read("src/components/LandingScreen.tsx");
   assert.ok(landing.includes("Proč APK zatím není ke stažení"), "landing: chybí informace o APK");
   const versionJson = JSON.parse(read("version.json")) as { version: string; apkUrl?: string };
-  assert.equal(versionJson.version, "1.18.17");
+  assert.equal(versionJson.version, "1.18.18");
   assert.equal(versionJson.apkUrl, undefined);
 });

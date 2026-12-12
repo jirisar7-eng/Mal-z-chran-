@@ -1,5 +1,5 @@
 {
-  "version": "1.18.17",
+  "version": "1.18.18",
   "versionCode": 23,
-  "changelog": "Bezpečnostní vydání 1.18.17 (web a PWA): ověření e-mailu, deep link účtu, přísnější AI validátor, soukromý podnět, sjednocené podmínky. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
+  "changelog": "Opravy z interaktivního auditu 1.18.17 (web a PWA): viditelné Ukončit trénink, reakce na poslední odpověď, systémové zpět, jasný stav účtu a potvrzení podmínek při registraci, zakázané připojení ChatGPT účtu s vysvětlením. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
 }

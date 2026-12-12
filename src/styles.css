@@ -195,8 +195,10 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .step.done { color: var(--blue-dark); }
 .step.done .step-dot { background: var(--blue-dark); color: transparent; }
 
-/* --- Řádek s "Ukončit trénink": pod kroky, vpravo nahoře --- */
-.quit-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+/* --- Řádek s "Ukončit trénink": pod kroky, vpravo nahoře ---
+   Sticky (1.18.18, P1 VIEW-036/108): ukončení tréninku zůstává
+   vidět i při scrollu, nejen při startu hovoru/číselníku. */
+.quit-row { display: flex; justify-content: flex-end; margin-bottom: 8px; position: sticky; top: 8px; z-index: 15; padding: 4px 0; background: var(--surface); }
 
 /* --- Karty situací --- */
 .scen {
@@ -330,19 +332,23 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .bubble.me { background: var(--surface-soft); margin-left: auto; }
 .bubble .who { font-size: var(--font-base); font-weight: 800; color: var(--ink); margin-bottom: 4px; }
 .bubble.typing { color: var(--muted); font-style: italic; }
-/* Klidný režim: přečtení bubliny dispečera jen na přání dítěte. */
+/* Přečtení bubliny dispečera jen na přání dítěte. Dětské tlačítko:
+   min. 56 px výšky jako ostatní (1.18.18, P2 VIEW-028/064/100 —
+   dřív 72×33 px, jediné dětské tlačítko pod 56 px). */
 .read-btn {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 8px;
   background: none;
   border: none;
   cursor: pointer;
   color: var(--blue-dark);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   font-family: inherit;
-  padding: 6px 0;
-  min-height: 32px;
+  padding: 12px 16px;
+  min-height: 56px;
 }
 
 /* --- Číselník: světlý displej, žádné tmavé plochy --- */
@@ -534,8 +540,10 @@ select {
 .rescue-card p { margin-bottom: 10px; }
 
 /* --- Trénink podle návrhu 1.18.0, mockup 2 (1.18.2) --- */
-/* Horní řádek hovoru: odznak TRÉNINK vlevo, „Ukončit trénink" vpravo. */
-.call-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+/* Horní řádek hovoru: odznak TRÉNINK vlevo, „Ukončit trénink" vpravo.
+   Sticky (1.18.18, P1 VIEW-036/108): ukončení zůstává vidět při
+   startu hovoru i při scrollu odpovědí. */
+.call-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; position: sticky; top: 8px; z-index: 15; padding: 4px 0; background: var(--surface); }
 /* Proužek kroků: vytočení + otázky dialogu (u vestavěných 5 dílků). */
 .call-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .call-progress i { height: 8px; flex: 1; border-radius: 99px; background: var(--border); }

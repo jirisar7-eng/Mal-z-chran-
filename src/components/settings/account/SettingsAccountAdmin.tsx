@@ -90,6 +90,11 @@ export default function SettingsAccountAdmin({ base, onBack }: Props) {
       {feedback.map((f) => (
         <div key={f.id} className="card">
           <p>{f.text}</p>
+          <p className="sub">
+            {f.publishConsent
+              ? "Se souhlasem ke zveřejnění — po schválení se může ukázat veřejně."
+              : "Soukromý podnět — bez souhlasu se zveřejněním, veřejně se neukáže ani po schválení."}
+          </p>
           {f.contact && <p className="sub">Kontakt: {f.contact}</p>}
           <button
             type="button"
