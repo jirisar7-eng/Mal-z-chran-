@@ -366,6 +366,35 @@ export function cachedControlFeatures(): Record<FeatureFlagKey, boolean> | null 
   return meta.features;
 }
 
+/**
+ * Veřejné přepínače produktu z Controlu (1.19.1) — bez klíče
+ * instalace a bez throttlingu heartbeatu, takže vypnutí funkce
+ * v administraci Controlu platí při nejbližší obnově (start,
+ * návrat do popředí, online, každých 15 minut), ne až za 24 h.
+ * null = Control nedostupný/nenasazený, rozhoduje backend.
+ */
+export async function fetchControlFeatures(
+  baseUrl?: string,
+): Promise<Record<FeatureFlagKey, boolean> | null> {
+  try {
+    const { status, data } = await controlFetch(
+      baseUrl,
+      `/v1/products/${CONTROL_PRODUCT_ID}/features`,
+      { method: "GET" },
+    );
+    if (status < 200 || status >= 300 || !data || data.ok === false) return null;
+    const features = normalizeControlFeatures(data.features);
+    if (features) {
+      storeFeatureFlagsCache(features);
+      const meta = loadControlLicense();
+      if (meta) { meta.features = features; saveControlLicense(meta); }
+    }
+    return features;
+  } catch {
+    return null;
+  }
+}
+
 export interface ActivateOrHeartbeatOptions {
   /**
    * Země navržená volajícím. Posílá se jen tehdy, když ji rodič

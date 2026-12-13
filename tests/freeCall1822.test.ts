@@ -64,6 +64,6 @@ test("obrazovka: opravný pokus, mikrofon v hovoru, nadpis bez duplicitní 112",
   assert.match(screen, /OPRAVA: předchozí odpověď porušila pravidla/);
   assert.match(screen, /Zapnout mikrofon a mluvit/);
   assert.match(screen, /sttEnabled: true/);
-  assert.match(screen, /persona\.title\.includes\(persona\.number\)/);
+  assert.match(screen, /\{persona\.name\} \(\{persona\.number\}\)/); // 1.19.1: nadpis bez opakování role
   assert.doesNotMatch(screen, /Hlasové odpovídání je vypnuté/);
 });

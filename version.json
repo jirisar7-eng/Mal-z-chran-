@@ -1,5 +1,5 @@
 {
-  "version": "1.19.0",
+  "version": "1.19.1",
   "versionCode": 23,
-  "changelog": "Hovor s dispečerem je nový v řečové bublině, všech 23 scénářů i 30 rozhodovacích příběhů se větví podle odpovědí. Přibyly bezplatné licence a přepínače funkcí. Východ Je to skutečné je připravený, ale zatím vůbec neaktivní."
+  "changelog": "Uvítání dispečerů se už neopakuje: jméno a linka jsou v hovoru jen jednou. Hovor je v řečové bublině, scénáře i příběhy se větví, licence jsou zdarma a východ Je to skutečné je zatím neaktivní."
 }

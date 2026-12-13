@@ -5,12 +5,16 @@ import {
   fetchAdminStats,
   fetchAdminUsers,
   fetchPendingFeedback,
+  deleteCallLogReport,
+  fetchCallLogReport,
+  fetchCallLogReports,
   fetchPendingTickets,
   setTicketStatus,
   setUserRole,
   type AdminStats,
   type AdminUser,
   type PendingFeedback,
+  type CallLogReportSummary,
   type PendingTicket,
 } from "../../../lib/admin";
 import AdminFeatureFlags from "./AdminFeatureFlags";
@@ -33,21 +37,25 @@ export default function SettingsAccountAdmin({ base, onBack }: Props) {
   const [feedback, setFeedback] = useState<PendingFeedback[]>([]);
   const [tickets, setTickets] = useState<PendingTicket[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [logReports, setLogReports] = useState<CallLogReportSummary[]>([]);
+  const [logDetail, setLogDetail] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [s, f, t, u] = await Promise.all([
+      const [s, f, t, u, lr] = await Promise.all([
         fetchAdminStats(base),
         fetchPendingFeedback(base),
         fetchPendingTickets(base),
         fetchAdminUsers(base),
+        fetchCallLogReports(base).catch(() => []),
       ]);
       setStats(s);
       setFeedback(f);
       setTickets(t);
       setUsers(u);
+      setLogReports(lr);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Načtení se nezdařilo.");
     }
@@ -97,6 +105,26 @@ export default function SettingsAccountAdmin({ base, onBack }: Props) {
       <AdminFeatureFlags base={base} />
 
       <AdminLicenses base={base} />
+
+      <h3>Záznamy hovorů od rodičů ({logReports.length})</h3>
+      <p className="sub">Anonymizované záznamy odeslané rodiči se souhlasem k vylepšení odpovědí dispečera. Mažou se nejpozději po 180 dnech.</p>
+      {logReports.length === 0 && <p className="sub">Žádná hlášení záznamů.</p>}
+      {logReports.map((r) => (
+        <div key={r.id} className="card">
+          <p className="sub">#{r.id} · {r.createdAt} · verze {r.appVersion} · {r.language} · hovorů: {r.logCount}</p>
+          <div className="row">
+            <button type="button" className="btn ghost small" style={{ flex: 1 }} disabled={busy}
+              onClick={() => void act(async () => setLogDetail(JSON.stringify(await fetchCallLogReport(base, r.id), null, 2)), "Detail načten.")}>
+              Zobrazit záznamy
+            </button>
+            <button type="button" className="btn ghost small" style={{ flex: 1 }} disabled={busy}
+              onClick={() => void act(() => deleteCallLogReport(base, r.id), "Hlášení smazáno.")}>
+              Smazat hlášení
+            </button>
+          </div>
+        </div>
+      ))}
+      {logDetail && <pre data-no-translate style={{ whiteSpace: "pre-wrap", fontSize: 14 }}>{logDetail}</pre>}
 
       <h3>Statistiky</h3>
       {stats ? (

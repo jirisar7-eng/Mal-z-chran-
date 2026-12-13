@@ -66,7 +66,7 @@ export default function CategoryIcon({ category, size = 24 }: Props) {
   }
   if (key === "zdravi") {
     return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 3v6a5 5 0 0 0 10 0V3" />
         <path d="M3 3h4M13 3h4" />
         <path d="M12 14v3" />
@@ -76,16 +76,17 @@ export default function CategoryIcon({ category, size = 24 }: Props) {
   }
   if (key === "bezpecnost") {
     return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3l7 2.6v5.2c0 4.8-3 8.3-7 9.7-4-1.4-7-4.9-7-9.7V5.6L12 3z" />
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3l7 2.6v5.2c0 4.8-3 8.3-7 9.7-4-1.4-7-4.9-7-9.7V5.6L12 3z" fill="currentColor" fillOpacity="0.14" />
         <path d="M8.8 11.8l2.2 2.2 4.2-4.4" />
       </svg>
     );
   }
   return (
-    <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16V8z" />
-      <path d="M3.5 8L12 12.5 20.5 8M12 12.5v8" />
+    <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.14" />
+      <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
     </svg>
   );
 }

@@ -113,3 +113,25 @@ export async function fetchAdminStats(apiBase: string): Promise<AdminStats> {
   if (!res.ok || !data) throw new Error("Statistiky se nepodařilo načíst.");
   return data;
 }
+
+export interface CallLogReportSummary {
+  id: number;
+  appVersion: string;
+  language: string;
+  logCount: number;
+  createdAt: string;
+}
+
+export async function fetchCallLogReports(apiBase: string): Promise<CallLogReportSummary[]> {
+  const data = await adminFetch<{ reports: CallLogReportSummary[] }>(apiBase, "/api/admin/call-log-reports");
+  return data.reports;
+}
+
+export async function fetchCallLogReport(apiBase: string, id: number): Promise<unknown> {
+  const data = await adminFetch<{ report: unknown }>(apiBase, `/api/admin/call-log-reports/${id}`);
+  return data.report;
+}
+
+export async function deleteCallLogReport(apiBase: string, id: number): Promise<void> {
+  await adminFetch(apiBase, `/api/admin/call-log-reports/${id}`, { method: "DELETE" });
+}

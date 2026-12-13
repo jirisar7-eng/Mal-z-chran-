@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Drobné SVG ikony pro rozcestníky a tahák (1.18.0) — vlastní SVG
+ * Drobné duotónové SVG ikony pro rozcestníky a tahák (1.19.1: jednotný styl, jemná výplň) — vlastní SVG
  * místo emoji (trvalé pravidlo: žádné emoji jako ikony).
  * Barva se dědí z `currentColor`, velikost přes prop `size`.
  * Každá ikona je jednoduchý plný/obrysový tvar, klidný styl jako
@@ -19,9 +19,10 @@ function base(size: number, children: ReactNode, filled = false) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
+      fill="currentColor"
+      fillOpacity={filled ? 1 : 0.14}
       stroke={filled ? "none" : "currentColor"}
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

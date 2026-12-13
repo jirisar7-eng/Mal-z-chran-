@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.19.0";
+export const APP_VERSION = "1.19.1";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.19.0 beta";
+export const APP_VERSION_LABEL = "1.19.1 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.19.1 beta",
+    date: "2026-12-13",
+    changes: [
+      "Uvítání dispečerů se už neopakuje: v hovoru je jméno a linka jen jednou, například Dobrý den, tísňová linka 112, tady Sam. Co se stalo? Platí pro všechny čtyři dispečery v češtině i slovenštině",
+      "Dispečer reaguje hned jako skutečný: po tvé větě se okamžitě ukáže potvrzení, odpovídá krátkými větami a přímou otázkou bez dlouhého vysvětlování a větu mimo nouzi krátce odmítne a vrátí tě k tréninku",
+      "Rodič může za PINem odeslat všechny záznamy hovorů na server k vylepšení odpovědí dispečera — jen po náhledu, s výslovným souhlasem a anonymizované bez jména profilu, přesných časů, telefonu, e-mailu a adresy. Záznamy vidí jen administrátor a mažou se nejpozději po 180 dnech",
+      "Přepínače funkcí ze Synthesis Controlu platí hned: aplikace je načítá při startu, návratu do popředí, připojení k síti i každých 15 minut a funkce je zapnutá, jen když ji povolují server i Control. Vypnutý volný hovor se nenabízí a vypnutá registrace se v účtu rodiče nenabízí, server ji odmítne taky",
+      "Administrace Synthesis Control je přepracovaná: přehledové karty, přepínače funkcí jako vypínače a tabulka licenčních klíčů, která se na mobilu skládá do karet bez lámání textu",
+      "Ikony jsou přepracované do jednotného duotónového stylu: všech 23 scénářů má vlastní tematickou ikonu místo emoji, navigace má domeček a mřížku, kategorie a piktogramy odpovědí jsou sjednocené",
+    ],
+  },
   {
     version: "1.19.0 beta",
     date: "2026-12-13",

@@ -35,10 +35,10 @@ export const PERSONAS: Record<PersonaId, Persona> = {
   hasic: {
     id: "hasic",
     name: "Hasič Tom",
-    title: "dispečer hasičů",
+    title: "hasiči",
     number: "150",
-    greeting: "Hasičský záchranný sbor, co se stalo?",
-    intro: "Tady Hasič Tom, dispečer hasičů.",
+    greeting: "Dobrý den, hasiči 150, tady Tom. Co se stalo?",
+    intro: "Tady Tom.",
     avatar: "hasik",
     tone: "Klidný, stručný a věcný. Nejdřív se ptá, kde hoří a jestli je někdo uvnitř, pak teprve na detaily. Nikdy nestraší.",
     protocolQuestions: [
@@ -56,10 +56,10 @@ export const PERSONAS: Record<PersonaId, Persona> = {
   zachranar: {
     id: "zachranar",
     name: "Zdravotnice Lucka",
-    title: "dispečerka záchranky",
+    title: "záchranka",
     number: "155",
-    greeting: "Zdravotnická záchranná služba, co se stalo?",
-    intro: "Tady Zdravotnice Lucka, dispečerka záchranky.",
+    greeting: "Dobrý den, záchranka 155, tady Lucka. Co se stalo?",
+    intro: "Tady Lucka.",
     avatar: "zdravotnice",
     tone: "Klidná, laskavá a trpělivá. Nejdřív se ptá, co se stalo a jak je na tom člověk, pak teprve na adresu. Nikdy nestraší.",
     protocolQuestions: [
@@ -77,10 +77,10 @@ export const PERSONAS: Record<PersonaId, Persona> = {
   policista: {
     id: "policista",
     name: "Policistka Ema",
-    title: "dispečerka policie",
+    title: "policie",
     number: "158",
-    greeting: "Policie, co se stalo?",
-    intro: "Tady Policistka Ema, dispečerka policie.",
+    greeting: "Dobrý den, policie 158, tady Ema. Co se stalo?",
+    intro: "Tady Ema.",
     avatar: "ema",
     tone: "Klidná, věcná a přátelská. Nejdřív se ptá, kde dítě je a co se děje, pak teprve na detaily. Nikdy nestraší.",
     protocolQuestions: [
@@ -98,10 +98,10 @@ export const PERSONAS: Record<PersonaId, Persona> = {
   operator112: {
     id: "operator112",
     name: "Operátor Sam",
-    title: "operátor tísňové linky 112",
+    title: "tísňová linka",
     number: "112",
-    greeting: "Tísňová linka 112, co se stalo?",
-    intro: "Tady Operátor Sam, tísňová linka 112.",
+    greeting: "Dobrý den, tísňová linka 112, tady Sam. Co se stalo?",
+    intro: "Tady Sam.",
     avatar: "sam",
     tone: "Klidný a univerzální. Pomůže s jakoukoliv situací a když je potřeba, přepojí na hasiče, záchranku nebo policii. Nikdy nestraší.",
     protocolQuestions: [

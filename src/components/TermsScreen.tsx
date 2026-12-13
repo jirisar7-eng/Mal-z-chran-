@@ -473,6 +473,9 @@ function TermsPrivacy() {
         Zneplatnění klíče při zneužití neblokuje základní bezpečnostní
         obsah. Právní revize tohoto zpracování stále čeká.
       </p>
+      <p>
+        9.12. <strong>Odeslání záznamů hovorů k vylepšení odpovědí:</strong> záznamy tréninkových a volných hovorů zůstávají jen v zařízení a nikam se samy neposílají. Rodič je může za PINem v sekci Více → Záznamy hovorů po náhledu a s výslovným souhlasem pro jedno odeslání poslat na server poskytovatele, aby šly vylepšit odpovědi dispečera. Před odesláním se záznamy anonymizují: jméno ani ID profilu dítěte se neposílají, přesné časy se zkracují na den a v textech se skrývá jméno, telefon, e-mail a adresa; server anonymizaci zopakuje. Odeslané záznamy vidí jen administrátor, nepoužívají se k jinému účelu ani se nezveřejňují a mažou se nejpozději po 180 dnech. Právním základem je souhlas zákonného zástupce (čl. 6 odst. 1 písm. a) GDPR); bez souhlasu se nic neodešle a odeslání lze pro další záznamy kdykoli neudělit. Právní revize tohoto zpracování stále čeká.
+      </p>
     </>
   );
 }

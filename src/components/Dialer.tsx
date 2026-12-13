@@ -1,4 +1,5 @@
 import { assetUrl } from "../lib/assetUrl";
+import ScenarioIcon from "./ScenarioIcon";
 import { useEffect, useRef, useState } from "react";
 import SafetyTeachingCard from "./SafetyTeachingCard";
 import { dialedWrongNumber } from "../lib/addressing";
@@ -96,7 +97,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
             style={{ width: 58, height: 40 }}
           />
         ) : (
-          scenario.icon
+          <ScenarioIcon id={scenario.id} size={40} />
         )}{" "}
         {scenario.title}
       </h2>

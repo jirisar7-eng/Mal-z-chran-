@@ -173,6 +173,8 @@ import {
   createFeatureFlagTables,
   getFeatureFlags,
   isFeatureEnabled,
+  isFeatureEnabledEffective,
+  getEffectiveFeatureFlags,
   listFeatureFlags,
   setFeatureFlag,
 } from "./server/featureFlags.mjs";
@@ -301,6 +303,21 @@ createFeatureFlagTables(db);
 // Bezplatné licence (1.19.0): licenses + license_keys, viz
 // server/licenses.mjs.
 createLicenseTables(db);
+// Hlášení záznamů hovorů k vylepšení odpovědí (1.19.1): jen
+// anonymizované záznamy odeslané rodičem za PINem s výslovným
+// souhlasem, retence nejvýš 180 dnů, vidí jen administrátor.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS call_log_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    app_version TEXT NOT NULL,
+    language TEXT NOT NULL DEFAULT 'cs',
+    log_count INTEGER NOT NULL,
+    logs_json TEXT NOT NULL,
+    consent_at TEXT NOT NULL DEFAULT (datetime('now')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_call_log_reports_created ON call_log_reports(created_at);
+`);
 
 /**
  * Unikátní připojení za den (1.18.14) — denní HMAC otisk IP.
@@ -332,11 +349,12 @@ createVisitorTables(db);
  * consents.sync_storage; migrace v createSyncTables).
  * 3 = vzdálené přepínače funkcí 1.19.0 (feature_flags).
  * 4 = bezplatné licence 1.19.0 (licenses, license_keys).
+ * 5 = hlášení záznamů hovorů 1.19.1 (call_log_reports).
  * Další migrace: zvýšit
  * SCHEMA_VERSION a přidat krok podmíněný aktuální verzí;
  * nikdy nemazat data bez zálohy a schválení.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 db.exec(`
   CREATE TABLE IF NOT EXISTS admin_audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -862,6 +880,7 @@ export function createApp() {
   // /api/sync; parser musí běžet před globálním 16kb, jinak by
   // globální větší sync tělo odmítl dřív. Ostatní cesty 16kb.
   app.use("/api/sync", express.json({ limit: "256kb" }));
+  app.use("/api/call-log-reports", express.json({ limit: "512kb" }));
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
@@ -886,8 +905,8 @@ export function createApp() {
    * Vzdálené přepínače funkcí (1.19.0): veřejné čtení pro
    * aplikaci (žádná osobní data), změna jen admin + audit log.
    */
-  app.get("/api/features", (_req, res) => {
-    res.json({ ok: true, flags: getFeatureFlags(db) });
+  app.get("/api/features", async (_req, res) => {
+    res.json({ ok: true, flags: await getEffectiveFeatureFlags(db) });
   });
 
   /**
@@ -992,8 +1011,8 @@ export function createApp() {
     });
   });
 
-  app.post("/api/feedback", rateLimit, (req, res) => {
-    if (!isFeatureEnabled(db, "feedback")) {
+  app.post("/api/feedback", rateLimit, async (req, res) => {
+    if (!(await isFeatureEnabledEffective(db, "feedback"))) {
       return res.status(403).json({ ok: false, code: "feature_disabled", error: "Podněty jsou dočasně vypnuté." });
     }
     const error = isValidFeedback(req.body);
@@ -1053,6 +1072,86 @@ export function createApp() {
     }
     return res.status(401).json({ ok: false, error: "Neplatný token." });
   }
+
+
+  /**
+   * Odeslání záznamů hovorů k vylepšení odpovědí (1.19.1).
+   * Jen s výslovným souhlasem rodiče (consent === true) z aplikace
+   * za PINem. Server anonymizaci zopakuje: profilová pole zahodí,
+   * časy zkrátí na den a v textech skryje e-mail a telefon.
+   * Retence nejvýš 180 dnů, výpis jen administrátorovi.
+   */
+  app.post("/api/call-log-reports", rateLimit, (req, res) => {
+    const body = req.body ?? {};
+    if (body.consent !== true) {
+      return res.status(400).json({ ok: false, error: "Chybí výslovný souhlas rodiče s odesláním záznamů." });
+    }
+    if (!Array.isArray(body.logs) || body.logs.length === 0 || body.logs.length > 30) {
+      return res.status(400).json({ ok: false, error: "Záznamy musí být seznam 1 až 30 hovorů." });
+    }
+    const cleanText = (t) => String(t ?? "").slice(0, 2000)
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[e-mail]")
+      .replace(/(\+420\s?)?(\d{3}\s?){2}\d{3}/g, "[telefon]");
+    let totalEntries = 0;
+    const logs = [];
+    for (const log of body.logs) {
+      if (!log || typeof log !== "object" || !Array.isArray(log.entries)) {
+        return res.status(400).json({ ok: false, error: "Neplatný tvar záznamu hovoru." });
+      }
+      totalEntries += log.entries.length;
+      if (totalEntries > 2000) {
+        return res.status(400).json({ ok: false, error: "Záznamy jsou moc velké." });
+      }
+      logs.push({
+        kind: log.kind === "free" ? "free" : "scenario",
+        scenarioId: typeof log.scenarioId === "string" ? log.scenarioId.slice(0, 80) : undefined,
+        scenarioTitle: typeof log.scenarioTitle === "string" ? cleanText(log.scenarioTitle).slice(0, 120) : undefined,
+        line: ["112", "150", "155", "158"].includes(String(log.line)) ? String(log.line) : "112",
+        personaName: cleanText(log.personaName).slice(0, 60),
+        day: /^\d{4}-\d{2}-\d{2}/.test(String(log.day ?? log.startedAt ?? "")) ? String(log.day ?? log.startedAt).slice(0, 10) : null,
+        provider: typeof log.provider === "string" ? log.provider.slice(0, 40) : undefined,
+        model: typeof log.model === "string" ? log.model.slice(0, 80) : undefined,
+        route: ["server", "direct", "prepared"].includes(log.route) ? log.route : undefined,
+        entries: log.entries.slice(0, 200).map((e) => ({
+          role: e?.role === "child" ? "child" : "dispatcher",
+          text: cleanText(e?.text),
+          source: ["ai", "fallback", "prepared", "rescue"].includes(e?.source) ? e.source : undefined,
+        })),
+      });
+    }
+    db.prepare("DELETE FROM call_log_reports WHERE created_at < datetime('now', '-180 days')").run();
+    const result = db.prepare(
+      "INSERT INTO call_log_reports (app_version, language, log_count, logs_json) VALUES (?, ?, ?, ?)",
+    ).run(
+      String(body.appVersion ?? "").slice(0, 20) || "neznámá",
+      body.language === "sk" ? "sk" : "cs",
+      logs.length,
+      JSON.stringify(logs),
+    );
+    res.status(201).json({ ok: true, id: Number(result.lastInsertRowid), logCount: logs.length });
+  });
+
+  app.get("/api/admin/call-log-reports", requireAdmin, (_req, res) => {
+    const rows = db.prepare(
+      "SELECT id, app_version AS appVersion, language, log_count AS logCount, created_at AS createdAt FROM call_log_reports ORDER BY id DESC LIMIT 100",
+    ).all();
+    res.json({ ok: true, reports: rows });
+  });
+
+  app.get("/api/admin/call-log-reports/:id", requireAdmin, (req, res) => {
+    const row = db.prepare(
+      "SELECT id, app_version AS appVersion, language, log_count AS logCount, logs_json AS logsJson, created_at AS createdAt FROM call_log_reports WHERE id = ?",
+    ).get(Number(req.params.id));
+    if (!row) return res.status(404).json({ ok: false, error: "Hlášení nenalezeno." });
+    res.json({ ok: true, report: { ...row, logs: JSON.parse(row.logsJson), logsJson: undefined } });
+  });
+
+  app.delete("/api/admin/call-log-reports/:id", requireAdmin, (req, res) => {
+    const result = db.prepare("DELETE FROM call_log_reports WHERE id = ?").run(Number(req.params.id));
+    if (result.changes === 0) return res.status(404).json({ ok: false, error: "Hlášení nenalezeno." });
+    logAdminAction(db, req.adminVia ?? "admin", "call_log_report_delete", String(req.params.id));
+    res.json({ ok: true });
+  });
 
   /** Seznam účtů a rolí — jen admin (RBAC, 1.18.15). */
   app.get("/api/admin/users", requireAdmin, (_req, res) => {
@@ -1320,8 +1419,8 @@ export function createApp() {
    * neposílá a odpověď to poctivě řekne; účet plně aktivní
    * nevznikne ani tehdy.
    */
-  app.post("/api/auth/register", makeRateLimit(10, "auth"), (req, res) => {
-    if (!isFeatureEnabled(db, "registration")) {
+  app.post("/api/auth/register", makeRateLimit(10, "auth"), async (req, res) => {
+    if (!(await isFeatureEnabledEffective(db, "registration"))) {
       return res.status(403).json({ ok: false, code: "feature_disabled", error: "Registrace nových účtů je dočasně vypnutá." });
     }
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
@@ -1995,8 +2094,8 @@ export function createApp() {
    * zůstává stabilní od prvního uložení. Handler je synchronní
    * nad jedním procesem, takže čtení a zápis se neproloží.
    */
-  app.put("/api/sync/:docKey", ...syncGuards, (req, res) => {
-    if (!isFeatureEnabled(db, "sync")) {
+  app.put("/api/sync/:docKey", ...syncGuards, async (req, res) => {
+    if (!(await isFeatureEnabledEffective(db, "sync"))) {
       return res.status(403).json({ ok: false, code: "feature_disabled", error: "Synchronizace je dočasně vypnutá." });
     }
     const docKey = req.params.docKey;
@@ -2061,7 +2160,7 @@ export function createApp() {
    * Obsah hovorů ani klíče se nelogují.
    */
   app.post("/api/ai/chat", requireAuth, requireVerifiedEmail, async (req, res) => {
-    if (!isFeatureEnabled(db, "serverAi")) {
+    if (!(await isFeatureEnabledEffective(db, "serverAi"))) {
       return res.status(403).json({ ok: false, code: "feature_disabled", error: "Serverová cesta AI je dočasně vypnutá." });
     }
     if (!hasServerConsent(req.user.id)) {
@@ -2253,7 +2352,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.19.0 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.19.1 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);

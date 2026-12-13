@@ -93,6 +93,8 @@ export function buildFreeCallSystemPrompt(
     `Hraješ roli: ${redact(persona.name)}, ${redact(persona.title)} (linka ${redact(persona.number)}). ${redact(persona.systemPrompt)} ` +
     "Toto je VOLNÝ hovor — dítě si povídá volně, bez scénáře. " +
     "Ptáš se a reaguješ podle toho, co dítě řekne, jako když volá skutečnou pomoc: co se stalo, kde jsi, jsi v bezpečí, zůstaň na lince. " +
+    "Odpovídej jako skutečný dispečer: první věta je okamžitá přímá reakce na poslední větu dítěte, druhá věta je jedna přímá otázka. Žádné vysvětlování, žádné odstavce, celkem nejvýš 25 slov. " +
+    "Když dítě řekne něco, co nesouvisí s nouzí ani tréninkem (vtip, počasí, jídlo, hra), krátce to odmítni větou „To sem nepatří.“ a hned se vrať otázkou, co se stalo. " +
     "NEJDŮLEŽITĚJŠÍ: vždy reaguj na POSLEDNÍ větu dítěte a na celé dosavadní téma hovoru. Nejdřív krátce potvrď, čemu rozumíš, a pak polož jednu otázku. Nikdy neodpovídej obecnou větou, která s tím, co dítě právě řeklo, nesouvisí. " +
     "Drž se toho, o kom nebo o čem dítě mluví: když mluví o zvířeti (např. kočce nebo psovi), mluv dál o tom zvířeti a neměň ho na člověka. Když mluví o člověku, mluv o tom člověku. " +
     "Nevymýšlej žádné osoby ani vztahy. Nikdy sám od sebe nezmiňuj babičku, dědu, maminku, tatínka, sourozence ani kamaráda — nevíš, koho dítě má. O lidech mluv obecně: někdo, ten člověk, někdo dospělý. " +
@@ -113,6 +115,26 @@ export function buildFreeCallSystemPrompt(
   return settings?.language === "sk"
     ? translateSk(prompt).replace("Hovor česky", "Hovor slovensky")
     : prompt;
+}
+
+/** Okamžitá reakce dispečera (1.19.1) — ukáže se hned po odeslání
+ * věty dítěte, ještě než AI odpoví, jako u skutečného hovoru.
+ * Není to odpověď AI, nezapisuje se do záznamu ani historie. */
+export function instantAck(language?: string): string {
+  return language === "sk" ? "Rozumiem. Počúvam ťa." : "Rozumím. Poslouchám tě.";
+}
+
+const NON_EMERGENCY =
+  /(řekni|povedz|povieš).{0,20}(vtip|hádanku|hadanku|pohádku|rozprávku)|jaké je počasí|aké je počasie|kolik je hodin|koľko je hodín|chci pizzu|chcem pizzu|objednat|objednať|zahrajeme si|zahrajme si|domácí úkol|domácu úlohu|napiš mi|napíš mi|co je to za písničku|aká je to pesnička/iu;
+
+/** Jasně netísňová věta: dispečer ji hned krátce odmítne a vrátí
+ * dítě k tréninku, bez čekání na AI. Vrací null, když věta může
+ * souviset s nouzí — tu vždy řeší AI dispečer. */
+export function nonEmergencyReply(text: string, language?: string): string | null {
+  if (!NON_EMERGENCY.test(text)) return null;
+  return language === "sk"
+    ? "To sem nepatrí. Trénujeme volanie o pomoc. Čo sa stalo?"
+    : "To sem nepatří. Trénujeme volání o pomoc. Co se stalo?";
 }
 
 const WHAT_HAPPENED =

@@ -56,3 +56,51 @@ export function setFeatureFlag(db, key, enabled, actor, confirm = false) {
     .run(key, enabled ? 1 : 0, actor ?? null);
   return listFeatureFlags(db).find((x) => x.key === key);
 }
+
+/**
+ * Přepínače ze Synthesis Controlu (1.19.1): backend se ptá
+ * veřejného endpointu Controlu (cache 30 s) a funkce platí,
+ * jen když ji povolují backend I Control. Vypnutí v Controlu
+ * tak vynutí i server (registrace, serverová AI, sync,
+ * podněty), ne jen klient. Když Control neodpovídá, platí
+ * místní přepínače jako dosud (fail-open na místní stav).
+ * Adresa: env CONTROL_BASE_URL, výchozí control.tatovacesta.cz;
+ * prázdná hodnota konzultaci vypne (testy).
+ */
+let controlCache = { at: 0, flags: null };
+export async function fetchControlFlags(fetchImpl = fetch) {
+  const base = (process.env.CONTROL_BASE_URL ?? "https://control.tatovacesta.cz").replace(/\/+$/, "");
+  if (!base) return null;
+  if (Date.now() - controlCache.at < 30000) return controlCache.flags;
+  try {
+    const res = await fetchImpl(`${base}/v1/products/BEZPECNE_SE_SAMEM/features`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    const flags = {};
+    for (const f of FEATURE_FLAGS) {
+      if (typeof data?.features?.[f.key] === "boolean") flags[f.key] = data.features[f.key];
+    }
+    controlCache = { at: Date.now(), flags: Object.keys(flags).length ? flags : null };
+  } catch {
+    controlCache = { at: Date.now(), flags: null };
+  }
+  return controlCache.flags;
+}
+export async function getEffectiveFeatureFlags(db, fetchImpl) {
+  const local = getFeatureFlags(db);
+  const control = await fetchControlFlags(fetchImpl);
+  if (!control) return local;
+  const out = { ...local };
+  for (const key of Object.keys(out)) {
+    if (typeof control[key] === "boolean") out[key] = local[key] && control[key];
+  }
+  out.safetyExit = false;
+  return out;
+}
+export async function isFeatureEnabledEffective(db, key, fetchImpl) {
+  if (!isFeatureEnabled(db, key)) return false;
+  const control = await fetchControlFlags(fetchImpl);
+  return control && typeof control[key] === "boolean" ? control[key] : true;
+}

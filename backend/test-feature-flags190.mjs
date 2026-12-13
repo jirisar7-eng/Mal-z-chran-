@@ -23,7 +23,7 @@ test("veřejné čtení: SAFETY_EXIT výchozí vypnuté, ostatní zapnuté", asy
   assert.equal(r.status, 200);
   assert.equal(r.body.flags.safetyExit, false);
   assert.equal(r.body.flags.freeCall, true);
-  assert.equal(SCHEMA_VERSION, 4);
+  assert.equal(SCHEMA_VERSION, 5);
 });
 test("admin seznam jen pro admina, běžný uživatel 403, nepřihlášený 401", async () => {
   assert.equal((await req("/api/admin/features")).status, 401);

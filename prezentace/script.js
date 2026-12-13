@@ -212,7 +212,7 @@
 
   function sendVisit(uniqueConsent) {
     try {
-      var event = { type: "visit", appVersion: "web-1.19.0", source: captureSource() };
+      var event = { type: "visit", appVersion: "web-1.19.1", source: captureSource() };
       if (uniqueConsent === true) event.uniqueConsent = true;
       fetch("/api/stats/event", {
         method: "POST",
@@ -342,7 +342,7 @@
 // kill-switch starého SW a aplikace na /app/ má vlastní SW se
 // scope /app/; kořenový SW by s ní kolidoval.
 (function () {
-  var SITE_VERSION = "1.19.0";
+  var SITE_VERSION = "1.19.1";
   var CHECK_MS = 15 * 60 * 1000;
   var formDirty = false;
   var updateReady = false;

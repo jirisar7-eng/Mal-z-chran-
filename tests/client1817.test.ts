@@ -342,6 +342,6 @@ test("P0 APK 1.18.7: v klientském kódu není odkaz na stažení .apk", () => {
   const landing = read("src/components/LandingScreen.tsx");
   assert.ok(landing.includes("Proč APK zatím není ke stažení"), "landing: chybí informace o APK");
   const versionJson = JSON.parse(read("version.json")) as { version: string; apkUrl?: string };
-  assert.equal(versionJson.version, "1.19.0");
+  assert.equal(versionJson.version, "1.19.1");
   assert.equal(versionJson.apkUrl, undefined);
 });

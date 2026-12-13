@@ -40,10 +40,10 @@ test("bez nové verze se nic neděje", () => {
 });
 
 test("simulace nové verze přes version.json", async () => {
-  const fetchNew = async () => ({ ok: true, json: async () => ({ version: "1.19.1", build: "x" }) }) as Response;
+  const fetchNew = async () => ({ ok: true, json: async () => ({ version: "1.19.2", build: "x" }) }) as Response;
   const fetchSame = async () => ({ ok: true, json: async () => ({ version: "1.19.0", build: "x" }) }) as Response;
   const fetchFail = async () => { throw new Error("offline"); };
-  assert.equal(await checkVersionJson(fetchNew as typeof fetch, "1.19.0"), true);
-  assert.equal(await checkVersionJson(fetchSame as typeof fetch, "1.19.0"), false);
-  assert.equal(await checkVersionJson(fetchFail as typeof fetch, "1.19.0"), false);
+  assert.equal(await checkVersionJson(fetchNew as typeof fetch, "1.19.1"), true);
+  assert.equal(await checkVersionJson(fetchSame as typeof fetch, "1.19.1"), false);
+  assert.equal(await checkVersionJson(fetchFail as typeof fetch, "1.19.1"), false);
 });

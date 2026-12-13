@@ -9,6 +9,8 @@ import {
   buildFreeCallSystemPrompt,
   FREE_CALL_FALLBACK_REPLY,
   FREE_CALL_TRAINING_NOTE,
+  instantAck,
+  nonEmergencyReply,
   summarizeFreeCall,
 } from "../lib/freeCall";
 import { PERSONAS } from "../lib/personas";
@@ -119,7 +121,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
 
   /* Uvítání: dispečer se představí a pozve dítě k povídání. */
   useEffect(() => {
-    const greeting = `${persona.intro} ${persona.greeting}`;
+    const greeting = persona.greeting;
     if (!logIdRef.current) {
       const ai = settings.ai;
       const server = isServerAiReady(ai);
@@ -158,6 +160,9 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     setState("answering");
     setInput("");
     setChildLine(text);
+    /* Okamžitá reakce jako u skutečného dispečera (1.19.1):
+       potvrzení se ukáže hned, ještě než AI odpoví. */
+    setDispatcherLine(instantAck(settings.language));
     if (logIdRef.current) appendCallLog(logIdRef.current, "child", text);
     userTextsRef.current.push(text);
     historyRef.current.push({ role: "user", text: redactForAI(text, aiPrivacy) });
@@ -168,6 +173,14 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       historyRef.current.push({ role: "model", text: redactForAI(replyText, aiPrivacy) });
       speakLine(replyText);
     };
+
+    /* Jasně netísňová věta: krátké odmítnutí a návrat k tréninku
+       hned, bez čekání na AI (1.19.1). */
+    const declined = nonEmergencyReply(text, settings.language);
+    if (declined) {
+      deliver(declined, "fallback");
+      return;
+    }
 
     const ai = settings.ai;
     if (isAiReady(ai) || isServerAiReady(ai)) {
@@ -296,8 +309,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
         />
         <div>
           <div className="phone-name" style={{ marginTop: 0 }}>
-            {persona.name} — {persona.title}
-            {persona.title.includes(persona.number) ? "" : ` (${persona.number})`}
+            {persona.name} ({persona.number})
           </div>
           <div className="phone-state" aria-live="polite">
             {stateText}

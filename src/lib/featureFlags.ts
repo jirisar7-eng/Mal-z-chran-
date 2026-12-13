@@ -56,6 +56,25 @@ export function normalizeFeatureFlags(value: unknown): Record<FeatureFlagKey, bo
   return out;
 }
 
+/**
+ * Sloučení přepínačů backendu a Synthesis Controlu (1.19.1):
+ * funkce je zapnutá, jen když ji povolují OBA zdroje. Vypnutí
+ * v Controlu tak platí hned, i když backend hlásí zapnuto —
+ * a naopak. null = zdroj teď nerozhoduje (offline/nenasazený).
+ */
+export function mergeFeatureFlags(
+  a: Record<FeatureFlagKey, boolean> | null,
+  b: Record<FeatureFlagKey, boolean> | null,
+): Record<FeatureFlagKey, boolean> {
+  const out = { ...DEFAULT_FEATURE_FLAGS };
+  for (const key of Object.keys(out) as FeatureFlagKey[]) {
+    out[key] = (a ? a[key] : true) && (b ? b[key] : true);
+    if (!a && !b) out[key] = DEFAULT_FEATURE_FLAGS[key];
+  }
+  out.safetyExit = false; // SAFETY_EXIT je v kódu neaktivní vždy.
+  return out;
+}
+
 export function cachedFeatureFlags(): Record<FeatureFlagKey, boolean> {
   try {
     const raw = localStorage.getItem(CACHE_KEY);

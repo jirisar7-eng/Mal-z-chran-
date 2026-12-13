@@ -8,6 +8,7 @@ import {
   loadCallLogs,
   type CallLog,
 } from "../lib/callLog";
+import { callLogReportPreview, sendCallLogReport } from "../lib/callLogReport";
 
 /**
  * Záznamy hovorů pro rodiče (1.18.22): otázky dispečera a
@@ -50,6 +51,25 @@ export default function CallLogsScreen({ onBack }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sendConsent, setSendConsent] = useState(false);
+  const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [sendMsg, setSendMsg] = useState<string | null>(null);
+
+  const sendAll = async () => {
+    if (!sendConsent || logs.length === 0 || sendState === "sending") return;
+    setSendState("sending");
+    setSendMsg(null);
+    try {
+      const language = document.documentElement.lang === "sk" ? "sk" : "cs";
+      const id = await sendCallLogReport(logs, language);
+      setSendState("sent");
+      setSendMsg(`Odesláno. Děkujeme — záznamy pomůžou vylepšit odpovědi dispečera. Číslo hlášení: ${id}.`);
+      setSendConsent(false);
+    } catch (e) {
+      setSendState("error");
+      setSendMsg(e instanceof Error ? e.message : "Odeslání se nezdařilo.");
+    }
+  };
 
   const remove = (id: string) => {
     deleteCallLog(id);
@@ -199,6 +219,49 @@ export default function CallLogsScreen({ onBack }: Props) {
             Smazat všechny záznamy
           </button>
         ))}
+
+      {logs.length > 0 && (
+        <section aria-label="Odeslat záznamy k vylepšení odpovědí">
+          <h3>Odeslat záznamy k vylepšení odpovědí</h3>
+          <p className="hint-text">
+            Můžete všechny záznamy z tohoto zařízení odeslat na server,
+            aby šly vylepšit odpovědi dispečera. Před odesláním se
+            anonymizují: jméno ani ID profilu se neposílají, přesné časy
+            se zkracují na den a v textech se skryje jméno, telefon,
+            e-mail a adresa. Záznamy uvidí jen administrátor a smažou se
+            nejpozději po 180 dnech. Nic se neposílá samo — jen tímto
+            tlačítkem a jen s vaším souhlasem pro toto jedno odeslání.
+          </p>
+          <details className="song-lyrics">
+            <summary style={{ display: "list-item", padding: "10px 0" }}>
+              Náhled anonymizovaných záznamů ({logs.length})
+            </summary>
+            <pre data-no-translate style={{ whiteSpace: "pre-wrap", fontSize: 15 }}>
+              {callLogReportPreview(logs)}
+            </pre>
+          </details>
+          <label className="hint-text" style={{ display: "block", padding: "10px 0" }}>
+            <input
+              type="checkbox"
+              checked={sendConsent}
+              onChange={(e) => setSendConsent(e.target.checked)}
+            />{" "}
+            Souhlasím s odesláním anonymizovaných záznamů hovorů na server
+            k vylepšení odpovědí dispečera.
+          </label>
+          <button
+            type="button"
+            className="btn blue"
+            disabled={!sendConsent || sendState === "sending"}
+            onClick={() => void sendAll()}
+          >
+            {sendState === "sending" ? "Odesílám…" : "Odeslat všechny záznamy na server"}
+          </button>
+          {sendMsg && (
+            <p className="hint-text" role="status">{sendMsg}</p>
+          )}
+        </section>
+      )}
 
       <button type="button" className="btn" onClick={onBack}>
         ← Zpět

@@ -19,8 +19,7 @@ interface Props {
 function PlayIcon(): ReactNode {
   return (
     <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M10 8.2 L16.4 12 L10 15.8 Z" fill="var(--nav-cutout, var(--surface))" />
+      <path d="M4 11.2 12 3.8l8 7.4V20a1.6 1.6 0 0 1-1.6 1.6h-4.2v-6h-4.4v6H5.6A1.6 1.6 0 0 1 4 20z" />
     </svg>
   );
 }
@@ -48,9 +47,10 @@ function PeopleIcon(): ReactNode {
 function DotsIcon(): ReactNode {
   return (
     <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="12" r="2.4" />
-      <circle cx="12" cy="12" r="2.4" />
-      <circle cx="19" cy="12" r="2.4" />
+      <rect x="4" y="4" width="7" height="7" rx="2" />
+      <rect x="13" y="4" width="7" height="7" rx="2" />
+      <rect x="4" y="13" width="7" height="7" rx="2" />
+      <rect x="13" y="13" width="7" height="7" rx="2" />
     </svg>
   );
 }

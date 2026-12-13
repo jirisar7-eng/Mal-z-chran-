@@ -55,7 +55,7 @@ export function PictogramIcon({ kind }: { kind: PictogramKind }) {
       return (
         <svg {...common}>
           <circle cx="12" cy="12" r="10" fill="#2B6CB0" />
-          <text x="12" y="17" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#FFFFFF">?</text>
+          <path d="M9.2 9a3 3 0 1 1 4.4 2.7c-1 .5-1.6 1.1-1.6 2.3" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="#FFFFFF"/>
         </svg>
       );
     case "bezpecí":
@@ -69,7 +69,7 @@ export function PictogramIcon({ kind }: { kind: PictogramKind }) {
       return (
         <svg {...common}>
           <path d="M12 3 L22 20.5 H2 Z" fill="#E9A13B" stroke="#1E4E7E" strokeWidth="1.6" strokeLinejoin="round" />
-          <text x="12" y="17" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#1F2E3D">!</text>
+          <path d="M12 9v5" stroke="#1F2E3D" strokeWidth="2.6" strokeLinecap="round"/><circle cx="12" cy="17" r="1.4" fill="#1F2E3D"/>
         </svg>
       );
     case "telefon":

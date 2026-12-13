@@ -92,7 +92,7 @@ let tokenB;
 let profilesDocId;
 
 test("SCHEMA_VERSION je 4 (1.19.0) a migrace server_storage -> server_ai je idempotentní", () => {
-  assert.equal(SCHEMA_VERSION, 4);
+  assert.equal(SCHEMA_VERSION, 5);
   const db = new DatabaseSync(":memory:");
   db.exec(`
     CREATE TABLE users (id INTEGER PRIMARY KEY);

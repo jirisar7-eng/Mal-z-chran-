@@ -29,6 +29,8 @@ import {
   type PasskeyInfo,
 } from "../../../lib/passkey";
 import type { AccountForm } from "./accountForm";
+import { cachedFeatureFlags, fetchFeatureFlags, mergeFeatureFlags } from "../../../lib/featureFlags";
+import { cachedControlFeatures, fetchControlFeatures } from "../../../lib/control";
 import { IconPerson, IconKey } from "../../MenuIcons";
 
 interface Props {
@@ -75,6 +77,21 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
   const passkeySupported = isPasskeySupported();
   // Oddělené režimy (UCET-026): registrace × přihlášení.
   const [mode, setMode] = useState<"login" | "register">(initialMode);
+  // Přepínač registrace z backendu i Controlu (1.19.1): vypnutá
+  // registrace se nenabízí, přihlášení existujících účtů běží dál.
+  const [registrationEnabled, setRegistrationEnabled] = useState(
+    () => mergeFeatureFlags(cachedFeatureFlags(), cachedControlFeatures()).registration,
+  );
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([fetchFeatureFlags(base), fetchControlFeatures()]).then(([flags, control]) => {
+      if (!alive) return;
+      const enabled = mergeFeatureFlags(flags, control ?? cachedControlFeatures()).registration;
+      setRegistrationEnabled(enabled);
+      if (!enabled) setMode("login");
+    });
+    return () => { alive = false; };
+  }, [base]);
   // Souhlas s podmínkami při registraci (UCET-027).
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [role, setRole] = useState<"user" | "admin">("user");
@@ -440,11 +457,18 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
               className={mode === "register" ? "btn small" : "btn ghost small"}
               style={{ flex: 1, marginTop: 0 }}
               aria-pressed={mode === "register"}
+              disabled={!registrationEnabled}
               onClick={() => setMode("register")}
             >
               Registrace
             </button>
           </div>
+          {!registrationEnabled && (
+            <p className="hint-text" role="status">
+              Registrace nových účtů je dočasně vypnutá. Přihlášení
+              existujících účtů funguje dál a aplikace běží i bez účtu.
+            </p>
+          )}
           <h3>{mode === "register" ? "Založení účtu" : "Přihlášení k účtu"}</h3>
           <label htmlFor="set-account-email">E-mail</label>
           <input

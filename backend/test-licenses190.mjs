@@ -36,7 +36,7 @@ test("veřejný klíč je Ed25519 JWK bez privátní části", async () => {
   assert.equal(r.body.publicKeyJwk.crv, "Ed25519");
   assert.equal(typeof r.body.publicKeyJwk.x, "string");
   assert.equal(r.body.publicKeyJwk.d, undefined);
-  assert.equal(SCHEMA_VERSION, 4);
+  assert.equal(SCHEMA_VERSION, 5);
 });
 
 test("vydání i seznam jen pro admina, běžný uživatel 403, nepřihlášený 401", async () => {

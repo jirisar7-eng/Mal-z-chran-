@@ -184,7 +184,7 @@ test("záloha (VACUUM INTO) a obnova vrátí všechna data", async () => {
 test("purge smaže expirované sessions/tokeny a zapíše audit log", async () => {
   const d = openDb();
   try {
-    assert.equal(Number(d.prepare("PRAGMA user_version").get().user_version), 4); // 1.19.0 přepínače funkcí + licence
+    assert.equal(Number(d.prepare("PRAGMA user_version").get().user_version), 5); // 1.19.1 přepínače funkcí + licence
     d.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run("purge@test.local", "x");
     const uid = d.prepare("SELECT id FROM users WHERE email = ?").get("purge@test.local").id;
     d.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '-1 day'))").run("old-session", uid);

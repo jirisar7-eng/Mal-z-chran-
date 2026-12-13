@@ -143,7 +143,7 @@ test("1.18.24 changelog a nápověda popisují větvení", () => {
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes("větveného hovoru"), "changelog.ts: chybí větvené scénáře");
   const md = read("CHANGELOG.md");
-  assert.ok(md.includes("## 1.19.0 beta"), "CHANGELOG.md: chybí 1.19.0");
+  assert.ok(md.includes("## 1.19.1 beta"), "CHANGELOG.md: chybí 1.19.1");
   assert.ok(md.includes("větveného hovoru"), "CHANGELOG.md: chybí větvené scénáře");
   const help = read("src/components/help/HelpTraining.tsx");
   assert.ok(help.includes("větví podle odpovědí dítěte"), "nápověda: chybí větvení");

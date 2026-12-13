@@ -98,8 +98,8 @@ import {
   shouldOpenIntroOnLoad,
 } from "./lib/deepLink";
 import { canStartFreeCall } from "./lib/freeCall";
-import { cachedFeatureFlags, fetchFeatureFlags } from "./lib/featureFlags";
-import { activateOrHeartbeat, cachedControlFeatures } from "./lib/control";
+import { cachedFeatureFlags, fetchFeatureFlags, mergeFeatureFlags } from "./lib/featureFlags";
+import { activateOrHeartbeat, cachedControlFeatures, fetchControlFeatures } from "./lib/control";
 import { historyEntryFor, resolvePopState } from "./lib/navigationHistory";
 import { stopVoice } from "./lib/voice";
 import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
@@ -300,16 +300,18 @@ export default function App() {
      poslední známý stav, bez cache bezpečné výchozí hodnoty),
      obnova při startu, návratu do popředí, připojení k síti a
      každých 15 minut jako automatické aktualizace. */
-  const [featureFlags, setFeatureFlags] = useState(() => cachedFeatureFlags());
+  const [featureFlags, setFeatureFlags] = useState(() => mergeFeatureFlags(cachedFeatureFlags(), cachedControlFeatures()));
   useEffect(() => {
     let alive = true;
     const apiBase = settings.ai?.apiBase ?? "";
     const refresh = () => {
-      void fetchFeatureFlags(apiBase).then((flags) => {
-        // Přepínače z posledního spojení s Controlem mají
-        // přednost i mezi heartbeaty (lib/control).
-        if (alive) setFeatureFlags(cachedControlFeatures() ?? flags);
-      });
+      // Backend i Control (veřejné přepínače bez throttlingu):
+      // funkce platí, jen když ji povolují oba (1.19.1).
+      void Promise.all([fetchFeatureFlags(apiBase), fetchControlFeatures()]).then(
+        ([flags, control]) => {
+          if (alive) setFeatureFlags(mergeFeatureFlags(flags, control ?? cachedControlFeatures()));
+        },
+      );
     };
     /* Synthesis Control (1.19.0): automatický bezplatný klíč
        instalace při startu a návratu online (služba na
@@ -321,14 +323,14 @@ export default function App() {
        jen výslovná volba rodiče ze stránky Licence (lib/control). */
     const syncControl = () => {
       void activateOrHeartbeat().then((result) => {
-        if (alive && result?.features) setFeatureFlags(result.features);
+        if (alive && result?.features) setFeatureFlags((prev) => mergeFeatureFlags(prev, result.features));
       });
     };
     refresh();
     syncControl();
     const timer = window.setInterval(refresh, UPDATE_CHECK_INTERVAL_MS);
     const onVisible = () => {
-      if (document.visibilityState === "visible") refresh();
+      if (document.visibilityState === "visible") { refresh(); syncControl(); }
     };
     const onOnline = () => {
       refresh();

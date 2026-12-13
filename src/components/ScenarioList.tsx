@@ -4,6 +4,7 @@ import { homeGreeting } from "../lib/addressing";
 import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
+import ScenarioIcon from "./ScenarioIcon";
 import { IconBook, IconFamily, IconHome, IconMusic, IconPalette, IconStar, IconTarget } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
@@ -85,7 +86,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
           <img className={`scen-illustration${s.illustration.endsWith(".webp") ? " photo" : ""}`} src={assetUrl(s.illustration)} alt="" loading="lazy" />
         ) : (
           <span className="scen-cat-ico" aria-hidden="true">
-            <CategoryIcon category={cat} size={56} />
+            <ScenarioIcon id={s.id} size={56} />
           </span>
         )}
         <span className="scen-text">
