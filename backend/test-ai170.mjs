@@ -13,6 +13,7 @@ import http from "node:http";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 // Stub: chová se jako OpenAI-kompatibilní chat completions pro
 // Cloudflare i NVIDIA (rozliší se jen podle cesty — oběma stačí stejná odpověď).
@@ -97,6 +98,13 @@ test("registrace + přihlášení pro testy 1.17.0", async () => {
   assert.equal(reg.status, 201);
   token = reg.body.token;
   assert.ok(token);
+  // SEC-022 (1.18.21): serverová AI jen pro ověřený účet — fixture
+  // ověří e-mail přímo v DB (tok odkazem testuje test-mail).
+  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
+  db.prepare("UPDATE users SET email_verified_at = datetime('now') WHERE email = ?").run(
+    "rodic170@example.cz",
+  );
+  db.close();
 });
 
 const auth = () => ({ Authorization: `Bearer ${token}` });

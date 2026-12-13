@@ -121,8 +121,8 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
       )}
       {!parentMode && (
         <p className="hint-text">
-          Profily přidává, upravuje a maže jen rodič — po odemčení PINem
-          v nastavení.
+          Profily přidává, upravuje a maže jen rodič — v sekci Více
+          po odemčení PINem (Dítě a trénink → Profily dětí).
         </p>
       )}
       <button className="btn ghost" onClick={onBack}>

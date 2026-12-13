@@ -4,6 +4,13 @@ interface Props {
   onBack: () => void;
 }
 
+/** ISO datum z dat (2026-12-13) → 13. 12. 2026 (cs i sk stejně). */
+function formatDate(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  return `${Number(m[3])}. ${Number(m[2])}. ${m[1]}`;
+}
+
 export default function ChangelogScreen({ onBack }: Props) {
   return (
     <div className="card changelog">
@@ -12,7 +19,7 @@ export default function ChangelogScreen({ onBack }: Props) {
       {CHANGELOG.map((entry) => (
         <div key={entry.version}>
           <h3>
-            Verze {entry.version} — {entry.date}
+            Verze {entry.version} — {formatDate(entry.date)}
           </h3>
           <ul>
             {entry.changes.map((change) => (

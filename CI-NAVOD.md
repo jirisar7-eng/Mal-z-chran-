@@ -1,4 +1,4 @@
-# CI — návod na ruční přidání workflow (1.15.4)
+# CI — návod na ruční přidání workflow (aktualizováno 1.18.21)
 
 > Workflow `.github/workflows/test.yml` je připravený **jen lokálně**
 > v tomto projektu. GitHub App, kterou Sofie používá k pushování,
@@ -8,13 +8,22 @@
 
 ## Co workflow dělá
 
-Na každý push a pull request do `main` pustí (Node 22):
+Na každý push a pull request do `main` pustí (Node **>=22.5 <23**,
+backend používá `node:sqlite`):
 
-1. `npm ci` — instalace závislostí webu/PWA,
-2. `npm test` — testy v `tests/*.test.ts`,
-3. `npm run build` — kontrola typů (`tsc -b`) + produkční build,
-4. `npm ci --prefix backend --omit=dev` a `npm --prefix backend test`
-   — testy backendu (statistiky, podněty, retence, záloha).
+1. Aplikace: `npm ci`, `node scripts/kontrola-verze.mjs`,
+   `npx tsc -b`, `npm test` (testy v `tests/*.test.ts`),
+   `npm run build`. Repozitář neobsahuje binární soubory
+   (108 mimo repo, viz `REPRODUKOVATELNY-BUILD.md`), proto workflow
+   nastavuje `MZ_CI_BEZ_BINAREK=1` — kontrola existence obrázků
+   „Najdi nebezpečí" a mp3 písniček se v CI přeskočí s jasnou poznámkou v logu,
+   ostatní testy běží celé.
+2. Backend (`backend/`): `npm ci --prefix backend`
+   a `npm --prefix backend test` (API, účty, ověření e-mailu,
+   passkey, RBAC, retence, záloha).
+
+Plain strom v repozitáři není; jeho testy běží lokálně při
+každé verzi (parita s PWA stromem).
 
 ## Jak ho přidat (GitHub web, asi 3 minuty)
 

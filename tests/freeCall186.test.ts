@@ -130,9 +130,9 @@ test("1.18.6 prompt: systémový prompt volného hovoru nese databázi a pořad�
 test("1.18.6 domov: volný hovor je hlavní karta, scénáře až pod ní", () => {
   const home = read("src/components/HomeScreen.tsx");
   assert.ok(home.includes("Zavolat dispečerovi"), "domov: chybí hlavní karta Zavolat dispečerovi");
-  assert.ok(home.includes("Trénovat podle scénáře"), "domov: chybí karta Trénovat podle scénáře");
+  assert.ok(home.includes("Situace k tréninku"), "domov: chybí karta Situace k tréninku (P2 přejmenování)");
   assert.ok(
-    home.indexOf("Zavolat dispečerovi") < home.indexOf("Trénovat podle scénáře"),
+    home.indexOf("Zavolat dispečerovi") < home.indexOf("Situace k tréninku"),
     "domov: volný hovor není první karta",
   );
   assert.ok(home.includes("onFreeCall"), "domov: hlavní karta nevede na volný hovor");

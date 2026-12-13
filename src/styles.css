@@ -107,6 +107,8 @@ html[data-text-size="large"] .big-addr { font-size: 24px; }
 html[data-text-size="large"] .quiz-q { font-size: 22px; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Pozadí stránky i za obsahem (OLED černá musí být všude). */
+html { background: var(--bg); }
 body {
   font-family: "Nunito Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   background: linear-gradient(180deg, var(--gradient-top) 0%, var(--bg) 220px, var(--bg) 100%);
@@ -514,13 +516,20 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   border: none;
   cursor: pointer;
   color: var(--blue-dark);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   font-family: inherit;
   text-decoration: underline;
-  padding: 8px 2px;
-  min-height: 44px;
+  text-underline-offset: 3px;
+  /* Větší dotyková plocha inline odkazů (P2 1.18.21). */
+  padding: 12px 8px;
+  margin: -6px -4px;
+  min-height: 48px;
+  min-width: 48px;
 }
+/* Inline odkazy v textu: čitelné a trefitelné prstem. */
+a { color: var(--blue-dark); text-underline-offset: 3px; }
+p a, li a { padding: 6px 2px; margin: -6px -2px; }
 
 /* --- Obrazovka „Co je nového" (seznam změn) --- */
 .changelog h3 { margin-top: 16px; }
@@ -761,6 +770,30 @@ input[type="number"] {
 }
 .theme-mode.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
 
+/* Barevná provedení (1.18.21): mřížka vzorků v nastavení Vzhled.
+   Dotyková plocha aspoň 44 px i v kompaktním měřítku. */
+.scheme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.scheme-tile {
+  min-height: 64px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: left;
+}
+.scheme-tile.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+.scheme-swatch { display: flex; height: 18px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.scheme-swatch > span { flex: 1; }
+
 /* Řádek s výběrem barvy: popisek vlevo, color picker + hex vpravo. */
 .color-row {
   display: flex;
@@ -799,6 +832,7 @@ input[type="number"] {
 /* Odznaky za odvahu (1.8.0) — řada odznaků na domově a položky na obrazovce odznaků. */
 .badges-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -816,6 +850,7 @@ input[type="number"] {
 .badges-row span:last-child { margin-left: auto; color: var(--muted); }
 .badge-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 10px 0;
@@ -823,7 +858,7 @@ input[type="number"] {
 }
 .badge-item:last-of-type { border-bottom: none; }
 .badge-item img { flex-shrink: 0; }
-.badge-text { display: flex; flex-direction: column; gap: 2px; }
+.badge-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .badge-text small { color: var(--muted); font-size: 15px; }
 .badge-locked img { filter: grayscale(1); opacity: 0.45; }
 .new-badge {
@@ -1015,8 +1050,10 @@ input[type="number"] {
 .crisis-ico { display: inline-flex; align-items: center; justify-content: center; color: var(--blue-dark); flex-shrink: 0; margin-top: 2px; }
 .crisis-ico svg { display: block; }
 
-/* Cesta pokroku profilu (1.18.0): zastávky na cestě, ne tabulka s pořadím. */
-.profile-journey { display: flex; align-items: center; gap: 0; margin-top: 12px; }
+/* Cesta pokroku profilu (1.18.0): zastávky na cestě, ne tabulka s pořadím.
+   Zalomení do více řad (1.18.21, nález Jiřího 13. 12. 2026): 23 koleček
+   po 28 px se do jedné řady nevešlo a přetékala vpravo ven z karty. */
+.profile-journey { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; margin-top: 12px; max-width: 100%; }
 .profile-journey .journey-dot {
   width: 28px; height: 28px; border-radius: 50%; flex: 0 0 28px;
   display: grid; place-items: center; font-size: 15px; font-weight: 800;
@@ -1024,7 +1061,7 @@ input[type="number"] {
 }
 .profile-journey .journey-dot.done { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .profile-journey .journey-dot.next { background: var(--sun-soft); border-color: var(--accent); color: var(--warn-ink); }
-.profile-journey .journey-line { flex: 1; height: 4px; background: var(--border); }
+.profile-journey .journey-line { flex: 0 1 18px; min-width: 6px; height: 4px; background: var(--border); }
 .profile-journey .journey-line.done { background: var(--blue); }
 
 /* --- Úvodní obrazovka při prvním spuštění (1.18.0) --- */
@@ -1296,7 +1333,8 @@ body.calm.christmas::after { display: none; }
 :root {
   --ui-scale-requested: 1;
   --ui-scale: min(var(--ui-scale-requested), 1.15);
-  --ui-font: clamp(12px, calc(14px * var(--ui-scale)), 17.5px);
+  /* E-A1 (audit 1.18.20): rodičovský text min. 15 px při 100 % (dřív 14 px). */
+  --ui-font: clamp(13px, calc(15px * var(--ui-scale)), 18.75px);
   --ui-heading: clamp(16px, calc(19px * var(--ui-scale)), 24px);
   --ui-heading-2: clamp(15px, calc(18px * var(--ui-scale)), 22.5px);
   --ui-heading-3: clamp(13px, calc(15px * var(--ui-scale)), 19px);
@@ -1392,7 +1430,7 @@ body.christmas .wrap-compact .card { border-width: var(--ui-border); }
 .wrap-compact .check { font-size: var(--ui-font); padding: 6px 0; }
 .wrap-compact .numbers span { font-size: var(--ui-font); padding: 4px 10px; }
 .wrap-compact .train-badge { font-size: var(--ui-font); padding: 4px 10px; }
-.wrap-compact .footer-link { font-size: var(--ui-font); min-height: var(--ui-btn); padding: 8px 2px; }
+.wrap-compact .footer-link { font-size: var(--ui-font); min-height: max(48px, var(--ui-btn)); padding: 12px 8px; }
 .wrap-compact .app-footer { font-size: var(--ui-font); padding: 6px 4px 12px; }
 /* Přepínač: vizuální dráha menší, dotyková plocha pořád min. 44 px. */
 .wrap-compact .toggle { width: var(--ui-toggle-w); height: var(--ui-btn); background: transparent; border-radius: 999px; }
@@ -1410,6 +1448,8 @@ body.christmas .wrap-compact .card { border-width: var(--ui-border); }
 .wrap-compact .toggle.on::after { left: calc(var(--ui-toggle-w) - var(--ui-toggle-knob) - 4px); }
 .wrap-compact .theme-modes { gap: 6px; margin: 6px 0 4px; }
 .wrap-compact .theme-mode { min-height: var(--ui-btn); min-width: 88px; padding: 8px; font-size: var(--ui-font); border-width: var(--ui-border); border-radius: 10px; }
+.wrap-compact .scheme-grid { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.wrap-compact .scheme-tile { min-height: max(56px, var(--ui-btn)); padding: 7px; font-size: var(--ui-font); border-width: var(--ui-border); border-radius: 10px; }
 .wrap-compact .color-row { padding: 6px 0; gap: 10px; }
 .wrap-compact .color-row label { font-size: var(--ui-font); }
 .wrap-compact .color-row input[type="color"] { width: 48px; height: var(--ui-btn); border-width: var(--ui-border); }
@@ -1480,3 +1520,58 @@ body.christmas .wrap-compact .card { border-width: var(--ui-border); }
 .cookie-banner-actions { gap: 8px; }
 .cookie-banner-actions .btn { min-height: var(--ui-btn); padding: 10px 14px; font-size: var(--ui-btn-font); margin-top: 0; }
 .saved-toast { font-size: var(--ui-font); padding: 8px 16px; }
+
+/* --- P2 UX balík 1.18.21: Domov, Více, omalovánky --- */
+/* Domov: jasné cesty dítě/rodič. Dětské karty velké (min. 72 px),
+   text dítěte min. 17 px; rodičovská část kompaktní řádky. */
+.home-section-title { font-size: 19px; margin: 18px 0 8px; }
+.home-kid-cards .path-card { min-height: max(72px, var(--ui-tile, 60px)); padding: 14px; }
+.home-kid-cards .path-text { font-size: 19px; }
+.home-kid-cards .path-sub { font-size: 17px; line-height: 1.4; }
+.home-kid-cards .path-ico { width: 52px; height: 52px; border-radius: 16px; }
+.home-parent-cards .path-card { min-height: max(56px, var(--ui-menu-row, 48px)); }
+.home-parent-cards .path-sub { font-size: max(15px, var(--ui-font, 15px)); }
+/* Více: vyhledávání + karta stavu účtu + hodnoty vpravo (návrh
+   nova-sekce-vice-navrh, P2 1.18.21). */
+.more-search { display: flex; gap: 8px; margin: 4px 0 14px; }
+.more-search input {
+  flex: 1; min-width: 0; min-height: 52px; padding: 10px 14px;
+  font: inherit; font-size: max(16px, var(--ui-font, 15px));
+  color: var(--ink); background: var(--surface);
+  border: 2px solid var(--border); border-radius: 14px;
+}
+.more-search button {
+  min-width: 52px; min-height: 52px; border-radius: 14px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--border);
+  font: inherit; font-size: 20px; font-weight: 800;
+}
+.more-account { border: 2px solid var(--blue); background: var(--blue-soft); }
+.more-value { color: var(--muted); font-weight: 700; flex-shrink: 0; text-align: right; }
+.more-empty { color: var(--muted); padding: 16px 4px; font-size: max(15px, var(--ui-font, 15px)); }
+/* Omalovánky: kategorie, náhledy, paleta s názvy, nástroje. */
+.coloring-cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.coloring-cat {
+  min-height: 56px; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--border);
+  font: inherit; font-size: 17px; font-weight: 700;
+}
+.coloring-cat.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
+.coloring-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.coloring-thumb {
+  background: #fff; color: #18332e; border: 2px solid var(--border);
+  border-radius: 18px; padding: 10px; cursor: pointer; font: inherit;
+  font-size: 17px; font-weight: 700; min-height: 72px; text-align: center;
+}
+.coloring-thumb svg { width: 100%; height: auto; display: block; margin-bottom: 6px; }
+.coloring-palette { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.coloring-swatch {
+  width: 56px; height: 56px; border-radius: 50%; cursor: pointer; flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+.coloring-swatch.on { border: 5px solid var(--ink); }
+.coloring-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.coloring-tools .btn { min-height: 56px; font-size: 17px; flex: 1 1 130px; width: auto; margin-top: 0; }
+.coloring-tools .btn.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
+.coloring-canvas { width: 100%; max-width: 560px; display: block; margin: 0 auto; background: #fff; border-radius: 18px; }
+.coloring-canvas [role="button"] { cursor: pointer; }
+.coloring-canvas [role="button"]:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }

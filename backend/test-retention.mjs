@@ -130,11 +130,14 @@ test("purge smaže jen prošlé záznamy podle retence", async () => {
   // purgeExpired je čistá funkce — jde volat i přímo.
   const directDb = openDb();
   try {
-    assert.deepEqual(purgeExpired(directDb), {
-      feedbackApproved: 0,
-      feedbackRejected: 0,
-      events: 0,
-    });
+    const direct = purgeExpired(directDb);
+    assert.equal(direct.feedbackApproved, 0);
+    assert.equal(direct.feedbackRejected, 0);
+    assert.equal(direct.events, 0);
+    // BE-071: klíče expirovaných tokenů/sessions jsou v výsledku.
+    for (const k of ["sessions","resetTokens","emailVerificationTokens","passkeyChallenges","googleOauthStates","googleLoginCodes","oauthStates","adminAuditLog"]) {
+      assert.equal(typeof direct[k], "number", k);
+    }
   } finally {
     directDb.close();
   }
@@ -174,4 +177,29 @@ test("záloha (VACUUM INTO) a obnova vrátí všechna data", async () => {
   } finally {
     restored.close();
   }
+});
+
+// BE-071/BE-072/KOD-007 (1.18.21): purge maže expirované tokeny,
+// admin akce se zapisuje do audit logu, schéma má user_version.
+test("purge smaže expirované sessions/tokeny a zapíše audit log", async () => {
+  const d = openDb();
+  try {
+    assert.equal(Number(d.prepare("PRAGMA user_version").get().user_version), 1);
+    d.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run("purge@test.local", "x");
+    const uid = d.prepare("SELECT id FROM users WHERE email = ?").get("purge@test.local").id;
+    d.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '-1 day'))").run("old-session", uid);
+    d.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '+1 day'))").run("new-session", uid);
+    d.prepare("INSERT INTO reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '-1 hour'))").run("old-reset", uid);
+  } finally { d.close(); }
+  const purged = await req("/api/admin/purge", { method: "POST", headers: { "x-admin-token": "test-token-123" }, body: "{}" });
+  assert.equal(purged.status, 200);
+  assert.equal(purged.body.purged.sessions, 1);
+  assert.equal(purged.body.purged.resetTokens, 1);
+  const d2 = openDb();
+  try {
+    assert.equal(d2.prepare("SELECT COUNT(*) AS n FROM sessions").get().n, 1);
+    const audit = d2.prepare("SELECT actor, action FROM admin_audit_log ORDER BY id DESC LIMIT 1").get();
+    assert.equal(audit.action, "admin.purge");
+    assert.equal(audit.actor, "token");
+  } finally { d2.close(); }
 });

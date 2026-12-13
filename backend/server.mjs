@@ -43,7 +43,9 @@
  *   CHATGPT_REDIRECT_URI callback pro Sign in with ChatGPT (1.16.0),
  *               např. https://zachranar.tatovacesta.cz/api/oauth/chatgpt/callback
  *   CHATGPT_TOKEN_KEY 64 hex znaků pro šifrování ChatGPT tokenů v DB
- *               (1.16.0); bez něj se tokeny ukládají jako text v lokální DB
+ *               (1.16.0, SEC-061 1.18.21); bez platného klíče je
+ *               připojení ChatGPT fail-closed, plaintext se neukládá
+ *               ani nepoužívá a staré plaintext řádky se mažou
  *   CHATGPT_MODEL model pro Responses API (1.16.0); prázdné = první
  *               model z katalogu účtu (GET /v1/models)
  *   GROQ_API_BASE / OPENROUTER_API_BASE / GEMINI_API_BASE
@@ -68,7 +70,7 @@
  *               session, nikdy admin) a API to poctivě řekne.
  *               Dál SMTP_PORT (výchozí 587), SMTP_SECURE
  *               (none|starttls|tls, výchozí podle portu),
- *               SMTP_USER + SMTP_PASS (u Mailcow uživatel =
+ *               SMTP_USER + SMTP_PASS (u poštovní server uživatel =
  *               celá adresa schránky), SMTP_ADMIN_TO (kam chodí
  *               upozornění; výchozí ADMIN_EMAILS, jinak
  *               SMTP_FROM). Heslo nikdy do logu ani do Gitu.
@@ -124,6 +126,7 @@ import {
   exchangeCode,
   getChatgptTokens,
   hasPlanUsageScope,
+  isValidChatgptTokenKey,
   refreshTokens,
   storeChatgptTokens,
   verifyIdToken,
@@ -278,6 +281,45 @@ export function createVisitorTables(database) {
 }
 createVisitorTables(db);
 
+/**
+ * Verzování schématu (KOD-007, 1.18.21): PRAGMA user_version.
+ * 0 = databáze před zavedením verzování (tabulky vznikají přes
+ * CREATE TABLE IF NOT EXISTS + idempotentní ALTER výše).
+ * 1 = admin_audit_log (BE-072). Další migrace: zvýšit
+ * SCHEMA_VERSION a přidat krok podmíněný aktuální verzí;
+ * nikdy nemazat data bez zálohy a schválení.
+ */
+export const SCHEMA_VERSION = 1;
+db.exec(`
+  CREATE TABLE IF NOT EXISTS admin_audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT,
+    detail TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_log(created_at);
+`);
+{
+  const current = Number(db.prepare("PRAGMA user_version").get().user_version ?? 0);
+  if (current < SCHEMA_VERSION) db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+}
+
+/** Audit log admin akcí (BE-072): kdo (token/session+id), co, nad čím. Bez obsahu zpráv a bez tajemství. */
+export function logAdminAction(database, actor, action, target = null, detail = null) {
+  try {
+    database
+      .prepare("INSERT INTO admin_audit_log (actor, action, target, detail) VALUES (?, ?, ?, ?)")
+      .run(String(actor), String(action), target === null ? null : String(target), detail === null ? null : String(detail).slice(0, 200));
+  } catch {
+    // Audit nesmí shodit samotnou admin akci (např. stará DB bez tabulky v testu).
+  }
+}
+function adminActor(req) {
+  return req.adminVia === "session" && req.user ? `session:user:${req.user.id}` : "token";
+}
+
 /** Kalendářní den v Europe/Prague jako YYYY-MM-DD. */
 export function pragueDay(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -413,10 +455,56 @@ export function purgeExpired(database = db, now = new Date()) {
   const events = database
     .prepare("DELETE FROM events WHERE created_at < ?")
     .run(iso(RETENTION_DAYS.events));
+  // BE-071 (1.18.21): expirované sessions/tokeny/challenges/states
+  // se mažou taky — jinak v DB zůstávají navždy. Tabulka nemusí
+  // v izolovaném testu existovat, proto kontrola sqlite_master.
+  // chatgpt_tokens se NEMAŽOU: refresh token může být platný i po
+  // expiraci access tokenu. oauth_states nemá expires_at — maže se
+  // podle created_at staršího než 1 den (state žije minuty).
+  const nowIso = now.toISOString().slice(0, 19).replace("T", " ");
+  const expired = {};
+  const tables = [
+    ["sessions", "sessions", "expires_at <= ?"],
+    ["resetTokens", "reset_tokens", "expires_at <= ?"],
+    ["emailVerificationTokens", "email_verification_tokens", "expires_at <= ?"],
+    ["passkeyChallenges", "passkey_challenges", "expires_at <= ?"],
+    ["googleOauthStates", "google_oauth_states", "expires_at <= ?"],
+    ["googleLoginCodes", "google_login_codes", "expires_at <= ?"],
+  ];
+  for (const [key, table, cond] of tables) {
+    const exists = database
+      .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .get(table);
+    expired[key] = exists
+      ? Number(database.prepare(`DELETE FROM ${table} WHERE ${cond}`).run(nowIso).changes)
+      : 0;
+  }
+  const oauthExists = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'oauth_states'")
+    .get();
+  expired.oauthStates = oauthExists
+    ? Number(
+        database
+          .prepare("DELETE FROM oauth_states WHERE created_at < ?")
+          .run(iso(1)).changes,
+      )
+    : 0;
+  // Audit log admin akcí: retence 730 dnů jako události.
+  const auditExists = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'admin_audit_log'")
+    .get();
+  expired.adminAuditLog = auditExists
+    ? Number(
+        database
+          .prepare("DELETE FROM admin_audit_log WHERE created_at < ?")
+          .run(iso(RETENTION_DAYS.events)).changes,
+      )
+    : 0;
   return {
     feedbackApproved: Number(approved.changes),
     feedbackRejected: Number(rejected.changes),
     events: Number(events.changes),
+    ...expired,
   };
 }
 
@@ -609,11 +697,16 @@ function promoteIfAdminEmail(user) {
   return user;
 }
 
+/** Jazyk e-mailu z požadavku klienta (1.18.21): jen "sk" znamená slovenštinu. */
+function requestMailLanguage(req) {
+  return req.body?.language === "sk" ? "sk" : "cs";
+}
+
 /** Odeslání ověřovacího e-mailu (fire-and-forget, token jen v e-mailu). */
-function queueVerificationEmail(userId, email) {
+function queueVerificationEmail(userId, email, language) {
   if (!mailer.enabled) return false;
   const token = createEmailVerificationToken(db, userId);
-  void mailer.sendVerificationEmail(email, token);
+  void mailer.sendVerificationEmail(email, token, language);
   return true;
 }
 
@@ -685,6 +778,23 @@ export function createApp() {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", isTrustedProxy);
+  // SEC-062 (1.18.21): bezpečnostní hlavičky pro každou odpověď API
+  // (vč. HTML stránky ChatGPT callbacku). API vrací jen JSON, takže
+  // CSP může být nejpřísnější možná; aplikace sama má vlastní CSP
+  // meta v index.html. Session zatím zůstává Bearer token
+  // v localStorage klienta (viz BLOCKED poznámka u serverAi.ts) —
+  // CSP + nosniff + zákaz rámování snižují dopad případného XSS.
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
@@ -888,6 +998,7 @@ export function createApp() {
       }
     }
     db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role, target.id);
+    logAdminAction(db, adminActor(req), "user.role", `user:${target.id}`, role);
     res.json({
       ok: true,
       user: { id: target.id, email: target.email, role, emailVerified: targetVerified },
@@ -901,6 +1012,7 @@ export function createApp() {
       )
       .run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen nebo už vyřízený." });
+    logAdminAction(db, adminActor(req), "feedback.approve", `feedback:${req.params.id}`);
     res.json({ ok: true });
   });
 
@@ -911,6 +1023,7 @@ export function createApp() {
       )
       .run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen nebo už vyřízený." });
+    logAdminAction(db, adminActor(req), "feedback.reject", `feedback:${req.params.id}`);
     res.json({ ok: true });
   });
 
@@ -922,12 +1035,15 @@ export function createApp() {
   app.delete("/api/feedback/:id", requireAdmin, (req, res) => {
     const result = db.prepare("DELETE FROM feedback WHERE id = ?").run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen." });
+    logAdminAction(db, adminActor(req), "feedback.delete", `feedback:${req.params.id}`);
     res.json({ ok: true });
   });
 
   /** Ruční spuštění retence (1.15.4) — smaže prošlé záznamy, vrátí počty. */
-  app.post("/api/admin/purge", requireAdmin, (_req, res) => {
-    res.json({ ok: true, purged: purgeExpired() });
+  app.post("/api/admin/purge", requireAdmin, (req, res) => {
+    const purged = purgeExpired();
+    logAdminAction(db, adminActor(req), "admin.purge", null, JSON.stringify(purged));
+    res.json({ ok: true, purged });
   });
 
   /** Čekající podněty — jen pro Jiřího (moderace z Termuxu). */
@@ -1009,6 +1125,7 @@ export function createApp() {
             .run(req.params.id)
         : db.prepare("UPDATE tickets SET status = ? WHERE id = ?").run(status, req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Ticket nenalezen." });
+    logAdminAction(db, adminActor(req), "ticket.status", `ticket:${req.params.id}`, status);
     res.json({ ok: true });
   });
 
@@ -1016,6 +1133,7 @@ export function createApp() {
   app.delete("/api/tickets/:id", requireAdmin, (req, res) => {
     const result = db.prepare("DELETE FROM tickets WHERE id = ?").run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Ticket nenalezen." });
+    logAdminAction(db, adminActor(req), "ticket.delete", `ticket:${req.params.id}`);
     res.json({ ok: true });
   });
 
@@ -1053,7 +1171,7 @@ export function createApp() {
       )
       .run(email, hashPassword(password), TERMS_VERSION);
     const userId = Number(result.lastInsertRowid);
-    const verificationEmailQueued = queueVerificationEmail(userId, email);
+    const verificationEmailQueued = queueVerificationEmail(userId, email, requestMailLanguage(req));
     const token = createSession(db, userId);
     res.status(201).json({
       ok: true,
@@ -1107,7 +1225,7 @@ export function createApp() {
       if (row && row.emailVerifiedAt === null) {
         const last = lastEmailVerificationTokenAt(db, row.id);
         if (last === null || Date.now() - last >= EMAIL_VERIFICATION_RESEND_COOLDOWN_MS) {
-          queueVerificationEmail(row.id, email);
+          queueVerificationEmail(row.id, email, requestMailLanguage(req));
         }
       }
     }
@@ -1189,7 +1307,7 @@ export function createApp() {
       const row = db.prepare("SELECT id AS id FROM users WHERE email = ?").get(email);
       if (row) {
         const token = createResetToken(db, row.id);
-        if (mailer.enabled) void mailer.sendResetEmail(email, token);
+        if (mailer.enabled) void mailer.sendResetEmail(email, token, requestMailLanguage(req));
       }
     }
     res.json({
@@ -1573,11 +1691,13 @@ export function createApp() {
 
   /**
    * POST /api/ai/chat — autentizovaný požadavek (session rodiče)
-   * + souhlas. Server volá poskytovatele svým klíčem z env (nebo
-   * přes ChatGPT účet), payload znovu rediguje a odpověď znovu
-   * validuje. Obsah hovorů ani klíče se nelogují.
+   * + ověřený e-mail (SEC-022, 1.18.21: neověřená registrace nesmí
+   * čerpat serverovou AI kvótu; 403 email_not_verified) + souhlas.
+   * Server volá poskytovatele svým klíčem z env (nebo přes ChatGPT
+   * účet), payload znovu rediguje a odpověď znovu validuje.
+   * Obsah hovorů ani klíče se nelogují.
    */
-  app.post("/api/ai/chat", requireAuth, async (req, res) => {
+  app.post("/api/ai/chat", requireAuth, requireVerifiedEmail, async (req, res) => {
     if (!hasServerConsent(req.user.id)) {
       return res.status(403).json({ ok: false, error: "Serverová cesta vyžaduje souhlas zákonného zástupce." });
     }
@@ -1767,10 +1887,16 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.18.20 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.18.21 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);
+    if (!isValidChatgptTokenKey(CHATGPT_TOKEN_KEY)) {
+      // SEC-061: varování bez hodnoty klíče.
+      console.warn(
+        "Varování: CHATGPT_TOKEN_KEY není nastavený nebo není platný (64 hex znaků) — připojení ChatGPT účtu je vypnuté a tokeny se neukládají ani nepoužívají.",
+      );
+    }
     console.log(
       `Odesílání e-mailů: ${mailer.enabled ? "zapnuté (SMTP nastavené)" : "vypnuté — pro reset hesla a upozornění nastav SMTP_HOST a SMTP_FROM v .env"}`,
     );

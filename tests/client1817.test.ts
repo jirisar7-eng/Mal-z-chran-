@@ -169,7 +169,7 @@ test("P1-3 resendVerification: zpráva serveru projde, bez ní poctivý text o S
     );
     assert.deepEqual(first.calls[0], {
       url: "/api/auth/resend-verification",
-      body: { email: "rodic@example.cz" },
+      body: { email: "rodic@example.cz", language: "cs" },
     });
   } finally {
     first.restore();
@@ -251,7 +251,7 @@ test("P1-3 UI Účtu rodiče: neověřený stav, znovu poslat, odkaz #overeni=, 
   const login = read("src/components/settings/account/SettingsAccountLogin.tsx");
   assert.ok(login.includes("E-mail zatím není ověřený."), "chybí stav neověřeného účtu");
   assert.ok(login.includes("Poslat ověřovací e-mail znovu"), "chybí tlačítko znovu poslat");
-  assert.ok(login.includes("resendVerification(base, accountEmail.trim())"));
+  assert.ok(login.includes("resendVerification(base, accountEmail.trim(), form.settings.language)"));
   assert.ok(login.includes("verifyEmail(base, token)"), "odkaz z e-mailu se nedokončuje");
   assert.ok(login.includes("clearPendingVerifyToken()"), "token se po ověření nemaže");
   assert.ok(login.includes("nastavené\n          odesílání e-mailů") || login.includes("nastavené odesílání e-mailů"), "chybí poctivá podmínka SMTP");
@@ -342,6 +342,6 @@ test("P0 APK 1.18.7: v klientském kódu není odkaz na stažení .apk", () => {
   const landing = read("src/components/LandingScreen.tsx");
   assert.ok(landing.includes("Proč APK zatím není ke stažení"), "landing: chybí informace o APK");
   const versionJson = JSON.parse(read("version.json")) as { version: string; apkUrl?: string };
-  assert.equal(versionJson.version, "1.18.20");
+  assert.equal(versionJson.version, "1.18.21");
   assert.equal(versionJson.apkUrl, undefined);
 });

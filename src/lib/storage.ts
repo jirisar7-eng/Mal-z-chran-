@@ -146,12 +146,9 @@ export function saveProgress(progress: Progress): void {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 }
 
-/** Smaže všechna data aplikace (nastavení, pokrok, vlastní situace) — nevratné. */
-export function clearAllData(): void {
-  localStorage.removeItem(SETTINGS_KEY);
-  localStorage.removeItem(PROGRESS_KEY);
-  localStorage.removeItem(CUSTOM_KEY);
-}
+/* Smazání všech lokálních dat je centrálně v lib/localData.ts
+   (ROD-294/295/299/309) — tady už žádná částečná varianta není,
+   aby PIN/intro/session po smazání nezůstávaly. */
 
 /** Domácí adresa z nastavení, nebo ukázková adresa. */
 export function homeAddress(settings: Settings): string {

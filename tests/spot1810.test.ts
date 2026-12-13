@@ -15,8 +15,14 @@ test("1.18.12 Najdi nebezpečí: obrázek podle prostředí, bez značek v mří
   assert.ok(byId.N06.includes("rodic-neni-doma"));
   assert.ok(byId.N17.includes("zlomenina"), "N17 kolo");
   assert.ok(byId.N25.includes("tonuti") && byId.N30.includes("tonuti"));
-  for (const scene of SPOT_DANGER_SCENES) {
-    assert.ok(existsSync(join(root, "public", spotImage(scene))), scene.id);
+  if (process.env.MZ_CI_BEZ_BINAREK === "1") {
+    // CI z čistého repa: binární webp nejsou v repozitáři
+    // (REPRODUKOVATELNY-BUILD.md), existence obrázků se tu neověřuje.
+    console.log("POZNÁMKA CI: přeskočena kontrola existence webp obrázků (binárky mimo repo).");
+  } else {
+    for (const scene of SPOT_DANGER_SCENES) {
+      assert.ok(existsSync(join(root, "public", spotImage(scene))), scene.id);
+    }
   }
   const detail = readFileSync(join(root, "src/components/learning/SpotDangerDetail.tsx"), "utf8");
   assert.ok(!detail.includes("spot-dot"), "žádné klikací značky");

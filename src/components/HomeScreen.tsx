@@ -1,46 +1,33 @@
 import SamMascot from "./SamMascot";
-import { IconCard, IconMusic, IconPerson, IconPhone, IconStar } from "./MenuIcons";
+import { IconCard, IconMusic, IconPalette, IconPerson, IconPhone, IconStar, IconTarget } from "./MenuIcons";
 
 /**
- * Domovská obrazovka podle schváleného návrhu 1.18.0 (postaveno
- * v 1.18.1) — hero se Samem a tři karty cest DOVNITŘ aplikace.
- * Žádná volba platforem (web/PWA/APK) ani tlačítko „Začít
- * trénovat" tu nejsou — ty patří jen na veřejnou vstupní stránku
- * pro nové návštěvníky (LandingScreen, bez uložené volby vstupu).
- * Ikony jsou SVG z MenuIcons, ne emoji z mockupu; podklad chips
- * je přes proměnné motivu (--blue-soft / --sun-soft / --sky-soft),
- * ne pevné světlé hex — v tmavém režimu ikona splývala s podkladem
- * (1.18.20, kontrast byl ~1:1).
- *
- * Od 1.18.6 je hlavní kartou volný hovor s AI dispečerem
- * („Zavolat dispečerovi") — dítě volá, AI se ptá a reaguje podle
- * toho, co dítě říká, jako skutečný dispečer. Scénáře jsou pod ním
- * jako „Trénovat podle scénáře". Bez zapnuté AI volný hovor nejde —
- * domov nabídne zapnutí v nastavení AI, scénáře fungují offline dál.
+ * Domov (P2 1.18.21, přejmenováno podle Jiřího): úvodní stránka
+ * není jen „Trénink" — jasné cesty pro dítě a pro rodiče.
+ * Pro dítě velké karty (min. 72 px, text min. 17 px): volání
+ * dispečerovi, situace, tahák, hvězdičky, písničky, omalovánky.
+ * Pro rodiče kompaktní řádky: účet a sekce Více (za PINem).
+ * Žádná volba platforem tu není — ta patří na veřejnou vstupní
+ * stránku (LandingScreen).
  */
-
 interface Props {
-  /** Karta „Trénovat podle scénáře" → seznam situací. */
+  /** Karta „Situace" → seznam situací k tréninku. */
   onTrain: () => void;
-  /** Karta „Můj tahák" → krizová karta. */
   onCrisisCard: () => void;
-  /** Karta „Moje hvězdičky" → odznaky za odvahu (1.18.6: dřív omylem profily). */
   onBadges: () => void;
-  /** Volný hovor s AI dispečerem je zapnutý a jde spustit. */
   aiReady: boolean;
-  /** Přesný důvod, proč volný hovor nejde (vypnuto / chybí klíč / souhlas). */
   aiHint: string;
-  /** Hlavní karta „Zavolat dispečerovi" → volný hovor. */
   onFreeCall: () => void;
-  /** Bez AI: nabídka zapnout AI dispečera v nastavení. */
   onAiSettings: () => void;
-  /** Karta „Písničky se Samem" → poslech písniček (1.18.8). */
   onSongs: () => void;
-  /** Karta „Účet rodiče" → registrace/přihlášení (1.18.13, přes PIN). */
+  onColoring: () => void;
+  /** Účet rodiče (přes PIN). */
   onAccount: () => void;
+  /** Sekce Více pro rodiče (přes PIN). */
+  onMore: () => void;
 }
 
-export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, onFreeCall, onAiSettings, onSongs, onAccount }: Props) {
+export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, onFreeCall, onAiSettings, onSongs, onColoring, onAccount, onMore }: Props) {
   return (
     <div>
       <div className="home-top">
@@ -48,7 +35,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <SamMascot width={26} />
           Bezpečně se Samem
         </span>
-        <span className="train-badge">TRÉNINK</span>
+        <span className="train-badge">DOMOV</span>
       </div>
       <div className="hero-sam">
         <SamMascot width={120} />
@@ -58,43 +45,32 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <br />V klidu a krok za krokem.
         </p>
       </div>
-      <div className="path-cards">
-        {aiReady ? (
-          <button type="button" className="path-card" onClick={onFreeCall}>
-            <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-              <IconPhone size={28} />
-            </span>
-            <span className="path-text">
-              Zavolat dispečerovi
-              <small className="path-sub">Volný hovor s AI dispečerem</small>
-            </span>
-            <span className="chev" aria-hidden="true">›</span>
-          </button>
-        ) : (
-          <button type="button" className="path-card" onClick={onAiSettings}>
-            <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-              <IconPhone size={28} />
-            </span>
-            <span className="path-text">
-              Zavolat dispečerovi
-              <small className="path-sub">{aiHint}</small>
-            </span>
-            <span className="chev" aria-hidden="true">›</span>
-          </button>
-        )}
-        <button type="button" className="path-card" onClick={onTrain}>
-          <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
-            <IconPhone size={28} />
+
+      <h3 className="home-section-title">Pro dítě</h3>
+      <div className="path-cards home-kid-cards">
+        <button type="button" className="path-card" onClick={aiReady ? onFreeCall : onAiSettings}>
+          <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
+            <IconPhone size={30} />
           </span>
           <span className="path-text">
-            Trénovat podle scénáře
-            <small className="path-sub">Vyber situaci a trénuj krok za krokem</small>
+            Zavolat dispečerovi
+            <small className="path-sub">{aiReady ? "Volný hovor s AI dispečerem — jen cvičně" : aiHint}</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="path-card" onClick={onTrain}>
+          <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
+            <IconTarget size={30} />
+          </span>
+          <span className="path-text">
+            Situace k tréninku
+            <small className="path-sub">Vyber, co se stalo, a trénuj krok za krokem</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="path-card" onClick={onCrisisCard}>
           <span className="path-ico" style={{ background: "var(--sun-soft)" }} aria-hidden="true">
-            <IconCard size={28} />
+            <IconCard size={30} />
           </span>
           <span className="path-text">
             Můj tahák
@@ -104,7 +80,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
         </button>
         <button type="button" className="path-card" onClick={onBadges}>
           <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
-            <IconStar size={28} />
+            <IconStar size={30} />
           </span>
           <span className="path-text">
             Moje hvězdičky
@@ -114,7 +90,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
         </button>
         <button type="button" className="path-card" onClick={onSongs}>
           <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-            <IconMusic size={28} />
+            <IconMusic size={30} />
           </span>
           <span className="path-text">
             Písničky se Samem
@@ -122,13 +98,37 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
+        <button type="button" className="path-card" onClick={onColoring}>
+          <span className="path-ico" style={{ background: "var(--lilac-soft)" }} aria-hidden="true">
+            <IconPalette size={30} />
+          </span>
+          <span className="path-text">
+            Omalovánky
+            <small className="path-sub">Vybarvi si Sama, hasiče, sanitku a další obrázky</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <h3 className="home-section-title">Pro rodiče</h3>
+      <div className="path-cards home-parent-cards">
         <button type="button" className="path-card account-card" onClick={onAccount}>
           <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-            <IconPerson size={28} />
+            <IconPerson size={26} />
           </span>
           <span className="path-text">
             Účet rodiče — přihlášení a registrace
             <small className="path-sub">Pro rodiče: e-mail, passkey nebo Google. Trénink funguje i bez účtu.</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="path-card" onClick={onMore}>
+          <span className="path-ico" style={{ background: "var(--sun-soft)" }} aria-hidden="true">
+            <IconTarget size={26} />
+          </span>
+          <span className="path-text">
+            Více pro rodiče
+            <small className="path-sub">Nastavení, profily, pokrok a nápověda — za PINem</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

@@ -140,7 +140,11 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
       if (me.emailVerified !== null) setEmailVerified(me.emailVerified);
       setServerConsentState(me.serverConsent);
       setChatgptConnected(me.chatgptConnected);
-      persistServerState({ serverConsent: me.serverConsent, chatgptConnected: me.chatgptConnected });
+      persistServerState({
+        serverConsent: me.serverConsent,
+        chatgptConnected: me.chatgptConnected,
+        accountEmailVerified: me.emailVerified === true,
+      });
     }
     setSessionPresent(!!getSessionToken());
     setPasskeys(await listPasskeys(base));
@@ -173,6 +177,9 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
       // tvrzení, že je rodič dál přihlášený.
       setSessionToken(null);
       setSessionPresent(false);
+      // Po ověření je nutné nové přihlášení — brána serverové
+      // cesty se znovu nastaví až z přihlášení / /api/auth/me.
+      persistServerState({ accountEmailVerified: false });
       setRole("user");
       setPasskeys([]);
       await refreshAccountState();
@@ -374,7 +381,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
               style={{ flex: 1, marginTop: 0 }}
               disabled={accountBusy || !accountEmail.trim()}
               onClick={() =>
-                withAccountBusy(async () => resendVerification(base, accountEmail.trim()))
+                withAccountBusy(async () => resendVerification(base, accountEmail.trim(), form.settings.language))
               }
             >
               Poslat ověřovací e-mail znovu
@@ -402,7 +409,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
               style={{ flex: 1, marginTop: 8 }}
               disabled={accountBusy || !accountEmail.trim()}
               onClick={() =>
-                withAccountBusy(async () => resendVerification(base, accountEmail.trim()))
+                withAccountBusy(async () => resendVerification(base, accountEmail.trim(), form.settings.language))
               }
             >
               Poslat ověřovací e-mail znovu
@@ -472,11 +479,15 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                       accountEmail.trim(),
                       accountPassword,
                       termsAccepted,
+                      form.settings.language,
                     );
                     clearStaleAuthMsgs();
                     setAccountPassword("");
                     setTermsAccepted(false);
                     setEmailVerified(registered.emailVerified);
+                    persistServerState({
+                      accountEmailVerified: registered.emailVerified === true,
+                    });
                     setSessionPresent(true);
                     await refreshMe();
                     if (registered.emailVerified === false) {
@@ -509,6 +520,9 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                       clearStaleAuthMsgs();
                       setAccountPassword("");
                       setEmailVerified(loggedIn.emailVerified);
+                      persistServerState({
+                        accountEmailVerified: loggedIn.emailVerified === true,
+                      });
                       setSessionPresent(true);
                       await refreshMe();
                       if (loggedIn.emailVerified === false) {
@@ -529,7 +543,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                     withAccountBusy(async () => {
                       // Zpráva ze serveru je poctivá podle toho, jestli je
                       // na serveru nastavené odesílání e-mailů (1.18.16).
-                      return requestPasswordReset(base, accountEmail.trim());
+                      return requestPasswordReset(base, accountEmail.trim(), form.settings.language);
                     })
                   }
                 >
@@ -615,7 +629,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                   setRole("user");
                   setPasskeys([]);
                   setChatgptConnected(false);
-                  persistServerState({ chatgptConnected: false });
+                  persistServerState({ chatgptConnected: false, accountEmailVerified: false });
                   await refreshAccountState();
                   return "Odhlášeno.";
                 })

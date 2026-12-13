@@ -22,6 +22,22 @@
  * neukládá. Obsah hovorů ani klíče se nelogují — ani na klientu,
  * ani na serveru.
  *
+ * SEC-062 (1.18.21) — BLOCKED: přesun session do HttpOnly cookie
+ * zatím NENÍ hotový. Důvod: klient běží i jako PWA/plain web
+ * s nastavitelnou adresou backendu (apiBase může být jiný origin),
+ * přihlášení má víc cest (heslo, passkey, Google kód, ChatGPT),
+ * které dnes vrací Bearer token, a cookie by vyžadovala současně
+ * same-origin nasazení, CSRF ochranu všech mutujících endpointů,
+ * migraci existujících session a kompatibilitu starých klientů —
+ * to nejde bezpečně udělat jako dílčí oprava bez rozbití
+ * přihlášení. Mitigace teď: CSP meta v index.html, bezpečnostní
+ * hlavičky backendu, zákaz rámování API, no-referrer, session
+ * token jen jako otisk v DB a smazání session při smazání
+ * lokálních dat / ověření e-mailu / resetu. Zbývající krok:
+ * navrhnout cookie session (HttpOnly, Secure, SameSite=Lax,
+ * CSRF token pro mutace) jako samostatnou verzi se same-origin
+ * předpokladem a přechodným obdobím pro Bearer klienty.
+ *
  * Reset hesla e-mailem (1.18.16): odkaz s tokenem chodí, jen
  * když je na serveru nastavené odesílání e-mailů (SMTP) — server
  * v odpovědi na požadavek poctivě řekne, jestli odkaz odešel,
@@ -201,6 +217,7 @@ export async function registerParent(
   email: string,
   password: string,
   termsAccepted: boolean,
+  language?: "cs" | "sk",
 ): Promise<ParentAuthResult> {
   if (!termsAccepted) {
     throw new Error("Účet jde založit, jen když souhlasíte s podmínkami užití.");
@@ -218,6 +235,8 @@ export async function registerParent(
     password,
     termsAccepted: true,
     termsVersion: TERMS_VERSION,
+    // Jazyk ověřovacího e-mailu (1.18.21).
+    language: language === "sk" ? "sk" : "cs",
   });
   if (status !== 201 || !data.ok || !data.token) {
     throw new Error(data.error ?? "Registrace se nezdařila.");
@@ -305,11 +324,11 @@ export async function fetchMe(apiBase: string): Promise<{
  * toho, jestli je na serveru nastavené odesílání e-mailů —
  * existenci účtu nikdy neprozradí.
  */
-export async function requestPasswordReset(apiBase: string, email: string): Promise<string> {
+export async function requestPasswordReset(apiBase: string, email: string, language?: "cs" | "sk"): Promise<string> {
   const { data } = await postJson<{ ok: boolean; message?: string; error?: string }>(
     apiBase,
     "/api/auth/reset-request",
-    { email },
+    { email, language: language === "sk" ? "sk" : "cs" },
   );
   if (!data.ok) throw new Error(data.error ?? "Požadavek se nezdařil.");
   return data.message ?? "Požadavek uložen.";
@@ -408,11 +427,11 @@ export async function verifyEmail(
  * je poctivá podle toho, jestli je na serveru nastavené odesílání
  * e-mailů — existenci ani stav účtu klient sám netvrdí.
  */
-export async function resendVerification(apiBase: string, email: string): Promise<string> {
+export async function resendVerification(apiBase: string, email: string, language?: "cs" | "sk"): Promise<string> {
   const { data } = await postJson<{ ok: boolean; message?: unknown; error?: string }>(
     apiBase,
     "/api/auth/resend-verification",
-    { email },
+    { email, language: language === "sk" ? "sk" : "cs" },
   );
   if (!data.ok) throw new Error(data.error ?? "Požadavek se nezdařil.");
   return typeof data.message === "string" && data.message.trim()
@@ -531,14 +550,23 @@ export async function disconnectChatgpt(apiBase: string): Promise<void> {
 
 /**
  * Serverová cesta je použitelná jen když je zapnutá, je udělený
- * souhlas zákonného zástupce a rodič je přihlášený (session token
- * v zařízení). Server to kontroluje znovu — tohle je jen UI brána.
+ * souhlas zákonného zástupce, rodič je přihlášený (session token
+ * v zařízení) a e-mail účtu je ověřený (SEC-022, 1.18.21).
+ * Server to kontroluje znovu (403 email_not_verified) — tohle je
+ * jen UI brána, aby neověřený účet serverovou cestu vůbec
+ * nenabízel a vysvětlení bylo vidět v nastavení.
  */
 export function isServerAiReady(ai: {
   serverMode?: boolean;
   serverConsent?: boolean;
+  accountEmailVerified?: boolean;
 }): boolean {
-  return ai.serverMode === true && ai.serverConsent === true && getSessionToken() !== null;
+  return (
+    ai.serverMode === true &&
+    ai.serverConsent === true &&
+    ai.accountEmailVerified === true &&
+    getSessionToken() !== null
+  );
 }
 
 /**
@@ -576,8 +604,13 @@ export async function askAiSmart(
         history,
         privacy,
       );
-    } catch {
-      // Server neběží nebo odmítl — zkusit přímou cestu.
+    } catch (e) {
+      // SEC-022: neověřený účet serverová cesta odmítla — přímou
+      // cestou se to tiše neobchází, hovor spadne na
+      // předpřipraveného dispečera a rodič vidí vysvětlení
+      // v nastavení serverové cesty.
+      if ((e as { code?: string })?.code === "email_not_verified") throw e;
+      // Server neběží nebo odmítl jinak — zkusit přímou cestu.
     }
   }
   const { askAi } = await import("./aiProviders");
@@ -603,7 +636,12 @@ export async function askServerAi(
   // P0 1.18.9: žádný klientský systemPrompt na server — jen
   // personaId/line/language z allowlistu, prompt staví server.
   const safeHistory = redactHistory(history, privacy);
-  const { status, data } = await postJson<{ ok: boolean; reply?: string; error?: string }>(
+  const { status, data } = await postJson<{
+    ok: boolean;
+    reply?: string;
+    error?: string;
+    code?: string;
+  }>(
     apiBase,
     "/api/ai/chat",
     {
@@ -616,8 +654,13 @@ export async function askServerAi(
     token,
   );
   if (status !== 200 || !data.ok || typeof data.reply !== "string" || data.reply.trim().length === 0) {
-    const err = new Error(data.error ?? `Server AI: HTTP ${status}`) as Error & { httpStatus: number };
+    const err = new Error(
+      data.code === "email_not_verified"
+        ? "Serverová cesta AI je nedostupná, dokud neověříte e-mail účtu odkazem z e-mailu."
+        : (data.error ?? `Server AI: HTTP ${status}`),
+    ) as Error & { httpStatus: number; code?: string };
     err.httpStatus = status;
+    err.code = data.code;
     throw err;
   }
   return data.reply;

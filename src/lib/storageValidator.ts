@@ -131,6 +131,8 @@ export function validateTheme(value: unknown): ThemeSettings {
   };
   return {
     ...normalized,
+    // Vlastní barvy mají přednost před barevným provedením (1.18.21).
+    colorScheme: null,
     custom: {
       primary: color("primary", LIGHT_COLORS.blue),
       accent: color("accent", LIGHT_COLORS.accent),
@@ -310,6 +312,7 @@ function validateAi(value: unknown): AiSettings {
     apiBase: asString(a.apiBase, ""),
     serverConsent: asBoolean(a.serverConsent, false),
     chatgptConnected: asBoolean(a.chatgptConnected, false),
+    accountEmailVerified: asBoolean(a.accountEmailVerified, false),
   };
 }
 

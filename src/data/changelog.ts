@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.20";
+export const APP_VERSION = "1.18.21";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.20 beta";
+export const APP_VERSION_LABEL = "1.18.21 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,21 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.21 beta",
+    date: "2026-12-13",
+    changes: [
+      "V nastavení Vzhled si teď vyberete barevné provedení celé aplikace: Světle zelená, Tmavě zelená, Lesní, Modrá klidná, Teplá krémová, Fialová jemná nebo Tyrkysová. Každé provedení má světlou i tmavou variantu, takže přepínač Světlý/Tmavý/Podle systému i posuvník Velikost prvků fungují s každým z nich a volba se hned uloží do zařízení",
+      "Všechna provedení mají ověřený kontrast textu aspoň WCAG AA ve světlém i tmavém režimu; dětský trénink, rozložení i chování aplikace zůstávají beze změny a vlastní barvy z editoru dál fungují jako dosud",
+      "Oprava obrazovky Profily dětí: kolečka Cesty pokroku se teď zalomí do více řad uvnitř karty a nepřetékají ven na mobilu ani desktopu",
+      "Nová sekce Více pro rodiče: karta stavu účtu nahoře, vyhledávání v nastavení a čtyři přehledné skupiny Dítě a trénink, Nastavení, Pomoc a informace a Komunita — každá položka otevírá vlastní stránku s jedním tématem, celá sekce zůstává za PINem",
+      "Domov místo pouhého Tréninku: úvodní stránka má jasné cesty Pro dítě (velké karty) a Pro rodiče (kompaktní řádky), spodní menu začíná záložkou Domov",
+      "Tři černá OLED/AMOLED barevná provedení s pravým černým pozadím pro šetření baterie a očí, všechna provedení dál drží kontrast WCAG AA",
+      "Omalovánky: 39 nových vektorových obrázků (Sam, hasiči, zdravotníci, policie, bezpečí doma i venku, zvířata, Vánoce) s kategoriemi, náhledy, paletou s názvy barev, gumou, zpět/vpřed a uložením obrázku; rozdělaná omalovánka se ukládá do zařízení",
+      "Profily dětí z nastavení i ze sekce Více otevírají správu profilů pro rodiče (přidat, upravit, smazat) a text o účtu poctivě říká, že synchronizace mezi zařízeními zatím neexistuje",
+      "Čitelnější rodičovská část: základní text nejméně 15 px, větší odkazy a opravený kontrast tyrkysové předvolby i čísel 150 a 158 na webu",
+    ],
+  },
   {
     version: "1.18.20 beta",
     date: "2026-12-12",

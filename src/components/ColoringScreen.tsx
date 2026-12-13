@@ -1,36 +1,122 @@
-import { useRef, useState } from "react";
-import { COLORING_PAGES, COLORING_PALETTE, type ColoringPage, type ColoringShape } from "../data/coloring";
+import { useEffect, useRef, useState } from "react";
+import {
+  COLORING_CATEGORIES, COLORING_PAGES, COLORING_PALETTE,
+  type ColoringPage, type ColoringShape,
+} from "../data/coloring";
 
 /**
- * Editor vybarvování — dítě ťukne barvu a pak plochu obrázku.
- * Velké plochy a tlačítka, žádný časový tlak, zpět i smazání.
- * Hotový obrázek jde vytisknout nebo uložit jako PNG.
+ * Omalovánky (P2 1.18.21) — 39 vektorových obrázků v kategoriích,
+ * náhledy, paleta s názvy barev, výplň ťuknutím, guma, zpět/vpřed,
+ * smazání s potvrzením, uložení do zařízení (localStorage),
+ * stažení jako PNG a tisk. Plochy jdou ovládat i klávesnicí
+ * (Tab + Enter/mezerník), tlačítka min. 56 px, text min. 17 px.
  */
+const STORAGE_KEY = "mz_coloring_fills";
+
+function loadAllFills(): Record<string, Record<string, string>> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, Record<string, string>>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function ShapeEl({ shape, fill, onPaint }: { shape: ColoringShape; fill: string; onPaint?: () => void }) {
+  const common = {
+    fill,
+    stroke: "#18332e",
+    strokeWidth: 5,
+    strokeLinejoin: "round" as const,
+    ...(onPaint
+      ? {
+          onClick: onPaint,
+          role: "button",
+          tabIndex: 0,
+          "aria-label": shape.label,
+          onKeyDown: (ev: React.KeyboardEvent) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              onPaint();
+            }
+          },
+        }
+      : { "aria-hidden": true }),
+  };
+  if (shape.kind === "circle") return <circle {...common} cx={shape.cx} cy={shape.cy} r={shape.r} />;
+  if (shape.kind === "ellipse") return <ellipse {...common} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} />;
+  if (shape.kind === "rect") return <rect {...common} x={shape.x} y={shape.y} width={shape.width} height={shape.height} rx={10} />;
+  if (shape.kind === "polygon") return <polygon {...common} points={shape.points} />;
+  return <path {...common} d={shape.d} />;
+}
+
 export default function ColoringScreen({ onBack }: { onBack: () => void }) {
+  const [category, setCategory] = useState<string>("Vše");
   const [page, setPage] = useState<ColoringPage | null>(null);
   const [color, setColor] = useState(COLORING_PALETTE[4]);
+  const [tool, setTool] = useState<"fill" | "eraser">("fill");
   const [fills, setFills] = useState<Record<string, string>>({});
-  const [history, setHistory] = useState<Array<Record<string, string>>>([]);
+  const [past, setPast] = useState<Array<Record<string, string>>>([]);
+  const [future, setFuture] = useState<Array<Record<string, string>>>([]);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [savedNote, setSavedNote] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  const paint = (shape: ColoringShape) => {
-    setHistory((h) => [...h.slice(-49), fills]);
-    setFills({ ...fills, [shape.id]: color });
+  // Uložení do zařízení při každé změně (jen lokálně).
+  useEffect(() => {
+    if (!page) return;
+    try {
+      const all = loadAllFills();
+      all[page.id] = fills;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    } catch {
+      /* úložiště nedostupné — vybarvování funguje dál bez ukládání */
+    }
+  }, [fills, page]);
+
+  const openPage = (p: ColoringPage) => {
+    setPage(p);
+    setFills(loadAllFills()[p.id] ?? {});
+    setPast([]);
+    setFuture([]);
+    setConfirmClear(false);
+    setSavedNote(false);
+  };
+
+  const apply = (next: Record<string, string>) => {
+    setPast((h) => [...h.slice(-49), fills]);
+    setFuture([]);
+    setFills(next);
     setConfirmClear(false);
   };
-  const undo = () => {
-    const prev = history[history.length - 1];
-    if (!prev) return;
-    setFills(prev);
-    setHistory(history.slice(0, -1));
+  const paint = (shape: ColoringShape) => {
+    const value = tool === "eraser" ? "#ffffff" : color.value;
+    if (fills[shape.id] === value) return;
+    apply({ ...fills, [shape.id]: value });
   };
+  const undo = () => {
+    const prev = past[past.length - 1];
+    if (!prev) return;
+    setFuture((f) => [fills, ...f]);
+    setFills(prev);
+    setPast(past.slice(0, -1));
+  };
+  const redo = () => {
+    const next = future[0];
+    if (!next) return;
+    setPast((h) => [...h, fills]);
+    setFills(next);
+    setFuture(future.slice(1));
+  };
+
   const svgString = () => {
     if (!svgRef.current || !page) return "";
     const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.setAttribute("width", "800");
     clone.setAttribute("height", "880");
+    clone.querySelectorAll("[tabindex]").forEach((el) => el.removeAttribute("tabindex"));
     return new XMLSerializer().serializeToString(clone);
   };
   const printPage = () => {
@@ -55,20 +141,35 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
       a.href = canvas.toDataURL("image/png");
       a.download = `omalovanka-${page.id}.png`;
       a.click();
+      setSavedNote(true);
     };
     img.src = url;
   };
 
   if (!page) {
+    const pages = category === "Vše" ? COLORING_PAGES : COLORING_PAGES.filter((p) => p.category === category);
     return (
       <main className="screen">
-        <button type="button" className="btn ghost" onClick={onBack}>← Zpět</button>
+        <button type="button" className="btn ghost" style={{ minHeight: 56 }} onClick={onBack}>← Zpět</button>
         <h1>Vybarvování se Samem</h1>
-        <p>Vyber si obrázek a vybarvi ho ťuknutím do ploch.</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12 }}>
-          {COLORING_PAGES.map((p) => (
-            <button key={p.id} type="button" className="card" style={{ minHeight: 72, fontSize: 18, fontWeight: 700, cursor: "pointer" }}
-              onClick={() => { setPage(p); setFills({}); setHistory([]); }}>
+        <p>Vyber si obrázek a vybarvi ho ťuknutím do ploch. Obrázků je {COLORING_PAGES.length}.</p>
+        <div className="coloring-cats" role="group" aria-label="Kategorie omalovánek">
+          {["Vše", ...COLORING_CATEGORIES].map((cat) => (
+            <button key={cat} type="button" className={`coloring-cat${category === cat ? " on" : ""}`}
+              aria-pressed={category === cat} onClick={() => setCategory(cat)}>
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div className="coloring-grid">
+          {pages.map((p) => (
+            <button key={p.id} type="button" className="coloring-thumb" onClick={() => openPage(p)}
+              aria-label={`Omalovánka ${p.title}`}>
+              <svg viewBox="0 0 400 440" aria-hidden="true">
+                {p.shapes.map((s) => (
+                  <ShapeEl key={s.id} shape={s} fill="#ffffff" />
+                ))}
+              </svg>
               {p.title}
             </button>
           ))}
@@ -77,55 +178,52 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
     );
   }
 
-  const renderShape = (s: ColoringShape) => {
-    const common = {
-      key: s.id,
-      fill: fills[s.id] ?? "#ffffff",
-      stroke: "#18332e",
-      strokeWidth: 5,
-      strokeLinejoin: "round" as const,
-      onClick: () => paint(s),
-      style: { cursor: "pointer" },
-      role: "button",
-      "aria-label": s.label,
-    };
-    if (s.kind === "circle") return <circle {...common} cx={s.cx} cy={s.cy} r={s.r} />;
-    if (s.kind === "ellipse") return <ellipse {...common} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} />;
-    if (s.kind === "rect") return <rect {...common} x={s.x} y={s.y} width={s.width} height={s.height} rx={10} />;
-    if (s.kind === "polygon") return <polygon {...common} points={s.points} />;
-    return <path {...common} d={s.d} />;
-  };
-
   return (
     <main className="screen">
-      <button type="button" className="btn ghost" onClick={() => setPage(null)}>← Jiný obrázek</button>
+      <button type="button" className="btn ghost" style={{ minHeight: 56 }} onClick={() => setPage(null)}>← Jiný obrázek</button>
       <h1>{page.title}</h1>
-      <p>Ťukni na barvu a pak na plochu obrázku.</p>
-      <div role="group" aria-label="Barvy" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
+      <p>Ťukni na barvu a pak na plochu obrázku. Vybraná barva: <b>{tool === "eraser" ? "Guma" : color.name}</b>.</p>
+
+      <div className="coloring-tools" role="group" aria-label="Nástroje">
+        <button type="button" className={`btn${tool === "fill" ? " on" : ""}`} aria-pressed={tool === "fill"}
+          onClick={() => setTool("fill")}>Výplň</button>
+        <button type="button" className={`btn${tool === "eraser" ? " on" : ""}`} aria-pressed={tool === "eraser"}
+          onClick={() => setTool("eraser")}>Guma</button>
+        <button type="button" className="btn" onClick={undo} disabled={past.length === 0}>↩ Zpět</button>
+        <button type="button" className="btn" onClick={redo} disabled={future.length === 0}>Vpřed ↪</button>
+      </div>
+
+      <div className="coloring-palette" role="group" aria-label="Barvy">
         {COLORING_PALETTE.map((c) => (
-          <button key={c} type="button" aria-label={c === "#ffffff" ? "Bílá (guma)" : `Barva ${c}`}
-            aria-pressed={color === c} onClick={() => setColor(c)}
-            style={{ width: 56, height: 56, borderRadius: "50%", background: c, cursor: "pointer",
-              border: color === c ? "5px solid #18332e" : "2px solid #9db8b1" }} />
+          <button key={c.value} type="button" className={`coloring-swatch${tool === "fill" && color.value === c.value ? " on" : ""}`}
+            aria-label={`Barva ${c.name}`} aria-pressed={tool === "fill" && color.value === c.value}
+            title={c.name}
+            onClick={() => { setColor(c); setTool("fill"); }}
+            style={{ background: c.value }} />
         ))}
       </div>
-      <svg ref={svgRef} viewBox="0 0 400 440" role="img" aria-label={page.title}
-        style={{ width: "100%", maxWidth: 560, display: "block", margin: "0 auto", background: "#fff", borderRadius: 18 }}>
-        {page.shapes.map(renderShape)}
+
+      <svg ref={svgRef} viewBox="0 0 400 440" role="group" aria-label={`Omalovánka ${page.title}`}
+        className="coloring-canvas">
+        {page.shapes.map((s) => (
+          <ShapeEl key={s.id} shape={s} fill={fills[s.id] ?? "#ffffff"} onPaint={() => paint(s)} />
+        ))}
       </svg>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
-        <button type="button" className="btn" style={{ minHeight: 56 }} onClick={undo} disabled={history.length === 0}>↩ Zpět</button>
+
+      <div className="coloring-tools">
         {confirmClear ? (
-          <button type="button" className="btn" style={{ minHeight: 56 }}
-            onClick={() => { setHistory((h) => [...h, fills]); setFills({}); setConfirmClear(false); }}>
-            Opravdu smazat vše?
-          </button>
+          <button type="button" className="btn" onClick={() => apply({})}>Opravdu smazat vše?</button>
         ) : (
-          <button type="button" className="btn" style={{ minHeight: 56 }} onClick={() => setConfirmClear(true)}>Smazat vše</button>
+          <button type="button" className="btn" onClick={() => setConfirmClear(true)}>Smazat vše</button>
         )}
-        <button type="button" className="btn primary" style={{ minHeight: 56 }} onClick={printPage}>🖨 Vytisknout</button>
-        <button type="button" className="btn" style={{ minHeight: 56 }} onClick={savePng}>Uložit jako obrázek</button>
+        <button type="button" className="btn primary" onClick={printPage}>🖨 Vytisknout</button>
+        <button type="button" className="btn" onClick={savePng}>Uložit jako obrázek</button>
       </div>
+      <p role="status">
+        {savedNote
+          ? "Obrázek je uložený jako PNG. Rozdělaná omalovánka se ukládá i do tohoto zařízení."
+          : "Rozdělaná omalovánka se ukládá do tohoto zařízení — příště ji najdeš vybarvenou."}
+      </p>
     </main>
   );
 }

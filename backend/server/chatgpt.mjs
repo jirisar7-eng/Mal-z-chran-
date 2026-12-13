@@ -27,10 +27,12 @@
  * hostovaný redirect pro tuto aplikaci nepotvrdí, připojení ChatGPT
  * účtu nemusí fungovat — UI i podmínky to říkají poctivě.
  *
- * Tokeny jsou jen na serveru v SQLite. Když je nastavený
- * CHATGPT_TOKEN_KEY (32 bajtů hex), ukládají se šifrované
- * AES-256-GCM; bez něj jako text v lokální DB (nikdy v Gitu ani
- * v logu). ID token se ověřuje proti JWKS OpenAI (RS256, iss, aud,
+ * Tokeny jsou jen na serveru v SQLite a ukládají se výhradně
+ * šifrované AES-256-GCM klíčem CHATGPT_TOKEN_KEY (32 bajtů hex).
+ * SEC-061 (1.18.21): bez platného klíče je připojení fail-closed
+ * — token se neuloží ani nepoužije a staré plaintext řádky se
+ * při startu mažou (rodič musí účet připojit znovu). ID token
+ * se ověřuje proti JWKS OpenAI (RS256, iss, aud,
  * exp, nonce) — když JWKS nejde stáhnout, výměna selže (fail closed).
  * Ověření proti živému OpenAI zatím neproběhlo (není účet ani
  * schválení) — cesta je připravená, ne ověřená v produkci.
@@ -71,6 +73,44 @@ export function createChatgptTables(db) {
       value TEXT NOT NULL
     );
   `);
+  // SEC-061: plaintext tokeny ze starších verzí (bez klíče) se při
+  // startu mažou — nesmí v DB zůstat ani se použít.
+  purgePlaintextChatgptTokens(db);
+}
+
+/** Platný klíč pro šifrování tokenů: přesně 64 hex znaků (32 bajtů). */
+export function isValidChatgptTokenKey(keyHex) {
+  return typeof keyHex === "string" && /^[0-9a-fA-F]{64}$/.test(keyHex);
+}
+
+function isEncryptedToken(value) {
+  return typeof value === "string" && value.startsWith("enc:");
+}
+
+/**
+ * Smaže řádky s plaintext tokenem (SEC-061) a vrátí jejich počet.
+ * Šifrované řádky zůstávají — bez klíče se jen nepoužijí, po
+ * vrácení správného klíče zase fungují.
+ */
+export function purgePlaintextChatgptTokens(db) {
+  let rows;
+  try {
+    rows = db
+      .prepare("SELECT user_id AS userId, access_token AS a, refresh_token AS r, id_token AS i FROM chatgpt_tokens")
+      .all();
+  } catch {
+    return 0; // tabulka ještě neexistuje
+  }
+  let deleted = 0;
+  for (const row of rows) {
+    const plaintext = [row.a, row.r, row.i].some(
+      (v) => typeof v === "string" && v.length > 0 && !isEncryptedToken(v),
+    );
+    if (plaintext) {
+      deleted += db.prepare("DELETE FROM chatgpt_tokens WHERE user_id = ?").run(row.userId).changes;
+    }
+  }
+  return deleted;
 }
 
 function randomString(bytes = 32) {
@@ -193,10 +233,18 @@ export async function verifyIdToken(idToken, { nonce, clientId, discoveryUrl = S
   return payload;
 }
 
-/** Šifrování tokenů AES-256-GCM (klíč z env CHATGPT_TOKEN_KEY, 64 hex znaků). Bez klíče se ukládá text. */
+/**
+ * Šifrování tokenů AES-256-GCM (klíč z env CHATGPT_TOKEN_KEY,
+ * 64 hex znaků). SEC-061: bez platného klíče vyhodí chybu —
+ * plaintext se nikdy neuloží (fail-closed).
+ */
 export function encryptToken(value, keyHex) {
   if (!value) return value;
-  if (!keyHex || !/^[0-9a-fA-F]{64}$/.test(keyHex)) return value;
+  if (!isValidChatgptTokenKey(keyHex)) {
+    throw new Error(
+      "Připojení ChatGPT účtu není na serveru nastavené (chybí platný CHATGPT_TOKEN_KEY) — tokeny se neuložily.",
+    );
+  }
   const key = Buffer.from(keyHex, "hex");
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -206,8 +254,13 @@ export function encryptToken(value, keyHex) {
 }
 
 export function decryptToken(stored, keyHex) {
-  if (!stored || !stored.startsWith("enc:")) return stored;
-  if (!keyHex || !/^[0-9a-fA-F]{64}$/.test(keyHex)) {
+  if (!stored) return stored;
+  if (!isEncryptedToken(stored)) {
+    // Plaintext token se nikdy nepoužije (SEC-061); řádek maže
+    // getChatgptTokens / purgePlaintextChatgptTokens.
+    throw new Error("ChatGPT token není šifrovaný — připojte účet znovu.");
+  }
+  if (!isValidChatgptTokenKey(keyHex)) {
     throw new Error("Šifrovaný token, ale CHATGPT_TOKEN_KEY není nastavený");
   }
   const [, ivB64, dataB64, tagB64] = stored.split(":");
@@ -222,6 +275,11 @@ export function decryptToken(stored, keyHex) {
 
 /** Uloží (nebo přepíše) ChatGPT tokeny uživatele; scope musí obsahovat plan usage, jinak se neuloží. */
 export function storeChatgptTokens(db, userId, tokenResponse, clientId, keyHex) {
+  if (!isValidChatgptTokenKey(keyHex)) {
+    throw new Error(
+      "Připojení ChatGPT účtu není na serveru nastavené (chybí platný CHATGPT_TOKEN_KEY) — tokeny se neuložily.",
+    );
+  }
   const scope = tokenResponse.scope ?? "";
   const expiresAt = new Date(Date.now() + (tokenResponse.expires_in ?? 3600) * 1000)
     .toISOString()
@@ -253,6 +311,17 @@ export function getChatgptTokens(db, userId, keyHex) {
     .prepare("SELECT * FROM chatgpt_tokens WHERE user_id = ?")
     .get(userId);
   if (!row) return null;
+  // SEC-061 fail-closed: plaintext řádek se smaže a vyžaduje nové
+  // připojení; bez platného klíče se ani šifrovaný token nepoužije
+  // (řádek zůstává pro případ vrácení správného klíče).
+  const plaintext = [row.access_token, row.refresh_token, row.id_token].some(
+    (v) => typeof v === "string" && v.length > 0 && !isEncryptedToken(v),
+  );
+  if (plaintext) {
+    db.prepare("DELETE FROM chatgpt_tokens WHERE user_id = ?").run(userId);
+    return null;
+  }
+  if (!isValidChatgptTokenKey(keyHex)) return null;
   return {
     clientId: row.client_id,
     accessToken: decryptToken(row.access_token, keyHex),

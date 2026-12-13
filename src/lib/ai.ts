@@ -183,6 +183,14 @@ export interface AiSettings {
   serverConsent?: boolean;
   /** Server hlásí připojený ChatGPT účet (1.16.0). */
   chatgptConnected?: boolean;
+  /**
+   * E-mail přihlášeného účtu je ověřený (SEC-022, 1.18.21).
+   * Serverová cesta AI běží jen s ověřeným účtem — server to
+   * vynucuje (403 email_not_verified), tohle je klientská brána
+   * a vysvětlení v UI. Aktualizuje se při přihlášení/registraci
+   * a z /api/auth/me; neznámý stav = false (fail-closed).
+   */
+  accountEmailVerified?: boolean;
 }
 
 /** Primární model — Gemini 3.5 Flash-Lite (free tier; 2.5 Flash je deprecated, ověřeno z oficiálních docs 11. 12. 2026). */
@@ -243,6 +251,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   apiBase: "",
   serverConsent: false,
   chatgptConnected: false,
+  accountEmailVerified: false,
 };
 
 /**
@@ -265,6 +274,9 @@ export function aiSetupHint(ai: AiSettings | undefined): string {
   }
   if (ai.serverMode && !ai.serverConsent) {
     return "Volný hovor s AI — chybí souhlas rodiče se serverovým hovorem v nastavení";
+  }
+  if (ai.serverMode && ai.accountEmailVerified !== true) {
+    return "Volný hovor s AI — serverová cesta je nedostupná, dokud rodič neověří e-mail účtu odkazem z e-mailu";
   }
   if (ai.provider === "custom" && !(ai.customBaseUrl ?? "").trim()) {
     return "Volný hovor s AI — v nastavení chybí adresa vlastního endpointu";

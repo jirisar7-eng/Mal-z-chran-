@@ -25,10 +25,10 @@ test("1.18.1: domov je landing z navrhu - hero se Samem + 3 karty dovnitr aplika
   assert.ok(home.includes("Ahoj! Já jsem Sam."), "domov: chybi Ahoj! Ja jsem Sam.");
   assert.ok(home.includes("Naučím tě, jak zavolat pomoc."), "domov: chybi text hrdiny");
   assert.ok(home.includes("V klidu a krok za krokem."), "domov: chybi V klidu a krok za krokem.");
-  assert.ok(home.includes("TRÉNINK"), "domov: chybi odznak TRENINK");
+  assert.ok(home.includes("DOMOV"), "domov: chybi odznak DOMOV (P2 přejmenování)");
   for (const [title, sub] of [
     ["Zavolat dispečerovi", "Volný hovor s AI dispečerem"],
-    ["Trénovat podle scénáře", "Vyber situaci a trénuj krok za krokem"],
+    ["Situace k tréninku", "Vyber, co se stalo, a trénuj krok za krokem"],
     ["Můj tahák", "Moje adresa a důležitá čísla"],
     ["Moje hvězdičky", "Co už umím"],
   ]) {

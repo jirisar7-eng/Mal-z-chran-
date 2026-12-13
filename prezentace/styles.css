@@ -1,8 +1,8 @@
 /* Bezpečně se Samem — prezentační web.
    Stejný design jako aplikace (jedna platforma): tokeny převzaté
    z maly-zachranar-pwa/src/styles.css (paleta 1.18.0) a barvy linek
-   z src/data/whichNumber.ts: 112 #18332E, 150 #D96A4E, 155 #C23B4E,
-   158 #3E7FB8. Kompaktní měřítko webu (12. 12. 2026, schválil Jiří):
+   z src/data/whichNumber.ts: 112 #18332E, 150 #A83E24, 155 #C23B4E,
+   158 #2C5F8A. Kompaktní měřítko webu (12. 12. 2026, schválil Jiří):
    běžné mobilní/webové měřítko pro rodiče, ne dětské dlaždice —
    text 15 px, nadpisy 16–22 px (hero 26 px), tlačítka/CTA a všechny
    ovládací prvky min. 44 px, radius 12 px, tenké 1px rámečky,
@@ -12,7 +12,7 @@
   --bg: #EEF6F3; --surface: #FFFFFF; --surface-soft: #F4FAF7;
   --ink: #18332E; --muted: #5A726B; --border: #D9E8E2;
   --blue: #1F7A68; --blue-dark: #14594C; --blue-soft: #DFF2EC;
-  --blue-light: #3E7FB8; --accent: #E9A820; --accent-soft: #FEF3D3;
+  --blue-light: #2C5F8A; --accent: #E9A820; --accent-soft: #FEF3D3;
   --warn-bg: #FEF3D3; --warn-ink: #7A5800; --danger: #C23B4E;
   --gradient-top: #F7FBF9; --sky-soft: #E1EEF9;
   --coral-soft: #FDEBE6; --sun-soft: #FEF3D3;
@@ -126,9 +126,9 @@ a { color: var(--blue-dark); }
 .num { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-weight: 600; }
 .num b { font-size: 16px; }
 .n112 b, .n112-t { color: #18332E; }
-.n150 b, .n150-t { color: #D96A4E; }
+.n150 b, .n150-t { color: #A83E24; }
 .n155 b, .n155-t { color: #C23B4E; }
-.n158 b, .n158-t { color: #3E7FB8; }
+.n158 b, .n158-t { color: #2C5F8A; }
 .sc-num { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 14px; font-weight: 800; vertical-align: middle; }
 .sc-num.n112 { background: var(--blue-soft); color: #18332E; }
 .sc-num.n150 { background: var(--coral-soft); color: #B44A30; }
@@ -261,12 +261,12 @@ body.christmas .hero-img { outline: 3px solid #1F7A68; outline-offset: 2px; }
 .xmas-toggle { min-height: 44px; padding: 5px 11px; border-radius: 9px; font-size: 14px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); font-weight: 600; cursor: pointer; }
 
 body.christmas::before {
-  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 24px;
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 24px;
   pointer-events: none; z-index: 60;
   background:
     radial-gradient(circle at 14px 16px, #C23B4E 6px, #fff 7px, transparent 8px) 0 0 / 84px 24px repeat-x,
     radial-gradient(circle at 42px 19px, #F6C945 6px, #fff 7px, transparent 8px) 0 0 / 84px 24px repeat-x,
-    radial-gradient(circle at 70px 16px, #3E7FB8 6px, #fff 7px, transparent 8px) 0 0 / 84px 24px repeat-x,
+    radial-gradient(circle at 70px 16px, #2C5F8A 6px, #fff 7px, transparent 8px) 0 0 / 84px 24px repeat-x,
     radial-gradient(ellipse 46px 15px at 42px -5px, transparent 62%, #1F7A68 64%, #1F7A68 78%, transparent 80%) 0 0 / 84px 24px repeat-x;
 }
 
@@ -275,14 +275,14 @@ body.christmas::before {
 body.christmas::after {
   content: ""; position: fixed; inset: -60px 0 0 0; pointer-events: none; z-index: 59;
   background:
-    radial-gradient(circle, #fff 3px, transparent 4px) 20px 0 / 130px 170px,
-    radial-gradient(circle, rgba(255,255,255,.85) 2.4px, transparent 3.4px) 80px 60px / 170px 210px,
-    radial-gradient(circle, rgba(127,184,168,.7) 2.6px, transparent 3.6px) 45px 120px / 210px 250px;
+    radial-gradient(circle, rgba(255,255,255,.45) 2.2px, transparent 3.2px) 20px 0 / 130px 170px,
+    radial-gradient(circle, rgba(255,255,255,.38) 1.8px, transparent 2.8px) 80px 60px / 170px 210px,
+    radial-gradient(circle, rgba(127,184,168,.35) 2px, transparent 3px) 45px 120px / 210px 250px;
   animation: sam-snow 15s linear forwards;
 }
 @keyframes sam-snow {
-  0% { transform: translateY(-40px); opacity: 1; }
-  85% { opacity: 1; }
+  0% { transform: translateY(-40px); opacity: .55; }
+  85% { opacity: .55; }
   100% { transform: translateY(46vh); opacity: 0; visibility: hidden; }
 }
 body.calm.christmas::after { display: none; }

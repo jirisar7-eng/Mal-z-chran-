@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CSP (SEC-062, 1.18.21): mitigace XSS krádeže session/AI klíče
+         z localStorage. script/style unsafe-inline je nutné kvůli
+         inline bootstrapu motivu níže a inline stylům Reactu;
+         connect-src https: kvůli přímým AI poskytovatelům a vlastnímu
+         https endpointu rodiče. frame-ancestors v meta nefunguje —
+         patří do hlavičky serveru (backend API ji posílá). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#1F7A68" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +28,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Záchranář" />
+    <meta name="apple-mobile-web-app-title" content="Se Samem" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="%BASE_URL%icons/icon-192.png" />
     <script>

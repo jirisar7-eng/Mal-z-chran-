@@ -222,6 +222,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
         apiBase: apiBase.trim(),
         serverConsent: ai?.serverConsent ?? false,
         chatgptConnected: ai?.chatgptConnected ?? false,
+        accountEmailVerified: ai?.accountEmailVerified ?? false,
       },
     });
   };

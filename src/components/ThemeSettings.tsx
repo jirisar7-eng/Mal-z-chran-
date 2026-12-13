@@ -3,12 +3,17 @@ import {
   applyTheme,
   builtInAsCustom,
   clampUiScale,
+  COLOR_SCHEMES,
+  DARK_COLORS,
+  LIGHT_COLORS,
   matchingPreset,
   PRESETS,
   resolveMode,
   UI_SCALE_MIN,
   UI_SCALE_STEP,
   uiScaleMaxForWidth,
+  withColorScheme,
+  withCustomColors,
   withMode,
 } from "../lib/theme";
 import type { ThemeSettings } from "../lib/theme";
@@ -17,6 +22,8 @@ import ThemeEditor from "./ThemeEditor";
 interface Props {
   value: ThemeSettings;
   onChange: (theme: ThemeSettings) => void;
+  /** Jazyk aplikace pro názvy barevných provedení (1.18.21). */
+  language?: "cs" | "sk";
 }
 
 const MODES: { id: ThemeSettings["mode"]; label: string }[] = [
@@ -25,7 +32,7 @@ const MODES: { id: ThemeSettings["mode"]; label: string }[] = [
   { id: "system", label: "📱 Podle systému" },
 ];
 
-export default function ThemeSettings({ value, onChange }: Props) {
+export default function ThemeSettings({ value, onChange, language = "cs" }: Props) {
   /* Posuvník velikosti prvků (1.18.19): největší hodnota podle
      šířky displeje — malý mobil 115 %, tablet/desktop 125 %. */
   const [uiScaleMax, setUiScaleMax] = useState(() =>
@@ -38,7 +45,7 @@ export default function ThemeSettings({ value, onChange }: Props) {
   }, []);
   const uiScale = clampUiScale(value.uiScale, uiScaleMax);
   const resolved = resolveMode(value.mode);
-  const effective = value.custom ?? builtInAsCustom(resolved);
+  const effective = value.custom ?? builtInAsCustom(resolved, value.colorScheme);
   const activePreset = matchingPreset(value);
 
   return (
@@ -71,7 +78,60 @@ export default function ThemeSettings({ value, onChange }: Props) {
       <p className="hint-text" style={{ marginTop: 4 }}>
         Tmavý režim má velmi tmavé pozadí — šetří oči i baterii. „Podle
         systému" se řídí nastavením telefonu. Přepnutí motivu vrátí
-        vestavěné barvy zvoleného režimu.
+        vestavěné barvy zvoleného režimu, barevné provedení zůstává.
+      </p>
+
+      <label>Barevné provedení</label>
+      <div className="scheme-grid">
+        {COLOR_SCHEMES.map((scheme) => {
+          const k = resolved === "dark" ? scheme.dark : scheme.light;
+          const selected = value.colorScheme === scheme.id && value.custom === null;
+          return (
+            <button
+              key={scheme.id}
+              type="button"
+              className={`scheme-tile${selected ? " selected" : ""}`}
+              aria-pressed={selected}
+              onClick={() => {
+                // Výběr provedení ruší vlastní barvy (1.18.21),
+                // režim Světlý/Tmavý/Podle systému zůstává.
+                const next = withColorScheme(value, scheme.id);
+                onChange(next);
+                applyTheme(document.documentElement, next);
+              }}
+            >
+              <span className="scheme-swatch" aria-hidden="true">
+                <span style={{ background: k.bg }} />
+                <span style={{ background: k.primary }} />
+                <span style={{ background: k.accent }} />
+              </span>
+              <span data-no-translate>{language === "sk" ? scheme.labelSk : scheme.label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className={`scheme-tile${value.colorScheme === null && value.custom === null ? " selected" : ""}`}
+          aria-pressed={value.colorScheme === null && value.custom === null}
+          onClick={() => {
+            const next = withColorScheme(value, null);
+            onChange(next);
+            applyTheme(document.documentElement, next);
+          }}
+        >
+          <span className="scheme-swatch" aria-hidden="true">
+            <span style={{ background: (resolved === "dark" ? DARK_COLORS : LIGHT_COLORS).bg }} />
+            <span style={{ background: (resolved === "dark" ? DARK_COLORS : LIGHT_COLORS).blue }} />
+            <span style={{ background: (resolved === "dark" ? DARK_COLORS : LIGHT_COLORS).accent }} />
+          </span>
+          <span data-no-translate>{language === "sk" ? "Pôvodná zelená" : "Původní zelená"}</span>
+        </button>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Každé provedení má světlou i tmavou variantu — přepínač motivu
+        i velikost prvků fungují s každým z nich. Černá OLED provedení
+        mají pravé černé pozadí a jejich výběr zapne tmavý režim.
+        Změna se hned ukáže i uloží do zařízení.
       </p>
       <label>Předvolby barev</label>
       <div className="theme-modes">
@@ -95,12 +155,13 @@ export default function ThemeSettings({ value, onChange }: Props) {
         value={effective}
         isCustom={value.custom !== null}
         onChange={(colors) => {
-          const next = { ...value, custom: colors };
+          // Vlastní barvy ruší barevné provedení (1.18.21).
+          const next = withCustomColors(value, colors);
           onChange(next);
           applyTheme(document.documentElement, next);
         }}
         onReset={() => {
-          const next = { ...value, custom: null };
+          const next = withCustomColors(value, null);
           onChange(next);
           applyTheme(document.documentElement, next);
         }}

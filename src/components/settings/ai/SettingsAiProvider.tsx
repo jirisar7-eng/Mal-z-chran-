@@ -181,6 +181,15 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
         Každý poskytovatel má svůj vlastní klíč (BYOAI) — klíč zůstává jen
         v tomto zařízení. Vypnout AI jde přepínačem na stránce AI dispečera.
       </p>
+      <p className="hint" role="note">
+        Pozor: vlastní AI klíč je uložený v tomto zařízení (v úložišti
+        prohlížeče), ne v trezoru. Kdo získá přístup k odemčenému zařízení
+        nebo zneužije chybu stránky, mohl by klíč získat a používat na váš
+        účet. Proto doporučujeme serverovou cestu (klíč drží server, vy
+        žádný nevkládáte), nebo vlastní klíč s co nejmenšími právy a
+        limitem útraty, určený jen pro tuhle aplikaci — a klíč smazat,
+        když AI nepoužíváte.
+      </p>
 
       <h3 style={{ marginTop: 20 }}>Přehled poskytovatelů a modelů</h3>
       <p className="hint-text">

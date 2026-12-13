@@ -12,9 +12,7 @@ import {
   verifyPin,
 } from "../lib/parentPin";
 import { fetchMe, loginParent } from "../lib/serverAi";
-import { clearAllData } from "../lib/storage";
-import { clearProfilesData } from "../lib/profiles";
-import { clearBadgesData } from "../lib/badges";
+import { clearAllData } from "../lib/localData";
 
 /**
  * Rodičovský PIN na sekci „Více" (1.18.0) — jedna obrazovka = jedno
@@ -283,25 +281,24 @@ export default function ParentPinScreen({ mode, apiBase, onSuccess, onBack }: Pr
           <p>
             Když účet nemáš, jde PIN smazat jen spolu se všemi daty
             aplikace v tomto zařízení. Smažou se profily dětí, pokrok,
-            nastavení, krizová karta i PIN. Smazání je nevratné —
-            data nejdou vrátit a aplikace pak bude jako po první
-            instalaci.
+            nastavení, krizová karta, PIN, souhlas s cookies, lokální
+            statistiky i přihlášení k účtu. Účet a data na serveru se
+            tímhle nemažou — ty se mažou zvlášť v nastavení Rodič a účet.
+            Smazání je nevratné — data nejdou vrátit a aplikace pak bude
+            jako po první instalaci.
           </p>
           {confirmWipe ? (
             <div className="hint bad">
               Opravdu smazat všechna data v tomto zařízení? Profily,
-              pokrok i PIN zmizí a nejde to vrátit.
+              pokrok, PIN i přihlášení zmizí a nejde to vrátit.
+              Serverový účet zůstane.
               <div className="row">
                 <button
                   type="button"
                   className="btn ghost small"
                   style={{ flex: 1, marginTop: 8 }}
                   onClick={() => {
-                    clearPin();
-                    clearAllData();
-                    clearProfilesData();
-                    clearBadgesData();
-                    window.location.reload();
+                    void clearAllData().then(() => window.location.reload());
                   }}
                 >
                   Ano, smazat všechna data

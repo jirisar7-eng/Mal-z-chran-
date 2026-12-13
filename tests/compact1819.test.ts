@@ -109,7 +109,7 @@ test("1.18.19: posuvník ve Vzhledu — label, hodnota, okamžitý náhled, SK",
 
 test("1.18.19: kompaktní měřítko rodičovské části při 100 %", () => {
   assert.ok(css.includes("--ui-btn: max(44px, calc(44px * var(--ui-scale)))"), "rodičovská tlačítka 44 px / podlaha 44");
-  assert.ok(css.includes("--ui-font: clamp(12px, calc(14px * var(--ui-scale)), 17.5px)"), "rodičovský text 14 px při 100 %");
+  assert.ok(css.includes("--ui-font: clamp(13px, calc(15px * var(--ui-scale)), 18.75px)"), "rodičovský text min. 15 px při 100 % (E-A1)");
   assert.ok(css.includes("--ui-heading: clamp(16px, calc(19px * var(--ui-scale)), 24px)"), "nadpisy ~19 px při 100 %");
   assert.ok(css.includes("--ui-pin-pad: calc(240px * var(--ui-scale))"), "PIN klávesnice 240 px při 100 %");
   assert.ok(css.includes("--ui-pin-key: max(44px,"), "PIN klávesy min. 44 px");
@@ -155,7 +155,7 @@ test("1.18.19: kompaktní třída jen na rodičovských obrazovkách", () => {
     assert.ok(!block.includes(`"${name}"`), `compactScreen nesmí mít dětskou obrazovku ${name}`);
   }
   // PIN, úvod pro rodiče a průvodce jsou kompaktní taky.
-  assert.equal(app.split('className="wrap wrap-compact"').length - 1, 3);
+  assert.ok(app.split('className="wrap wrap-compact"').length - 1 >= 3, "PIN/úvod/průvodce kompaktní");
 });
 
 test("1.18.19: jeden PIN číselník, zelený krok 1 a oranžové potvrzení", () => {

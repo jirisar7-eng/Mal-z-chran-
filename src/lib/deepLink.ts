@@ -7,8 +7,11 @@
  *   token je ve fragmentu, ne v query, takže se neposílá na
  *   server a neskončí v logu proxy; backend tak odkaz posílá.
  *
+ * Reset a ověření z tokenu běží od 1.18.21 (ROD-269/273) na úzké
+ * obrazovce bez PIN brány (AccountTokenScreen) — neodemyká PIN
+ * ani nastavení. ?ucet=1 bez tokenu dál jde přes PIN jako jinde.
  * Při takové návštěvě se úvodní obrazovka ani průvodce pro rodiče
- * nesmí postavit před Účet rodiče (přes PIN jako jinde) — dřív se
+ * nesmí postavit před akci z odkazu — dřív se
  * při nepotvrzeném intru ukázalo intro a průvodce a klik na krok
  * průvodce čekající účet/reset přepsal. Potlačení intra/průvodce
  * platí jen pro tuhle návštěvu: potvrzení intra se nezapisuje,
@@ -48,6 +51,24 @@ export function parseAccountDeepLink(search: string, hash: string): AccountDeepL
     return null;
   }
   return { resetToken, verifyToken };
+}
+
+/** Akce z tokenu v odkazu: reset má přednost před ověřením. */
+export function deepLinkTokenKind(
+  deepLink: AccountDeepLink | null,
+): "reset" | "verify" | null {
+  if (!deepLink) return null;
+  if (deepLink.resetToken) return "reset";
+  if (deepLink.verifyToken) return "verify";
+  return null;
+}
+
+/**
+ * Vyžaduje přímý odkaz PIN bránu? Jen ?ucet=1 bez tokenu —
+ * reset/ověření z e-mailu PIN nevyžadují (ROD-269/273).
+ */
+export function requiresPinForDeepLink(deepLink: AccountDeepLink | null): boolean {
+  return deepLink !== null && deepLinkTokenKind(deepLink) === null;
 }
 
 /**

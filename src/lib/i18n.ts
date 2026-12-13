@@ -34,6 +34,49 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // P2 UX balík 1.18.21: nová sekce Více, Domov, omalovánky, OLED.
+  "Dítě a trénink": "Dieťa a tréning",
+  "Pomoc a informace": "Pomoc a informácie",
+  "Komunita": "Komunita",
+  "Profily dětí": "Profily detí",
+  "Přehled pokroku": "Prehľad pokroku",
+  "Vzhled a barvy": "Vzhľad a farby",
+  "Zvuk a hlas": "Zvuk a hlas",
+  "Adresa a krizová karta": "Adresa a krízová karta",
+  "PIN rodiče": "PIN rodiča",
+  "O aplikaci": "O aplikácii",
+  "Úvodní stránka": "Úvodná stránka",
+  "Hledat v nastavení": "Hľadať v nastaveniach",
+  "Zrušit hledání": "Zrušiť hľadanie",
+  "Přihlášený": "Prihlásený",
+  "Nepřihlášený": "Neprihlásený",
+  "Trénink funguje i bez účtu": "Tréning funguje aj bez účtu",
+  "Zapnuto": "Zapnuté",
+  "Vypnuto": "Vypnuté",
+  "Pro dítě": "Pre dieťa",
+  "Pro rodiče": "Pre rodičov",
+  "Situace k tréninku": "Situácie na tréning",
+  "Vyber, co se stalo, a trénuj krok za krokem": "Vyber, čo sa stalo, a trénuj krok za krokom",
+  "Omalovánky": "Omaľovánky",
+  "Vybarvi si Sama, hasiče, sanitku a další obrázky": "Vyfarbi si Sama, hasičov, sanitku a ďalšie obrázky",
+  "Více pro rodiče": "Viac pre rodičov",
+  "Nastavení, profily, pokrok a nápověda — za PINem": "Nastavenia, profily, pokrok a nápoveda — za PIN-om",
+  "Domov": "Domov",
+  "Kategorie omalovánek": "Kategórie omaľovánok",
+  "Bezpečí doma": "Bezpečie doma",
+  "Bezpečí venku": "Bezpečie vonku",
+  "Zvířata": "Zvieratá",
+  "Vánoce": "Vianoce",
+  "Zdravotníci": "Zdravotníci",
+  "Výplň": "Výplň",
+  "Guma": "Guma",
+  "Vpřed ↪": "Vpred ↪",
+  "Jiný obrázek": "Iný obrázok",
+  "Uložit jako obrázek": "Uložiť ako obrázok",
+  "Černá OLED": "Čierna OLED",
+  "Černá OLED modrá": "Čierna OLED modrá",
+  "Černá OLED fialová": "Čierna OLED fialová",
+  "Synchronizace mezi zařízeními zatím neexistuje: profily,": "Synchronizácia medzi zariadeniami zatiaľ neexistuje: profily,",
   // Doložené chyby z auditu 1.18.17 (VIEW-117 až 120, PARITA-009,
   // APP-139): české zbytky a špatné tvary na domově, v seznamu
   // scénářů, na číselníku, v hovoru a v nastavení jazyka.
@@ -191,6 +234,18 @@ export const PHRASES_SK: Record<string, string> = {
   "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
   "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
     "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
+  // Barevná provedení 1.18.21 + changelog.
+  "Barevné provedení": "Farebné prevedenie",
+  "Každé provedení má světlou i tmavou variantu — přepínač motivu i velikost prvků fungují s každým z nich. Změna se hned ukáže i uloží do zařízení.":
+    "Každé prevedenie má svetlú aj tmavú variantu — prepínač motívu aj veľkosť prvkov fungujú s každým z nich. Zmena sa hneď ukáže aj uloží do zariadenia.",
+  "Přepnutí motivu vrátí vestavěné barvy zvoleného režimu, barevné provedení zůstává.":
+    "Prepnutie motívu vráti vstavané farby zvoleného režimu, farebné prevedenie zostáva.",
+  "V nastavení Vzhled si teď vyberete barevné provedení celé aplikace: Světle zelená, Tmavě zelená, Lesní, Modrá klidná, Teplá krémová, Fialová jemná nebo Tyrkysová. Každé provedení má světlou i tmavou variantu, takže přepínač Světlý/Tmavý/Podle systému i posuvník Velikost prvků fungují s každým z nich a volba se hned uloží do zařízení":
+    "V nastavení Vzhľad si teraz vyberiete farebné prevedenie celej aplikácie: Svetlo zelená, Tmavozelená, Lesná, Modrá pokojná, Teplá krémová, Fialová jemná alebo Tyrkysová. Každé prevedenie má svetlú aj tmavú variantu, takže prepínač Svetlý/Tmavý/Podľa systému aj posuvník Veľkosť prvkov fungujú s každým z nich a voľba sa hneď uloží do zariadenia",
+  "Všechna provedení mají ověřený kontrast textu aspoň WCAG AA ve světlém i tmavém režimu; dětský trénink, rozložení i chování aplikace zůstávají beze změny a vlastní barvy z editoru dál fungují jako dosud":
+    "Všetky prevedenia majú overený kontrast textu aspoň WCAG AA v svetlom aj tmavom režime; detský tréning, rozloženie aj správanie aplikácie zostávajú bez zmeny a vlastné farby z editora ďalej fungujú ako doteraz",
+  "Oprava obrazovky Profily dětí: kolečka Cesty pokroku se teď zalomí do více řad uvnitř karty a nepřetékají ven na mobilu ani desktopu":
+    "Oprava obrazovky Profily detí: kolieska Cesty pokroku sa teraz zalomia do viacerých radov vnútri karty a nepretečú von na mobile ani desktope",
   // Changelog 1.18.20.
   "Karty na webu, které vedou na podstránku (kategorie Situací, funkce a rozcestník na úvodu, cesty ke stažení), jsou teď klikací celé a je to na nich poznat: šipka „Zobrazit situace →“ nebo „Více →“, rámeček a stín při najetí i dotyku a viditelný obrys při ovládání klávesnicí":
     "Karty na webe, ktoré vedú na podstránku (kategórie Situácií, funkcie a rozcestník na úvode, cesty na stiahnutie), sú teraz klikacie celé a je to na nich poznať: šípka „Zobraziť situácie →“ alebo „Viac →“, rámček a tieň pri prejdení aj dotyku a viditeľný obrys pri ovládaní klávesnicou",
@@ -340,8 +395,6 @@ export const PHRASES_SK: Record<string, string> = {
   "Písničky začínají potichu a hlasitost nabíhá pozvolna. Když chceš hlasitěji, posuň posuvník — hlasitost zařízení funguje jako hlavní regulátor.":
     "Pesničky začínajú potichu a hlasitosť nabieha pozvoľna. Keď chceš hlasnejšie, posuň posuvník — hlasitosť zariadenia funguje ako hlavný regulátor.",
   "Hymna — Neboj, víš co dělat": "Hymna — Neboj sa, vieš, čo robiť",
-  "Jak mluvit s Linkou bezpečí": "Ako hovoriť s Linkou bezpečnosti",
-  "Linka bezpečí": "Linka bezpečnosti",
   "Rodičovská linka": "Rodičovská linka",
   "Nastavení pro rodiče": "Nastavenia pre rodičov",
   "Vyber téma — každé má vlastní krátkou stránku.": "Vyber tému — každá má vlastnú krátku stránku.",
@@ -370,6 +423,35 @@ export const PHRASES_SK: Record<string, string> = {
   "kompaktní velikost. Změna se ukáže hned při posouvání. Trénink":
     "kompaktná veľkosť. Zmena sa ukáže hneď pri posúvaní. Tréning",
   "pro dítě zůstává vždycky velký.": "pre dieťa zostáva vždy veľký.",
+  // P1 bezpečnostní opravy 1.18.21 (SEC-022/062, ROD-269/273/294).
+  "Smaže v tomto zařízení nastavení, pokrok, profily dětí, odznaky, vlastní situace, krizovou kartu, rodičovský PIN, souhlas s cookies, lokální statistiky i přihlášení k účtu. Aplikace pak bude jako po první instalaci a PIN i přihlášení bude potřeba nastavit znovu. Účet a data na serveru se tímhle nemažou — ty smažete zvlášť v nastavení Rodič a účet. Smazání je nevratné.":
+    "Zmaže v tomto zariadení nastavenia, pokrok, profily detí, odznaky, vlastné situácie, krízovú kartu, rodičovský PIN, súhlas s cookies, lokálne štatistiky aj prihlásenie k účtu. Aplikácia potom bude ako po prvej inštalácii a PIN aj prihlásenie bude treba nastaviť znova. Účet a dáta na serveri sa týmto nemažú — tie zmažete zvlášť v nastaveniach Rodič a účet. Zmazanie je nevratné.",
+  "Opravdu smazat všechna data v tomto zařízení, včetně PINu a přihlášení? Serverový účet zůstane.":
+    "Naozaj zmazať všetky dáta v tomto zariadení vrátane PINu a prihlásenia? Serverový účet zostane.",
+  "Když účet nemáš, jde PIN smazat jen spolu se všemi daty aplikace v tomto zařízení. Smažou se profily dětí, pokrok, nastavení, krizová karta, PIN, souhlas s cookies, lokální statistiky i přihlášení k účtu. Účet a data na serveru se tímhle nemažou — ty se mažou zvlášť v nastavení Rodič a účet. Smazání je nevratné — data nejdou vrátit a aplikace pak bude jako po první instalaci.":
+    "Keď účet nemáš, PIN sa dá zmazať len spolu so všetkými dátami aplikácie v tomto zariadení. Zmažú sa profily detí, pokrok, nastavenia, krízová karta, PIN, súhlas s cookies, lokálne štatistiky aj prihlásenie k účtu. Účet a dáta na serveri sa týmto nemažú — tie sa mažú zvlášť v nastaveniach Rodič a účet. Zmazanie je nevratné — dáta sa nedajú vrátiť a aplikácia potom bude ako po prvej inštalácii.",
+  "Opravdu smazat všechna data v tomto zařízení? Profily, pokrok, PIN i přihlášení zmizí a nejde to vrátit. Serverový účet zůstane.":
+    "Naozaj zmazať všetky dáta v tomto zariadení? Profily, pokrok, PIN aj prihlásenie zmiznú a nedá sa to vrátiť. Serverový účet zostane.",
+  "Serverová cesta AI je nedostupná, dokud neověříte e-mail účtu odkazem z e-mailu. Neověřený účet serverovou AI používat nemůže — ověření dokončíte v nastavení Rodič a účet. Trénink i přímá cesta s vlastním klíčem fungují dál.":
+    "Serverová cesta AI je nedostupná, kým neoveríte e-mail účtu odkazom z e-mailu. Neoverený účet serverovú AI používať nemôže — overenie dokončíte v nastaveniach Rodič a účet. Tréning aj priama cesta s vlastným kľúčom fungujú ďalej.",
+  "Volný hovor s AI — serverová cesta je nedostupná, dokud rodič neověří e-mail účtu odkazem z e-mailu":
+    "Voľný hovor s AI — serverová cesta je nedostupná, kým rodič neoverí e-mail účtu odkazom z e-mailu",
+  "Pozor: vlastní AI klíč je uložený v tomto zařízení (v úložišti prohlížeče), ne v trezoru. Kdo získá přístup k odemčenému zařízení nebo zneužije chybu stránky, mohl by klíč získat a používat na váš účet. Proto doporučujeme serverovou cestu (klíč drží server, vy žádný nevkládáte), nebo vlastní klíč s co nejmenšími právy a limitem útraty, určený jen pro tuhle aplikaci — a klíč smazat, když AI nepoužíváte.":
+    "Pozor: vlastný AI kľúč je uložený v tomto zariadení (v úložisku prehliadača), nie v trezore. Kto získa prístup k odomknutému zariadeniu alebo zneužije chybu stránky, mohol by kľúč získať a používať na váš účet. Preto odporúčame serverovú cestu (kľúč drží server, vy žiadny nevkladáte) alebo vlastný kľúč s čo najmenšími právami a limitom útraty, určený len pre túto aplikáciu — a kľúč zmazať, keď AI nepoužívate.",
+  "Přišli jste z odkazu v e-mailu. Zadejte nové heslo k účtu rodiče (aspoň 8 znaků), dvakrát stejně. Rodičovský PIN k tomu nepotřebujete a tahle obrazovka nic jiného neodemyká.":
+    "Prišli ste z odkazu v e-maili. Zadajte nové heslo k účtu rodiča (aspoň 8 znakov), dvakrát rovnako. Rodičovský PIN na to nepotrebujete a táto obrazovka nič iné neodomyká.",
+  "Přišli jste z ověřovacího odkazu v e-mailu. Ověření právě dokončujeme — rodičovský PIN k tomu nepotřebujete a tahle obrazovka nic jiného neodemyká.":
+    "Prišli ste z overovacieho odkazu v e-maili. Overenie práve dokončujeme — rodičovský PIN na to nepotrebujete a táto obrazovka nič iné neodomyká.",
+  "Heslo je změněné a e-mail účtu je tím ověřený. Z bezpečnostních důvodů jste byli odhlášeni — přihlaste se novým heslem v nastavení Rodič a účet (přes rodičovský PIN).":
+    "Heslo je zmenené a e-mail účtu je tým overený. Z bezpečnostných dôvodov ste boli odhlásení — prihláste sa novým heslom v nastaveniach Rodič a účet (cez rodičovský PIN).",
+  "Odkaz pro reset hesla je neplatný nebo vypršel (platí 1 hodinu). Heslo ani účet se nezměnily. Nový odkaz si vyžádejte v nastavení Rodič a účet tlačítkem „Zapomněl/a jsem heslo“.":
+    "Odkaz na reset hesla je neplatný alebo vypršal (platí 1 hodinu). Heslo ani účet sa nezmenili. Nový odkaz si vyžiadajte v nastaveniach Rodič a účet tlačidlom „Zabudol/a som heslo“.",
+  "E-mail je ověřený. Děkujeme. Z bezpečnostních důvodů jste byli odhlášeni — přihlaste se znovu v nastavení Rodič a účet (přes rodičovský PIN).":
+    "E-mail je overený. Ďakujeme. Z bezpečnostných dôvodov ste boli odhlásení — prihláste sa znova v nastaveniach Rodič a účet (cez rodičovský PIN).",
+  "Ověřovací odkaz je neplatný nebo vypršel (platí 24 hodin). Účet se nezměnil. Nový odkaz si nechte poslat v nastavení Rodič a účet tlačítkem „Poslat ověřovací e-mail znovu“.":
+    "Overovací odkaz je neplatný alebo vypršal (platí 24 hodín). Účet sa nezmenil. Nový odkaz si nechajte poslať v nastaveniach Rodič a účet tlačidlom „Poslať overovací e-mail znova“.",
+  "Zpět domů": "Späť domov",
+  "← Zpět domů bez dokončení": "← Späť domov bez dokončenia",
   "Smazat všechna data v tomto zařízení": "Zmazať všetky dáta v tomto zariadení",
   "Ano, smazat všechna data": "Áno, zmazať všetky dáta",
   "2. Bez účtu: smazání všech dat v tomto zařízení": "2. Bez účtu: zmazanie všetkých dát v tomto zariadení",
@@ -425,6 +507,119 @@ export const PHRASES_SK: Record<string, string> = {
     "Voľný hovor s AI — AI je zapnutá, ale v nastaveniach chýba kľúč",
   "Volný hovor s AI — chybí souhlas rodiče se serverovým hovorem v nastavení":
     "Voľný hovor s AI — chýba súhlas rodiča so serverovým hovorom v nastaveniach",
+  // 1.18.21 po auditu 1.18.20: doložené hybridy a běžné obrazovky
+  // nativně slovensky (domov, PIN, kontakt, podnět, changelog,
+  // jazyk, témata výuky, Linka detskej istoty, písně česky).
+  "Naučím tě, jak zavolat pomoc.": "Naučím ťa, ako zavolať pomoc.",
+  "Naučím tě": "Naučím ťa",
+  "Témata výuky": "Témy výučby",
+  "Která témata se ukazují v Tréninku. Zapnutá témata dítě vidí, vypnutá zůstanou schovaná.":
+    "Ktoré témy sa ukazujú v Tréningu. Zapnuté témy dieťa vidí, vypnuté zostanú skryté.",
+  "Která témata se ukazují v Tréninku": "Ktoré témy sa ukazujú v Tréningu",
+  "Zapnutá témata dítě vidí, vypnutá zůstanou schovaná":
+    "Zapnuté témy dieťa vidí, vypnuté zostanú skryté",
+  "v nastavení „Témata výuky\"": "v nastaveniach „Témy výučby\"",
+  "nastavení „Témata výuky\"": "nastavenia „Témy výučby\"",
+  "Našel jsi chybu, máš dotaz, nebo nápad, co zlepšit? Napiš nám — odpovíme na e-mail, který zadáš.":
+    "Našiel si chybu, máš otázku alebo nápad, čo zlepšiť? Napíš nám — odpovieme na e-mail, ktorý zadáš.",
+  "Jméno (nepovinné, max.": "Meno (nepovinné, max.",
+  "znaků)": "znakov)",
+  "znaků": "znakov",
+  "E-mail (povinný — jinak ti nemůžeme odpovědět)":
+    "E-mail (povinný — inak ti nemôžeme odpovedať)",
+  "jinak ti nemůžeme odpovědět": "inak ti nemôžeme odpovedať",
+  "Zpráva (": "Správa (",
+  "znaků, povinná)": "znakov, povinná)",
+  "Tvůj podnět (": "Tvoj podnet (",
+  "znaků, povinný)": "znakov, povinný)",
+  "Podnět pro nás": "Podnet pre nás",
+  "Máš nápad, co zlepšit, nebo nám chceš něco říct? Napiš nám — podněty od rodičů nám pomáhají program Bezpečně se Samem vylepšovat.":
+    "Máš nápad, čo zlepšiť, alebo nám chceš niečo povedať? Napíš nám — podnety od rodičov nám pomáhajú program Bezpečne so Samom vylepšovať.",
+  "Co je nového": "Čo je nové",
+  "Bezpečně se Samem • verze": "Bezpečne so Samom • verzia",
+  "Verze": "Verzia",
+  "verze": "verzia",
+  "Přečtěte si prosím": "Prečítajte si prosím",
+  "přečtěte": "prečítajte",
+  "Přečíst odpověď": "Prečítať odpoveď",
+  "Přečíst znovu": "Prečítať znova",
+  "Zadej rodičovský PIN": "Zadaj rodičovský PIN",
+  "Nejdřív zadej současný PIN.": "Najprv zadaj súčasný PIN.",
+  "Změna PINu": "Zmena PINu",
+  "PRO RODIČE": "PRE RODIČOV",
+  "Tahle část je jen pro rodiče. Trénink ani tahák zamčené nejsou — dítě se k nim dostane bez PINu.":
+    "Táto časť je len pre rodičov. Tréning ani ťahák zamknuté nie sú — dieťa sa k nim dostane bez PINu.",
+  "Tohle není správný PIN, nic se neděje.": "Toto nie je správny PIN, nič sa nedeje.",
+  "do krátké pauzy": "do krátkej prestávky",
+  "Moje adresa a důležitá čísla": "Moja adresa a dôležité čísla",
+  "důležitá čísla": "dôležité čísla",
+  "důležitých číslech": "dôležitých číslach",
+  "Adresa je to nejdůležitější.": "Adresa je to najdôležitejšie.",
+  "Adresa je důležitá.": "Adresa je dôležitá.",
+  "Tohle si můžeš přečíst i při skutečném volání.":
+    "Toto si môžeš prečítať aj pri skutočnom volaní.",
+  "při skutečném volání": "pri skutočnom volaní",
+  "nikdy skutečné volání": "nikdy skutočné volanie",
+  "nenahrazuje skutečné volání": "nenahrádza skutočné volanie",
+  "Bezpečně se Samem — trénink volání pomoci":
+    "Bezpečne so Samom — tréning volania pomoci",
+  "trénink volání pomoci": "tréning volania pomoci",
+  "Trénink volání tísňových linek pro děti — klidně, bez spěchu a bez známek.":
+    "Tréning volania tiesňových liniek pre deti — pokojne, bez zhonu a bez známok.",
+  "Výchozí jazyk aplikace": "Predvolený jazyk aplikácie",
+  "Celá aplikace po slovensky": "Celá aplikácia po slovensky",
+  "Jazyk celé aplikace — obrazovky, scénáře, výuka, nápověda, podmínky i hlas dispečera.":
+    "Jazyk celej aplikácie — obrazovky, scenáre, výučba, pomoc, podmienky aj hlas dispečera.",
+  "Tísňová čísla 112, 150, 155 a 158 jsou v obou jazycích stejná.":
+    "Tiesňové čísla 112, 150, 155 a 158 sú v oboch jazykoch rovnaké.",
+  "Tísňová čísla": "Tiesňové čísla",
+  "v bezpečí": "v bezpečí",
+  "v nebezpečí": "v nebezpečenstve",
+  "do bezpečí": "do bezpečia",
+  "Jsi v bezpečí?": "Si v bezpečí?",
+  "jsem v bezpečí": "som v bezpečí",
+  // Linka detskej istoty (SK 116 111); česká Rodičovská linka
+  // se ve slovenštině označuje jako česká.
+  "Jak mluvit s Linkou bezpečí": "Ako hovoriť s Linkou detskej istoty",
+  "Linka bezpečí": "Linka detskej istoty",
+  "Linkou bezpečí": "Linkou detskej istoty",
+  "Linky bezpečí": "Linky detskej istoty",
+  "Linku bezpečí": "Linku detskej istoty",
+  "Linka bezpečí 116 111": "Linka detskej istoty 116 111",
+  "Konzultant Linky bezpečí": "Konzultant Linky detskej istoty",
+  "Pro dospělé: Rodičovská linka": "Pre dospelých: česká Rodičovská linka",
+  "děti a studenti do 26 let": "deti a študenti do 26 rokov",
+  "Nemusíš říkat svoje jméno.": "Nemusíš hovoriť svoje meno.",
+  "Není to tísňové číslo — když ti někdo ubližuje právě teď a jsi v nebezpečí, volej 158.":
+    "Nie je to tiesňové číslo — keď ti niekto ubližuje práve teraz a si v nebezpečenstve, volaj 158.",
+  // Písničky se zpěvem jsou česky — přiznat i ve slovenštině.
+  "Písničky se zpěvem jsou česky.": "Pesničky so spevom sú po česky — slovenská verzia zatiaľ nie je.",
+  // Běžné obrazovky: rozcestníky, nastavení, nápověda, hodnocení.
+  "Která témata se ukazují v Tréninku.": "Ktoré témy sa ukazujú v Tréningu.",
+  "Vlastní situace": "Vlastné situácie",
+  "Vlastní situace od rodičů — vytvořit, upravit, smazat":
+    "Vlastné situácie od rodičov — vytvoriť, upraviť, zmazať",
+  "Jak Bezpečně se Samem funguje — pro děti i rodiče. Vyber kategorii.":
+    "Ako Bezpečne so Samom funguje — pre deti aj rodičov. Vyber kategóriu.",
+  "Co je Bezpečně se Samem, jak hrát, tísňová čísla":
+    "Čo je Bezpečne so Samom, ako hrať, tiesňové čísla",
+  "Odznaky jsou za odvahu trénovat — ne za výkon. Získáš je za to, že trénuješ, ne za to, že jsi bez chyby.":
+    "Odznaky sú za odvahu trénovať — nie za výkon. Získaš ich za to, že trénuješ, nie za to, že si bez chyby.",
+  "Máš jich": "Máš ich",
+  "Dokonči svůj první tréninkový hovor.": "Dokonči svoj prvý tréningový hovor.",
+  "Děkujeme! Zpráva je odeslaná, ozveme se na zadaný e-mail.":
+    "Ďakujeme! Správa je odoslaná, ozveme sa na zadaný e-mail.",
+  "E-mail použijeme jen na odpověď. Po vyřízení zprávy ho smažeme.":
+    "E-mail použijeme len na odpoveď. Po vybavení správy ho zmažeme.",
+  "Odesílám…": "Odosielam…",
+  "Odeslat zprávu": "Odoslať správu",
+  "Zkusit odeslat znovu": "Skúsiť odoslať znova",
+  "Odeslání se teď nepovedlo — server není dostupný. Zprávu jsme uložili do tohoto zařízení, nic se neztratilo.":
+    "Odoslanie sa teraz nepodarilo — server nie je dostupný. Správu sme uložili do tohto zariadenia, nič sa nestratilo.",
+  "Zprávu se nepodařilo odeslat — zkontroluj vyplnění a zkus to znovu.":
+    "Správu sa nepodarilo odoslať — skontroluj vyplnenie a skús to znova.",
+  "Třeba Jana": "Napríklad Jana",
+  "Kategorie": "Kategória",
 };
 
 /** Slovník slov cs → sk (malá písmena; velká se odvodí). */
@@ -721,6 +916,63 @@ export const WORDS_SK: Record<string, string> = {
   téhle: "tejto", nevracej: "nevracaj", oken: "okien",
   zásuvek: "zásuviek", míst: "miest", sklepa: "pivnice",
   cvičení: "cvičenie", sebou: "sebou",
+  // 1.18.21: doložené hybridy + běžné tvary.
+  tě: "ťa", témata: "témy", témat: "tém", tématu: "téme",
+  tématem: "témou", výuky: "výučby", výuka: "výučba", výuce: "výučbe",
+  výuku: "výučbu", znaků: "znakov", znak: "znak", znaky: "znaky",
+  našel: "našiel", našla: "našla", našli: "našli", jinak: "inak",
+  nemůžeme: "nemôžeme", nemůžete: "nemôžete", verze: "verzia",
+  verzi: "verzii", přečtěte: "prečítajte", přečteš: "prečítaš",
+  zadej: "zadaj", zadejte: "zadajte", zadáš: "zadáš", zadat_: "zadať",
+  tahle: "táto", zbývají: "zostávajú",
+  zbývá: "zostáva", zbývající: "zostávajúce", krátké: "krátke",
+  krátká: "krátka", krátký: "krátky", krátkou: "krátkou",
+  krátce: "krátko", pauzy: "prestávky", pauza: "prestávka",
+  důležitá: "dôležitá", důležité: "dôležité", důležitý: "dôležitý",
+  důležitých: "dôležitých", důležitým: "dôležitým",
+  nejdůležitější: "najdôležitejšie", skutečném: "skutočnom",
+  skutečný: "skutočný", skutečnou: "skutočnú", skutečných: "skutočných",
+  voláním: "volaním", výchozí: "predvolený", výchozí_: "predvolené",
+  ukazují: "ukazujú", ukazuje: "ukazuje",
+  zapnuté_: "zapnuté", vypnutá: "vypnutá", schovaná: "skrytá",
+  schované: "skryté", zůstanou: "zostanú", zamčené: "zamknuté",
+  současný: "súčasný", současného: "súčasného",
+  chybu: "chybu", dotaz: "otázka", nápad: "nápad", zlepšit: "zlepšiť",
+  napiš: "napíš", napíšeš: "napíšeš", odpovíme: "odpovieme",
+  odpoví: "odpovie", nepovinné: "nepovinné", povinný: "povinný",
+  povinná: "povinná", povinné: "povinné", zpráva: "správa",
+  zprávu: "správu", zprávy: "správy", zprávě: "správe",
+  podnět: "podnet", podněty: "podnety", podnětu: "podnetu",
+  podnětů: "podnetov", nového: "nového", novém: "novom",
+  obrazovky: "obrazovky", obrazovka: "obrazovka", obrazovce: "obrazovke",
+  nápověda: "pomoc", nápovědy: "pomoci", nápovědu: "pomoc",
+  pokračovat: "pokračovať", pokračuj: "pokračuj", hotovo: "hotovo",
+  hotový: "hotový", hotová: "hotová", hotové: "hotové",
+  děkujeme: "ďakujeme", zkuste: "skúste", zkontroluj: "skontroluj",
+  zkontrolujte: "skontrolujte", odeslat: "odoslať", odesílám: "odosielam",
+  odeslaná: "odoslaná", odeslané: "odoslané", vyřízení: "vybavenie",
+  smažeme: "zmažeme", ztratilo: "stratilo", dostupný: "dostupný",
+  dostupná: "dostupná", dostupné: "dostupné", kategorie: "kategória",
+  kategorii: "kategóriu", kategoriemi: "kategóriami", třeba: "napríklad",
+  například_: "napríklad", studentů: "študentov",
+  let: "rokov", roku: "roku", letech: "rokoch", anonymní: "anonymná",
+  anonymně: "anonymne", zdarma: "zadarmo", nonstop: "nonstop",
+  konzultant_: "konzultant", dospělé: "dospelí", dospělým_: "dospelým",
+  rodičovská_: "rodičovská", česká_: "česká", českou: "českú",
+  české_: "české", česky_: "po česky", slovensky: "po slovensky",
+  písničky: "pesničky", písnička: "pesnička", písničku: "pesničku",
+  zpěvem: "spevom", zpěv: "spev", poslechni: "vypočuj",
+  pomáhají: "pomáhajú", pomáhá: "pomáha", pomáhám: "pomáham",
+  známek: "známok", spěchu: "zhonu", spěch: "zhon",
+  klidně_: "pokojne", linek: "liniek", linkách: "linkách",
+  tísňovým: "tiesňovým",
+  odznaky: "odznaky", odznak: "odznak", odznaků: "odznakov",
+  odvahu: "odvahu", výkon: "výkon", získáš: "získaš",
+  dokonči: "dokonči", dokončit: "dokončiť", tréninkový: "tréningový",
+  tréninkového: "tréningového", tréninkové: "tréningové",
+  svoji: "svoji",
+  nebezpečí: "nebezpečenstvo", nebezpečí_: "nebezpečenstva",
+  ubližuje_: "ubližuje", právě_: "práve", teď_: "teraz",
 };
 
 function applyCase(source: string, translated: string): string {
@@ -826,6 +1078,12 @@ export function localize(text: string, language: AppLanguage | undefined): strin
  * Vrací funkci pro odpojení pozorovatele. V češtině se nevolá.
  */
 export function applySlovakToDom(root: ParentNode = document.body): () => void {
+  // 1.18.21: i titulek stránky a jazyk dokumentu jsou slovensky
+  // (dřív zůstával český <title> i lang="cs" při lang=sk).
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = "sk";
+    if (document.title) document.title = translateSk(document.title);
+  }
   const ATTRS = ["aria-label", "title", "placeholder", "alt"];
   const translateNode = (node: Node) => {
     if (node.nodeType === Node.TEXT_NODE) {

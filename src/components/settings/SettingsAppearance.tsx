@@ -40,7 +40,7 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
         Motiv a velikost textu se ukládají pro toto dítě. Změna se hned
         ukáže i uloží — po obnovení stránky zůstane.
       </p>
-      <ThemeSettingsPanel value={theme} onChange={changeTheme} />
+      <ThemeSettingsPanel value={theme} onChange={changeTheme} language={settings.language} />
       <div className="row" style={{ marginTop: 20 }}>
         <button
           className={`toggle${christmas ? " on" : ""}`}

@@ -243,13 +243,20 @@ export function isValidEmail(email) {
   return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 }
 
-/** Token pro reset hesla (1 hodina); vrátí token, který se ukáže jen jednou. */
+/**
+ * Token pro reset hesla (1 hodina); vrátí token, který se ukáže
+ * jen jednou. SEC-065 (1.18.21): nový požadavek ruší všechny
+ * předchozí reset tokeny účtu, takže platí vždy jen poslední
+ * odeslaný odkaz (stejně jako u ověřovacího tokenu). Po použití
+ * endpoint maže všechny tokeny účtu — token je jednorázový.
+ */
 export function createResetToken(db, userId) {
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + 60 * 60 * 1000)
     .toISOString()
     .slice(0, 19)
     .replace("T", " ");
+  db.prepare("DELETE FROM reset_tokens WHERE user_id = ?").run(userId);
   db.prepare("INSERT INTO reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(
     hashToken(token),
     userId,
@@ -264,7 +271,15 @@ export function getResetTokenUser(db, token) {
   const row = db
     .prepare("SELECT user_id AS userId FROM reset_tokens WHERE token_hash = ? AND expires_at > datetime('now')")
     .get(hashToken(token));
-  return row ? row.userId : null;
+  if (!row) {
+    // Vypršelý token rovnou uklidit, ať v DB nezůstává použitelný
+    // ani po posunu času / obnově zálohy.
+    db.prepare(
+      "DELETE FROM reset_tokens WHERE token_hash = ? AND expires_at <= datetime('now')",
+    ).run(hashToken(token));
+    return null;
+  }
+  return row.userId;
 }
 
 export function deleteResetToken(db, token) {

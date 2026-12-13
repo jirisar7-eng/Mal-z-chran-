@@ -1,5 +1,25 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.21 beta — 2026-12-13
+
+- V nastavení Vzhled si teď vyberete barevné provedení celé aplikace: Světle zelená, Tmavě zelená, Lesní, Modrá klidná, Teplá krémová, Fialová jemná nebo Tyrkysová. Každé provedení má světlou i tmavou variantu, takže přepínač Světlý/Tmavý/Podle systému i posuvník Velikost prvků fungují s každým z nich a volba se hned uloží do zařízení
+- Všechna provedení mají ověřený kontrast textu aspoň WCAG AA ve světlém i tmavém režimu; dětský trénink, rozložení i chování aplikace zůstávají beze změny a vlastní barvy z editoru dál fungují jako dosud
+- Oprava obrazovky Profily dětí: kolečka Cesty pokroku se teď zalomí do více řad uvnitř karty a nepřetékají ven na mobilu ani desktopu
+
+### Opravná fáze po auditu 1.18.20 (průběžně, 13. 12. 2026 — fáze není uzavřená)
+
+**P1 bezpečnost**
+- Probíhá opravná fáze nálezů P1 z kompletního auditu 1.18.20; konkrétní opravy se sem doplní až po ověření, do té doby se žádná z nich netvrdí jako hotová
+
+**Slovenština**
+- Probíhá oprava slovenských textů aplikace i webu (hybridní tvary z auditu); překlad dál čeká na revizi rodilým mluvčím a u podmínek rozhoduje české znění. Samostatný slovenský changelog neexistuje — slovenská verze aplikace překládá texty přes slovník v kódu
+
+**Dokumentace a reprodukovatelnost**
+- README aplikace i backendu srovnané podle skutečnosti: soukromý podnět jde odeslat i bez souhlasu se zveřejněním a bez něj se nikdy veřejně neukáže, účet rodiče s ověřením e-mailu/RBAC/SMTP, žádná synchronizace dat dítěte (účet ji nezapíná), statistiky výchozí vypnuté, APK se nenabízí a Android je zmrazený na vadné 1.18.7 (AND-004/005/006) — na Androidu web/PWA, licenční stav médií a písniček poctivě označený jako nedořešený
+- Historické tagy zdokumentované v README (DOC-001/002): verze 1.18.9–1.18.16 nemají vlastní commity, tagy v1.18.9–v1.18.13 a v1.18.16 míří na commit 1.18.8, v1.18.14/15 neexistují; autoritou pro 1.18.9–1.18.16 jsou nasazovací balíčky, tagy se nepřepisují a platí nová tagovací disciplína
+- CI workflow připravené pro čistý repozitář bez binárních souborů (Node >=22.5, testy existence obrázků se v CI přeskočí s poznámkou); workflow v repu zatím není a CI neběží — přidá ho Jiří ručně přes GitHub web podle CI-NAVOD.md
+- Nový REPRODUKOVATELNY-BUILD.md: build z čistého repa, seznam 108 binárních souborů mimo repo a jak je získat z Release balíčku, postup SHA256SUMS a kontrola verze na všech místech (scripts/kontrola-verze.mjs)
+
 ## 1.18.20 beta — 2026-12-12
 
 - Karty na webu, které vedou na podstránku (kategorie Situací, funkce a rozcestník na úvodu, cesty ke stažení), jsou teď klikací celé a je to na nich poznat: šipka „Zobrazit situace →“ nebo „Více →“, rámeček a stín při najetí i dotyku a viditelný obrys při ovládání klávesnicí

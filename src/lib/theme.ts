@@ -50,8 +50,26 @@ export interface CustomColors {
   ink: string;
 }
 
+/** Id barevného provedení (1.18.21); null = dosavadní zelená paleta. */
+export type ColorSchemeId =
+  | "mint"
+  | "deep-green"
+  | "forest"
+  | "blue"
+  | "cream"
+  | "purple"
+  | "turquoise"
+  | "oled"
+  | "oled-blue"
+  | "oled-purple";
+
 export interface ThemeSettings {
   mode: ThemeMode;
+  /** Barevné provedení (1.18.21): každé má světlou i tmavou
+   *  variantu, takže přepínač režimu i posuvník velikosti fungují
+   *  v kombinaci s každým provedením. null = dosavadní zelená
+   *  paleta beze změny (migrace starých dat bez tohoto pole). */
+  colorScheme: ColorSchemeId | null;
   /** Velikost prvků v % (1.18.19); chybí u starých dat = 100 %. */
   uiScale: number;
   /** null = vestavěná paleta podle režimu; jinak vlastní barvy. */
@@ -61,6 +79,7 @@ export interface ThemeSettings {
 
 export const DEFAULT_THEME: ThemeSettings = {
   mode: "light",
+  colorScheme: null,
   uiScale: UI_SCALE_DEFAULT,
   custom: null,
   textSize: "normal",
@@ -163,17 +182,171 @@ export const DARK_COLORS: Record<string, string> = {
   onDanger: "#2A0E12",
 };
 
+
+/** Klíčové barvy jednoho barevného provedení pro jeden režim. */
+export interface SchemeKeyColors {
+  bg: string;
+  surface: string;
+  ink: string;
+  muted: string;
+  primary: string;
+  accent: string;
+}
+
+/**
+ * Barevná provedení (1.18.21, schváleno Jiřím 13. 12. 2026) —
+ * výběr v nastavení Vzhled. Každé provedení má světlou i tmavou
+ * variantu; ostatní proměnné se odvozují v resolveColors.
+ * Kontrast všech dvojic text/plocha hlídá
+ * tests/colorSchemes1821.test.ts (WCAG AA ≥ 4,5:1).
+ * Tyrkysová světlá primární je oproti návrhu ztmavená
+ * (#0E7C86 → #0C7280): popisek tlačítka i primární barva na
+ * pozadí měly jen 4,49:1 / 4,43:1.
+ */
+export const COLOR_SCHEMES: {
+  id: ColorSchemeId;
+  label: string;
+  labelSk: string;
+  light: SchemeKeyColors;
+  dark: SchemeKeyColors;
+}[] = [
+  {
+    id: "mint",
+    label: "Světle zelená",
+    labelSk: "Svetlo zelená",
+    light: { bg: "#E7F6EE", surface: "#FFFFFF", ink: "#12362A", muted: "#3D5C50", primary: "#0E7A55", accent: "#E9A820" },
+    dark: { bg: "#0D241B", surface: "#1C3A2E", ink: "#EDF6F2", muted: "#BCD6CD", primary: "#4FBFA5", accent: "#F6C945" },
+  },
+  {
+    id: "deep-green",
+    label: "Tmavě zelená",
+    labelSk: "Tmavozelená",
+    light: { bg: "#E3F0EA", surface: "#FFFFFF", ink: "#102E26", muted: "#3A574D", primary: "#146B57", accent: "#E9A820" },
+    dark: { bg: "#0A1E18", surface: "#1F4034", ink: "#F2FBF6", muted: "#B9D6C8", primary: "#3ECF8E", accent: "#F6C945" },
+  },
+  {
+    id: "forest",
+    label: "Lesní",
+    labelSk: "Lesná",
+    light: { bg: "#F3EFE0", surface: "#FFFDF4", ink: "#26331F", muted: "#55604A", primary: "#3E6B34", accent: "#D98E1B" },
+    dark: { bg: "#12291C", surface: "#24402E", ink: "#FDF6E3", muted: "#D8CFAE", primary: "#8FCB6B", accent: "#F2B544" },
+  },
+  {
+    id: "blue",
+    label: "Modrá klidná",
+    labelSk: "Modrá pokojná",
+    light: { bg: "#E8F2FB", surface: "#FFFFFF", ink: "#14304A", muted: "#405A70", primary: "#1D6FB8", accent: "#F2B544" },
+    dark: { bg: "#0B1E33", surface: "#1A3550", ink: "#EAF4FD", muted: "#BFD7EC", primary: "#6DB3E8", accent: "#F6C945" },
+  },
+  {
+    id: "cream",
+    label: "Teplá krémová",
+    labelSk: "Teplá krémová",
+    light: { bg: "#FDF3E3", surface: "#FFFDF8", ink: "#4A2C14", muted: "#6E5238", primary: "#B45309", accent: "#E9A820" },
+    dark: { bg: "#2B1A0E", surface: "#45301C", ink: "#FDF0DC", muted: "#E6CDA8", primary: "#F0A35E", accent: "#F6C945" },
+  },
+  {
+    id: "purple",
+    label: "Fialová jemná",
+    labelSk: "Fialová jemná",
+    light: { bg: "#F1EAFD", surface: "#FFFFFF", ink: "#33204D", muted: "#5A4A73", primary: "#7C3AED", accent: "#F2B544" },
+    dark: { bg: "#1E1433", surface: "#33254F", ink: "#F3EEFD", muted: "#D3C6EC", primary: "#B79CED", accent: "#F6C945" },
+  },
+  {
+    id: "turquoise",
+    label: "Tyrkysová",
+    labelSk: "Tyrkysová",
+    light: { bg: "#E0F7F5", surface: "#FFFFFF", ink: "#0B3B3A", muted: "#38605E", primary: "#0C7280", accent: "#F2B544" },
+    dark: { bg: "#082A2E", surface: "#17474C", ink: "#E6FAF8", muted: "#B5DDDA", primary: "#4FC3C9", accent: "#F6C945" },
+  },
+  // Černá OLED/AMOLED provedení (P2 1.18.21): tmavá varianta má
+  // pravé černé pozadí #000000 (pixely OLED displeje jsou vypnuté),
+  // karty jen o odstín světlejší a rámeček s kontrastem ≥ 3:1.
+  // Světlá varianta je neutrální světlá — výběr OLED ale přepne
+  // režim na Tmavý (withColorScheme), jinak by černá nebyla vidět.
+  {
+    id: "oled",
+    label: "Černá OLED",
+    labelSk: "Čierna OLED",
+    light: { bg: "#F2F5F3", surface: "#FFFFFF", ink: "#14201B", muted: "#42564E", primary: "#0E7A55", accent: "#E9A820" },
+    dark: { bg: "#000000", surface: "#101613", ink: "#F4F8F6", muted: "#C4D6CE", primary: "#4FE3B1", accent: "#F6C945" },
+  },
+  {
+    id: "oled-blue",
+    label: "Černá OLED modrá",
+    labelSk: "Čierna OLED modrá",
+    light: { bg: "#EFF4FA", surface: "#FFFFFF", ink: "#122334", muted: "#3E5468", primary: "#1D6FB8", accent: "#F2B544" },
+    dark: { bg: "#000000", surface: "#0D1218", ink: "#F2F7FC", muted: "#BFD2E4", primary: "#6FC1FF", accent: "#F6C945" },
+  },
+  {
+    id: "oled-purple",
+    label: "Černá OLED fialová",
+    labelSk: "Čierna OLED fialová",
+    light: { bg: "#F4F0FB", surface: "#FFFFFF", ink: "#2A1C42", muted: "#54456E", primary: "#7C3AED", accent: "#F2B544" },
+    dark: { bg: "#000000", surface: "#130F1A", ink: "#F6F2FC", muted: "#D5C8EC", primary: "#C4A6FF", accent: "#F6C945" },
+  },
+];
+
+/** Je hodnota platné id barevného provedení? (migrace/validace) */
+export function isColorSchemeId(value: unknown): value is ColorSchemeId {
+  return typeof value === "string" && COLOR_SCHEMES.some((s) => s.id === value);
+}
+
+/** Provedení podle id, nebo null. */
+export function colorSchemeById(id: ColorSchemeId | null | undefined) {
+  return COLOR_SCHEMES.find((s) => s.id === id) ?? null;
+}
+
+/**
+ * Výběr barevného provedení (1.18.21): ruší vlastní barvy
+ * (provedení a editor se vylučují), režim i velikosti zůstávají.
+ */
+/** Je provedení černé OLED/AMOLED (pravé černé pozadí #000)? */
+export function isOledScheme(id: ColorSchemeId | null | undefined): boolean {
+  return id === "oled" || id === "oled-blue" || id === "oled-purple";
+}
+
+export function withColorScheme(
+  theme: ThemeSettings,
+  colorScheme: ColorSchemeId | null,
+): ThemeSettings {
+  // OLED provedení dává smysl jen v tmavém režimu — výběr ho zapne,
+  // jinak by rodič černé pozadí vůbec neviděl. Ostatní provedení
+  // režim nemění (každé má světlou i tmavou variantu).
+  return {
+    ...theme,
+    colorScheme,
+    custom: null,
+    mode: isOledScheme(colorScheme) ? "dark" : theme.mode,
+  };
+}
+
+/**
+ * Vlastní barvy z editoru (1.18.21): ruší barevné provedení —
+ * custom má přednost a po uložení nesmí zůstat obojí.
+ */
+export function withCustomColors(
+  theme: ThemeSettings,
+  custom: CustomColors | null,
+): ThemeSettings {
+  return { ...theme, custom, colorScheme: custom ? null : theme.colorScheme };
+}
+
 /** Předvolby v editoru motivu (id, popisek, celé ThemeSettings). */
 export const PRESETS: { id: string; label: string; theme: ThemeSettings }[] = [
-  { id: "green", label: "Světlý zelený", theme: { mode: "light", uiScale: UI_SCALE_DEFAULT, custom: null, textSize: "normal" } },
-  { id: "dark", label: "Tmavý zelený", theme: { mode: "dark", uiScale: UI_SCALE_DEFAULT, custom: null, textSize: "normal" } },
+  { id: "green", label: "Světlý zelený", theme: { mode: "light", colorScheme: null, uiScale: UI_SCALE_DEFAULT, custom: null, textSize: "normal" } },
+  { id: "dark", label: "Tmavý zelený", theme: { mode: "dark", colorScheme: null, uiScale: UI_SCALE_DEFAULT, custom: null, textSize: "normal" } },
   {
     id: "teal",
     label: "Teal",
     theme: {
       mode: "light",
+      colorScheme: null,
       uiScale: UI_SCALE_DEFAULT,
-      custom: { primary: "#1F7A68", accent: "#E9A820", bg: "#EEF6F3", surface: "#FFFFFF", ink: "#18332E" },
+      // E-V1 (audit 1.18.20): primární teal ztmavena #1F7A68 → #12594A,
+      // text v primární barvě na světlém pozadí měl jen 3,37:1,
+      // teď přes 6:1 (WCAG AA) na pozadí, kartě i jemné ploše.
+      custom: { primary: "#12594A", accent: "#E9A820", bg: "#EEF6F3", surface: "#FFFFFF", ink: "#18332E" },
       textSize: "normal",
     },
   },
@@ -183,6 +356,7 @@ export const PRESETS: { id: string; label: string; theme: ThemeSettings }[] = [
 export function matchingPreset(theme: ThemeSettings): string | null {
   for (const p of PRESETS) {
     if (p.theme.mode !== theme.mode) continue;
+    if ((theme.colorScheme ?? null) !== null) continue;
     if (p.theme.custom === null && theme.custom === null) return p.id;
     if (p.theme.custom && theme.custom) {
       const a = p.theme.custom;
@@ -195,8 +369,17 @@ export function matchingPreset(theme: ThemeSettings): string | null {
   return null;
 }
 
-/** Vestavěné barvy jako CustomColors — výchozí bod pro editor. */
-export function builtInAsCustom(mode: "light" | "dark"): CustomColors {
+/** Vestavěné barvy jako CustomColors — výchozí bod pro editor.
+ *  S barevným provedením (1.18.21) vychází editor z jeho barev. */
+export function builtInAsCustom(
+  mode: "light" | "dark",
+  colorScheme?: ColorSchemeId | null,
+): CustomColors {
+  const scheme = colorSchemeById(colorScheme);
+  if (scheme) {
+    const k = mode === "dark" ? scheme.dark : scheme.light;
+    return { primary: k.primary, accent: k.accent, bg: k.bg, surface: k.surface, ink: k.ink };
+  }
   const c = mode === "dark" ? DARK_COLORS : LIGHT_COLORS;
   return { primary: c.blue, accent: c.accent, bg: c.bg, surface: c.surface, ink: c.ink };
 }
@@ -216,7 +399,8 @@ export function normalizeTheme(t?: Partial<ThemeSettings> | null): ThemeSettings
         ink: t.custom.ink ?? LIGHT_COLORS.ink,
       }
     : null;
-  return { mode, uiScale, custom, textSize };
+  const colorScheme = isColorSchemeId(t.colorScheme) ? t.colorScheme : null;
+  return { mode, colorScheme, uiScale, custom, textSize };
 }
 
 /** Systémové nastavení tmavého režimu (pro mode "system"). */
@@ -236,6 +420,8 @@ export function resolveMode(mode: ThemeMode): "light" | "dark" {
 /**
  * Přepnutí motivu Světlý/Tmavý/Podle systému (1.18.20): vlastní
  * barvy se tím ruší a platí vestavěná paleta zvoleného režimu.
+ * Barevné provedení (1.18.21) přepnutí režimu NERUŠÍ — každé
+ * provedení má světlou i tmavou variantu.
  * Dřív vlastní barvy (inline proměnné) paletu přebíjely, takže
  * přepínač režimu neměl viditelný účinek — „nefungoval".
  * Velikost textu i prvků zůstává.
@@ -344,7 +530,51 @@ export function varName(key: string): string {
  */
 export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Record<string, string> {
   const base = mode === "dark" ? DARK_COLORS : LIGHT_COLORS;
-  if (!theme.custom) return { ...base };
+  if (!theme.custom) {
+    const scheme = colorSchemeById(theme.colorScheme);
+    if (!scheme) return { ...base };
+    // Barevné provedení (1.18.21): klíčové barvy ze schématu,
+    // ostatní odvozené stejně konzistentně jako u vlastních barev;
+    // warn/danger a barvy kategorií (sky/coral/sun/lilac) zůstávají
+    // bezpečné vestavěné hodnoty režimu.
+    const k = mode === "dark" ? scheme.dark : scheme.light;
+    const dark = mode === "dark";
+    // OLED: pravé černé pozadí — jemné plochy a rámeček se odvozují
+    // silněji, aby karty na černé šly poznat (rámeček ≥ 3:1).
+    const oled = dark && k.bg === "#000000";
+    const blueDark = dark ? mix(k.primary, k.ink, 0.55) : mix(k.primary, k.ink, 0.35);
+    return {
+      bg: k.bg,
+      surface: k.surface,
+      surfaceSoft: oled ? mix(k.surface, k.ink, 0.08) : dark ? mix(k.surface, k.ink, 0.12) : mix(k.surface, k.bg, 0.55),
+      ink: k.ink,
+      muted: k.muted,
+      border: oled ? mix(k.surface, k.ink, 0.45) : dark ? mix(k.surface, k.ink, 0.35) : mix(k.surface, k.ink, 0.18),
+      blue: k.primary,
+      blueDark,
+      blueSoft: dark ? mix(k.primary, k.surface, 0.82) : mix(k.primary, k.surface, 0.85),
+      blueLight: base.blueLight,
+      accent: k.accent,
+      accentSoft: dark ? mix(k.accent, k.surface, 0.8) : mix(k.accent, k.surface, 0.85),
+      warnBg: base.warnBg,
+      warnInk: base.warnInk,
+      danger: base.danger,
+      gradientTop: oled ? "#000000" : dark ? k.bg : mix(k.primary, k.surface, 0.92),
+      sky: base.sky,
+      skySoft: base.skySoft,
+      coral: base.coral,
+      coralSoft: base.coralSoft,
+      sun: base.sun,
+      sunSoft: base.sunSoft,
+      lilac: base.lilac,
+      lilacSoft: base.lilacSoft,
+      onBlue: bestInkFor(k.primary),
+      onBlueDark: bestInkFor(blueDark),
+      onAccent: bestInkFor(k.accent),
+      onCoral: base.onCoral,
+      onDanger: base.onDanger,
+    };
+  }
   const c = theme.custom;
   return {
     bg: c.bg,
@@ -383,9 +613,9 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
 
 /**
  * Aplikuje motiv na root element: data-theme, data-text-size a —
- * jen když má profil vlastní barvy — inline CSS proměnné.
- * Bez vlastních barev se inline proměnné smažou, aby platila
- * vestavěná paleta ze styles.css.
+ * když má profil vlastní barvy nebo barevné provedení (1.18.21) —
+ * inline CSS proměnné. Jinak se inline proměnné smažou, aby
+ * platila vestavěná paleta ze styles.css.
  */
 export function applyTheme(root: HTMLElement, theme: ThemeSettings): void {
   const mode = resolveMode(theme.mode);
@@ -395,7 +625,7 @@ export function applyTheme(root: HTMLElement, theme: ThemeSettings): void {
   root.dataset.uiScale = String(uiScale);
   root.style.setProperty("--ui-scale-requested", String(uiScale / 100));
   const colors = resolveColors(theme, mode);
-  if (theme.custom) {
+  if (theme.custom || colorSchemeById(theme.colorScheme)) {
     for (const key of COLOR_VAR_NAMES) {
       root.style.setProperty(varName(key), colors[key]);
     }

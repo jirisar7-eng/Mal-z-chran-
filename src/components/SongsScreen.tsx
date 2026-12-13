@@ -63,6 +63,7 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
         <SamMascot width={84} />
         <h2>Písničky se Samem</h2>
         <p>Poslechni si písničky o číslech, která pomáhají.</p>
+        <p className="hint-text">Písničky se zpěvem jsou česky.</p>
       </div>
       {[
         { heading: "Se zpěvem", songs: SONGS.filter((s) => !s.instrumental) },

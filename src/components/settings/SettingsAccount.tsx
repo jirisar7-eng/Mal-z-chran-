@@ -89,6 +89,14 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
       setEmailVerified(me.emailVerified);
       setServerConsentState(me.serverConsent);
       setChatgptConnected(me.chatgptConnected);
+      // SEC-022: uložit stav ověření pro bránu serverové cesty;
+      // neznámý stav (null) = neověřeno (fail-closed).
+      if (settings.ai?.accountEmailVerified !== (me.emailVerified === true)) {
+        onSave({
+          ...settings,
+          ai: { ...settings.ai, accountEmailVerified: me.emailVerified === true },
+        });
+      }
     } else if (!getSessionToken()) {
       setRole("user");
       setEmailVerified(null);
@@ -118,13 +126,20 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
   };
 
   /** Souhlas a stav ChatGPT se po úspěšném serverovém volání uloží i lokálně. */
-  const persistServerState = (next: { serverConsent?: boolean; chatgptConnected?: boolean }) => {
+  const persistServerState = (next: {
+    serverConsent?: boolean;
+    chatgptConnected?: boolean;
+    accountEmailVerified?: boolean;
+  }) => {
     onSave({
       ...settings,
       ai: {
         ...ai,
         serverConsent: next.serverConsent ?? serverConsent,
         chatgptConnected: next.chatgptConnected ?? chatgptConnected,
+        // SEC-022: ověření e-mailu pro bránu serverové cesty AI.
+        accountEmailVerified:
+          next.accountEmailVerified ?? ai?.accountEmailVerified ?? false,
       },
     });
   };
@@ -192,8 +207,9 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
       </div>
       <p className="sub">
         Účet rodiče je volitelný — aplikace funguje plně i bez něj, jen
-        lokálně. Účet umožňuje synchronizaci dat a serverovou cestu AI
-        dispečera.
+        lokálně. Synchronizace mezi zařízeními zatím neexistuje: profily,
+        pokrok i nastavení zůstávají v tomto zařízení. Účet slouží
+        k přihlášení a k serverové cestě AI dispečera.
       </p>
 
       <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("login")}>

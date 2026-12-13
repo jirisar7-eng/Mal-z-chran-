@@ -71,7 +71,11 @@ export default function SettingsAccountConsent({ form, onBack }: Props) {
               await deleteMyServerData(base);
               setServerConsentState(false);
               setChatgptConnected(false);
-              persistServerState({ serverConsent: false, chatgptConnected: false });
+              persistServerState({
+                serverConsent: false,
+                chatgptConnected: false,
+                accountEmailVerified: false,
+              });
               return "Účet a všechna data smazána ze serveru.";
             });
           }

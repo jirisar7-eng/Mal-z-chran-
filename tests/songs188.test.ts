@@ -32,7 +32,13 @@ test("seznam písniček: 11 skladeb, soubory existují v public/audio", () => {
   assert.equal(SONGS.filter((s) => s.instrumental).length, 4);
   assert.equal(SONGS.filter((s) => !s.instrumental).length, 7);
   for (const song of SONGS) {
-    assert.ok(existsSync(join(root, "public", "audio", song.file)), song.file);
+    if (process.env.MZ_CI_BEZ_BINAREK === "1") {
+      // CI z čistého repa: mp3 nejsou v repozitáři
+      // (REPRODUKOVATELNY-BUILD.md), existence souborů se neověřuje.
+      if (song === SONGS[0]) console.log("POZNÁMKA CI: přeskočena kontrola existence mp3 písniček (binárky mimo repo).");
+    } else {
+      assert.ok(existsSync(join(root, "public", "audio", song.file)), song.file);
+    }
     assert.equal(songUrl(song), `/audio/${song.file}`);
     assert.match(song.duration, /^\d+:\d{2}$/);
   }

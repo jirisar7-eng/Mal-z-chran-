@@ -147,7 +147,7 @@ test("/api/ai/chat bez přihlášení 401, bez souhlasu 403", async () => {
   assert.equal(noConsent.status, 403);
 });
 
-test("souhlas + /api/ai/chat přes stub Groq 200, server rediguje telefon a e-mail", async () => {
+test("SEC-022: neověřený účet + souhlas → /api/ai/chat 403 email_not_verified, poskytovatel se nevolá", async () => {
   const consent = await req("/api/consent", {
     method: "POST",
     headers: auth(),
@@ -155,6 +155,24 @@ test("souhlas + /api/ai/chat přes stub Groq 200, server rediguje telefon a e-ma
   });
   assert.equal(consent.status, 200);
   assert.equal(consent.body.consent, true);
+  lastStubBody = null;
+  const chat = await req("/api/ai/chat", {
+    method: "POST",
+    headers: auth(),
+    body: JSON.stringify({ provider: "groq", history: [] }),
+  });
+  assert.equal(chat.status, 403);
+  assert.equal(chat.body.code, "email_not_verified");
+  assert.equal(lastStubBody, null, "poskytovatel se pro neověřený účet nesmí volat");
+  // Simulace ověření e-mailu odkazem (tok e-mailem testuje test-mail).
+  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
+  db.prepare("UPDATE users SET email_verified_at = datetime('now') WHERE email = ?").run(
+    "rodic@example.cz",
+  );
+  db.close();
+});
+
+test("souhlas + ověřený účet + /api/ai/chat přes stub Groq 200, server rediguje telefon a e-mail", async () => {
 
   stubMode = "ok";
   const chat = await req("/api/ai/chat", {
@@ -234,6 +252,12 @@ test("rate limit /api/ai/chat: 21. dotaz za minutu → 429", async () => {
   const reg = await register("rychly@example.cz");
   assert.equal(reg.status, 201);
   const fastToken = reg.body.token;
+  // SEC-022: serverová AI jen pro ověřený účet.
+  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
+  db.prepare("UPDATE users SET email_verified_at = datetime('now') WHERE email = ?").run(
+    "rychly@example.cz",
+  );
+  db.close();
   await req("/api/consent", {
     method: "POST",
     headers: { Authorization: `Bearer ${fastToken}` },
@@ -254,11 +278,13 @@ test("rate limit /api/ai/chat: 21. dotaz za minutu → 429", async () => {
 test("OAuth ChatGPT: authorize bez přihlášení 401, neověřený 403, ověřený poctivě 503 (UCET-025)", async () => {
   const noAuth = await req("/api/oauth/chatgpt/authorize");
   assert.equal(noAuth.status, 401);
+  // rodic@example.cz je od SEC-022 testu ověřený — ověření dočasně
+  // zrušíme v DB (další registrace by překročila auth rate limit).
+  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
+  db.prepare("UPDATE users SET email_verified_at = NULL WHERE email = ?").run("rodic@example.cz");
   const unverified = await req("/api/oauth/chatgpt/authorize", { headers: auth() });
   assert.equal(unverified.status, 403);
   assert.equal(unverified.body.code, "email_not_verified");
-  // Simulace ověření e-mailu odkazem (tok e-mailem testuje test-mail).
-  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
   db.prepare("UPDATE users SET email_verified_at = datetime('now') WHERE email = ?").run(
     "rodic@example.cz",
   );

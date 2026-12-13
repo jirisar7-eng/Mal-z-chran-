@@ -14,7 +14,7 @@
  *
  * Implicitní TLS (465) a skutečný STARTTLS handshake se tu
  * netestují — mock by potřeboval certifikát; ověří se až proti
- * živému Mailcow (NOT_VERIFIED do nasazení).
+ * živému poštovní server (NOT_VERIFIED do nasazení).
  */
 import test from "node:test";
 import assert from "node:assert/strict";

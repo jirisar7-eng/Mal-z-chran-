@@ -23,12 +23,16 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - **Simulovaný hovor s dispečerem** — skriptované větvení otázek a odpovědí,
   cvičné osobnosti podle linky: Hasič Tom (150), Zdravotnice Lucka (155),
   Policistka Ema (158), Operátor Sam (112).
-- **AI dispečer (BYOAI):** rodič může v nastavení zapnout Google Gemini
-  (free tier) vlastním klíčem — klíč zůstává jen v tomto zařízení.
+- **AI dispečer (BYOAI i serverová cesta):** rodič může v nastavení
+  zapnout poskytovatele vlastním klíčem (Groq je výchozí; dále Gemini,
+  OpenRouter, Cloudflare, Z.ai, SambaNova, NVIDIA NIM, Cohere,
+  OVHcloud a vlastní endpoint) — klíč zůstává jen v tomto zařízení.
+  Přihlášený rodič může použít i serverovou cestu backendu, kde
+  system prompt staví server a odpovědi procházejí validací.
   Bez klíče nebo při chybě se hovor tiše vrátí k předpřipravenému
-  dispečerovi. Před odesláním do Gemini se z hovoru vyredigují osobní
-  údaje (AI Privacy Guard); AI odpovídá jen v rámci protokolu scénáře
-  (AI Safety Guard).
+  dispečerovi. Před odesláním k poskytovateli se z hovoru vyredigují
+  osobní údaje (AI Privacy Guard); AI odpovídá jen v rámci protokolu
+  scénáře (AI Safety Guard) a nikdy netvrdí, že pomoc je na cestě.
 - **Hodnocení s hvězdičkami** (1–3), dovednosti a tipy na příště.
 - **Odznaky za odvahu** (6 odznaků, per profil) — jen za trénink, bez
   časových limitů a trestů.
@@ -50,8 +54,19 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - **Vlastní situace (pro rodiče):** vytvoření, úprava a smazání
   jednoduchého scénáře, uložené v `localStorage`, hratelné stejně
   jako vestavěné.
-- **Stránka „Stáhnout aplikaci pro Android"** — návod na instalaci APK
-  a vysvětlení, proč je bezpečná i mimo Google Play.
+- **Účet rodiče (volitelný):** registrace e-mailem s ověřením adresy,
+  passkey, Google přihlášení (je-li na serveru nastavené), role
+  user/admin (RBAC). Děti účet nemají — jsou to profily pod rodičem.
+  Aplikace funguje i bez účtu, jen lokálně; **synchronizace dat
+  dítěte mezi zařízeními zatím neexistuje** (viz níže).
+- **Písničky se Samem a vybarvování** — vlastní písničky programu
+  (stažitelné pro offline poslech) a omalovánky.
+- **Slovenština** — nastavení jazyka čeština/slovenština pro celou
+  aplikaci; překlad zatím neprošel revizí rodilým mluvčím a u podmínek
+  rozhoduje české znění.
+- **Android / APK: nenabízet.** Poslední APK 1.18.7 je stažená kvůli
+  známým vážným vadám a Android vývoj je zmrazený (viz „Stav
+  platforem"). Na Androidu se používá webová verze nebo PWA.
 - **Responzivní rozložení** — telefon na výšku i na šířku, tablet
   i počítač; trénink vždy v jednom centrovaném sloupci, seznamy
   ve 2–3 sloupcích (`src/styles/responsive.css`). Aplikace pro iOS
@@ -114,7 +129,7 @@ src/
     SettingsScreen.tsx nastavení pro rodiče
     AddressQuiz.tsx   kvíz na adresu
     CustomList.tsx / CustomEditor.tsx  vlastní situace rodičů
-    DownloadApkScreen.tsx stránka ke stažení APK
+    DownloadApkScreen.tsx stránka „APK zatím není ke stažení" (Android zmrazený)
     ...
 ```
 
@@ -125,24 +140,31 @@ Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).
 
 | Data | Kam tečou | Kdy |
 | --- | --- | --- |
-| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | Jen localStorage v tomto prohlížeči na tomto zařízení | Vždy, nikdy se neodesílají — s výjimkou bodu 9.8 podmínek (ukládání na server jen se souhlasem, zatím neimplementováno) |
-| Gemini API klíč rodiče | Jen localStorage, v hlavičce na Google Gemini | Jen když rodič zapne AI dispečera |
-| Historie hovoru (otázky a odpovědi dítěte) | Na Google Gemini, **po redakci osobních údajů** (AI Privacy Guard) | Jen když je AI dispečer zapnutý |
-| Jméno, telefon a e-mail dítěte | Nikam — do Gemini se neposílají | Nikdy |
-| Adresa dítěte z krizové karty | Na Google Gemini, jen když je AI dispečer zapnutý (jinak se rediguje) | Jen když rodič zapne AI dispečera; bez zapnutého AI se nikam neodesílá |
+| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | Jen localStorage v tomto prohlížeči na tomto zařízení | Vždy; na server se neodesílají a **nesynchronizují se** — účet rodiče synchronizaci nezapíná (souhlas podle bodu 9.8 podmínek se jen zaznamená, synchronizace zatím neexistuje; nálezy KOD-005/ROD-310) |
+| API klíč rodiče (BYOAI) | Jen localStorage, v hlavičce zvolenému poskytovateli AI | Jen když rodič zapne AI dispečera |
+| Historie hovoru (otázky a odpovědi dítěte) | Zvolenému poskytovateli AI (přímo, nebo přes serverovou cestu backendu), **po redakci osobních údajů** (AI Privacy Guard) | Jen když je AI dispečer zapnutý |
+| Jméno, telefon a e-mail dítěte | Nikam — k poskytovateli AI se neposílají | Nikdy |
+| Adresa dítěte z krizové karty | Přesná adresa (ulice + číslo, PSČ) se na serverové cestě rediguje a k poskytovateli nejde; na přímé BYOAI cestě platí redakce podle nastavení AI | Jen když je AI dispečer zapnutý; bez zapnutého AI se nikam neodesílá |
 | Hlasový vstup (STT) | Audio může jít přes Web Speech API prohlížeče ke zpracování poskytovatelem prohlížeče | Jen když rodič STT zapne a dítě stiskne mikrofon; žádná nahrávka se neukládá |
 | Předčítání (TTS) | Jen Web Speech API v zařízení | Když je předčítání zapnuté |
-| Anonymní statistiky (typ události, id situace, verze aplikace) | Na backend (SQLite na serveru), retence nejvýš 2 roky | Jen když jsou statistiky zapnuté v nastavení (výchozí zapnuto); po vypnutí se neodešle nic |
-| Podnět rodiče (text, nepovinný kontakt) | Na backend, veřejně až po schválení a bez kontaktu | Jen když ho rodič sám odešle se souhlasem; schválený nejvýš 1 rok, zamítnutý do 30 dnů, kontakt se po vyřízení smaže |
+| Anonymní statistiky (typ události, id situace, verze aplikace) | Na backend (SQLite na serveru), retence nejvýš 2 roky | Jen když je rodič zapne v nastavení (**výchozí vypnuto**, opt-in od 1.18.8); po vypnutí se neodešle nic |
+| Podnět rodiče (text, nepovinný kontakt) | Na backend | Jen když ho rodič sám odešle. **Bez souhlasu se zveřejněním (`publishConsent=false`, výchozí) je podnět soukromý a nikdy se veřejně neukáže**; veřejně jen podnět se souhlasem a po schválení administrátorem, vždy bez kontaktu. Schválený nejvýš 1 rok, zamítnutý do 30 dnů, kontakt se po vyřízení smaže |
+| Účet rodiče (e-mail, hash hesla, passkey, souhlasy) | Na backend (SQLite na serveru) | Jen když si rodič účet založí; ověření e-mailu a reset hesla chodí přes SMTP serveru. Účet **nezapíná synchronizaci** dat dítěte |
 
-Žádné reklamy, žádná synchronizace s Android aplikací (zatím — sjednocení
-jedné platformy se chystá). Backend pro statistiky a podněty je ve složce
-`backend/` (Node + Express + SQLite). Podrobně viz `DESIGN.md`, sekce
-„Verze 1.10.1" a „Verze 1.15.4", a podmínky užití v aplikaci.
+Žádné reklamy a **žádná synchronizace dat** — ani mezi zařízeními,
+ani s Android aplikací; data dítěte zůstávají v zařízení, dokud
+synchronizace se souhlasem zákonného zástupce nevznikne (zatím
+neexistuje, nálezy KOD-005/ROD-310; případný text v UI tvrdící opak
+je známý rozpor, ne popis funkce). Backend (statistiky, podněty,
+tickety, účty rodičů s RBAC a ověřením e-mailu, SMTP, serverová
+cesta AI) je ve složce `backend/` — podrobně `backend/README.md`.
+Podrobně viz `DESIGN.md` a podmínky užití v aplikaci.
 
 ## Požadavky a build
 
-- Node.js 20+, npm.
+- Node.js **22.5+** (backend používá vestavěný `node:sqlite`), npm.
+  Frontend sám běží i na starším Node, ale celý strom vč. backendu
+  a CI se drží Node 22.5+.
 - `npm install` — instalace závislostí.
 - `npm run dev` — vývojový server (http://localhost:5173).
 - `npm run build` — kontrola typů (`tsc -b`) + produkční build do `dist/`.
@@ -153,13 +175,21 @@ Testy běží lokálně (`npm test`); CI workflow je připravené v
 `.github/workflows/test.yml`, ale GitHub App nemá oprávnění Workflows,
 takže ho Jiří musí přidat ručně přes GitHub web — návod je
 v `CI-NAVOD.md`. Dokud tam workflow není, **CI neběží** a nic se
-o něm netvrdí.
+o něm netvrdí. Workflow je připravené tak, aby prošlo i z čistého
+repozitáře bez binárních souborů: testy existence obrázků
+„Najdi nebezpečí" a mp3 písniček se v CI prostředí přeskočí s jasnou poznámkou
+(`MZ_CI_BEZ_BINAREK=1`), ostatní testy běží celé.
+
+Reprodukovatelný build z čistého repa, seznam binárních souborů mimo
+repo a jak je získat z Release balíčku, kontrolní součty SHA256SUMS
+a sjednocení verze popisuje `REPRODUKOVATELNY-BUILD.md`.
 
 ## Limity
 
-- **Žádný reálný test v prohlížeči:** build a testy běží v CI, ale chování
-  v reálném prohlížeči (hlasový vstup, instalace PWA, aktualizace service
-  workeru) je potřeba ověřit ručně.
+- **CI zatím neběží** (workflow není v repozitáři, viz výše) — build
+  a testy se pouští lokálně a chování v reálném prohlížeči (hlasový
+  vstup, instalace PWA, aktualizace service workeru) je potřeba
+  ověřit ručně.
 - **Odborná revize zdravotnických scénářů čeká:** scénáře plyn,
   bezvědomí, krvácení, popáleniny a úrazy musí před publikací schválit
   kvalifikovaný odborník na první pomoc / tísňové volání.
@@ -172,12 +202,70 @@ o něm netvrdí.
    s kontrolou diffu před pushem — samostatná pracovní větev v tomto
    prostředí technicky nejde).
 2. Nasazení na server se řídí interním postupem, který není součástí
-   repozitáře. APK se do `dist/` dostane při nasazení (do Gitu
-   binární soubor nepatří).
-3. Verze se sjednocuje na třech místech najednou: `package.json`,
-   `APP_VERSION` v `src/data/changelog.ts` a záznam v `CHANGELOG.md`.
+   repozitáře. Binární soubory (mp3/webp/png/pdf) do Gitu nepatří —
+   do nasazovacího balíčku se dostanou při balení; seznam a postup
+   viz `REPRODUKOVATELNY-BUILD.md`. **APK se nenabízí** (viz „Stav
+   platforem").
+3. Verze se sjednocuje na všech místech najednou: `package.json`
+   (aplikace i backend), kořenový `version.json`, `APP_VERSION`
+   v `src/data/changelog.ts` a záznam v `CHANGELOG.md`. Kontrola
+   a nastavení: `node scripts/kontrola-verze.mjs [--nastav X.Y.Z]`.
    Patička s verzí se bere z `APP_VERSION`.
+   Pozor (PWA-005): `dist/version.json` generovaný při buildu
+   (verze + čas buildu, kontrola nové verze v aplikaci) je jiný
+   soubor než kořenové `version.json` (verze + changelog vydání);
+   sloučení by rozbilo externí čtenáře kořenového souboru.
+
+## Stav platforem (1.18.21)
+
+- **Web, PWA a plain web** jsou aktuální cesta (1.18.21) — jedna
+  platforma, stejný obsah a chování, liší se jen rozložení.
+  Na Androidu se používá webová verze nebo instalovaná PWA.
+- **Android aplikace je zmrazená na 1.18.7 a APK se nenabízí ke
+  stažení.** Známé vážné vady 1.18.7 (audit na tabletu 11. 12. 2026):
+  AND-004 slovenština způsobí ANR (kompilace ~1 954 regexů na každý
+  text), AND-005 validátor AI odpovědí padá na Androidu
+  (`Regex("(?iuU)…")`, ICU příznak `U` neumí — pád aplikace),
+  AND-006 chybí migrace uloženého AI modelu (starý model vrací 404).
+  Android kód není součástí tohoto repozitáře. Obnovení Android
+  vývoje a případná nová APK jsou rozhodnutí Jiřího; do té doby
+  žádná APK, žádná distribuce (Uptodown/Aptoide/IzzyOnDroid) a web
+  APK nesmí nabízet jako opravenou.
+
+## Historické tagy a commity (DOC-001/DOC-002)
+
+Tagy na GitHubu se **nepřepisují**; místo toho platí tato evidence
+(ověřeno přes GitHub konektor 13. 12. 2026, audit 1.18.20 část D):
+
+- Verze **1.18.9–1.18.16 nemají vlastní commity** — jejich obsah
+  přišel do `main` až v commitu 1.18.17 (`ea505f28`). Autoritou pro
+  obsah verzí 1.18.9–1.18.16 jsou proto **nasazovací balíčky**
+  jednotlivých verzí, ne Git historie.
+- **Vadné tagy:** `v1.18.9`, `v1.18.10`, `v1.18.11`, `v1.18.12`,
+  `v1.18.13` a `v1.18.16` všechny míří na commit 1.18.8
+  (`d750aaaf`) a neoznačují kód své verze; `v1.18.14` a `v1.18.15`
+  neexistují; `v1.18.8` míří na `b3035e6f`, ne na finální 1.18.8
+  (`d750aaaf`). Tagy `v1.18.17`–`v1.18.20` míří správně.
+- **Tagovací disciplína do budoucna:** tag `vX.Y.Z` se vytváří až
+  po pushi finálního commitu dané verze a ověří se zpětným čtením,
+  že míří na tento commit (exact SHA v zápisu vydání); jedna verze
+  = jeden commit na `main` (nebo jasně označená řada) + jeden tag;
+  když se verze vydává jen nasazovacím balíčkem bez commitu, tag se
+  nevytváří a v changelogu se uvede, že autoritou je balíček a jeho
+  SHA-256. Existující vadné tagy se nepřepisují ani nemažou bez
+  výslovného rozhodnutí Jiřího.
 
 ## Licence
 
-Projekt je vydaný pod licencí MIT — viz soubor `LICENSE` (copyright 2026 Jiří Šár).
+Kód projektu je vydaný pod licencí MIT — viz soubor `LICENSE`
+(copyright 2026 Jiří Šár).
+
+**Média a písničky:** licence MIT se na binární média automaticky
+nevztahuje. Písničky vznikly v Suno AI z textů připravených pro
+projekt na účtu Jiřího (`src/data/songs.ts`); ilustrace, obrázky,
+tiskové listy (PDF) a loga sponzorů mají vlastní původ. V repozitáři
+zatím **není** samostatný licenční soubor pro média a podmínky
+použití výstupů Suno ani práva k ilustracím/logům nejsou v repu
+doložené — stav je „nedořešeno" (nález DOC-011), ne „volné k použití".
+Do vyjasnění se média mimo projekt nepoužívají a licence kódu se na
+ně nerozšiřuje tvrzením v dokumentaci.

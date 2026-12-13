@@ -8,13 +8,13 @@
  * ticket / podnět. Nic jiného se e-mailem neposílá.
  *
  * Konfigurace z prostředí (.env, nikdy do Gitu):
- *   SMTP_HOST     server, např. mail.tatovacesta.cz (Mailcow)
+ *   SMTP_HOST     server, např. mail.tatovacesta.cz (poštovní server)
  *   SMTP_PORT     port (výchozí 587)
  *   SMTP_SECURE   none | starttls | tls; výchozí podle portu
  *                 (465 = tls, 587 = starttls, jinak none).
  *                 "none" je jen pro lokální mock/test — heslo by
  *                 šlo po síti otevřeně, v produkci se nepoužívá.
- *   SMTP_USER     uživatel (u Mailcow celá adresa schránky)
+ *   SMTP_USER     uživatel (u poštovní server celá adresa schránky)
  *   SMTP_PASS     heslo schránky — nikdy do logu ani do Gitu
  *   SMTP_FROM     odesílatel, např. sam@tatovacesta.cz nebo
  *                 "Bezpečně se Samem <sam@tatovacesta.cz>"
@@ -22,7 +22,7 @@
  *                 ADMIN_EMAILS, jinak SMTP_FROM
  *   SMTP_TLS_CA_FILE cesta k PEM souboru s CA/certifikátem
  *                 interního poštovního serveru (1.18.19) — pro
- *                 self-signed certifikát Mailcow v interní síti.
+ *                 self-signed certifikát poštovní server v interní síti.
  *                 Ověřování TLS zůstává zapnuté
  *                 (rejectUnauthorized: true), jen se důvěřuje
  *                 tomuto konkrétnímu certifikátu. Bez nastavení
@@ -193,6 +193,112 @@ export function resetLink(config, token) {
 export function verificationLink(config, token) {
   const base = String(config.appBaseUrl || DEFAULT_APP_BASE_URL).replace(/\/+$/, "");
   return `${base}/#overeni=${encodeURIComponent(token)}`;
+}
+
+/**
+ * Jazyk e-mailu rodiči (1.18.21): klient posílá jazyk aplikace
+ * v požadavku (register / resend-verification / reset-request);
+ * cokoli jiného než "sk" znamená češtinu jako dosud. Upozornění
+ * administrátorovi zůstávají česky.
+ */
+export function normalizeMailLanguage(language) {
+  return language === "sk" ? "sk" : "cs";
+}
+
+/** Šablona resetu hesla (cs/sk) — předmět a text, odkaz dodá volající. */
+export function resetEmailTemplate(language, link) {
+  if (normalizeMailLanguage(language) === "sk") {
+    return {
+      subject: "Bezpečne so Samom — nastavenie nového hesla",
+      text: [
+        "Dobrý deň,",
+        "",
+        "požiadali ste o nastavenie nového hesla k účtu rodiča",
+        "v aplikácii Bezpečne so Samom. Nové heslo si nastavíte",
+        "na tomto odkaze:",
+        "",
+        link,
+        "",
+        "Odkaz platí 1 hodinu a dá sa použiť len raz.",
+        "Ak ste o reset hesla nežiadali, tento e-mail",
+        "ignorujte — heslo sa nezmení.",
+        "",
+        "Bezpečne so Samom",
+        "https://zachranar.tatovacesta.cz",
+        "",
+      ].join("\n"),
+    };
+  }
+  return {
+    subject: "Bezpečně se Samem — nastavení nového hesla",
+    text: [
+      "Dobrý den,",
+      "",
+      "požádali jste o nastavení nového hesla k účtu rodiče",
+      "v aplikaci Bezpečně se Samem. Nové heslo si nastavíte",
+      "na tomto odkazu:",
+      "",
+      link,
+      "",
+      "Odkaz platí 1 hodinu a jde použít jen jednou.",
+      "Pokud jste o reset hesla nežádali, tento e-mail",
+      "ignorujte — heslo se nezmění.",
+      "",
+      "Bezpečně se Samem",
+      "https://zachranar.tatovacesta.cz",
+      "",
+    ].join("\n"),
+  };
+}
+
+/** Šablona ověření e-mailu (cs/sk) — předmět a text, odkaz dodá volající. */
+export function verificationEmailTemplate(language, link) {
+  if (normalizeMailLanguage(language) === "sk") {
+    return {
+      subject: "Bezpečne so Samom — overenie e-mailu účtu rodiča",
+      text: [
+        "Dobrý deň,",
+        "",
+        "týmto odkazom overíte e-mailovú adresu účtu rodiča",
+        "v aplikácii Bezpečne so Samom:",
+        "",
+        link,
+        "",
+        "Odkaz platí 24 hodín a dá sa použiť len raz.",
+        "Overením sa účet plne aktivuje vrátane prípadných",
+        "oprávnení, ktoré k nemu patria.",
+        "Ak ste účet nezakladali, odkaz neotvárajte a",
+        "e-mail ignorujte — bez overenia účet plne aktívny",
+        "nebude.",
+        "",
+        "Bezpečne so Samom",
+        "https://zachranar.tatovacesta.cz",
+        "",
+      ].join("\n"),
+    };
+  }
+  return {
+    subject: "Bezpečně se Samem — ověření e-mailu účtu rodiče",
+    text: [
+      "Dobrý den,",
+      "",
+      "tímto odkazem ověříte e-mailovou adresu účtu rodiče",
+      "v aplikaci Bezpečně se Samem:",
+      "",
+      link,
+      "",
+      "Odkaz platí 24 hodin a jde použít jen jednou.",
+      "Ověřením se účet plně aktivuje, včetně případných",
+      "oprávnění, která k němu patří.",
+      "Pokud jste účet nezakládali, odkaz neotvírejte a",
+      "e-mail ignorujte — bez ověření účet plně aktivní",
+      "nebude.",
+      "",
+      "Bezpečně se Samem",
+      "https://zachranar.tatovacesta.cz",
+      "",
+    ].join("\n"),
+  };
 }
 
 /** Hlavička bez CR/LF (ochrana proti injekci hlaviček). */
@@ -532,58 +638,18 @@ export function createMailer(config, logger = console) {
     enabled,
     config,
 
-    /** Odkaz na reset hesla rodiči (platnost tokenu 1 hodina). */
-    sendResetEmail(email, token) {
+    /** Odkaz na reset hesla rodiči (platnost tokenu 1 hodina, jazyk cs/sk). */
+    sendResetEmail(email, token, language) {
       const link = resetLink(config, token);
-      return safeSend("reset hesla", {
-        to: email,
-        subject: "Bezpečně se Samem — nastavení nového hesla",
-        text: [
-          "Dobrý den,",
-          "",
-          "požádali jste o nastavení nového hesla k účtu rodiče",
-          "v aplikaci Bezpečně se Samem. Nové heslo si nastavíte",
-          "na tomto odkazu:",
-          "",
-          link,
-          "",
-          "Odkaz platí 1 hodinu a jde použít jen jednou.",
-          "Pokud jste o reset hesla nežádali, tento e-mail",
-          "ignorujte — heslo se nezmění.",
-          "",
-          "Bezpečně se Samem",
-          "https://zachranar.tatovacesta.cz",
-          "",
-        ].join("\n"),
-      });
+      const tpl = resetEmailTemplate(language, link);
+      return safeSend("reset hesla", { to: email, subject: tpl.subject, text: tpl.text });
     },
 
-    /** Odkaz na ověření e-mailu účtu rodiče (platnost 24 hodin). */
-    sendVerificationEmail(email, token) {
+    /** Odkaz na ověření e-mailu účtu rodiče (platnost 24 hodin, jazyk cs/sk). */
+    sendVerificationEmail(email, token, language) {
       const link = verificationLink(config, token);
-      return safeSend("ověření e-mailu", {
-        to: email,
-        subject: "Bezpečně se Samem — ověření e-mailu účtu rodiče",
-        text: [
-          "Dobrý den,",
-          "",
-          "tímto odkazem ověříte e-mailovou adresu účtu rodiče",
-          "v aplikaci Bezpečně se Samem:",
-          "",
-          link,
-          "",
-          "Odkaz platí 24 hodin a jde použít jen jednou.",
-          "Ověřením se účet plně aktivuje, včetně případných",
-          "oprávnění, která k němu patří.",
-          "Pokud jste účet nezakládali, odkaz neotvírejte a",
-          "e-mail ignorujte — bez ověření účet plně aktivní",
-          "nebude.",
-          "",
-          "Bezpečně se Samem",
-          "https://zachranar.tatovacesta.cz",
-          "",
-        ].join("\n"),
-      });
+      const tpl = verificationEmailTemplate(language, link);
+      return safeSend("ověření e-mailu", { to: email, subject: tpl.subject, text: tpl.text });
     },
 
     /** Upozornění administrátorovi na nový kontaktní ticket. */

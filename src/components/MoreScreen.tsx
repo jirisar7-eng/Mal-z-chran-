@@ -1,171 +1,171 @@
+import { useState, type ReactNode } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
+import {
+  IconBook, IconFamily, IconGear, IconHelp, IconHome, IconLock,
+  IconPalette, IconPerson, IconPhone, IconRobot, IconShield, IconSound, IconStar,
+} from "./MenuIcons";
 
 /**
- * Obrazovka „Více" (1.12.0) — všechno, co se nevešlo na zkrácený domov:
- * nastavení, vlastní situace, přehled pro rodiče, kontakt
- * a nápověda. Stažení APK a podpora vývoje jsou jen na prezentačním
- * webu, v menu Více nejsou. Každá položka má vlastní obrazovku,
- * nic se tu nerozbaluje na místě. Zpět vede na Trénink.
+ * Nová sekce „Více" (P2 1.18.21) podle schváleného návrhu
+ * nova-sekce-vice-navrh: místo dlouhého seznamu karet přehledný
+ * rozcestník pro rodiče — karta stavu účtu nahoře, vyhledávání
+ * v nastavení a čtyři jasné skupiny (Dítě a trénink / Nastavení /
+ * Pomoc a informace / Komunita). Jedna řádka na položku s ikonou,
+ * hodnotou vpravo a šipkou; dlouhé popisy patří dovnitř stránky.
+ * Celá sekce je za rodičovským PINem (brána v App.tsx), každá
+ * položka otevírá vlastní obrazovku s právě jedním tématem.
  */
 interface Props {
-  onSettings: () => void;
-  /** Účet rodiče rovnou na registraci/přihlášení (1.18.13). */
+  /** Stav účtu pro kartu nahoře (přihlášený / nepřihlášený). */
+  accountStatus: string;
+  /** Detail stavu účtu (e-mail, ověření) — bez tajemství. */
+  accountDetail: string;
+  profileCount: number;
+  languageLabel: string;
+  schemeLabel: string;
+  aiEnabled: boolean;
   onAccount: () => void;
-  /** Otevře Nastavení rovnou na sekci AI dispečera (1.15.1). */
-  onAiSettings: () => void;
-  onCustom: () => void;
+  onProfiles: () => void;
   onParents: () => void;
-  onStats: () => void;
-  onFeedback: () => void;
-  onContact: () => void;
+  onCustom: () => void;
+  onAppearance: () => void;
+  onSound: () => void;
+  onLanguage: () => void;
+  onAiSettings: () => void;
+  onAddress: () => void;
+  onPin: () => void;
   onHelp: () => void;
-  onChangelog: () => void;
-  onLanding: () => void;
-  /** Podmínky užití (1.15.4) — obrazovka jen ke čtení. */
+  onLinkaBezpeci: () => void;
   onTerms: () => void;
+  onChangelog: () => void;
+  onFeedback: () => void;
+  onStats: () => void;
+  onContact: () => void;
+  onLanding: () => void;
 }
 
-export default function MoreScreen({
-  onSettings,
-  onAccount,
-  onAiSettings,
-  onCustom,
-  onParents,
-  onStats,
-  onFeedback,
-  onContact,
-  onHelp,
-  onChangelog,
-  onLanding,
-  onTerms,
-}: Props) {
+interface Row {
+  id: string;
+  title: string;
+  value?: string;
+  keywords: string;
+  icon: ReactNode;
+  onClick: () => void;
+}
+
+/** Hledání bez diakritiky a velikosti písmen. */
+function fold(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export default function MoreScreen(props: Props) {
+  const [query, setQuery] = useState("");
+  const groups: { title: string; rows: Row[] }[] = [
+    {
+      title: "Dítě a trénink",
+      rows: [
+        { id: "profiles", title: "Profily dětí", value: `${props.profileCount} ${props.profileCount === 1 ? "profil" : "profily"}`, keywords: "profil dite deti pridat upravit smazat avatar jmeno vek", icon: <IconFamily size={22} />, onClick: props.onProfiles },
+        { id: "parents", title: "Přehled pokroku", keywords: "pokrok hvezdicky dovednosti rodice prehled", icon: <IconStar size={22} />, onClick: props.onParents },
+        { id: "custom", title: "Vlastní situace", keywords: "vlastni situace vytvorit upravit smazat scenar", icon: <IconBook size={22} />, onClick: props.onCustom },
+      ],
+    },
+    {
+      title: "Nastavení",
+      rows: [
+        { id: "appearance", title: "Vzhled a barvy", value: props.schemeLabel, keywords: "vzhled barvy motiv tmavy svetly oled velikost prvku textu", icon: <IconPalette size={22} />, onClick: props.onAppearance },
+        { id: "sound", title: "Zvuk a hlas", keywords: "zvuk hlas predcitani hudba klidny rezim hlasitost", icon: <IconSound size={22} />, onClick: props.onSound },
+        { id: "language", title: "Jazyk", value: props.languageLabel, keywords: "jazyk cestina slovencina language", icon: <IconBook size={22} />, onClick: props.onLanguage },
+        { id: "ai", title: "AI dispečer", value: props.aiEnabled ? "Zapnuto" : "Vypnuto", keywords: "ai dispecer klic gemini groq model volny hovor", icon: <IconRobot size={22} />, onClick: props.onAiSettings },
+        { id: "address", title: "Adresa a krizová karta", keywords: "adresa tahak krizova karta jmeno bydliste", icon: <IconHome size={22} />, onClick: props.onAddress },
+        { id: "pin", title: "PIN rodiče", keywords: "pin rodice zamek zmenit heslo", icon: <IconLock size={22} />, onClick: props.onPin },
+      ],
+    },
+    {
+      title: "Pomoc a informace",
+      rows: [
+        { id: "help", title: "Nápověda", keywords: "napoveda jak funguje cisla soukromi navod", icon: <IconHelp size={22} />, onClick: props.onHelp },
+        { id: "linka", title: "Linka bezpečí", value: "116 111", keywords: "linka bezpeci 116 111 pomoc krize", icon: <IconPhone size={22} />, onClick: props.onLinkaBezpeci },
+        { id: "terms", title: "Podmínky a soukromí", keywords: "podminky soukromi gdpr data pravidla", icon: <IconShield size={22} />, onClick: props.onTerms },
+        { id: "about", title: "O aplikaci", value: APP_VERSION_LABEL, keywords: "o aplikaci verze co je noveho changelog", icon: <IconGear size={22} />, onClick: props.onChangelog },
+        { id: "landing", title: "Úvodní stránka", keywords: "uvod zacatek instalace stahnout", icon: <IconHome size={22} />, onClick: props.onLanding },
+      ],
+    },
+    {
+      title: "Komunita",
+      rows: [
+        { id: "feedback", title: "Podnět pro nás", keywords: "podnet napad zlepsit pripominka", icon: <IconStar size={22} />, onClick: props.onFeedback },
+        { id: "stats", title: "Statistiky", keywords: "statistiky kolik trenink anonymne", icon: <IconGear size={22} />, onClick: props.onStats },
+        { id: "contact", title: "Kontakt", keywords: "kontakt chyba dotaz email napsat", icon: <IconPerson size={22} />, onClick: props.onContact },
+      ],
+    },
+  ];
+
+  const q = fold(query.trim());
+  const visible = groups
+    .map((g) => ({
+      ...g,
+      rows: q
+        ? g.rows.filter((r) => fold(`${r.title} ${r.value ?? ""} ${r.keywords}`).includes(q))
+        : g.rows,
+    }))
+    .filter((g) => g.rows.length > 0);
+  const accountMatches = !q || fold(`účet rodiče přihlášení registrace ${props.accountStatus}`).includes(q);
+
   return (
     <div>
       <h2>Více</h2>
       <p className="sub">Nastavení, přehledy a všechno ostatní na jednom místě.</p>
 
-      <h3 className="menu-title">Pro rodiče</h3>
-      <button type="button" className="menu-row account-row" onClick={onAccount}>
-        <span className="menu-ico" aria-hidden="true">👤</span>
-        <span className="menu-text">
-          Účet rodiče — přihlášení a registrace
-          <small className="menu-sub">E-mail a heslo, passkey nebo Google</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onSettings}>
-        <span className="menu-ico" aria-hidden="true">⚙️</span>
-        <span className="menu-text">
-          Nastavení pro rodiče
-          <small className="menu-sub">Adresa, AI dispečer, zvuk, vzhled</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      {/* Přímá cesta k AI dispečerovi (1.15.1) — dřív schovaný
-          v nastavení na konci dlouhé stránky. */}
-      <button type="button" className="menu-row" onClick={onAiSettings}>
-        <span className="menu-ico" aria-hidden="true">🤖</span>
-        <span className="menu-text">
-          AI dispečer
-          <small className="menu-sub">Živé odpovědi místo předpřipravených — klíč zdarma</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onCustom}>
-        <span className="menu-ico" aria-hidden="true">✏️</span>
-        <span className="menu-text">
-          Vlastní situace (pro rodiče)
-          <small className="menu-sub">Vytvořit situaci na míru svému dítěti</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onParents}>
-        <span className="menu-ico" aria-hidden="true">👨‍👩‍👧</span>
-        <span className="menu-text">
-          Pro rodiče — přehled pokroku
-          <small className="menu-sub">Hvězdičky, dovednosti a denní tip</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-
-      <h3 className="menu-title">Aplikace</h3>
-      <button type="button" className="menu-row" onClick={onStats}>
-        <span className="menu-ico" aria-hidden="true">📊</span>
-        <span className="menu-text">
-          Statistiky
-          <small className="menu-sub">Kolik se trénuje — anonymně, bez jmen a adres</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onFeedback}>
-        <span className="menu-ico" aria-hidden="true">💬</span>
-        <span className="menu-text">
-          Podnět pro nás
-          <small className="menu-sub">Nápad, co zlepšit — ukáže se po schválení</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onContact}>
-        <span className="menu-ico" aria-hidden="true">✉️</span>
-        <span className="menu-text">
-          Kontakt
-          <small className="menu-sub">Nahlásit chybu, zeptat se nebo poslat nápad</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onHelp}>
-        <span className="menu-ico" aria-hidden="true">❓</span>
-        <span className="menu-text">
-          Nápověda
-          <small className="menu-sub">Jak aplikace funguje, čísla a soukromí</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onChangelog}>
-        <span className="menu-ico" aria-hidden="true">📋</span>
-        <span className="menu-text">
-          Co je nového
-          <small className="menu-sub">Seznam změn v jednotlivých verzích</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onTerms}>
-        <span className="menu-ico" aria-hidden="true">📜</span>
-        <span className="menu-text">
-          Podmínky užití
-          <small className="menu-sub">Jen trénink, soukromí, AI dispečer, odpovědnost</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onLanding}>
-        <span className="menu-ico" aria-hidden="true">🏠</span>
-        <span className="menu-text">
-          Zpět na úvod
-          <small className="menu-sub">Úvodní stránka — informace a volba, jak aplikaci používat</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-
-      <div className="card parents">
-        <h3>Pro rodiče</h3>
-        <p>
-          Aplikace učí děti celý postup volání na tísňovou linku: vytočit správné
-          číslo, říct co se stalo, říct kde jsou a poslouchat dispečera. Všechno je
-          to jen simulace — hovor nikam nevede.
-        </p>
-        <p style={{ marginTop: 8 }}>
-          Nejdůležitější je, aby dítě znalo svou adresu — proto je tu i kvíz „Nauč
-          se svou adresu" a nastavení, kde adresu vyplníte. Nácvik je klidný, bez
-          časového tlaku a bez známek. Všechno zůstává jen v tomto prohlížeči na
-          tomto zařízení — nesynchronizuje se s Android aplikací. Aplikace není
-          náhrada nácviku s dospělým — trénujte společně.
-        </p>
+      <div className="more-search" role="search">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Hledat v nastavení"
+          aria-label="Hledat v nastavení"
+        />
+        {query && (
+          <button type="button" aria-label="Zrušit hledání" onClick={() => setQuery("")}>
+            ✕
+          </button>
+        )}
       </div>
+
+      {accountMatches && (
+        <button type="button" className="menu-row more-account" onClick={props.onAccount}>
+          <span className="menu-ico" aria-hidden="true"><IconPerson size={24} /></span>
+          <span className="menu-text">
+            Účet rodiče
+            <small className="menu-sub" data-no-translate>{props.accountStatus}{props.accountDetail ? ` · ${props.accountDetail}` : ""}</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+
+      {visible.map((group) => (
+        <section key={group.title} aria-label={group.title}>
+          <h3 className="menu-title">{group.title}</h3>
+          {group.rows.map((row) => (
+            <button key={row.id} type="button" className="menu-row" onClick={row.onClick}>
+              <span className="menu-ico" aria-hidden="true">{row.icon}</span>
+              <span className="menu-text">{row.title}</span>
+              {row.value && <span className="more-value">{row.value}</span>}
+              <span className="chev" aria-hidden="true">›</span>
+            </button>
+          ))}
+        </section>
+      ))}
+
+      {visible.length === 0 && !accountMatches && (
+        <p className="more-empty" role="status">
+          Nic jsme nenašli. Zkuste jiné slovo, třeba „barvy“, „PIN“ nebo „adresa“.
+        </p>
+      )}
 
       <p className="menu-version">Bezpečně se Samem • verze {APP_VERSION_LABEL}</p>
       <p className="menu-version">
         Práce studia Synthesis, součást projektu Táta má právo.{" "}
-        <button type="button" className="footer-link" onClick={onTerms}>
+        <button type="button" className="footer-link" onClick={props.onTerms}>
           Podmínky užití
         </button>
       </p>

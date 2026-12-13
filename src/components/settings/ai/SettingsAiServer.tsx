@@ -11,7 +11,7 @@ interface Props {
  * rodiče a souhlas — ty jsou v nastavení „Rodič a účet".
  */
 export default function SettingsAiServer({ form, onBack }: Props) {
-  const { apiBase, setApiBase, serverMode, setServerMode, serverProvider, setServerProvider, save } = form;
+  const { ai, apiBase, setApiBase, serverMode, setServerMode, serverProvider, setServerProvider, save } = form;
   return (
     <div className="card">
       <h2>🖥️ Serverový AI dispečer (volitelné)</h2>
@@ -41,6 +41,14 @@ export default function SettingsAiServer({ form, onBack }: Props) {
         />
         <span>Používat serverového dispečera (místo přímého volání)</span>
       </div>
+      {serverMode && ai.accountEmailVerified !== true && (
+        <p className="hint" role="status">
+          Serverová cesta AI je nedostupná, dokud neověříte e-mail účtu
+          odkazem z e-mailu. Neověřený účet serverovou AI používat nemůže —
+          ověření dokončíte v nastavení Rodič a účet. Trénink i přímá
+          cesta s vlastním klíčem fungují dál.
+        </p>
+      )}
       {serverMode && (
         <>
           <label htmlFor="set-server-provider">Poskytovatel na serveru</label>

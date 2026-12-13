@@ -280,7 +280,7 @@ export type Screen =
   | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" }
   | { name: "whichNumber" }
   | { name: "songs" }
-  | { name: "coloring" }
+  | { name: "coloring"; returnTo?: "home" | "train" }
   | { name: "linkaBezpeci" }
   | { name: "address" }
   | { name: "custom" }

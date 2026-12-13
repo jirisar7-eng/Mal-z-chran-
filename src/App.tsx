@@ -20,6 +20,7 @@ import CookieBanner from "./components/CookieBanner";
 import ParentsGuide from "./components/ParentsGuide";
 import type { GuideTarget } from "./data/parentsGuideSteps";
 import ParentPinScreen from "./components/ParentPinScreen";
+import AccountTokenScreen from "./components/AccountTokenScreen";
 import type { PinMode } from "./components/ParentPinScreen";
 import SupportScreen from "./components/SupportScreen";
 import BottomNav from "./components/BottomNav";
@@ -77,9 +78,19 @@ import {
 } from "./lib/updateManager";
 import { APP_VERSION } from "./data/changelog";
 import { aiSetupHint } from "./lib/ai";
-import { peekPendingResetToken, peekPendingVerifyToken, savePendingResetToken, savePendingVerifyToken } from "./lib/serverAi";
+import {
+  clearPendingResetToken,
+  getKnownAccountEmail,
+  getSessionToken,
+  clearPendingVerifyToken,
+  peekPendingResetToken,
+  peekPendingVerifyToken,
+  savePendingResetToken,
+  savePendingVerifyToken,
+} from "./lib/serverAi";
 import {
   parseAccountDeepLink,
+  requiresPinForDeepLink,
   resolveGuideNavigation,
   shouldOfferGuideOnLoad,
   shouldOpenIntroOnLoad,
@@ -90,7 +101,7 @@ import { stopVoice } from "./lib/voice";
 import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
 import { resolveChristmasTheme } from "./lib/christmas";
 import { applySlovakToDom } from "./lib/i18n";
-import { applyTheme, DEFAULT_THEME } from "./lib/theme";
+import { applyTheme, colorSchemeById, DEFAULT_THEME } from "./lib/theme";
 import {
   evaluateBadges,
   grantBadge,
@@ -163,8 +174,20 @@ export default function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   /* Rodičovský PIN na „Více" (1.18.0): kam se mířilo + v jakém režimu
      se PIN zadává (setup při prvním vstupu, unlock, change ze nastavení). */
+  /* Akce z e-mailového odkazu (ROD-269/273, 1.18.21): reset hesla
+     a ověření e-mailu běží na úzké obrazovce BEZ PIN brány — token
+     z odkazu (nebo čekající token po reloadu stránky) neodemyká
+     PIN ani nastavení. PIN brána níže platí jen pro ?ucet=1. */
+  const [tokenAction, setTokenAction] = useState<{
+    resetToken: string | null;
+    verifyToken: string | null;
+  } | null>(() => {
+    const resetToken = accountDeepLink?.resetToken ?? peekPendingResetToken();
+    const verifyToken = accountDeepLink?.verifyToken ?? peekPendingVerifyToken();
+    return resetToken || verifyToken ? { resetToken, verifyToken } : null;
+  });
   const [pinScreen, setPinScreen] = useState<{ mode: PinMode; pending: Screen } | null>(() =>
-    accountDeepLink
+    requiresPinForDeepLink(accountDeepLink)
       ? {
           mode: isPinSet() ? "unlock" : "setup",
           pending: { name: "settings", section: "account" },
@@ -306,12 +329,12 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    if (introOpen || introRevisit || guideOpen || pinScreen) {
+    if (introOpen || introRevisit || guideOpen || pinScreen || tokenAction) {
       syncBackgroundMusic("landing", settings);
       return;
     }
     syncBackgroundMusic(screen.name, settings);
-  }, [screen.name, settings, introOpen, introRevisit, guideOpen, pinScreen, userInteracted]);
+  }, [screen.name, settings, introOpen, introRevisit, guideOpen, pinScreen, tokenAction, userInteracted]);
 
   /* Anonymní statistiky (1.15.0): návštěva se započítá při startu
      aplikace; odeslání na backend je best-effort a nikdy nehází. */
@@ -519,9 +542,21 @@ export default function App() {
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
       stopVoice();
-      if (introOpen || introRevisit || guideOpen || pinScreen) {
-        const overlay = introRevisit ? "intro" : guideOpen ? "guide" : pinScreen ? "pin" : null;
-        if (overlay === "intro") setIntroRevisit(false);
+      if (introOpen || introRevisit || guideOpen || pinScreen || tokenAction) {
+        const overlay = tokenAction
+          ? "token"
+          : introRevisit
+            ? "intro"
+            : guideOpen
+              ? "guide"
+              : pinScreen
+                ? "pin"
+                : null;
+        if (overlay === "token") {
+          clearPendingResetToken();
+          clearPendingVerifyToken();
+          setTokenAction(null);
+        } else if (overlay === "intro") setIntroRevisit(false);
         else if (overlay === "guide") setGuideOpen(false);
         else if (overlay === "pin") setPinScreen(null);
         /* introOpen (první spuštění) se zpět nepřeskakuje. */
@@ -561,11 +596,11 @@ export default function App() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [introOpen, introRevisit, guideOpen, pinScreen]);
+  }, [introOpen, introRevisit, guideOpen, pinScreen, tokenAction]);
   /* Otevření intra/průvodce/PINu taky začíná nahoře (1.18.18). */
   useEffect(() => {
-    if (introOpen || introRevisit || guideOpen || pinScreen) window.scrollTo(0, 0);
-  }, [introOpen, introRevisit, guideOpen, pinScreen]);
+    if (introOpen || introRevisit || guideOpen || pinScreen || tokenAction) window.scrollTo(0, 0);
+  }, [introOpen, introRevisit, guideOpen, pinScreen, tokenAction]);
   const handleTab = (tab: NavTab) => {
     stopVoice();
     if (tab === "training") setScreen({ name: "home" });
@@ -611,7 +646,7 @@ export default function App() {
     setProfiles(nextProfiles);
     saveProfiles(nextProfiles);
     setSettings(profileToSettings(saved, settings));
-    setScreen({ name: "profiles" });
+    setScreen({ name: "profiles", mode: "parent" });
   };
 
   /** Přepnutí aktivního profilu — nastavení i pokrok se přepnou s ním. */
@@ -708,6 +743,28 @@ export default function App() {
     saveBadgesByProfile(nextBadges);
   };
 
+  if (tokenAction) {
+    const kind = tokenAction.resetToken ? "reset" : "verify";
+    const token = tokenAction.resetToken ?? tokenAction.verifyToken ?? "";
+    return (
+      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+        <AccountTokenScreen
+          kind={kind}
+          token={token}
+          apiBase={settings.ai?.apiBase ?? ""}
+          onDone={() => {
+            // Oba tokeny v jednom odkazu: po resetu ještě ověření.
+            if (kind === "reset" && tokenAction.verifyToken) {
+              setTokenAction({ resetToken: null, verifyToken: tokenAction.verifyToken });
+              return;
+            }
+            setTokenAction(null);
+            setScreen({ name: "home" });
+          }}
+        />
+      </div>
+    );
+  }
   if (introOpen || introRevisit) {
     return (
       <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
@@ -871,7 +928,9 @@ export default function App() {
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onSongs={() => setScreen({ name: "songs" })}
+          onColoring={() => setScreen({ name: "coloring", returnTo: "home" })}
           onAccount={() => goParent({ name: "settings", section: "account" })}
+          onMore={() => goParent({ name: "more" })}
         />
       )}
       {screen.name === "train" && (
@@ -902,7 +961,7 @@ export default function App() {
         />
       )}
       {screen.name === "coloring" && (
-        <ColoringScreen onBack={() => setScreen({ name: "train" })} />
+        <ColoringScreen onBack={() => setScreen({ name: screen.returnTo ?? "train" })} />
       )}
       {screen.name === "songs" && (
         <SongsScreen
@@ -924,18 +983,38 @@ export default function App() {
       )}
       {screen.name === "more" && (
         <MoreScreen
-          onSettings={() => goParent({ name: "settings" })}
+          accountStatus={getSessionToken() ? "Přihlášený" : "Nepřihlášený"}
+          accountDetail={
+            getSessionToken()
+              ? `${getKnownAccountEmail() ?? ""}${settings.ai?.accountEmailVerified ? " · e-mail ověřený" : ""}`.replace(/^ · /, "")
+              : "Trénink funguje i bez účtu"
+          }
+          profileCount={profiles.profiles.length}
+          languageLabel={settings.language === "sk" ? "Slovenčina" : "Čeština"}
+          schemeLabel={(() => {
+            const scheme = colorSchemeById(settings.theme?.colorScheme);
+            if (!scheme) return settings.language === "sk" ? "Pôvodná zelená" : "Původní zelená";
+            return settings.language === "sk" ? scheme.labelSk : scheme.label;
+          })()}
+          aiEnabled={canStartFreeCall(settings.ai)}
           onAccount={() => goParent({ name: "settings", section: "account" })}
-          onAiSettings={() => goParent({ name: "settings", section: "ai" })}
-          onCustom={() => goParent({ name: "custom" })}
+          onProfiles={() => goParent({ name: "profiles", mode: "parent" })}
           onParents={() => goParent({ name: "parents" })}
-          onStats={() => goParent({ name: "stats" })}
-          onFeedback={() => goParent({ name: "feedback" })}
-          onContact={() => goParent({ name: "contact" })}
+          onCustom={() => goParent({ name: "custom" })}
+          onAppearance={() => goParent({ name: "settings", section: "appearance" })}
+          onSound={() => goParent({ name: "settings", section: "sound" })}
+          onLanguage={() => goParent({ name: "settings", section: "language" })}
+          onAiSettings={() => goParent({ name: "settings", section: "ai" })}
+          onAddress={() => goParent({ name: "settings", section: "address" })}
+          onPin={() => setPinScreen({ mode: "change", pending: { name: "more" } })}
           onHelp={() => goParent({ name: "help" })}
-          onChangelog={() => goParent({ name: "changelog" })}
-          onLanding={() => setScreen({ name: "landing" })}
+          onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
           onTerms={() => goParent({ name: "terms" })}
+          onChangelog={() => goParent({ name: "changelog" })}
+          onFeedback={() => goParent({ name: "feedback" })}
+          onStats={() => goParent({ name: "stats" })}
+          onContact={() => goParent({ name: "contact" })}
+          onLanding={() => setScreen({ name: "landing" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -955,7 +1034,7 @@ export default function App() {
         <ProfileEditor
           existing={screen.existing}
           onSave={handleSaveProfile}
-          onBack={() => setScreen({ name: "profiles" })}
+          onBack={() => setScreen({ name: "profiles", mode: "parent" })}
         />
       )}
       {screen.name === "badges" && (

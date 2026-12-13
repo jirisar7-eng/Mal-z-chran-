@@ -56,7 +56,7 @@ function DotsIcon(): ReactNode {
 }
 
 const TABS: { id: NavTab; label: string; icon: ReactNode }[] = [
-  { id: "training", label: "Trénink", icon: <PlayIcon /> },
+  { id: "training", label: "Domov", icon: <PlayIcon /> },
   { id: "crisisCard", label: "Můj tahák", icon: <CardIcon /> },
   { id: "profiles", label: "Profily", icon: <PeopleIcon /> },
   { id: "more", label: "Více", icon: <DotsIcon /> },

@@ -3,7 +3,13 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 /**
- * version.json (1.15.5) — generuje se při buildu z package.json
+ * dist/version.json (1.15.5) — generuje se při buildu z package.json.
+ * POZOR (PWA-005): kořenové version.json v repu je jiný soubor
+ * (verze + changelog vydání pro aktualizace APK/webu, kontroluje
+ * scripts/kontrola-verze.mjs); tenhle generovaný slouží jen
+ * kontrole nové verze běžící aplikace. Sloučení by rozbilo
+ * externí čtenáře kořenového souboru, proto zůstávají dva
+ * a rozdíl je zdokumentovaný tady i v README.
  * (verze + čas buildu) do dist/. Není v Gitu jako zdroják (dist/
  * je ignorovaný) a service worker ho neprecachuje — aplikace ho
  * při startu čte vždy čerstvý a pozná, že je k dispozici nová
@@ -44,12 +50,18 @@ export default defineConfig({
         description:
           "Trénink volání tísňových linek pro děti — jen simulace, nikam se doopravdy nevolá.",
         lang: "cs",
+        id: "/app/",
+        categories: ["education", "kids"],
         start_url: "/app/",
         scope: "/app/",
         display: "standalone",
         orientation: "portrait",
         background_color: "#F4F8FC",
-        theme_color: "#2B6CB0",
+        theme_color: "#1F7A68",
+        shortcuts: [
+          { name: "Trénink", short_name: "Trénink", url: "/app/", icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }] },
+          { name: "Účet rodiče", short_name: "Účet rodiče", url: "/app/?ucet=1", icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }] },
+        ],
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
@@ -64,7 +76,8 @@ export default defineConfig({
       workbox: {
         // Celý app shell (JS, CSS, HTML, ikony, manifest) se precachuje,
         // takže aplikace funguje offline po první návštěvě.
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}"],
+        // webp: ilustrace „Najdi nebezpečí" (spot) musí být offline (PWA-003).
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,webmanifest}"],
         cleanupOutdatedCaches: true,
         // Písničky (1.18.8) nejsou v precache instalace — ukládají se
         // runtime cache-first po prvním přehrání, nebo najednou
@@ -72,6 +85,22 @@ export default defineConfig({
         // mz-audio-v1, viz lib/music). RangeRequests kvůli posunu
         // v skladbě a přehrávání z cache v Chrome.
         runtimeCaching: [
+          {
+            // Fonty Nunito (PWA-004): CSS StaleWhileRevalidate, soubory
+            // fontů CacheFirst — po první návštěvě fungují offline.
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "mz-fonts-css-v1" },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "mz-fonts-v1",
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             urlPattern: /\/audio\/[^/]+\.mp3$/,
             handler: "CacheFirst",

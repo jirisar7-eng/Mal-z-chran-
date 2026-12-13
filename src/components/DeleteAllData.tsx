@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { clearAllData } from "../lib/storage";
-import { clearProfilesData } from "../lib/profiles";
-import { clearBadgesData } from "../lib/badges";
+import { clearAllData } from "../lib/localData";
 
 /**
- * Smazání všech dat aplikace (nastavení, pokrok, vlastní situace).
- * Potvrzení je druhá obrazovka v rámci stejného místa, ne vyskakovací
- * okno (podle pravidla „žádná vyskakovací okna"). Po smazání se
- * aplikace chová jako po první instalaci.
+ * Smazání všech lokálních dat aplikace (ROD-294/295/299/309):
+ * centrální lib/localData smaže všechny mz_* klíče vč. PINu,
+ * intra, cookie souhlasu, statistik a session účtu. Potvrzení je
+ * druhá obrazovka v rámci stejného místa, ne vyskakovací okno
+ * (podle pravidla „žádná vyskakovací okna"). Po smazání se
+ * aplikace chová jako po první instalaci; serverový účet se
+ * maže zvlášť.
  */
 export default function DeleteAllData() {
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -15,22 +16,24 @@ export default function DeleteAllData() {
     <>
       <h3 style={{ marginTop: 24 }}>🗑️ Smazat všechna data</h3>
       <p className="sub">
-        Smaže nastavení, pokrok, profily dětí, odznaky i vlastní situace.
-        Aplikace pak bude jako po první instalaci. Smazání je nevratné.
+        Smaže v tomto zařízení nastavení, pokrok, profily dětí, odznaky,
+        vlastní situace, krizovou kartu, rodičovský PIN, souhlas s cookies,
+        lokální statistiky i přihlášení k účtu. Aplikace pak bude jako po
+        první instalaci a PIN i přihlášení bude potřeba nastavit znovu.
+        Účet a data na serveru se tímhle nemažou — ty smažete zvlášť
+        v nastavení Rodič a účet. Smazání je nevratné.
       </p>
       {confirmDelete ? (
         <div className="hint bad">
-          Opravdu smazat všechno?
+          Opravdu smazat všechna data v tomto zařízení, včetně PINu
+          a přihlášení? Serverový účet zůstane.
           <div className="row">
             <button
               type="button"
               className="btn ghost small"
               style={{ flex: 1, marginTop: 8 }}
               onClick={() => {
-                clearAllData();
-                clearProfilesData();
-                clearBadgesData();
-                window.location.reload();
+                void clearAllData().then(() => window.location.reload());
               }}
             >
               Ano, smazat vše

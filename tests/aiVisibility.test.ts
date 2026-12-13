@@ -42,8 +42,8 @@ test("1.15.1: menu Více má přímou položku AI dispečer", () => {
   assert.ok(more.includes("AI dispečer"), "Více: chybí položka AI dispečer");
   assert.ok(!more.includes("AI dispečer (Gemini)"), "Více: AI dispečer se nesmí tvářit jako Gemini");
   assert.ok(
-    more.includes("Živé odpovědi místo předpřipravených — klíč zdarma"),
-    "Více: chybí podtext AI položky",
+    more.includes("AI dispečer") && more.includes("Zapnuto"),
+    "Více: chybí stav AI položky (P2: hodnota vpravo místo podtextu)",
   );
   assert.ok(more.includes("onAiSettings"), "Více: chybí prop onAiSettings");
 });

@@ -45,7 +45,7 @@ test("1.18.0 intro: prázdné úložiště = první spuštění (potvrzení chyb
   installFakeStorage();
   assert.equal(hasAcknowledgedIntro(), false);
   assert.equal(INTRO_ACK_KEY, "mz_intro_acknowledged");
-  assert.equal(INTRO_ACK_VERSION, "1.18.20");
+  assert.equal(INTRO_ACK_VERSION, "1.18.21");
 });
 
 test("1.18.0 intro: potvrzení se uloží s aktuální verzí a pak platí", () => {

@@ -199,7 +199,7 @@ test("VIEW-117: stránka Jazyk slovensky", () => {
       "Tísňová čísla 112, 150, 155 a 158 jsou v obou jazycích stejná.",
   );
   assert.match(out, /^Jazyk celej aplikácie/);
-  assert.match(out, /podmienky i hlas dispečera/);
+  assert.match(out, /podmienky aj hlas dispečera/);
   assert.match(out, /sú v oboch jazykoch rovnaké\.$/);
   assert.match(out, /112, 150, 155 a 158/);
 });

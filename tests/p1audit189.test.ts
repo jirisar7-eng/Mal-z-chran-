@@ -23,11 +23,11 @@ const root = candidates.find((c) => existsSync(join(c, "package.json"))) ?? cand
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 test("1.18.9 verze a changelog", () => {
-  assert.equal(APP_VERSION, "1.18.20");
-  assert.equal(APP_VERSION_LABEL, "1.18.20 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.20"));
+  assert.equal(APP_VERSION, "1.18.21");
+  assert.equal(APP_VERSION_LABEL, "1.18.21 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.21"));
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "1.18.20");
+  assert.equal(pkg.version, "1.18.21");
 });
 
 test("P1-1 uložení adresy nevytvoří druhý profil, tahák = aktivní profil", () => {
@@ -102,7 +102,15 @@ test("P1-3 Najdi nebezpečí: 4 nebezpečí + 4 bezpečné volby, obrázek exist
     assert.equal(choices.filter((c) => c.danger).length, 4, scene.id);
     assert.equal(choices.filter((c) => !c.danger).length, 4, scene.id);
     assert.equal(new Set(choices.map((c) => c.label)).size, 8, scene.id);
-    assert.ok(existsSync(join(root, "public", spotImage(scene))), `${scene.id} ${spotImage(scene)}`);
+    if (process.env.MZ_CI_BEZ_BINAREK === "1") {
+      // CI z čistého repa bez binárek: existence webp se neověřuje
+      // (viz REPRODUKOVATELNY-BUILD.md); ostatní kontroly běží.
+      if (scene === SPOT_DANGER_SCENES[0]) {
+        console.log("POZNÁMKA CI: přeskočena kontrola existence webp obrázků (binárky mimo repo).");
+      }
+    } else {
+      assert.ok(existsSync(join(root, "public", spotImage(scene))), `${scene.id} ${spotImage(scene)}`);
+    }
   }
   const detail = read("src/components/learning/SpotDangerDetail.tsx");
   assert.ok(!detail.includes("spot-dot"), "žádné značky v mřížce (1.18.12)");

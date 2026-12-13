@@ -22,10 +22,10 @@ test("1.18.4 trénink: kvíz ani odznaky nejsou ve Více", () => {
   const more = read("src/components/MoreScreen.tsx");
   assert.ok(!more.includes("Nauč se svou adresu"), "Více: kvíz „Nauč se svou adresu“ tu pořád je");
   assert.ok(!more.includes("Moje odznaky"), "Více: „Moje odznaky“ tu pořád jsou");
-  assert.ok(!more.includes("onAddress"), "Více: onAddress tu pořád je");
+  assert.ok(more.includes("Adresa a krizová karta"), "Více: chybí Adresa a krizová karta (P2 návrh)");
   assert.ok(!more.includes("onBadges"), "Více: onBadges tu pořád je");
   // Ve Více zůstaly věci pro rodiče.
-  for (const item of ["AI dispečer", "Pro rodiče — přehled pokroku"]) {
+  for (const item of ["AI dispečer", "Přehled pokroku"]) {
     assert.ok(more.includes(item), `Více: chybí rodičovská položka „${item}“`);
   }
   // Stažení APK a podpora jsou jen na prezentačním webu (1.18.8).
@@ -34,7 +34,7 @@ test("1.18.4 trénink: kvíz ani odznaky nejsou ve Více", () => {
   assert.ok(!more.includes("onDownloadApk"), "Více: onDownloadApk tu pořád je");
   assert.ok(!more.includes("onSupport"), "Více: onSupport tu pořád je");
   if (more.includes("onCustom")) {
-    assert.ok(more.includes("Vlastní situace (pro rodiče)"), "Více: vlastní situace musí být označená pro rodiče");
+    assert.ok(more.includes("Vlastní situace"), "Více: chybí vlastní situace (celá sekce je za PINem pro rodiče, P2 návrh)");
   }
 });
 
@@ -61,7 +61,7 @@ test("1.18.4 trénink: otevření kvízu a odznaků nevyžaduje PIN", () => {
     app.includes('onBadges={() => setScreen({ name: "badges" })}'),
     "App: odznaky z Tréninku nejdou přímo (bez goParent/PINu)",
   );
-  assert.ok(!app.includes('onAddress={() => goParent'), "App: kvíz pořád vede přes PIN");
+  assert.ok(app.includes('onAddress={() => goParent({ name: "settings", section: "address" })}'), "App: adresa z Více přes PIN (P2)");
   assert.ok(!app.includes('onBadges={() => goParent'), "App: odznaky pořád vedou přes PIN");
   // Spodní navigace: adresa ani odznaky už nejsou pod „Více" ani pod „Profily".
   assert.ok(!app.includes('screen.name === "address" ||'), "App: adresa je pořád v navTab pod Více");

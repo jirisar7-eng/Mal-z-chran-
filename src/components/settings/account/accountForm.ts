@@ -25,7 +25,11 @@ export interface AccountForm {
   chatgptEmail: string | null;
   setChatgptEmail: Dispatch<SetStateAction<string | null>>;
   withAccountBusy: (fn: () => Promise<string>) => void;
-  persistServerState: (next: { serverConsent?: boolean; chatgptConnected?: boolean }) => void;
+  persistServerState: (next: {
+    serverConsent?: boolean;
+    chatgptConnected?: boolean;
+    accountEmailVerified?: boolean;
+  }) => void;
   onHelp: (section?: "server-ai") => void;
   /** Otevře podmínky užití (odkaz u souhlasu při registraci, UCET-027). */
   onTerms?: () => void;

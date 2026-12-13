@@ -21,9 +21,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.18.20");
-  assert.equal(APP_VERSION_LABEL, "1.18.20 beta");
-  assert.ok(read("package.json").includes('"version": "1.18.20"'));
+  assert.equal(APP_VERSION, "1.18.21");
+  assert.equal(APP_VERSION_LABEL, "1.18.21 beta");
+  assert.ok(read("package.json").includes('"version": "1.18.21"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");

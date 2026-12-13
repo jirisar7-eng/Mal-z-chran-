@@ -90,17 +90,36 @@ test("prezentace: jazyková preference nepřepíše explicitní URL (WEB-CZ-059/
   );
 });
 
-test("prezentace: SK tisková PDF jsou označená jako česká (WEB-SK-747)", () => {
+test("prezentace: SK tisková PDF jsou slovenská (1.18.21, dřív WEB-SK-747)", () => {
   if (!existsSync(prez)) return;
   for (const rel of ["sk/tisk.html", "sk/pro-rodice.html", "sk/stahnout.html"]) {
     const html = read(rel);
     assert.equal(
-      html.split(">Stiahnuť PDF (v češtine)</a>").length - 1,
-      10,
-      `${rel}: všech 10 PDF označených jako česká`,
+      html.split('href="tisk/sam-').length - 1,
+      20,
+      `${rel}: všech 10 listů odkazuje na slovenské PDF v sk/tisk/`,
     );
-    assert.ok(!html.includes(">Stiahnuť PDF</a>"), `${rel}: neoznačené české PDF`);
+    assert.ok(!html.includes("../tisk/"), `${rel}: odkaz na české listy`);
+    assert.ok(!html.includes("Stiahnuť PDF (v češtine)"), `${rel}: PDF označené jako české`);
   }
+  // 10 slovenských listů: HTML zdroj + PDF, slovensky.
+  for (const name of [
+    "sam-tisnova-cisla", "sam-tahak-k-vyplneni", "sam-omalovanka",
+    "sam-kdy-jit-do-bezpeci", "sam-co-reknu-dispecerovi",
+    "sam-vanoce-stromecek", "sam-vanoce-sanky", "sam-vanoce-darky",
+    "sam-vanoce-snehulak", "sam-vanoce-hvezda",
+  ]) {
+    const html = read(`sk/tisk/${name}.html`);
+    assert.ok(html.includes('<html lang="sk">'), `${name}: není lang=sk`);
+    assert.ok(html.includes("Bezpečne so Samom"), `${name}: není slovenská značka`);
+    assert.ok(!html.includes("Bezpečně se Samem"), `${name}: česká značka`);
+    assert.ok(existsSync(join(prez, "sk", "tisk", `${name}.pdf`)), `${name}: chybí PDF`);
+  }
+  // og:title tiskových stránek CZ+SK a přiznání českých písní.
+  assert.ok(read("tisk.html").includes('og:title" content="Tisknutelné listy — Bezpečně se Samem"'));
+  assert.ok(read("sk/tisk.html").includes('og:title" content="Tlačiteľné listy — Bezpečne so Samom"'));
+  assert.ok(read("sk/pisnicky.html").includes("pesničky so spevom sú po česky"));
+  assert.ok(read("sk/podminky.html").includes("Názvy českých právnych predpisov"));
 });
 
 test("prezentace: obě kopie webu jsou shodné", () => {

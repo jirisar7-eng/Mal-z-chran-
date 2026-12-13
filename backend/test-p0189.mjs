@@ -13,6 +13,7 @@ import http from "node:http";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 let stubReply = "Dobře, pověz mi, co se stalo.";
 let lastStubBody = null;
@@ -75,6 +76,12 @@ test("registrace + souhlas pro P0 testy", async () => {
   });
   assert.equal(reg.status, 201);
   token = reg.body.token;
+  // SEC-022 (1.18.21): serverová AI jen pro ověřený účet.
+  const db = new DatabaseSync(join(tmp, "maly-zachranar.db"));
+  db.prepare("UPDATE users SET email_verified_at = datetime('now') WHERE email = ?").run(
+    "p0@example.cz",
+  );
+  db.close();
   const consent = await req("/api/consent", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
