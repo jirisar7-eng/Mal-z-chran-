@@ -2,7 +2,7 @@
  * „Kdy volat které číslo" (1.18.7) — piktogramové dlaždice situací
  * podle linek. Situace jsou odvozené přesně z 23 scénářů a jejich
  * linek (scenarioId odkazuje na scénář), nic navíc. Barvy linek jsou
- * stálé: 112 #18332E, 150 #D96A4E, 155 #C23B4E, 158 #3E7FB8.
+ * stálé: 112 #18332E, 150 #B94A2E, 155 #C23B4E, 158 #356FA3.
  * 116 111 sem nepatří — není to tísňové číslo (viz Linka bezpečí).
  */
 
@@ -26,7 +26,7 @@ export const NUMBER_SECTIONS: NumberSection[] = [
   {
     number: "150",
     name: "Hasiči",
-    color: "#D96A4E",
+    color: "#B94A2E",
     tiles: [
       { label: "Hoří", illustration: "illustrations/fire.svg", scenarioId: "pozar" },
       { label: "Zápach plynu", illustration: "illustrations/gas.svg", scenarioId: "plyn" },
@@ -56,7 +56,7 @@ export const NUMBER_SECTIONS: NumberSection[] = [
   {
     number: "158",
     name: "Policie",
-    color: "#3E7FB8",
+    color: "#356FA3",
     tiles: [
       { label: "Ztratil jsem se", illustration: "illustrations/lost.svg", scenarioId: "ztraceny" },
       { label: "Cizí člověk", illustration: "illustrations/stranger.svg", scenarioId: "cizinec" },

@@ -2,6 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sam omalovánka — Bezpečně se Samem (k tisku)</title>
 <style>
 @page { size: A4 portrait; margin: 12mm; }
@@ -26,11 +27,12 @@ h1 { font-size: 34px; margin: 0 0 6px; }
 .banner strong { font-size: 25px; display: block; }
 .big-nums { display: flex; justify-content: space-around; font-size: 64px; font-weight: 800; color: transparent; -webkit-text-stroke: 2px #263238; margin-top: 10px; }
 .center { text-align: center; }
+@media screen and (max-width: 480px) { .big-nums { font-size: 42px; } .chip { font-size: 28px; } h1 { font-size: 28px; } }
 @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body><div class="sheet">
-<div class="center"><h1>Vybarvi Sama</h1><p class="sub">A pak vybarvi i tísňová čísla.</p><div style="width:370px;margin:10px auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 190" role="img" aria-label="Sam, maskot programu Bezpečně se Samem">
+<div class="center"><h1>Vybarvi Sama</h1><p class="sub">A pak vybarvi i tísňová čísla.</p><div style="width:100%;max-width:370px;margin:10px auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 190" role="img" aria-label="Sam, maskot programu Bezpečně se Samem">
 <title>Sam, maskot programu Bezpečně se Samem</title>
 <ellipse cx="42" cy="78" rx="22" ry="38" fill="#fff" stroke="#263238" stroke-width="3.5" transform="rotate(14 42 78)"/>
 <ellipse cx="158" cy="78" rx="22" ry="38" fill="#fff" stroke="#263238" stroke-width="3.5" transform="rotate(-14 158 78)"/>

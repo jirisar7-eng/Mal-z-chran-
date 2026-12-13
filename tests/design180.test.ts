@@ -43,9 +43,9 @@ test("1.18.0: design tokeny — text min. 17 px, tlačítka min. 56 px, radius 2
 test("1.18.0: stálé barvy linek 112 / 150 / 155 / 158", () => {
   assert.deepEqual(LINE_COLORS, {
     "112": "#18332E",
-    "150": "#D96A4E",
+    "150": "#B94A2E",
     "155": "#C23B4E",
-    "158": "#3E7FB8",
+    "158": "#356FA3",
   });
 });
 
@@ -53,29 +53,29 @@ test("1.18.0: světlá paleta ze schváleného návrhu", () => {
   assert.equal(LIGHT_COLORS.bg, "#EEF6F3");
   assert.equal(LIGHT_COLORS.surface, "#FFFFFF");
   assert.equal(LIGHT_COLORS.ink, "#18332E");
-  assert.equal(LIGHT_COLORS.muted, "#5A726B");
+  assert.equal(LIGHT_COLORS.muted, "#4E655E"); // 1.18.20: kontrast na jemných plochách
   assert.equal(LIGHT_COLORS.border, "#D9E8E2");
   assert.equal(LIGHT_COLORS.blue, "#1F7A68");
   assert.equal(LIGHT_COLORS.blueDark, "#14594C");
   assert.equal(LIGHT_COLORS.blueSoft, "#DFF2EC");
-  assert.equal(LIGHT_COLORS.sky, "#3E7FB8");
-  assert.equal(LIGHT_COLORS.coral, "#D96A4E");
+  assert.equal(LIGHT_COLORS.sky, "#356FA3"); // 1.18.20: AA kontrast textu
+  assert.equal(LIGHT_COLORS.coral, "#B94A2E"); // 1.18.20: AA kontrast textu
   assert.equal(LIGHT_COLORS.sun, "#E9A820");
-  assert.equal(LIGHT_COLORS.lilac, "#7A6FC2");
+  assert.equal(LIGHT_COLORS.lilac, "#6A5FB8"); // 1.18.20: AA kontrast textu
   assert.equal(LIGHT_COLORS.gradientTop, "#F7FBF9");
 });
 
-test("1.18.0: tmavá paleta ze schváleného návrhu", () => {
-  assert.equal(DARK_COLORS.bg, "#0F1F1B");
-  assert.equal(DARK_COLORS.surface, "#162A25");
-  assert.equal(DARK_COLORS.surfaceSoft, "#1A322C");
-  assert.equal(DARK_COLORS.ink, "#E6F2EE");
-  assert.equal(DARK_COLORS.muted, "#A7C2BA");
-  assert.equal(DARK_COLORS.border, "#2A463E");
-  assert.equal(DARK_COLORS.skySoft, "#1C3348");
-  assert.equal(DARK_COLORS.coralSoft, "#3D2A24");
-  assert.equal(DARK_COLORS.sunSoft, "#3A3118");
-  assert.equal(DARK_COLORS.lilacSoft, "#2C2947");
+test("1.18.0: tmavá paleta ze schváleného návrhu (kontrast 1.18.20)", () => {
+  assert.equal(DARK_COLORS.bg, "#0C1B16");
+  assert.equal(DARK_COLORS.surface, "#1D3830");
+  assert.equal(DARK_COLORS.surfaceSoft, "#26453B");
+  assert.equal(DARK_COLORS.ink, "#EDF6F2");
+  assert.equal(DARK_COLORS.muted, "#BCD6CD");
+  assert.equal(DARK_COLORS.border, "#45705F");
+  assert.equal(DARK_COLORS.skySoft, "#213D55");
+  assert.equal(DARK_COLORS.coralSoft, "#4A322A");
+  assert.equal(DARK_COLORS.sunSoft, "#453A1A");
+  assert.equal(DARK_COLORS.lilacSoft, "#37325A");
 });
 
 test("1.18.0: paleta v theme.ts souhlasí s styles.css", () => {
@@ -89,8 +89,8 @@ test("1.18.0: paleta v theme.ts souhlasí s styles.css", () => {
   ] as const) {
     assert.ok(css.includes(`${key}: ${value}`), `styles.css: ${key} není ${value}`);
   }
-  assert.ok(css.includes("--bg: #0F1F1B"), "styles.css: tmavé pozadí není #0F1F1B");
-  assert.ok(css.includes("--surface: #162A25"), "styles.css: tmavá karta není #162A25");
+  assert.ok(css.includes("--bg: #0C1B16"), "styles.css: tmavé pozadí není #0C1B16");
+  assert.ok(css.includes("--surface: #1D3830"), "styles.css: tmavá karta není #1D3830");
   assert.ok(css.includes("--radius: 22px"), "styles.css: radius není 22 px");
   assert.ok(css.includes('"Nunito Sans"'), "styles.css: chybí Nunito Sans");
   assert.ok(css.includes('"Nunito"'), "styles.css: chybí Nunito");
@@ -114,8 +114,8 @@ test("1.18.0: vlastní barvy pořád fungují (nové klíče se dopočítají)",
   for (const key of COLOR_VAR_NAMES) {
     assert.ok(key in resolveColors({ ...DEFAULT_THEME, custom: { primary: "#1F7A68", accent: "#E9A820", bg: "#EEF6F3", surface: "#FFFFFF", ink: "#18332E" } }, "light"), `resolveColors: chybí ${key}`);
   }
-  assert.equal(resolveColors(DEFAULT_THEME, "light").sky, "#3E7FB8");
-  assert.equal(resolveColors(DEFAULT_THEME, "dark").sky, "#7FB3D9");
+  assert.equal(resolveColors(DEFAULT_THEME, "light").sky, "#356FA3");
+  assert.equal(resolveColors(DEFAULT_THEME, "dark").sky, "#8FC1E3");
 });
 
 test("1.18.0: Sam je přesný SVG symbol z návrhu", () => {
@@ -175,6 +175,6 @@ test("1.18.0: v přepracovaných obrazovkách nejsou emoji jako ikony", () => {
 });
 
 test("1.18.6: verze 1.18.6 beta (design 1.18.0 beze změny)", () => {
-  assert.equal(APP_VERSION, "1.18.19");
-  assert.equal(APP_VERSION_LABEL, "1.18.19 beta");
+  assert.equal(APP_VERSION, "1.18.20");
+  assert.equal(APP_VERSION_LABEL, "1.18.20 beta");
 });

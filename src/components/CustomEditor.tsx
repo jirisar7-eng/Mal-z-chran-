@@ -162,7 +162,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
             style={{
               cursor: "pointer",
               background: n === number ? "var(--blue)" : "var(--surface)",
-              color: n === number ? "var(--surface)" : undefined,
+              color: n === number ? "var(--on-blue)" : undefined,
             }}
           >
             {n === number ? `● ${n}` : n}

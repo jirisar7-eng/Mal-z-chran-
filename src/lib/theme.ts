@@ -87,9 +87,11 @@ export const DESIGN_TOKENS_180 = {
  */
 export const LINE_COLORS: Record<"112" | "150" | "155" | "158", string> = {
   "112": "#18332E",
-  "150": "#D96A4E",
+  // 150/158 ztmavené v 1.18.20: bílý popisek dlaždice měl kontrast
+  // jen 3,4:1 / 4,3:1, teď přes 5:1 (WCAG AA), odstín zůstává.
+  "150": "#B94A2E",
   "155": "#C23B4E",
-  "158": "#3E7FB8",
+  "158": "#356FA3",
 };
 
 /** Vestavěná světlá paleta 1.18.0 — stejné hodnoty jako styles.css :root. */
@@ -98,54 +100,67 @@ export const LIGHT_COLORS: Record<string, string> = {
   surface: "#FFFFFF",
   surfaceSoft: "#F4FAF7",
   ink: "#18332E",
-  muted: "#5A726B",
+  muted: "#4E655E",
   border: "#D9E8E2",
   blue: "#1F7A68",
   blueDark: "#14594C",
   blueSoft: "#DFF2EC",
-  blueLight: "#3E7FB8",
+  blueLight: "#356FA3",
   accent: "#E9A820",
   accentSoft: "#FEF3D3",
   warnBg: "#FEF3D3",
   warnInk: "#7A5800",
   danger: "#C23B4E",
   gradientTop: "#F7FBF9",
-  sky: "#3E7FB8",
+  sky: "#356FA3",
   skySoft: "#E1EEF9",
-  coral: "#D96A4E",
+  coral: "#B94A2E",
   coralSoft: "#FDEBE6",
   sun: "#E9A820",
   sunSoft: "#FEF3D3",
-  lilac: "#7A6FC2",
+  lilac: "#6A5FB8",
   lilacSoft: "#EBE8FA",
+  onBlue: "#FFFFFF",
+  onBlueDark: "#FFFFFF",
+  onAccent: "#18332E",
+  onCoral: "#FFFFFF",
+  onDanger: "#FFFFFF",
 };
 
-/** Vestavěná tmavá paleta 1.18.0 — pozadí #0F1F1B, karty #162A25 (návrh). */
+/** Vestavěná tmavá paleta (1.18.0, kontrast 1.18.20) — karty
+ *  zřetelně světlejší než pozadí, rámeček přes 3:1 vůči pozadí,
+ *  text na světlých akcentech tmavý (on*). Stejné hodnoty jako
+ *  styles.css :root[data-theme="dark"]. */
 export const DARK_COLORS: Record<string, string> = {
-  bg: "#0F1F1B",
-  surface: "#162A25",
-  surfaceSoft: "#1A322C",
-  ink: "#E6F2EE",
-  muted: "#A7C2BA",
-  border: "#2A463E",
+  bg: "#0C1B16",
+  surface: "#1D3830",
+  surfaceSoft: "#26453B",
+  ink: "#EDF6F2",
+  muted: "#BCD6CD",
+  border: "#45705F",
   blue: "#4FBFA5",
-  blueDark: "#8FD8C4",
-  blueSoft: "#1D3D35",
-  blueLight: "#7FB3D9",
+  blueDark: "#9BE0CB",
+  blueSoft: "#265244",
+  blueLight: "#8FC1E3",
   accent: "#F6C945",
-  accentSoft: "#3A3118",
-  warnBg: "#3A3118",
-  warnInk: "#F6C945",
-  danger: "#F28B82",
-  gradientTop: "#0F1F1B",
-  sky: "#7FB3D9",
-  skySoft: "#1C3348",
-  coral: "#E88A6D",
-  coralSoft: "#3D2A24",
+  accentSoft: "#453A1A",
+  warnBg: "#453A1A",
+  warnInk: "#F8D267",
+  danger: "#F5A09A",
+  gradientTop: "#0C1B16",
+  sky: "#8FC1E3",
+  skySoft: "#213D55",
+  coral: "#F09A7E",
+  coralSoft: "#4A322A",
   sun: "#F6C945",
-  sunSoft: "#3A3118",
-  lilac: "#A99EE0",
-  lilacSoft: "#2C2947",
+  sunSoft: "#453A1A",
+  lilac: "#B8AEE8",
+  lilacSoft: "#37325A",
+  onBlue: "#0A1F18",
+  onBlueDark: "#0A1F18",
+  onAccent: "#241A00",
+  onCoral: "#2A1208",
+  onDanger: "#2A0E12",
 };
 
 /** Předvolby v editoru motivu (id, popisek, celé ThemeSettings). */
@@ -216,6 +231,17 @@ export function prefersDark(): boolean {
 /** Vyřeší režim na "light" | "dark" (u "system" podle systému). */
 export function resolveMode(mode: ThemeMode): "light" | "dark" {
   return mode === "system" ? (prefersDark() ? "dark" : "light") : mode;
+}
+
+/**
+ * Přepnutí motivu Světlý/Tmavý/Podle systému (1.18.20): vlastní
+ * barvy se tím ruší a platí vestavěná paleta zvoleného režimu.
+ * Dřív vlastní barvy (inline proměnné) paletu přebíjely, takže
+ * přepínač režimu neměl viditelný účinek — „nefungoval".
+ * Velikost textu i prvků zůstává.
+ */
+export function withMode(theme: ThemeSettings, mode: ThemeMode): ThemeSettings {
+  return { ...theme, mode, custom: null };
 }
 
 /* ---------- práce s barvami (hex) ---------- */
@@ -300,6 +326,11 @@ export const COLOR_VAR_NAMES = [
   "sunSoft",
   "lilac",
   "lilacSoft",
+  "onBlue",
+  "onBlueDark",
+  "onAccent",
+  "onCoral",
+  "onDanger",
 ] as const;
 
 export function varName(key: string): string {
@@ -340,6 +371,13 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
     sunSoft: base.sunSoft,
     lilac: base.lilac,
     lilacSoft: base.lilacSoft,
+    // Text na barevné ploše podle skutečné barvy plochy (1.18.20),
+    // aby popisek tlačítka byl čitelný i s vlastními barvami.
+    onBlue: bestInkFor(c.primary),
+    onBlueDark: bestInkFor(mix(c.primary, c.ink, 0.4)),
+    onAccent: bestInkFor(c.accent),
+    onCoral: bestInkFor(base.coral),
+    onDanger: bestInkFor(base.danger),
   };
 }
 

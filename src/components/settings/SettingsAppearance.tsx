@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { applyTheme, DEFAULT_THEME } from "../../lib/theme";
+import { DEFAULT_THEME } from "../../lib/theme";
 import type { ThemeSettings } from "../../lib/theme";
 import ThemeSettingsPanel from "../ThemeSettings";
 import type { Settings } from "../../types";
@@ -8,23 +8,29 @@ import { resolveChristmasTheme } from "../../lib/christmas";
 interface Props {
   settings: Settings;
   onSave: (settings: Settings) => void;
+  /** Okamžité uložení bez potvrzovacího toastu (1.18.20): každá
+   *  změna vzhledu se hned uloží do zařízení, aby po obnovení
+   *  stránky zůstala. Chybí-li, použije se onSave. */
+  onAutoSave?: (settings: Settings) => void;
   onBack: () => void;
 }
 
 /**
  * Nastavení pro rodiče — Vzhled (1.15.5, dřív sekce v jednom
  * dlouhém nastavení). Právě jedno téma: motiv, vlastní barvy
- * a velikost textu. Náhled se aplikuje hned, uloží se tlačítkem
- * Uložit; při návratu bez uložení se vrátí původní motiv.
+ * a velikost textu. Od 1.18.20 se každá změna hned ukáže
+ * i uloží do zařízení (nález Jiřího: přepínač světlý/tmavý
+ * „nefungoval" — náhled bez Uložit se při návratu/obnovení
+ * ztratil). Tlačítko Uložit zůstává jako výslovné potvrzení.
  */
-export default function SettingsAppearance({ settings, onSave, onBack }: Props) {
+export default function SettingsAppearance({ settings, onSave, onAutoSave, onBack }: Props) {
   const [theme, setTheme] = useState<ThemeSettings>(settings.theme ?? DEFAULT_THEME);
   const [christmas, setChristmas] = useState(resolveChristmasTheme(settings.christmasTheme));
+  const autoSave = onAutoSave ?? onSave;
 
-  const cancel = () => {
-    applyTheme(document.documentElement, settings.theme ?? DEFAULT_THEME);
-    document.body.classList.toggle("christmas", resolveChristmasTheme(settings.christmasTheme));
-    onBack();
+  const changeTheme = (next: ThemeSettings) => {
+    setTheme(next);
+    autoSave({ ...settings, theme: next, christmasTheme: christmas });
   };
 
   return (
@@ -32,9 +38,9 @@ export default function SettingsAppearance({ settings, onSave, onBack }: Props) 
       <h2>🎨 Vzhled</h2>
       <p className="sub">
         Motiv a velikost textu se ukládají pro toto dítě. Změna se hned
-        ukáže — uloží se až tlačítkem Uložit.
+        ukáže i uloží — po obnovení stránky zůstane.
       </p>
-      <ThemeSettingsPanel value={theme} onChange={setTheme} />
+      <ThemeSettingsPanel value={theme} onChange={changeTheme} />
       <div className="row" style={{ marginTop: 20 }}>
         <button
           className={`toggle${christmas ? " on" : ""}`}
@@ -45,6 +51,7 @@ export default function SettingsAppearance({ settings, onSave, onBack }: Props) 
             const next = !christmas;
             setChristmas(next);
             document.body.classList.toggle("christmas", next);
+            autoSave({ ...settings, theme, christmasTheme: next });
           }}
         />
         <span>🎄 Vánoční vzhled</span>
@@ -56,7 +63,7 @@ export default function SettingsAppearance({ settings, onSave, onBack }: Props) 
       <button className="btn" onClick={() => onSave({ ...settings, theme, christmasTheme: christmas })}>
         Uložit
       </button>
-      <button className="btn ghost" onClick={cancel}>
+      <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>
     </div>

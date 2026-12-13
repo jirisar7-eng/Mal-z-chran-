@@ -191,6 +191,22 @@ export const PHRASES_SK: Record<string, string> = {
   "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
   "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
     "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
+  // Changelog 1.18.20.
+  "Karty na webu, které vedou na podstránku (kategorie Situací, funkce a rozcestník na úvodu, cesty ke stažení), jsou teď klikací celé a je to na nich poznat: šipka „Zobrazit situace →“ nebo „Více →“, rámeček a stín při najetí i dotyku a viditelný obrys při ovládání klávesnicí":
+    "Karty na webe, ktoré vedú na podstránku (kategórie Situácií, funkcie a rozcestník na úvode, cesty na stiahnutie), sú teraz klikacie celé a je to na nich poznať: šípka „Zobraziť situácie →“ alebo „Viac →“, rámček a tieň pri prejdení aj dotyku a viditeľný obrys pri ovládaní klávesnicou",
+  "Po ověření e-mailu a novém přihlášení už Účet rodiče neukazuje zároveň starou zprávu o odhlášení a „Přihlášeno.“ — po úspěšném přihlášení se stará zpráva skryje":
+    "Po overení e-mailu a novom prihlásení už Účet rodiča neukazuje zároveň starú správu o odhlásení a „Prihlásené.“ — po úspešnom prihlásení sa stará správa skryje",
+  "Tmavý zelený vzhled je čitelnější: ikony v dlaždicích domova už nesplývají s podkladem, karty jsou zřetelně odlišené od pozadí, spodní menu je světlejší pruh s čitelnými popisky a tlačítka mají dostatečný kontrast i v tmavém režimu, včetně vánočního vzhledu":
+    "Tmavý zelený vzhľad je čitateľnejší: ikony v dlaždiciach domova už nesplývajú s podkladom, karty sú zreteľne odlíšené od pozadia, spodné menu je svetlejší pruh s čitateľnými popiskami a tlačidlá majú dostatočný kontrast aj v tmavom režime, vrátane vianočného vzhľadu",
+  "Přepínač světlého a tmavého režimu v nastavení Vzhled funguje hned a volba se okamžitě ukládá do zařízení, takže po obnovení stránky zůstane; přepnutí motivu zároveň vrátí vestavěné barvy zvoleného režimu":
+    "Prepínač svetlého a tmavého režimu v nastavení Vzhľad funguje hneď a voľba sa okamžite ukladá do zariadenia, takže po obnovení stránky zostane; prepnutie motívu zároveň vráti vstavané farby zvoleného režimu",
+  // Vzhled 1.18.20: okamžité uložení, přepnutí motivu ruší vlastní barvy.
+  "Motiv a velikost textu se ukládají pro toto dítě. Změna se hned ukáže i uloží — po obnovení stránky zůstane.":
+    "Motív a veľkosť textu sa ukladajú pre toto dieťa. Zmena sa hneď ukáže aj uloží — po obnovení stránky zostane.",
+  "Přepnutí motivu vrátí vestavěné barvy zvoleného režimu.":
+    "Prepnutie motívu vráti vstavané farby zvoleného režimu.",
+  "Platí vaše vlastní barvy. Změna se hned ukáže i uloží. Přepnutí motivu nahoře vrátí vestavěné barvy.":
+    "Platia vaše vlastné farby. Zmena sa hneď ukáže aj uloží. Prepnutie motívu hore vráti vstavané farby.",
   // Changelog 1.18.19.
   "Kompaktní design rodičovské části aplikace a prezentačního webu: menší nadpisy, tlačítka a mezery, takže se na obrazovku vejde víc obsahu bez zbytečného posouvání":
     "Kompaktný dizajn rodičovskej časti aplikácie a prezentačného webu: menšie nadpisy, tlačidlá a medzery, takže sa na obrazovku zmestí viac obsahu bez zbytočného posúvania",

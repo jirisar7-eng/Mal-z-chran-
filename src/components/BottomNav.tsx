@@ -20,7 +20,7 @@ function PlayIcon(): ReactNode {
   return (
     <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
       <circle cx="12" cy="12" r="10" />
-      <path d="M10 8.2 L16.4 12 L10 15.8 Z" fill="var(--surface)" />
+      <path d="M10 8.2 L16.4 12 L10 15.8 Z" fill="var(--nav-cutout, var(--surface))" />
     </svg>
   );
 }
@@ -29,7 +29,7 @@ function CardIcon(): ReactNode {
   return (
     <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
       <rect x="4" y="3.5" width="16" height="18" rx="2.5" />
-      <path d="M8.5 8.5 h7 M8.5 12 h7 M8.5 15.5 h4.5" fill="none" stroke="var(--surface)" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8.5 8.5 h7 M8.5 12 h7 M8.5 15.5 h4.5" fill="none" stroke="var(--nav-cutout, var(--surface))" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

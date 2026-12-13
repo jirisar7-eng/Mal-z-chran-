@@ -1,5 +1,12 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.20 beta — 2026-12-12
+
+- Karty na webu, které vedou na podstránku (kategorie Situací, funkce a rozcestník na úvodu, cesty ke stažení), jsou teď klikací celé a je to na nich poznat: šipka „Zobrazit situace →“ nebo „Více →“, rámeček a stín při najetí i dotyku a viditelný obrys při ovládání klávesnicí
+- Po ověření e-mailu a novém přihlášení už Účet rodiče neukazuje zároveň starou zprávu o odhlášení a „Přihlášeno.“ — po úspěšném přihlášení se stará zpráva skryje
+- Tmavý zelený vzhled je čitelnější: ikony v dlaždicích domova už nesplývají s podkladem, karty jsou zřetelně odlišené od pozadí, spodní menu je světlejší pruh s čitelnými popisky a tlačítka mají dostatečný kontrast i v tmavém režimu, včetně vánočního vzhledu
+- Přepínač světlého a tmavého režimu v nastavení Vzhled funguje hned a volba se okamžitě ukládá do zařízení, takže po obnovení stránky zůstane; přepnutí motivu zároveň vrátí vestavěné barvy zvoleného režimu
+
 ## 1.18.19 beta — 2026-12-12
 
 - Kompaktní design rodičovské části aplikace a prezentačního webu: menší nadpisy, tlačítka a mezery, takže se na obrazovku vejde víc obsahu bez zbytečného posouvání

@@ -7,8 +7,10 @@ import { IconCard, IconMusic, IconPerson, IconPhone, IconStar } from "./MenuIcon
  * Žádná volba platforem (web/PWA/APK) ani tlačítko „Začít
  * trénovat" tu nejsou — ty patří jen na veřejnou vstupní stránku
  * pro nové návštěvníky (LandingScreen, bez uložené volby vstupu).
- * Ikony jsou SVG z MenuIcons, ne emoji z mockupu; barvy chips
- * jsou z návrhu (#dff2ec / #fef3d3 / #e1eef9).
+ * Ikony jsou SVG z MenuIcons, ne emoji z mockupu; podklad chips
+ * je přes proměnné motivu (--blue-soft / --sun-soft / --sky-soft),
+ * ne pevné světlé hex — v tmavém režimu ikona splývala s podkladem
+ * (1.18.20, kontrast byl ~1:1).
  *
  * Od 1.18.6 je hlavní kartou volný hovor s AI dispečerem
  * („Zavolat dispečerovi") — dítě volá, AI se ptá a reaguje podle
@@ -59,7 +61,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
       <div className="path-cards">
         {aiReady ? (
           <button type="button" className="path-card" onClick={onFreeCall}>
-            <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+            <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
               <IconPhone size={28} />
             </span>
             <span className="path-text">
@@ -70,7 +72,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </button>
         ) : (
           <button type="button" className="path-card" onClick={onAiSettings}>
-            <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+            <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
               <IconPhone size={28} />
             </span>
             <span className="path-text">
@@ -81,7 +83,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </button>
         )}
         <button type="button" className="path-card" onClick={onTrain}>
-          <span className="path-ico" style={{ background: "#e1eef9" }} aria-hidden="true">
+          <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
             <IconPhone size={28} />
           </span>
           <span className="path-text">
@@ -91,7 +93,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="path-card" onClick={onCrisisCard}>
-          <span className="path-ico" style={{ background: "#fef3d3" }} aria-hidden="true">
+          <span className="path-ico" style={{ background: "var(--sun-soft)" }} aria-hidden="true">
             <IconCard size={28} />
           </span>
           <span className="path-text">
@@ -101,7 +103,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="path-card" onClick={onBadges}>
-          <span className="path-ico" style={{ background: "#e1eef9" }} aria-hidden="true">
+          <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
             <IconStar size={28} />
           </span>
           <span className="path-text">
@@ -111,7 +113,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="path-card" onClick={onSongs}>
-          <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+          <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
             <IconMusic size={28} />
           </span>
           <span className="path-text">
@@ -121,7 +123,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <span className="chev" aria-hidden="true">›</span>
         </button>
         <button type="button" className="path-card account-card" onClick={onAccount}>
-          <span className="path-ico" style={{ background: "#dff2ec" }} aria-hidden="true">
+          <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
             <IconPerson size={28} />
           </span>
           <span className="path-text">

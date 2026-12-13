@@ -9,6 +9,7 @@ import {
   UI_SCALE_MIN,
   UI_SCALE_STEP,
   uiScaleMaxForWidth,
+  withMode,
 } from "../lib/theme";
 import type { ThemeSettings } from "../lib/theme";
 import ThemeEditor from "./ThemeEditor";
@@ -55,7 +56,10 @@ export default function ThemeSettings({ value, onChange }: Props) {
             className={`theme-mode${value.mode === m.id ? " selected" : ""}`}
             aria-pressed={value.mode === m.id}
             onClick={() => {
-              const next = { ...value, mode: m.id };
+              // Přepnutí režimu ruší vlastní barvy (1.18.20) — jinak
+              // inline proměnné paletu přebíjely a přepínač neměl
+              // viditelný účinek.
+              const next = withMode(value, m.id);
               onChange(next);
               applyTheme(document.documentElement, next);
             }}
@@ -66,7 +70,8 @@ export default function ThemeSettings({ value, onChange }: Props) {
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Tmavý režim má velmi tmavé pozadí — šetří oči i baterii. „Podle
-        systému" se řídí nastavením telefonu.
+        systému" se řídí nastavením telefonu. Přepnutí motivu vrátí
+        vestavěné barvy zvoleného režimu.
       </p>
       <label>Předvolby barev</label>
       <div className="theme-modes">

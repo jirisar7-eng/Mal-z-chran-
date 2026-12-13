@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.19";
+export const APP_VERSION = "1.18.20";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.19 beta";
+export const APP_VERSION_LABEL = "1.18.20 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.20 beta",
+    date: "2026-12-12",
+    changes: [
+      "Karty na webu, které vedou na podstránku (kategorie Situací, funkce a rozcestník na úvodu, cesty ke stažení), jsou teď klikací celé a je to na nich poznat: šipka „Zobrazit situace →“ nebo „Více →“, rámeček a stín při najetí i dotyku a viditelný obrys při ovládání klávesnicí",
+      "Po ověření e-mailu a novém přihlášení už Účet rodiče neukazuje zároveň starou zprávu o odhlášení a „Přihlášeno.“ — po úspěšném přihlášení se stará zpráva skryje",
+      "Tmavý zelený vzhled je čitelnější: ikony v dlaždicích domova už nesplývají s podkladem, karty jsou zřetelně odlišené od pozadí, spodní menu je světlejší pruh s čitelnými popisky a tlačítka mají dostatečný kontrast i v tmavém režimu, včetně vánočního vzhledu",
+      "Přepínač světlého a tmavého režimu v nastavení Vzhled funguje hned a volba se okamžitě ukládá do zařízení, takže po obnovení stránky zůstane; přepnutí motivu zároveň vrátí vestavěné barvy zvoleného režimu",
+    ],
+  },
   {
     version: "1.18.19 beta",
     date: "2026-12-12",

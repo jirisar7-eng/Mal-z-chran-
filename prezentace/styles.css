@@ -66,6 +66,26 @@ a { color: var(--blue-dark); }
 .section-lead { font-size: 16px; margin-bottom: 11px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
 .card h3 a { text-decoration: none; }
+/* Klikací karty (1.18.20): karta s jedním cílem je klikací celá —
+   jediný odkaz v kartě je roztažený přes celou kartu (stretched
+   link), dole je viditelný text se šipkou (.card-more), při najetí
+   zvýrazněný rámeček a stín, při stisku podbarvení, focus-visible
+   kreslí obrys kolem celé karty. Informativní karty bez odkazu
+   (scénáře, persony, výuka, tiskové listy, písničky s přehrávačem)
+   affordanci nemají, aby nevypadaly klikací falešně. */
+.card-link { position: relative; display: flex; flex-direction: column; cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+.card-link a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.card-link:hover { border-color: var(--blue); box-shadow: 0 4px 16px rgba(20, 70, 58, 0.13); }
+.card-link:hover h3 a, .card-link:hover .card-more { text-decoration: underline; text-underline-offset: 3px; }
+.card-link:active { background: var(--blue-soft); box-shadow: var(--shadow-sm); }
+.card-link a:focus-visible { outline: none; }
+.card-link a:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 2px; }
+.card-more { margin-top: auto; padding-top: 2px; font-weight: 800; color: var(--blue-dark); }
+.card-link-cta > p:last-child { margin-top: auto; }
+/* Karta se dvěma cíli (Písničky / Tisk): celá klikací být nemůže,
+   oba odkazy v nadpisu jsou podtržené a se šipkou ›. */
+.card-multi h3 a { text-decoration: underline; text-underline-offset: 3px; }
+.card-multi h3 a:hover { color: var(--blue); }
 .cards3, .cards4, .features, .support-grid { display: grid; gap: 10px; margin: 10px 0 13px; }
 @media (min-width: 700px) {
   .cards3 { grid-template-columns: repeat(3, 1fr); }
@@ -112,7 +132,7 @@ a { color: var(--blue-dark); }
 .sc-num { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 14px; font-weight: 800; vertical-align: middle; }
 .sc-num.n112 { background: var(--blue-soft); color: #18332E; }
 .sc-num.n150 { background: var(--coral-soft); color: #B44A30; }
-.sc-num.n155 { background: #FBE9EC; color: #C23B4E; }
+.sc-num.n155 { background: #FBE9EC; color: #A62638; }
 .sc-num.n158 { background: var(--sky-soft); color: #2C5F8A; }
 .persona-num { font-size: 22px; font-weight: 800; margin-bottom: 3px; }
 .checklist, .plain { margin: 0 0 11px 18px; }

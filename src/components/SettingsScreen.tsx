@@ -15,6 +15,8 @@ import type { Settings } from "../types";
 interface Props {
   settings: Settings;
   onSave: (settings: Settings) => void;
+  /** Okamžité uložení vzhledu bez toastu (1.18.20). */
+  onSettingsChange?: (settings: Settings) => void;
   onBack: () => void;
   /** Otevře nápovědu (sekce AI dispečer — návod na klíč, tabulka modelů). */
   onHelp: (
@@ -79,7 +81,7 @@ type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "top
  * - Verze, nápověda, podmínky, podpora a kontakt (dřív ve Více)
  *   → oddíl Aplikace (odkazy ven z nastavení, nic se nemazalo)
  */
-export default function SettingsScreen({ settings, onSave, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact }: Props) {
+export default function SettingsScreen({ settings, onSave, onSettingsChange, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact }: Props) {
   const [page, setPage] = useState<SettingsPage | null>(initialSection ?? null);
   const backToHub = () => setPage(null);
 
@@ -93,7 +95,7 @@ export default function SettingsScreen({ settings, onSave, onBack, onHelp, onPro
     return <SettingsAddress settings={settings} onSave={onSave} onBack={backToHub} />;
   }
   if (page === "appearance") {
-    return <SettingsAppearance settings={settings} onSave={onSave} onBack={backToHub} />;
+    return <SettingsAppearance settings={settings} onSave={onSave} onAutoSave={onSettingsChange} onBack={backToHub} />;
   }
   if (page === "sound") {
     return <SettingsSound settings={settings} onSave={onSave} onBack={backToHub} />;

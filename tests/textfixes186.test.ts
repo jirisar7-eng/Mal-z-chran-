@@ -182,7 +182,7 @@ test("textfix 1.18.6 (7): popisek tlačítka odkazu je vidět (CSS)", () => {
     "styles.css: zůstal původní .help a { color: ... }",
   );
   assert.ok(
-    css.includes(".btn.blue { background: var(--blue-dark); color: var(--surface); }"),
+    css.includes(".btn.blue { background: var(--blue-dark); color: var(--on-blue-dark); }"),
     "styles.css: .btn.blue nemá výslovnou barvu textu",
   );
   assert.ok(css.includes("text-align: center;"), "styles.css: .btn nemá text-align: center");

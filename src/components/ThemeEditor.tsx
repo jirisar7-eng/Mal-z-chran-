@@ -28,7 +28,7 @@ export default function ThemeEditor({ value, isCustom, onChange, onReset }: Prop
     <div>
       <p className="hint-text" style={{ marginTop: 8 }}>
         {isCustom
-          ? "Platí vaše vlastní barvy. Změna se projeví hned, uloží se tlačítkem Uložit dole."
+          ? "Platí vaše vlastní barvy. Změna se hned ukáže i uloží. Přepnutí motivu nahoře vrátí vestavěné barvy."
           : "Zatím platí vestavěné barvy. Jakmile některou změníte, uloží se jako vlastní pro toto dítě."}
       </p>
       {FIELDS.map((f) => (

@@ -995,6 +995,7 @@ export default function App() {
         <SettingsScreen
           settings={settings}
           onSave={handleSaveSettings}
+          onSettingsChange={handleSettingsChange}
           onBack={goHome}
           onHelp={(section) => setScreen({ name: "help", section })}
           onProfiles={() => goParent({ name: "profiles", mode: "parent" })}

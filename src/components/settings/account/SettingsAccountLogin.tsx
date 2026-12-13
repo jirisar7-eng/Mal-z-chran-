@@ -91,6 +91,17 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
   const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
   const verifyAttemptedRef = useRef(false);
 
+  // 1.18.20: po úspěšném přihlášení/registraci už neplatí staré
+  // zprávy z ověření e-mailu („z bezpečnostních důvodů jsme vás
+  // odhlásili — přihlaste se prosím znovu“) ani z resetu hesla
+  // („teď se můžete přihlásit novým heslem“) — jinak obrazovka
+  // zároveň ukazuje „Přihlášeno.“ i výzvu k přihlášení. Stav
+  // zpráv se proto při každém úspěšném přihlášení vyčistí.
+  const clearStaleAuthMsgs = () => {
+    setVerifyMsg(null);
+    setResetMsg(null);
+  };
+
   const submitNewPassword = async () => {
     if (!resetToken || resetBusy) return;
     if (newPassword.length < 8) {
@@ -198,6 +209,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
     void (async () => {
       const result = await exchangeGoogleCodeFromHash(base);
       if (result && "email" in result) {
+        clearStaleAuthMsgs();
         await refreshMe();
         setGoogleMsg("Přihlášeno přes Google.");
       } else if (result && "error" in result) {
@@ -461,6 +473,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                       accountPassword,
                       termsAccepted,
                     );
+                    clearStaleAuthMsgs();
                     setAccountPassword("");
                     setTermsAccepted(false);
                     setEmailVerified(registered.emailVerified);
@@ -493,6 +506,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                   onClick={() =>
                     withAccountBusy(async () => {
                       const loggedIn = await loginParent(base, accountEmail.trim(), accountPassword);
+                      clearStaleAuthMsgs();
                       setAccountPassword("");
                       setEmailVerified(loggedIn.emailVerified);
                       setSessionPresent(true);
@@ -531,6 +545,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                   onClick={() =>
                     withAccountBusy(async () => {
                       const result = await loginWithPasskey(base, accountEmail);
+                      clearStaleAuthMsgs();
                       setAccountEmail(result.email);
                       setSessionPresent(true);
                       await refreshMe();

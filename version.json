@@ -1,5 +1,5 @@
 {
-  "version": "1.18.19",
+  "version": "1.18.20",
   "versionCode": 23,
-  "changelog": "Kompaktní design rodičovské části aplikace a prezentačního webu a nový posuvník Velikost prvků (85–125 %, na mobilu do 115 %) v nastavení Vzhled. Dětský trénink je beze změny — velká tlačítka a velký text zůstávají. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
+  "changelog": "Karty na webu, které vedou na podstránku, jsou klikací celé a je to na nich poznat (šipka, rámeček, stín). Po ověření e-mailu a novém přihlášení Účet rodiče neukazuje zároveň starou zprávu o odhlášení. APK 1.18.7 je kvůli známým vážným vadám stažená a ke stažení zatím není — používejte webovou verzi nebo PWA."
 }

@@ -79,7 +79,7 @@ test("1.18.7 Kdy volat které číslo: dlaždice odpovídají scénářům a lin
   assert.deepEqual(NUMBER_SECTIONS.map((s) => s.number), ["150", "155", "158", "112"]);
   assert.deepEqual(
     NUMBER_SECTIONS.map((s) => s.color),
-    ["#D96A4E", "#C23B4E", "#3E7FB8", "#18332E"],
+    ["#B94A2E", "#C23B4E", "#356FA3", "#18332E"], // 1.18.20: AA kontrast popisku
   );
   const covered = new Set<string>();
   for (const section of NUMBER_SECTIONS) {
@@ -204,8 +204,8 @@ test("1.18.7 slovenština: překlad, čísla beze změny, parita dat cs/sk", () 
 });
 
 test("1.18.7 opravy z živého testu a verze", () => {
-  assert.equal(APP_VERSION, "1.18.19");
-  assert.equal(APP_VERSION_LABEL, "1.18.19 beta");
+  assert.equal(APP_VERSION, "1.18.20");
+  assert.equal(APP_VERSION_LABEL, "1.18.20 beta");
   const intro = read("src/components/IntroScreen.tsx");
   assert.ok(!intro.includes("BETA · {APP_VERSION_LABEL}"), "odznak má zdvojené beta");
   const free = read("src/components/FreeCallScreen.tsx");
@@ -225,7 +225,7 @@ test("1.18.7 opravy z živého testu a verze", () => {
   assert.ok(apk.includes("APK) zatím není ke stažení"), "APK 1.18.7 se pořád nabízí");
   assert.ok(!apk.includes(".apk"), "obrazovka APK odkazuje na soubor APK");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.18.19");
+  assert.equal(versionJson.version, "1.18.20");
   assert.equal(versionJson.versionCode, 23);
   assert.equal(versionJson.apkUrl, undefined, "version.json nabízí vadnou APK");
 });
