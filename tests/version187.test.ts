@@ -112,8 +112,8 @@ test("1.18.7 Linka bezpečí: modul mimo číselník, ověřená čísla, pravid
   for (const step of LINKA_STEPS) assert.equal(step.options.length, 3);
   const texts = JSON.stringify(LINKA_STEPS);
   assert.ok(!/už jede|už jedou|na cestě|přijede/i.test(texts), "modul nesmí slibovat příjezd pomoci");
-  const list = read("src/components/ScenarioList.tsx");
-  assert.ok(list.includes("Jak mluvit s Linkou bezpečí"), "modul není v Tréninku");
+  const list = read("src/components/MoreTrainingSection.tsx");
+  assert.ok(list.includes("Jak mluvit s Linkou bezpečí"), "modul není v Dalším tréninku na Domově");
   const dialer = read("src/components/Dialer.tsx");
   assert.ok(!dialer.includes("116"), "116 111 nesmí být v číselníku");
 });

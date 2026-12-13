@@ -1,6 +1,7 @@
 import SamMascot from "./SamMascot";
 import { assetUrl } from "../lib/assetUrl";
 import { IconCard, IconMusic, IconPalette, IconPerson, IconPhone, IconStar, IconTarget } from "./MenuIcons";
+import MoreTrainingSection from "./MoreTrainingSection";
 
 /**
  * Domov (P2 1.18.21, přejmenováno podle Jiřího): úvodní stránka
@@ -26,9 +27,16 @@ interface Props {
   onAccount: () => void;
   /** Sekce Více pro rodiče (přes PIN). */
   onMore: () => void;
+  /** Další trénink — vlastní sekce na Domově (1.19.2). */
+  onAddress: () => void;
+  onSpotDanger: () => void;
+  onDecisionStories: () => void;
+  onSocialStories: () => void;
+  onWhichNumber: () => void;
+  onLinkaBezpeci: () => void;
 }
 
-export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, onFreeCall, onAiSettings, onSongs, onColoring, onAccount, onMore }: Props) {
+export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, onFreeCall, onAiSettings, onSongs, onColoring, onAccount, onMore, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
   return (
     <div>
       <div className="home-top">
@@ -134,6 +142,19 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <span className="chev" aria-hidden="true">›</span>
         </button>
       </div>
+
+      <MoreTrainingSection
+        aiReady={aiReady}
+        aiHint={aiHint}
+        onFreeCall={onFreeCall}
+        onAiSettings={onAiSettings}
+        onAddress={onAddress}
+        onSpotDanger={onSpotDanger}
+        onDecisionStories={onDecisionStories}
+        onSocialStories={onSocialStories}
+        onWhichNumber={onWhichNumber}
+        onLinkaBezpeci={onLinkaBezpeci}
+      />
 
       <h3 className="home-section-title">Pro rodiče</h3>
       <div className="path-cards home-parent-cards">

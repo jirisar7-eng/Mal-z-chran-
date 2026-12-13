@@ -6,12 +6,14 @@ const read = (f: string) => readFileSync(f, "utf8");
 
 // UX dětských a výukových stránek 1.18.23 (měřeno 390×844 headless):
 // hlavní akce nesmí být schovaná pod dlouhým úvodem ani scrollováním.
-test("UX 1.18.23: seznam situací má záložky Situace / Další trénink nahoře", () => {
+test("UX 1.19.2: Další trénink je sekce na Domově, Situace bez záložek", () => {
   const list = read("src/components/ScenarioList.tsx");
-  assert.ok(list.includes('role="tablist"'));
-  assert.ok(list.includes('"Další trénink"'));
+  assert.ok(!list.includes('role="tablist"'), "záložky v Situacích zrušené");
   assert.ok(!list.includes("expandedMore"), "sbalená sekce pod scénáři zůstala");
-  assert.ok(list.indexOf('role="tablist"') < list.indexOf("Vyber, co se stalo:"));
+  assert.ok(list.includes("Vyber, co se stalo:"));
+  const home = read("src/components/HomeScreen.tsx");
+  assert.ok(home.includes("MoreTrainingSection"), "sekce chybí na Domově");
+  assert.ok(read("src/components/MoreTrainingSection.tsx").includes("Další trénink"));
 });
 
 test("UX 1.18.23: hovor a volný hovor bez duplicit nad akcemi", () => {

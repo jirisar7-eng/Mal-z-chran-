@@ -5,7 +5,6 @@ import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
 import ScenarioIcon from "./ScenarioIcon";
-import { IconBranch, IconFamily, IconMic, IconPhone, IconPin, IconSearch, IconSpeak } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
@@ -28,27 +27,9 @@ interface Props {
   profile: ChildProfile;
   onSelect: (scenario: Scenario) => void;
   onRandom: () => void;
-  /**
-   * Volný hovor s AI dispečerem (1.15.6): jen když je AI zapnutá
-   * a klíč vložený; jinak se nabídne zapnutí v nastavení AI.
-   */
-  aiReady: boolean;
-  aiHint: string;
-  onFreeCall: () => void;
-  onAiSettings: () => void;
-  /** Kvíz na adresu a odznaky — v Tréninku, bez rodičovského PINu (1.18.4). */
-  onAddress: () => void;
-  /** Nová výuka 1.18.5 — v Tréninku, bez rodičovského PINu. */
-  onSpotDanger: () => void;
-  onDecisionStories: () => void;
-  onSocialStories: () => void;
-  /** „Kdy volat které číslo" — piktogramové dlaždice podle linek (1.18.7). */
-  onWhichNumber: () => void;
-  /** „Jak mluvit s Linkou bezpečí" — simulovaný rozhovor 116 111 (1.18.7). */
-  onLinkaBezpeci: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, aiHint, onFreeCall, onAiSettings, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom }: Props) {
   const adult = profile.audience === "adult";
   /* 1.18.7: nahoře 5 nejčastějších, zbytek (18 vestavěných) za
      tlačítkem „Více témat scénářů (18)", seskupený podle 4 kategorií.
@@ -57,12 +38,9 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
      kategorie, nikdy mezi horních 5 a nepočítají se do čísla 18.
      Číslo na kartě je pevné pořadové číslo scénáře (seq 1–23). */
   const [expanded, setExpanded] = useState(false);
-  /* UX 1.18.23 (Jiří 13. 12. „projdi i ostatní stránky"): sbalená
-     sekce „Další trénink" byla na 1,45 obrazovky a po rozbalení
-     obojího začínala výuka až na 4,93 — dítě ji nenašlo. Nově dvě
-     záložky nahoře (min. 56 px): „Situace" a „Další trénink",
-     výuka je hned po ťuknutí vidět bez scrollu přes scénáře. */
-  const [tab, setTab] = useState<"situace" | "dalsi">("situace");
+  /* 1.19.2 (Jiří 13. 12. 2026): záložka dalšího tréninku je
+     zrušená — sekce je vlastní částí Domova
+     (MoreTrainingSection), tady zůstávají jen Situace. */
   const toggleRef = useRef<HTMLButtonElement>(null);
   const builtIn = scenarios.filter((s) => !s.custom);
   const custom = scenarios.filter((s) => s.custom);
@@ -111,38 +89,6 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <WarningIcon size={20} /> Jen trénink — doopravdy se nikam nedovoláš.
         V nouzi volej <b>112</b>.
       </div>
-      <div role="tablist" aria-label="Trénink" style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-        {(
-          [
-            ["situace", "Situace"],
-            ["dalsi", "Další trénink"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            style={{
-              flex: 1,
-              minHeight: 56,
-              borderRadius: 14,
-              border: tab === id ? "3px solid var(--ink)" : "2px solid var(--border)",
-              background: tab === id ? "var(--blue)" : "var(--surface)",
-              color: tab === id ? "var(--on-blue)" : "var(--ink)",
-              fontFamily: "inherit",
-              fontSize: 19,
-              fontWeight: 800,
-              cursor: "pointer",
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === "situace" && (
-        <>
       <h2 className="section-title">Vyber, co se stalo:</h2>
       <div className="path">
         {topScenarios.map((s) => renderCard(s))}
@@ -182,114 +128,6 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <span><b>150</b> — hasiči</span>
         <span><b>158</b> — policie</span>
       </div>
-        </>
-      )}
-      {tab === "dalsi" && (
-        <section className="train-more" aria-label="Další trénink">
-          {/* Jen tréninkové aktivity (Jiří 13. 12. 2026): odznaky
-              patří do Profilů, písničky a vybarvování do Více
-              (a na Domov). Tady zůstává jen cvičení. */}
-          {[
-            {
-              title: "Volání a pomoc",
-              cards: [
-                {
-                  id: "which-number", accent: "sky", icon: <IconPhone size={30} />,
-                  title: "Kdy volat které číslo",
-                  sub: "Obrázky situací podle čísel 150, 155, 158 a 112",
-                  onClick: onWhichNumber,
-                },
-                {
-                  id: "linka", accent: "lilac", icon: <IconSpeak size={30} />,
-                  title: "Jak mluvit s Linkou bezpečí",
-                  sub: "Trénink rozhovoru na 116 111 — zdarma, nonstop, anonymní",
-                  onClick: onLinkaBezpeci,
-                },
-              ],
-            },
-            {
-              title: "Poznej a pamatuj si",
-              cards: [
-                {
-                  id: "address", accent: "coral", icon: <IconPin size={30} />,
-                  title: "Nauč se svou adresu",
-                  sub: "Kvíz na adresu a nácvik „Najdi a řekni“",
-                  onClick: onAddress,
-                },
-                {
-                  id: "spot-danger", accent: "sun", icon: <IconSearch size={30} />,
-                  title: "Najdi nebezpečí",
-                  sub: "Najdi na obrázku nebezpečná místa",
-                  onClick: onSpotDanger,
-                },
-              ],
-            },
-            {
-              title: "Příběhy",
-              cards: [
-                {
-                  id: "decision", accent: "blue", icon: <IconBranch size={30} />,
-                  title: "Rozhodovací příběhy",
-                  sub: "Rozhodni sám, co uděláš",
-                  onClick: onDecisionStories,
-                },
-                {
-                  id: "social", accent: "sky", icon: <IconFamily size={30} />,
-                  title: "Sociální příběhy",
-                  sub: "Klidné příběhy krok za krokem",
-                  onClick: onSocialStories,
-                },
-              ],
-            },
-          ].map((group) => (
-            <div key={group.title} className="train-group">
-              <h2 className="train-group-title">{group.title}</h2>
-              <div className="train-grid">
-                {group.cards.map((card) => (
-                  <button
-                    key={card.id}
-                    type="button"
-                    className={`train-card accent-${card.accent}`}
-                    onClick={card.onClick}
-                  >
-                    <span className="train-card-ico" aria-hidden="true">{card.icon}</span>
-                    <span className="train-card-text">
-                      <span className="train-card-title">{card.title}</span>
-                      <small className="train-card-sub">{card.sub}</small>
-                    </span>
-                    <span className="chev" aria-hidden="true">›</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          <div className="train-group">
-            <h2 className="train-group-title">Nebo si povídej volně:</h2>
-            <div className="train-freecall">
-              <span className="train-card-ico" aria-hidden="true">
-                <IconMic size={30} />
-              </span>
-              <div className="train-freecall-text">
-                <p className="train-card-title">Volný hovor s AI dispečerem</p>
-                <p className="train-card-sub">
-                  {aiReady
-                    ? "Povídej si s dispečerem volně, bez scénáře — píšeš nebo mluvíš a dispečer se ptá podle toho, co řekneš. Jen trénink — nikomu se doopravdy nevolá. AI může chybovat."
-                    : `Povídej si s dispečerem volně, bez scénáře. ${aiHint.replace("Volný hovor s AI — ", "")}.`}
-                </p>
-                {aiReady ? (
-                  <button className="btn blue" onClick={onFreeCall}>
-                    Volný hovor s AI dispečerem
-                  </button>
-                ) : (
-                  <button className="btn ghost" onClick={onAiSettings}>
-                    Nastavit AI dispečera
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
     </>
   );
 }

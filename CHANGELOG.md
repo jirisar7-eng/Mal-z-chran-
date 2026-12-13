@@ -2,7 +2,7 @@
 
 ## 1.19.2 beta — 2026-12-13
 
-- Sekce Další trénink je přepracovaná: zůstaly v ní jen tréninkové aktivity ve skupinách Volání a pomoc, Poznej a pamatuj si a Příběhy, každá s vlastní tematickou ikonou a barevnou kartou; na tabletu a počítači jsou karty ve dvou sloupcích. Moje odznaky se přesunuly do Profilů a Písničky se Samem i Vybarvování se Samem do sekce Více (na Domově zůstávají). Vánoční girlanda už nepřekrývá nadpis ani obsah
+- Další trénink je teď vlastní sekce přímo na Domově a záložka v Situacích je zrušená: jen tréninkové aktivity ve skupinách Volání a pomoc, Poznej a pamatuj si a Příběhy, každá s vlastní tematickou ikonou a barevnou kartou; na tabletu a počítači jsou karty ve dvou sloupcích. Moje odznaky se přesunuly do Profilů a Písničky se Samem i Vybarvování se Samem do sekce Více (na Domově zůstávají). Vánoční girlanda už nepřekrývá nadpis ani obsah
 - Slovenský web teď otevírá aplikaci rovnou slovensky: odkazy ze slovenských stránek nesou jazyk a aplikace si ho zapamatuje i po obnovení a bez internetu. Český web stejně tak otevírá češtinu a ruční změna jazyka v nastavení dál platí
 - Přímý odkaz do Účtu rodiče je spolehlivější: účet otevře jen platný odkaz, PIN brána zůstane i po obnovení stránky a po přechodu na novou verzi a neplatný parametr v adrese účet neotevře ani PIN neobejde
 - Aktualizace aplikace je bezpečnější: nová verze se stáhne na pozadí a přepne se až kompletní, nikdy uprostřed hovoru, tréninku ani na PIN bráně účtu. Když se přechod nepovede, běží dál funkční verze a aktualizaci nabídne tlačítko místo opakovaného obnovování

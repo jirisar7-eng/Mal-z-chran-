@@ -1171,6 +1171,12 @@ export default function App() {
           onColoring={() => setScreen({ name: "coloring", returnTo: "home" })}
           onAccount={() => goParent({ name: "settings", section: "account" })}
           onMore={() => goParent({ name: "more" })}
+          onAddress={() => setScreen({ name: "address" })}
+          onSpotDanger={() => setScreen({ name: "spotDanger" })}
+          onDecisionStories={() => setScreen({ name: "decisionStories" })}
+          onSocialStories={() => setScreen({ name: "socialStories" })}
+          onWhichNumber={() => setScreen({ name: "whichNumber" })}
+          onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
         />
       )}
       {screen.name === "train" && (
@@ -1185,16 +1191,6 @@ export default function App() {
               scenario: SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)],
             })
           }
-          aiReady={canStartFreeCall(settings.ai) && featureFlags.freeCall}
-          aiHint={aiSetupHint(settings.ai)}
-          onFreeCall={() => setScreen({ name: "freeCall" })}
-          onAiSettings={() => goParent({ name: "settings", section: "ai" })}
-          onAddress={() => setScreen({ name: "address" })}
-          onSpotDanger={() => setScreen({ name: "spotDanger" })}
-          onDecisionStories={() => setScreen({ name: "decisionStories" })}
-          onSocialStories={() => setScreen({ name: "socialStories" })}
-          onWhichNumber={() => setScreen({ name: "whichNumber" })}
-          onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
         />
       )}
       {screen.name === "coloring" && (

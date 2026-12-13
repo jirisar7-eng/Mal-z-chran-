@@ -69,13 +69,13 @@ test("1.15.6: obrazovka volného hovoru — tréninková poznámka, konec se sou
 });
 
 test("1.15.6: vstup do volného hovoru je na domově — jen s AI+klíčem, jinak nabídka zapnutí", () => {
-  const list = read("src/components/ScenarioList.tsx");
-  assert.ok(list.includes("Volný hovor s AI dispečerem"), "ScenarioList: chybí volba volného hovoru");
-  assert.ok(list.includes("aiReady"), "ScenarioList: chybí brána aiReady");
-  assert.ok(list.includes("onFreeCall"), "ScenarioList: chybí onFreeCall");
-  assert.ok(list.includes("Nastavit AI dispečera") && list.includes("aiHint"), "ScenarioList: chybí nabídka nastavení AI");
-  assert.ok(list.includes("onAiSettings"), "ScenarioList: chybí odkaz do nastavení AI");
-  assert.ok(list.includes("AI může chybovat"), "ScenarioList: chybí upozornění, že AI může chybovat");
+  const list = read("src/components/MoreTrainingSection.tsx");
+  assert.ok(list.includes("Volný hovor s AI dispečerem"), "Další trénink: chybí volba volného hovoru");
+  assert.ok(list.includes("aiReady"), "Další trénink: chybí brána aiReady");
+  assert.ok(list.includes("onFreeCall"), "Další trénink: chybí onFreeCall");
+  assert.ok(list.includes("Nastavit AI dispečera") && list.includes("aiHint"), "Další trénink: chybí nabídka nastavení AI");
+  assert.ok(list.includes("onAiSettings"), "Další trénink: chybí odkaz do nastavení AI");
+  assert.ok(list.includes("AI může chybovat"), "Další trénink: chybí upozornění, že AI může chybovat");
   const app = read("src/App.tsx");
   assert.ok(app.includes("FreeCallScreen"), "App: chybí import FreeCallScreen");
   assert.ok(app.includes('screen.name === "freeCall"'), "App: chybí obrazovka freeCall");

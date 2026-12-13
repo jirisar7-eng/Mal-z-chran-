@@ -38,13 +38,13 @@ test("1.18.4 trénink: kvíz ani odznaky nejsou ve Více", () => {
   }
 });
 
-test("trénink: kvíz v Tréninku, odznaky v Profilech (1.19.2)", () => {
-  const list = read("src/components/ScenarioList.tsx");
-  assert.ok(list.includes("Nauč se svou adresu"), "Trénink: chybí karta kvízu");
-  assert.ok(!list.includes("Moje odznaky"), "Trénink: odznaky sem nepatří");
-  assert.ok(list.includes("onAddress: () => void"), "Trénink: ScenarioList nemá onAddress");
-  assert.ok(!list.includes("onBadges"), "Trénink: ScenarioList nemá mít onBadges");
-  assert.ok(list.includes("IconPin"), "Trénink: karta kvízu nemá tematickou SVG ikonu");
+test("trénink: kvíz v Dalším tréninku na Domově, odznaky v Profilech (1.19.2)", () => {
+  const list = read("src/components/MoreTrainingSection.tsx");
+  assert.ok(list.includes("Nauč se svou adresu"), "Další trénink: chybí karta kvízu");
+  assert.ok(!list.includes("Moje odznaky"), "Další trénink: odznaky sem nepatří");
+  assert.ok(list.includes("onAddress: () => void"), "Další trénink: sekce nemá onAddress");
+  assert.ok(!list.includes("onBadges"), "Další trénink: sekce nemá mít onBadges");
+  assert.ok(list.includes("IconPin"), "Další trénink: karta kvízu nemá tematickou SVG ikonu");
   const profiles = read("src/components/ProfilesScreen.tsx");
   assert.ok(profiles.includes("Moje odznaky"), "Profily: chybí odznaky");
   assert.ok(profiles.includes("onBadges"), "Profily: odznaky nejsou napojené");

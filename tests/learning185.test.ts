@@ -178,13 +178,13 @@ test("1.18.5 viditelnost: výchozí vs. přepínač rodiče", () => {
   assert.equal(isTopicVisible(SPOT_DANGER_SCENES[1], { N01: true }), false);
 });
 
-test("1.18.5 napojení: karty v Tréninku, obrazovky v App, témata v nastavení", () => {
-  const list = read("src/components/ScenarioList.tsx");
+test("1.18.5 napojení: karty v Dalším tréninku na Domově (1.19.2), obrazovky v App, témata v nastavení", () => {
+  const list = read("src/components/MoreTrainingSection.tsx");
   for (const card of ["Najdi nebezpečí", "Rozhodovací příběhy", "Sociální příběhy"]) {
-    assert.ok(list.includes(card), `Trénink: chybí karta „${card}"`);
+    assert.ok(list.includes(card), `Další trénink: chybí karta „${card}"`);
   }
   for (const prop of ["onSpotDanger", "onDecisionStories", "onSocialStories"]) {
-    assert.ok(list.includes(prop), `Trénink: ScenarioList nemá ${prop}`);
+    assert.ok(list.includes(prop), `Další trénink: sekce nemá ${prop}`);
   }
   const app = read("src/App.tsx");
   for (const screen of ["spotDanger", "spotDangerDetail", "decisionStories", "decisionDetail", "socialStories", "socialDetail"]) {
