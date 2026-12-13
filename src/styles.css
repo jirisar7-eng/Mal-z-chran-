@@ -1066,7 +1066,7 @@ input[type="number"] {
 .journey-stop {
   position: absolute; left: var(--x); top: var(--y);
   transform: translate(-50%, -50%);
-  width: clamp(18px, 5.5%, 30px); aspect-ratio: 1; border-radius: 50%;
+  width: calc(clamp(18px, 5.5%, 30px) * var(--s, 1)); aspect-ratio: 1; border-radius: 50%;
   display: grid; place-items: center;
   font-size: clamp(11px, 3vw, 16px); font-weight: 800; line-height: 1;
   background: rgba(255, 255, 255, 0.55); color: #6b7280;

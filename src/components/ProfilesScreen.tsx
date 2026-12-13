@@ -112,7 +112,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
                   <span
                     key={s.id}
                     className={`journey-stop${done ? " done" : isNext ? " next" : ""}`}
-                    style={{ "--x": `${x}%`, "--y": `${y}%`, "--xd": `${xd}%`, "--yd": `${yd}%` } as React.CSSProperties}
+                    style={{ "--x": `${x}%`, "--y": `${y}%`, "--xd": `${xd}%`, "--yd": `${yd}%`, "--s": 0.55 + (y / 100) * 0.65 } as React.CSSProperties}
                     title={s.title}
                     aria-hidden="true"
                   >
