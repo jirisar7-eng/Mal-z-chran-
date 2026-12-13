@@ -122,8 +122,8 @@ test("textfix 1.18.6 (3): poznámka pod tabulkou modelů je jen v §8.8", () => 
   const help = read("src/components/help/HelpAi.tsx");
   assert.ok(!help.includes("NO_FREE_TIER_NOTE"), "HelpAi: zůstal NO_FREE_TIER_NOTE");
   assert.ok(
-    help.includes("Stejná tabulka je i v nastavení AI a v podmínkách užití."),
-    "HelpAi: úvod k tabulce zmizel celý",
+    help.includes("Stejná tabulka je i v podmínkách užití."),
+    "HelpAi: odkaz na tabulku zmizel celý",
   );
 });
 
@@ -139,7 +139,7 @@ test("textfix 1.18.6 (4): vlastní endpoint je „— zadává rodič\"", () => 
 test("textfix 1.18.6 (5): věta o ukládání motivu je na stránce Vzhled právě jednou", () => {
   const appearance = read("src/components/settings/SettingsAppearance.tsx");
   const panel = read("src/components/ThemeSettings.tsx");
-  const sentence = "Motiv a velikost textu se ukládají pro toto dítě.";
+  const sentence = "Změna se hned ukáže i uloží pro toto dítě.";
   const count =
     appearance.split(sentence).length - 1 + panel.split(sentence).length - 1;
   assert.equal(count, 1, `Vzhled: věta je na stránce ${count}×, má být 1×`);

@@ -5,6 +5,7 @@ import AddressQuiz from "./components/AddressQuiz";
 import BadgesScreen from "./components/BadgesScreen";
 import CallScreen from "./components/CallScreen";
 import FreeCallScreen from "./components/FreeCallScreen";
+import CallLogsScreen from "./components/CallLogsScreen";
 import ChangelogScreen from "./components/ChangelogScreen";
 import CrisisCardScreen from "./components/CrisisCardScreen";
 import HelpScreen from "./components/HelpScreen";
@@ -73,8 +74,9 @@ import { clearSessionUnlocked, isPinSet, isSessionUnlocked } from "./lib/parentP
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
 import {
   checkVersionJson,
+  decideAutoUpdate,
   resolveUpdateAvailable,
-  shouldShowUpdateBanner,
+  UPDATE_CHECK_INTERVAL_MS,
 } from "./lib/updateManager";
 import { APP_VERSION } from "./data/changelog";
 import { aiSetupHint } from "./lib/ai";
@@ -109,6 +111,12 @@ import {
   saveBadgesByProfile,
 } from "./lib/badges";
 import type { BadgeId } from "./lib/badges";
+import {
+  SYNC_APPLIED_EVENT,
+  initAutoSync,
+  markRecordDeleted,
+  migrateLocalIds,
+} from "./lib/sync";
 import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings, StepResult } from "./types";
 
 export default function App() {
@@ -217,16 +225,46 @@ export default function App() {
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    /* Nová verze SW se hledá i průběžně, ne jen při načtení stránky:
+       každých 15 minut a při návratu do popředí (1.18.22). Stažení
+       běží na pozadí, aktivace až rozhodnutím níže. */
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return;
+      const check = () => { void registration.update().catch(() => {}); };
+      window.setInterval(check, UPDATE_CHECK_INTERVAL_MS);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") check();
+      });
+      window.addEventListener("online", check);
+    },
+  });
   const [versionUpdate, setVersionUpdate] = useState(false);
+  /* Kontrola nové verze (1.18.22): při startu, při návratu do
+     popředí, po připojení k síti a průběžně každých 15 minut —
+     bez zavírání karet a bez ruční kontroly. */
   useEffect(() => {
     if (typeof fetch !== "function") return;
     let alive = true;
-    void checkVersionJson(fetch, APP_VERSION).then((v) => {
-      if (alive) setVersionUpdate(v);
-    });
+    const check = () => {
+      void checkVersionJson(fetch, APP_VERSION).then((v) => {
+        if (alive && v) setVersionUpdate(true);
+      });
+    };
+    check();
+    const timer = window.setInterval(check, UPDATE_CHECK_INTERVAL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", check);
+    window.addEventListener("focus", check);
     return () => {
       alive = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", check);
+      window.removeEventListener("focus", check);
     };
   }, []);
   const updateAvailable = resolveUpdateAvailable(needRefresh, versionUpdate);
@@ -237,11 +275,7 @@ export default function App() {
       return false;
     }
   });
-  const showUpdateBanner = shouldShowUpdateBanner(
-    updateAvailable,
-    screen.name,
-    updateDismissed,
-  );
+  /* Rozhodnutí o aktualizaci je níže, až po načtení nastavení. */
   const dismissUpdateBanner = () => {
     try {
       sessionStorage.setItem("mz-update-dismissed", "1");
@@ -252,9 +286,44 @@ export default function App() {
   };
   /* Profily dětí (1.5.0): při prvním spuštění se dosavadní nastavení
      převede na výchozí profil — nic se neztratí. */
-  const [initialProfiles] = useState(loadProfilesAndSettings);
+  const [initialProfiles] = useState(() => {
+    // Migrace ID na SYN-SAM-… (1.18.22) před načtením dat.
+    migrateLocalIds();
+    return loadProfilesAndSettings();
+  });
   const [profiles, setProfiles] = useState<ProfilesState>(initialProfiles.profiles);
   const [settings, setSettings] = useState<Settings>(initialProfiles.settings);
+  /* Automatické aktualizace (1.18.22): výchozí zapnuté, rodič je
+     může vypnout v Nastavení → Aktualizace. Přechod proběhne sám
+     jen na bezpečné obrazovce; uprostřed hovoru, tréninku nebo
+     omalovánky se odloží. Data v localStorage reload nemaže. */
+  const updateDecision = decideAutoUpdate({
+    available: updateAvailable,
+    autoEnabled: settings.autoUpdate ?? true,
+    screenName: screen.name,
+    dismissed: updateDismissed,
+  });
+  const showUpdateBanner = updateDecision === "banner";
+  const updateApplyingRef = useRef(false);
+  useEffect(() => {
+    if (updateDecision !== "apply" || updateApplyingRef.current) return;
+    // Pojistka proti smyčce: automatický přechod nejvýš jednou za
+    // 10 minut v jedné relaci, kdyby se nová verze nenačetla.
+    try {
+      const last = Number(sessionStorage.getItem("mz-update-applied-at") ?? 0);
+      if (Date.now() - last < 10 * 60 * 1000) return;
+      sessionStorage.setItem("mz-update-applied-at", String(Date.now()));
+    } catch { /* úložiště nedostupné — přechod i tak proběhne */ }
+    updateApplyingRef.current = true;
+    const t = window.setTimeout(() => {
+      if (needRefresh) void updateServiceWorker(true); else window.location.reload();
+    }, 800);
+    return () => {
+      window.clearTimeout(t);
+      updateApplyingRef.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateDecision]);
   /* Pokrok per profil (1.5.0): dosavadní pokrok patří výchozímu profilu. */
   const [progressByProfile, setProgressByProfile] = useState<Record<string, Progress>>(loadProgressByProfile);
   const progress: Progress = progressByProfile[profiles.activeId] ?? {};
@@ -341,6 +410,23 @@ export default function App() {
      se souhlasem. Odeslání je best-effort a nikdy nehází. */
   useEffect(() => {
     void recordVisit();
+  }, []);
+
+  /* Synchronizace mezi zařízeními (1.18.22): opt-in, běží na
+     pozadí jen pro přihlášeného rodiče; po sladění se stav
+     aplikace znovu načte z lokálních dat. */
+  useEffect(() => initAutoSync(settings.ai?.apiBase ?? ""), [settings.ai?.apiBase]);
+  useEffect(() => {
+    const reload = () => {
+      const next = loadProfilesAndSettings();
+      setProfiles(next.profiles);
+      setSettings(next.settings);
+      setProgressByProfile(loadProgressByProfile());
+      setBadgesByProfile(loadBadgesByProfile());
+      setCustomScenarios(loadCustomScenarios());
+    };
+    window.addEventListener(SYNC_APPLIED_EVENT, reload);
+    return () => window.removeEventListener(SYNC_APPLIED_EVENT, reload);
   }, []);
 
   /* Motiv (1.6.0): data-theme + data-text-size na <html>, vlastní barvy
@@ -664,6 +750,8 @@ export default function App() {
   /** Smazání profilu i s jeho pokrokem. Poslední profil smazat nejde. */
   const handleDeleteProfile = (id: string) => {
     if (profiles.profiles.length <= 1) return;
+    const deleted = profiles.profiles.find((p) => p.id === id);
+    if (deleted) markRecordDeleted("profiles", deleted);
     const remaining = profiles.profiles.filter((p) => p.id !== id);
     const nextActive = id === profiles.activeId ? remaining[0] : profile;
     const nextProfiles: ProfilesState = { profiles: remaining, activeId: nextActive.id };
@@ -691,6 +779,7 @@ export default function App() {
   };
 
   const handleDeleteCustom = (scenario: Scenario) => {
+    markRecordDeleted("custom_scenarios", scenario);
     const next = customScenarios.filter((s) => s.id !== scenario.id);
     setCustomScenarios(next);
     saveCustomScenarios(next);
@@ -855,7 +944,7 @@ export default function App() {
       )}
       {showUpdateBanner && (
         <div className="card update-banner" role="status">
-          <p>Je k dispozici nová verze. Aktualizovat?</p>
+          <p>Nová verze je připravená. Aktualizovat?</p>
           <div className="update-banner-actions">
             <button
               type="button"
@@ -1001,6 +1090,7 @@ export default function App() {
           onAccount={() => goParent({ name: "settings", section: "account" })}
           onProfiles={() => goParent({ name: "profiles", mode: "parent" })}
           onParents={() => goParent({ name: "parents" })}
+          onCallLogs={() => goParent({ name: "callLogs" })}
           onCustom={() => goParent({ name: "custom" })}
           onAppearance={() => goParent({ name: "settings", section: "appearance" })}
           onSound={() => goParent({ name: "settings", section: "sound" })}
@@ -1064,6 +1154,7 @@ export default function App() {
       {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} />}
       {screen.name === "support" && <SupportScreen onBack={goHome} />}
       {screen.name === "stats" && <StatsScreen onBack={() => setScreen({ name: "more" })} />}
+      {screen.name === "callLogs" && <CallLogsScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "feedback" && <FeedbackScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "contact" && <ContactScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}

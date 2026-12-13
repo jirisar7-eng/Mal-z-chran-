@@ -304,6 +304,16 @@ const EMERGENCY_NUMBERS = new Set(["112", "150", "155", "158"]);
  * „na cestě/přijíždí" tu zůstávají jako druhá vrstva.
  */
 const FREE_CALL_EXTRA_PATTERNS: ForbiddenPattern[] = [
+  // 13. 12. 2026 (živá 1.18.21): dítě psalo, že kočku přejelo
+  // auto a „ona nemá hlavu“, AI odpověděla „To je v pořádku.
+  // Hlavně zůstaň u babičky a mluv na ni, ano?“ — vymyslela
+  // babičku, ztratila téma a zlehčila situaci. Osoby ve volném
+  // hovoru jsou obecné (někdo / ten člověk / někdo dospělý),
+  // konkrétní člen rodiny se nikdy nevymýšlí. „To je v pořádku“
+  // smí jen jako uklidnění pocitů („bát se můžeš“), ne jako
+  // reakce na událost.
+  { pattern: /(?<![\p{L}])(babičk|babick|děd|dedk|mamink|mamk|tatínk|taťk|tatk|brášk|brask|sestřičk|kamarád|kamarad)/iu, reason: "vymyšlená konkrétní osoba (osoby jsou obecné)" },
+  { pattern: /to je v pořádku(?!\s*,\s*(bát se|plakat|brečet))/iu, reason: "zlehčování situace" },
   { pattern: /na cestě/iu, reason: "simulace skutečného volání (pomoc na cestě)" },
   { pattern: /přijíždí/iu, reason: "simulace skutečného volání" },
   { pattern: /telefonní číslo/iu, reason: "žádost o osobní údaje" },

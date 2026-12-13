@@ -26,6 +26,9 @@ interface Props {
  * Jedna skladba hraje najednou (sdílený přehrávač v lib/music),
  * zastavení je vždy vidět. Písničky jdou uložit pro offline
  * poslech (PWA cache); do instalace se nestahují samy.
+ * UX audit 13. 12. 2026 (P2-10): hlasitost a stažení jsou nahoře
+ * pod nadpisem (dřív na 3,27 / 3,47 obrazovky), popisy písní
+ * jsou pod rozbalením „O písničce" jako texty.
  */
 export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
   const [, setTick] = useState(0);
@@ -59,12 +62,38 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
 
   return (
     <div className="card">
-      <div className="hero-sam" style={{ marginBottom: 8 }}>
-        <SamMascot width={84} />
-        <h2>Písničky se Samem</h2>
-        <p>Poslechni si písničky o číslech, která pomáhají.</p>
+      <div
+        style={{
+          background: "linear-gradient(180deg, var(--blue-soft), var(--surface-soft))",
+          borderRadius: "var(--radius)",
+          padding: "10px 12px",
+          textAlign: "center",
+          marginBottom: 8,
+        }}
+      >
+        <SamMascot width={64} />
+        <h2 style={{ margin: "4px 0" }}>Písničky se Samem</h2>
+        <p style={{ margin: 0, color: "var(--muted)", fontSize: 17 }}>
+          Poslechni si písničky o číslech, která pomáhají.
+        </p>
         <p className="hint-text">Písničky se zpěvem jsou česky.</p>
       </div>
+      <VolumeSlider value={volume} onChange={onVolumeChange} />
+      {offlineCacheAvailable() && (
+        <>
+          <button type="button" className="btn blue" onClick={downloadAll} disabled={downloading || allCached}>
+            {allCached
+              ? "✓ Písničky jsou uložené v aplikaci"
+              : downloading
+                ? `Stahuji písničky… ${progress?.done ?? 0} z ${progress?.total ?? SONGS.length}`
+                : "Stáhnout písničky do aplikace"}
+          </button>
+          <p className="hint-text">
+            Po stažení hrají písničky i bez internetu. Stahují se jen
+            na tvoje ťuknutí, ne samy při instalaci.
+          </p>
+        </>
+      )}
       {[
         { heading: "Se zpěvem", songs: SONGS.filter((s) => !s.instrumental) },
         { heading: "Bez zpěvu", songs: SONGS.filter((s) => s.instrumental) },
@@ -99,40 +128,28 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
                   </button>
                 )}
               </div>
-              <p className="song-desc">{song.description}</p>
-              {song.lyrics ? (
-                <details className="song-lyrics">
-                  <summary>Text písně</summary>
-                  <p className="hint-text">
-                    Návrh textu — v jednotlivých verzích nahrávky se může mírně lišit.
-                  </p>
-                  <pre data-no-translate>{song.lyrics}</pre>
-                </details>
-              ) : (
-                <p className="hint-text">Instrumentální skladba bez zpěvu.</p>
-              )}
+              {/* UX audit 13. 12. 2026 (P2-10): popis písně pod
+                  rozbalení jako text, seznam je pak přehledný. */}
+              <details className="song-lyrics">
+                <summary>{song.lyrics ? "Text písně a o písničce" : "O písničce"}</summary>
+                <p className="song-desc" style={{ fontSize: 17 }}>{song.description}</p>
+                {song.lyrics ? (
+                  <>
+                    <p className="hint-text">
+                      Návrh textu — v jednotlivých verzích nahrávky se může mírně lišit.
+                    </p>
+                    <pre data-no-translate>{song.lyrics}</pre>
+                  </>
+                ) : (
+                  <p className="hint-text">Instrumentální skladba bez zpěvu.</p>
+                )}
+              </details>
             </div>
           );
             })}
           </div>
         </div>
       ))}
-      <VolumeSlider value={volume} onChange={onVolumeChange} />
-      {offlineCacheAvailable() && (
-        <>
-          <button type="button" className="btn blue" onClick={downloadAll} disabled={downloading || allCached}>
-            {allCached
-              ? "✓ Písničky jsou uložené v aplikaci"
-              : downloading
-                ? `Stahuji písničky… ${progress?.done ?? 0} z ${progress?.total ?? SONGS.length}`
-                : "Stáhnout písničky do aplikace"}
-          </button>
-          <p className="hint-text">
-            Po stažení hrají písničky i bez internetu. Stahují se jen
-            na tvoje ťuknutí, ne samy při instalaci.
-          </p>
-        </>
-      )}
       <button type="button" className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>

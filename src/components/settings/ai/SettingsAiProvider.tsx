@@ -78,10 +78,10 @@ interface Props {
 }
 
 /**
- * Podstránka AI dispečera — Poskytovatel a klíč (1.18.6).
- * Právě jedno téma: výběr poskytovatele, jeho klíč, test připojení
- * a přehled poskytovatelů (trénování, limity). Model je na vlastní
- * podstránce, serverová cesta taky.
+ * Podstránka AI dispečera — Poskytovatel a klíč (1.18.6, uspořádání
+ * 1.18.22). Právě jedno téma: výběr poskytovatele a hned pod ním
+ * jeho klíč s testem připojení; srovnávací tabulka je sbalená zvlášť
+ * dole. Model je na vlastní podstránce, serverová cesta taky.
  */
 export default function SettingsAiProvider({ form, onBack }: Props) {
   const {
@@ -113,113 +113,62 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
     save,
     onHelp,
   } = form;
+  const providerButton = (p: Exclude<AiProvider, "off">) => (
+    <button
+      key={p}
+      type="button"
+      className={`btn ghost small${provider === p ? " blue" : ""}`}
+      style={{ flex: 1, marginTop: 0, minWidth: 100 }}
+      onClick={() => {
+        setProvider(p);
+        setTestResult(null);
+        setTestedProvider(null);
+      }}
+      aria-pressed={provider === p}
+    >
+      {AI_PROVIDER_LABELS[p]}
+      {hasProviderKey({ ...ai, groqApiKey: keys.groq, cloudflareApiKey: keys.cloudflare, openRouterApiKey: keys.openrouter, apiKey: keys.gemini, zaiApiKey: keys.zai, sambanovaApiKey: keys.sambanova, nvidiaApiKey: keys.nvidia, cohereApiKey: keys.cohere, ovhApiKey: keys.ovh, customBaseUrl, customApiKey: keys.custom, customModel: form.models.custom }, p)
+        ? " ✓"
+        : ""}
+    </button>
+  );
   return (
     <div className="card">
       <h2>Poskytovatel a klíč</h2>
       <p className="sub">
-        Kdo bude odpovídat místo předpřipravených textů a jakým klíčem
-        se k němu připojit. Klíč zůstává jen v tomto zařízení.
+        Vyberte poskytovatele a hned pod ním zadejte jeho klíč.
+        Klíč zůstává jen v tomto zařízení.
       </p>
 
       <label htmlFor="set-provider">Poskytovatel AI</label>
-      <p className="hint-text" style={{ marginTop: 4 }}>
-        Výchozí zdarma jsou jen Groq a Cloudflare — oba netrénují na
-        datech z hovoru. Ostatní poskytovatele zapínáte sami, svým
-        klíčem — a u každého je v tabulce níže vidět, jestli může
-        trénovat, jestli je vhodný pro běžné používání a jaké má
-        limity zdarma.
-      </p>
       <p className="hint-text" style={{ marginTop: 0 }}>
         <b>Výchozí zdarma (netrénují):</b>
       </p>
       <div className="row" style={{ flexWrap: "wrap" }}>
-        {DEFAULT_PROVIDERS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            className={`btn ghost small${provider === p ? " blue" : ""}`}
-            style={{ flex: 1, marginTop: 0, minWidth: 100 }}
-            onClick={() => {
-              setProvider(p);
-              setTestResult(null);
-              setTestedProvider(null);
-            }}
-            aria-pressed={provider === p}
-          >
-            {AI_PROVIDER_LABELS[p]}
-            {hasProviderKey({ ...ai, groqApiKey: keys.groq, cloudflareApiKey: keys.cloudflare, openRouterApiKey: keys.openrouter, apiKey: keys.gemini }, p)
-              ? " ✓"
-              : ""}
-          </button>
-        ))}
+        {DEFAULT_PROVIDERS.map(providerButton)}
       </div>
       <p className="hint-text" style={{ marginTop: 12 }}>
         <b>Volitelné — zapínáte sami:</b>
       </p>
       <div className="row" style={{ flexWrap: "wrap" }}>
-        {OPTIONAL_PROVIDERS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            className={`btn ghost small${provider === p ? " blue" : ""}`}
-            style={{ flex: 1, marginTop: 0, minWidth: 100 }}
-            onClick={() => {
-              setProvider(p);
-              setTestResult(null);
-              setTestedProvider(null);
-            }}
-            aria-pressed={provider === p}
-          >
-            {AI_PROVIDER_LABELS[p]}
-            {hasProviderKey({ ...ai, groqApiKey: keys.groq, cloudflareApiKey: keys.cloudflare, openRouterApiKey: keys.openrouter, apiKey: keys.gemini, zaiApiKey: keys.zai, sambanovaApiKey: keys.sambanova, nvidiaApiKey: keys.nvidia, cohereApiKey: keys.cohere, ovhApiKey: keys.ovh, customBaseUrl, customApiKey: keys.custom, customModel: form.models.custom }, p)
-              ? " ✓"
-              : ""}
-          </button>
-        ))}
+        {OPTIONAL_PROVIDERS.map(providerButton)}
       </div>
-      <p className="hint-text">
-        Každý poskytovatel má svůj vlastní klíč (BYOAI) — klíč zůstává jen
-        v tomto zařízení. Vypnout AI jde přepínačem na stránce AI dispečera.
-      </p>
-      <p className="hint" role="note">
-        Pozor: vlastní AI klíč je uložený v tomto zařízení (v úložišti
-        prohlížeče), ne v trezoru. Kdo získá přístup k odemčenému zařízení
-        nebo zneužije chybu stránky, mohl by klíč získat a používat na váš
-        účet. Proto doporučujeme serverovou cestu (klíč drží server, vy
-        žádný nevkládáte), nebo vlastní klíč s co nejmenšími právy a
-        limitem útraty, určený jen pro tuhle aplikaci — a klíč smazat,
-        když AI nepoužíváte.
-      </p>
-
-      <h3 style={{ marginTop: 20 }}>Přehled poskytovatelů a modelů</h3>
-      <p className="hint-text">
-        Stejná tabulka je i v nápovědě a v podmínkách užití.
-      </p>
-      <AiProviderTable />
-      <p style={{ marginTop: 8 }}>
-        <button type="button" className="footer-link" onClick={() => onHelp("providers-table")}>
-          Podrobnosti a návody na klíče v nápovědě →
-        </button>
-      </p>
 
       {activeProvider !== "off" && activeInfo && (
         <>
           <div
             className="card"
-            style={{ background: "var(--blue-soft)", marginTop: 12 }}
+            style={{ background: "var(--blue-soft)", marginTop: 16 }}
           >
             <h3 style={{ marginTop: 0 }}>{activeInfo.label}</h3>
-            <p>
+            <p className="hint-text" style={{ marginTop: 0 }}>
               <b>Trénuje na datech?</b> {trainingLabel(activeInfo.training)}
-            </p>
-            <p>
+              {" · "}
               <b>Použití:</b> {productionLabel(activeInfo.production)}
-            </p>
-            <p>
+              {" · "}
               <b>Limity zdarma:</b> {activeInfo.limits}
               {activeInfo.cardRequired ? " Karta je potřeba." : " Karta není potřeba."}
             </p>
-            <p>{activeInfo.parentNote}</p>
             {activeNeedsAck && (
               <div className="row" style={{ marginTop: 8 }}>
                 <button
@@ -244,8 +193,8 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
             )}
             {!activeAcked && (
               <p className="hint bad" style={{ marginTop: 8 }}>
-                ⚠️ Bez tohoto potvrzení se poskytovatel nedá otestovat
-                ani zapnout — nejdřív si přečtěte řádky výše.
+                Bez tohoto potvrzení se poskytovatel nedá otestovat
+                ani zapnout.
               </p>
             )}
           </div>
@@ -311,7 +260,7 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
               style={{ width: "auto", minHeight: "var(--ui-btn)", marginTop: 0, padding: "8px 14px" }}
               onClick={() => setShowKey((v) => !v)}
             >
-              {showKey ? "🙈 Skrýt" : "👁️ Ukázat"}
+              {showKey ? "Skrýt" : "Ukázat"}
             </button>
           </div>
           <div className="row">
@@ -322,7 +271,7 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
               onClick={testConnection}
               disabled={!activeCredentialReady || testing || !activeAcked}
             >
-              {testing ? "Testuji…" : "🔌 Otestovat připojení"}
+              {testing ? "Testuji…" : "Otestovat připojení"}
             </button>
             <button
               type="button"
@@ -331,7 +280,7 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
               onClick={clearKey}
               disabled={!activeKey && activeProvider !== "custom"}
             >
-              🗑️ Smazat klíč
+              Smazat klíč
             </button>
           </div>
           {testResult === "ok" && testedProvider === activeProvider && (
@@ -341,13 +290,23 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
           )}
           {testResult !== null && testResult !== "ok" && testedProvider === activeProvider && (
             <p className="hint bad" style={{ marginTop: 12 }}>
-              ⚠️ {TEST_ADVICE[activeProvider][testResult]}
+              {TEST_ADVICE[activeProvider][testResult]}
             </p>
           )}
           <p style={{ marginTop: 12 }}>
             <button type="button" className="footer-link" onClick={() => onHelp(HELP_SECTION[activeProvider])}>
               Jak získat klíč zdarma →
             </button>
+          </p>
+          <p className="hint-text">
+            Každý poskytovatel má svůj vlastní klíč (BYOAI). Pozor: vlastní AI klíč je uložený v tomto zařízení
+            (v úložišti prohlížeče),
+            ne v trezoru. Kdo
+            získá přístup k odemčenému zařízení, mohl by klíč získat.
+            Proto doporučujeme serverovou cestu (klíč drží server), nebo
+            vlastní klíč s co nejmenšími právy a limitem útraty, jen
+            pro tuhle aplikaci, a smazat ho, když AI nepoužíváte.
+            Vypnout AI jde přepínačem na stránce AI dispečera.
           </p>
         </>
       )}
@@ -358,6 +317,21 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
       <button className="btn ghost" onClick={onBack}>
         ← Zpět na AI dispečera
       </button>
+
+      <details className="song-lyrics" style={{ marginTop: 16 }}>
+        <summary>Přehled poskytovatelů a modelů</summary>
+        <p className="hint-text">
+          Srovnání trénování, vhodnosti a limitů zdarma. Stejná tabulka
+          je i v nápovědě a v podmínkách užití.
+        </p>
+        {activeInfo && <p className="hint-text">{activeInfo.parentNote}</p>}
+        <AiProviderTable />
+        <p style={{ marginTop: 8 }}>
+          <button type="button" className="footer-link" onClick={() => onHelp("providers-table")}>
+            Podrobnosti a návody na klíče v nápovědě →
+          </button>
+        </p>
+      </details>
     </div>
   );
 }

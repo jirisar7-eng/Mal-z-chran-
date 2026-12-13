@@ -295,3 +295,39 @@ body.calm.christmas::after { display: none; }
 #pay-reveal input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
 #pay-reveal input[type="number"] { font: inherit; min-height: 44px; width: 96px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); }
 #pay-reveal img, .card img[src$="qr-platba.svg"] { max-width: min(200px, 100%); height: auto; }
+
+/* UX opravy 13. 12. 2026 (audit P1-5, P2-11 až P2-14):
+   PDF listy jako kompaktní řádky, obsah podmínek, krátká
+   cookies lišta, kompaktní úvodní stránka na mobilu. */
+.pdf-list { list-style: none; display: grid; gap: 8px; margin: 10px 0 13px; }
+.pdf-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; box-shadow: var(--shadow-sm); }
+.pdf-row .pdf-thumb { width: 40px; height: 57px; object-fit: cover; object-position: top; display: block; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+.pdf-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pdf-row-text span { color: var(--muted); font-size: 13px; }
+.pdf-row .btn { flex-shrink: 0; }
+.cta-top { margin: 4px 0 10px; }
+.toc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 12px 0 16px; box-shadow: var(--shadow-sm); }
+.toc-title { margin-bottom: 6px; }
+.toc ol { list-style: none; margin: 0; }
+.toc li { margin-bottom: 2px; }
+.toc a { display: inline-flex; align-items: center; min-height: 32px; }
+h2[id] { scroll-margin-top: 76px; }
+.back-top { margin: 10px 0 2px; font-size: 13px; }
+.back-top a { display: inline-flex; align-items: center; min-height: 32px; }
+.cookie-banner-text { min-width: 0; }
+.cookie-banner-text > p { margin: 0; }
+.cookie-more { margin: 2px 0 10px; }
+.cookie-more summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #14594c; text-decoration: underline; text-underline-offset: 3px; }
+.cookie-more p { margin: 0; }
+@media (min-width: 700px) {
+  .cookie-banner-text { flex: 1; }
+  .cookie-more { margin-bottom: 0; }
+}
+/* Úvodní stránka na mobilu jako rozcestník: obrázky karet se
+   skryjí (text i odkazy zůstávají), karty jsou kompaktnější.
+   Na desktopu se nic nemění. */
+@media (max-width: 699px) {
+  .index-compact .card-img { display: none; }
+  .index-compact .card { padding: 11px 12px; }
+  .index-compact .cards3, .index-compact .features { gap: 8px; }
+}

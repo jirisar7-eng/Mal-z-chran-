@@ -1,6 +1,7 @@
 import { assetUrl } from "../lib/assetUrl";
 import { useEffect, useRef, useState } from "react";
-import { isAiReady } from "../lib/ai";
+import { isAiReady, modelForProvider } from "../lib/ai";
+import { appendCallLog, finishCallLog, startCallLog } from "../lib/callLog";
 import type { ChatMessage } from "../lib/ai";
 import { askAiSmart, isServerAiReady } from "../lib/serverAi";
 import { validateFreeCallReply } from "../lib/aiSafety";
@@ -79,6 +80,8 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     ? { ...settings, allowAddress: true }
     : settings;
   const callSeqRef = useRef(0);
+  /** Záznam hovoru jen v zařízení pro rodiče (1.18.22). */
+  const logIdRef = useRef<string | null>(null);
   const aliveRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
   const stateRef = useRef<CallState>("idle");
@@ -94,6 +97,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       aliveRef.current = false;
       abortRef.current?.abort();
       stopVoice();
+      if (logIdRef.current) finishCallLog(logIdRef.current);
     };
   }, []);
 
@@ -116,6 +120,21 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
   /* Uvítání: dispečer se představí a pozve dítě k povídání. */
   useEffect(() => {
     const greeting = `${persona.intro} ${persona.greeting}`;
+    if (!logIdRef.current) {
+      const ai = settings.ai;
+      const server = isServerAiReady(ai);
+      logIdRef.current = startCallLog({
+        kind: "free",
+        line: persona.number,
+        personaName: persona.name,
+        profileId: profile.id,
+        profileName: profile.name,
+        provider: server ? (ai.serverProvider ?? "groq") : ai.provider,
+        model: server ? undefined : modelForProvider(ai),
+        route: server ? "server" : "direct",
+      });
+      appendCallLog(logIdRef.current, "dispatcher", greeting, "prepared");
+    }
     historyRef.current.push({ role: "model", text: redactForAI(greeting, aiPrivacy) });
     speakLine(greeting);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,6 +147,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     stopVoice();
     callSeqRef.current += 1;
     setState("ended");
+    if (logIdRef.current) finishCallLog(logIdRef.current);
     setSummary(summarizeFreeCall(userTextsRef.current));
   };
 
@@ -138,11 +158,13 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     setState("answering");
     setInput("");
     setChildLine(text);
+    if (logIdRef.current) appendCallLog(logIdRef.current, "child", text);
     userTextsRef.current.push(text);
     historyRef.current.push({ role: "user", text: redactForAI(text, aiPrivacy) });
 
-    const deliver = (replyText: string) => {
+    const deliver = (replyText: string, source: "ai" | "fallback" = "ai") => {
       if (seq !== callSeqRef.current || !aliveRef.current) return;
+      if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", replyText, source);
       historyRef.current.push({ role: "model", text: redactForAI(replyText, aiPrivacy) });
       speakLine(replyText);
     };
@@ -153,23 +175,36 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
          před zobrazením validace, při chybě tichý fallback. */
       const systemPrompt = buildFreeCallSystemPrompt(persona, aiPrivacy);
       const history = [...historyRef.current];
-      askAiSmart(ai, systemPrompt, history, aiPrivacy, {
-        personaId: persona.id,
-        line: persona.number,
-        language: settings.language,
-      })
-        .then((replyText) => {
-          const check = validateFreeCallReply(replyText);
-          deliver(check.ok ? replyText : FREE_CALL_FALLBACK_REPLY);
+      const ask = (prompt: string) =>
+        askAiSmart(ai, prompt, history, aiPrivacy, {
+          personaId: persona.id,
+          line: persona.number,
+          language: settings.language,
+        });
+      ask(systemPrompt)
+        .then(async (replyText) => {
+          if (validateFreeCallReply(replyText).ok) {
+            deliver(replyText);
+            return;
+          }
+          /* Neplatná odpověď (např. vymyšlená babička nebo
+             zlehčení): jeden opravný pokus s výslovnou korekcí,
+             teprve pak tichý fallback (13. 12. 2026). */
+          const retry = await ask(
+            systemPrompt +
+              " OPRAVA: předchozí odpověď porušila pravidla. Odpověz znovu a reaguj přesně na poslední větu dítěte a na téma hovoru. Nevymýšlej žádné osoby ani vztahy, mluv obecně. Nic nezlehčuj větou „to je v pořádku“.",
+          ).catch(() => "");
+          if (retry && validateFreeCallReply(retry).ok) deliver(retry);
+          else deliver(FREE_CALL_FALLBACK_REPLY, "fallback");
         })
         .catch(() => {
-          deliver(FREE_CALL_FALLBACK_REPLY);
+          deliver(FREE_CALL_FALLBACK_REPLY, "fallback");
         });
       return;
     }
 
     /* Bez AI by se sem nemělo dát dostat (vstup je jen s AI a klíčem). */
-    window.setTimeout(() => deliver(FREE_CALL_FALLBACK_REPLY), 600);
+    window.setTimeout(() => deliver(FREE_CALL_FALLBACK_REPLY, "fallback"), 600);
   };
 
   /** Mikrofon: dítě mluví, přepis se rovnou odešle jako v hovoru. */
@@ -256,7 +291,8 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
           height="120"
         />
         <div className="phone-name">
-          {persona.name} — {persona.title} ({persona.number})
+          {persona.name} — {persona.title}
+          {persona.title.includes(persona.number) ? "" : ` (${persona.number})`}
         </div>
         <div className="phone-state" aria-live="polite">
           {stateText}
@@ -312,11 +348,23 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
               <span>{state === "speaking" ? "Mluvit" : "Stiskni a mluv"}</span>
             </button>
           )
+        ) : sttAvailable ? (
+          <button
+            type="button"
+            className="mic-btn"
+            onClick={() => {
+              onSettingsChange({ ...settings, sttEnabled: true });
+              void startListening();
+            }}
+            disabled={state === "answering"}
+            aria-label="Zapnout mikrofon a mluvit s dispečerem"
+          >
+            <IconMic size={40} />
+            <span>Zapnout mikrofon a mluvit</span>
+          </button>
         ) : (
           <p className="hint-text">
-            {sttAvailable
-              ? "Hlasové odpovídání je vypnuté v nastavení (Zvuk a hovor). Zatím můžeš psát."
-              : "Tenhle prohlížeč hlasový vstup neumí, takže mikrofon tu není. Můžeš psát místo mluvení."}
+            Tenhle prohlížeč hlasový vstup neumí, takže mikrofon tu není. Můžeš psát místo mluvení.
           </p>
         )}
 

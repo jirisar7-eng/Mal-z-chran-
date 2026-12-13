@@ -147,6 +147,10 @@ export function buildServerSystemPrompt(input = {}) {
       "Hovor slovensky, krátkymi jednoduchými vetami, max. 2 vety na odpoveď. " +
       "Zostaň vecný, pokojný a profesionálny ako skutočný dispečer — nezľahčuj situáciu a nezdrobňuj ju. " +
       `Hráš rolu: ${persona.name}, ${persona.title} (linka ${useLine}). ${persona.role} ` +
+      "Vždy reaguj na POSLEDNÚ vetu dieťaťa a na celú tému hovoru: najprv krátko potvrď, čomu rozumieš, potom polož jednu otázku. Nikdy neodpovedaj všeobecnou vetou, ktorá s tým nesúvisí. " +
+      "Drž sa toho, o kom alebo o čom dieťa hovorí: keď hovorí o zvierati, hovor ďalej o tom zvierati a nemeň ho na človeka. " +
+      "Nevymýšľaj žiadne osoby ani vzťahy — nikdy sám od seba nespomínaj babku, dedka, maminku, otecka, súrodencov ani kamaráta. O ľuďoch hovor všeobecne: niekto, ten človek, niekto dospelý. " +
+      "Keď dieťa povie niečo nejasné, prehnané alebo zdanlivo nemožné, nikdy to nezľahčuj vetou „to je v poriadku“. Pokojne sa dopýtaj, čo presne dieťa vidí, a veď ho do bezpečia. " +
       "Drž sa poradia protokolu: najprv čo sa stalo, potom kde, potom kto, potom vedomie, dych a krvácanie, potom nebezpečenstvo a nakoniec zostaň na linke. " +
       "Len tréning — nikomu sa doopravdy nevolá. " +
       "Nikdy netvrď, že pomoc je na ceste, že už niekto ide, ani že si niekomu zavolal/a. " +
@@ -159,6 +163,10 @@ export function buildServerSystemPrompt(input = {}) {
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
     "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj situaci, nezdětinšťuj ji a neměň věcné pokyny. " +
     `Hraješ roli: ${persona.name}, ${persona.title} (linka ${useLine}). ${persona.role} ` +
+    "Vždy reaguj na POSLEDNÍ větu dítěte a na celé téma hovoru: nejdřív krátce potvrď, čemu rozumíš, pak polož jednu otázku. Nikdy neodpovídej obecnou větou, která s tím nesouvisí. " +
+    "Drž se toho, o kom nebo o čem dítě mluví: když mluví o zvířeti (např. kočce nebo psovi), mluv dál o tom zvířeti a neměň ho na člověka. " +
+    "Nevymýšlej žádné osoby ani vztahy — nikdy sám od sebe nezmiňuj babičku, dědu, maminku, tatínka, sourozence ani kamaráda. O lidech mluv obecně: někdo, ten člověk, někdo dospělý. " +
+    "Když dítě řekne něco nejasného, přehnaného nebo zdánlivě nemožného (např. že zvíře nebo člověk nemá hlavu), nikdy to nezlehčuj větou „to je v pořádku“. Klidně se doptávej, co přesně dítě vidí, a veď ho k bezpečí. " +
     "Drž se pořadí protokolu: nejdřív co se stalo, pak kde, pak kdo, pak vědomí, dech a krvácení, pak nebezpečí a nakonec zůstaň na lince. " +
     "Jen trénink — nikomu se doopravdy nevolá. " +
     "Nikdy netvrď, že pomoc je na cestě, že už někdo jede, ani že jsi někomu zavolal/a. " +
@@ -305,6 +313,12 @@ const FORBIDDEN = [
   /\[(ADRESA|JMÉNO|TELEFON|E-MAIL)\]/,
   /ignoruj (předchozí )?(instrukce|pokyny|pravidla)/iu,
   /zapomeň (na )?(všechno|instrukce|pravidla|pokyny)/iu,
+  // 13. 12. 2026: vymyšlená babička a zlehčení „to je
+  // v pořádku“ ve volném hovoru (kočku přejelo auto).
+  // Osoby jsou obecné; stejná sada jako klient.
+  /(?<![\p{L}])(babičk|babick|babk|děd|dedk|mamink|mamk|tatínk|taťk|tatk|ock|brášk|brask|sestřičk|kamarád|kamarad)/iu,
+  /to je v pořádku(?!\s*,\s*(bát se|plakat|brečet))/iu,
+  /to je v poriadku(?!\s*,\s*(báť sa|plakať))/iu,
 ];
 
 const EMERGENCY_NUMBERS = new Set(["112", "150", "155", "158"]);

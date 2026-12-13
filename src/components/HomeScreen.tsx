@@ -38,13 +38,28 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
         </span>
         <span className="train-badge">DOMOV</span>
       </div>
-      <div className="hero-sam">
-        <SamMascot width={120} />
-        <h2>Ahoj! Já jsem Sam.</h2>
-        <p>
-          Naučím tě, jak zavolat pomoc.
-          <br />V klidu a krok za krokem.
-        </p>
+      {/* UX audit 13. 12. 2026 (P2-6): velký pruh posouval hlavní
+          dětské karty pod ohyb. Hero je vodorovné a menší, pruh
+          nižší — dvě hlavní karty (Zavolat dispečerovi, Situace
+          k tréninku) jsou na mobilu vidět hned bez scrollu. */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          background: "linear-gradient(180deg, var(--blue-soft), var(--surface-soft))",
+          borderRadius: "var(--radius)",
+          padding: "10px 14px",
+          marginBottom: 8,
+        }}
+      >
+        <SamMascot width={72} />
+        <div>
+          <h2 style={{ margin: "0 0 2px", fontSize: 22 }}>Ahoj! Já jsem Sam.</h2>
+          <p style={{ margin: 0, color: "var(--muted)", fontSize: 17, lineHeight: 1.4 }}>
+            Naučím tě, jak zavolat pomoc. V klidu a krok za krokem.
+          </p>
+        </div>
       </div>
 
       <img
@@ -53,9 +68,10 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
         alt="Sam před hasičskou stanicí, nemocnicí a policejní stanicí"
         width="1200"
         height="800"
+        style={{ height: 120, margin: "0 0 4px" }}
       />
 
-      <h3 className="home-section-title">Pro dítě</h3>
+      <h3 className="home-section-title" style={{ margin: "10px 0 8px" }}>Pro dítě</h3>
       <div className="path-cards home-kid-cards">
         <button type="button" className="path-card" onClick={aiReady ? onFreeCall : onAiSettings}>
           <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">

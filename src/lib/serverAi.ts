@@ -286,6 +286,7 @@ export async function fetchMe(apiBase: string): Promise<{
   /** true/false = server stav řekl; null = neřekl (starší backend). */
   emailVerified: boolean | null;
   serverConsent: boolean;
+  syncConsent: boolean;
   chatgptConnected: boolean;
 } | null> {
   const token = getSessionToken();
@@ -297,6 +298,7 @@ export async function fetchMe(apiBase: string): Promise<{
       role?: string;
       emailVerified?: unknown;
       serverConsent?: boolean;
+      syncConsent?: boolean;
       chatgptConnected?: boolean;
     }>(apiBase, "/api/auth/me", token);
     if (status === 401) {
@@ -312,6 +314,7 @@ export async function fetchMe(apiBase: string): Promise<{
       role: data.role === "admin" ? "admin" : "user",
       emailVerified: typeof data.emailVerified === "boolean" ? data.emailVerified : null,
       serverConsent: data.serverConsent === true,
+      syncConsent: data.syncConsent === true,
       chatgptConnected: data.chatgptConnected === true,
     };
   } catch {
@@ -475,17 +478,34 @@ export function clearPendingVerifyToken(): void {
   }
 }
 
-/** Souhlas se serverovým hovorem/ukládáním (zákonný zástupce). */
-export async function setServerConsent(apiBase: string, consent: boolean): Promise<void> {
+/**
+ * Dva samostatné souhlasy zákonného zástupce (1.18.22):
+ * server_ai = serverová cesta AI dispečera, sync_storage =
+ * ukládání a synchronizace dat dítěte. Odvolání sync_storage na
+ * serveru okamžitě maže synchronizované dokumenty.
+ */
+export type ConsentKind = "server_ai" | "sync_storage";
+
+export async function setConsent(
+  apiBase: string,
+  kind: ConsentKind,
+  consent: boolean,
+  consentVersion?: string,
+): Promise<void> {
   const token = getSessionToken();
   if (!token) throw new Error("Nejdřív se přihlaste.");
   const { status, data } = await postJson<{ ok: boolean; error?: string }>(
     apiBase,
     "/api/consent",
-    { consent },
+    { kind, consent, consentVersion },
     token,
   );
   if (status !== 200 || !data.ok) throw new Error(data.error ?? "Souhlas se nepodařilo uložit.");
+}
+
+/** Souhlas se serverovým hovorem (zákonný zástupce). */
+export async function setServerConsent(apiBase: string, consent: boolean): Promise<void> {
+  return setConsent(apiBase, "server_ai", consent);
 }
 
 /** Výmaz všech dat účtu ze serveru (odvolání souhlasu + GDPR výmaz). */

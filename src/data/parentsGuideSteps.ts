@@ -140,7 +140,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     points: [
       {
         label: "Co to je",
-        text: "Motiv (světlý, tmavý, nebo podle systému), předvolby barev, vlastní barvy a velikost textu (normální, nebo větší).",
+        text: "Motiv (světlý, tmavý, nebo podle systému), sedm barevných provedení, tři černá OLED/AMOLED provedení, vlastní barvy, velikost textu a posuvník velikosti prvků.",
       },
       {
         label: "Co nastavit",

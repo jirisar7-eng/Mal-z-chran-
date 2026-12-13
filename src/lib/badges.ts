@@ -99,6 +99,9 @@ export function loadBadgesByProfile(): Record<string, BadgeId[]> {
 
 export function saveBadgesByProfile(map: Record<string, BadgeId[]>): void {
   localStorage.setItem(BADGES_KEY, JSON.stringify(map));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mz-sync-dirty", { detail: "badges" }));
+  }
 }
 
 /** Smaže odznaky všech profilů (součást „Smazat všechna data"). */

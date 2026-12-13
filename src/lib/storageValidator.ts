@@ -28,6 +28,7 @@ import {
 } from "./ai";
 import { providerInfo } from "./aiProviderCatalog";
 import type { AiProvider } from "./ai";
+import { newSynthesisId } from "./ids";
 
 /**
  * Migrace uloženého modelu (1.18.8, kritický nález 3 z auditu §72):
@@ -87,12 +88,9 @@ export const BUILT_IN_SCENARIO_IDS = [
   "dite-samo-doma",
 ];
 
-let profileIdCounter = 0;
-
-/** Nové jedinečné id profilu (náhrada za chybějící/poškozené id). */
+/** Nové jedinečné ID profilu SYN-SAM-PROFILE-<uuid> (náhrada za chybějící/poškozené id). */
 function newProfileId(): string {
-  profileIdCounter += 1;
-  return `p${Date.now().toString(36)}${profileIdCounter}`;
+  return newSynthesisId("PROFILE");
 }
 
 function asString(value: unknown, fallback = ""): string {
@@ -209,6 +207,8 @@ export function validateProfile(value: unknown): ChildProfile {
   };
   const audience = validateAudience(p.audience);
   if (audience) profile.audience = audience;
+  if (typeof p.updatedAt === "string") profile.updatedAt = p.updatedAt;
+  if (typeof p.deletedAt === "string") profile.deletedAt = p.deletedAt;
   return profile;
 }
 

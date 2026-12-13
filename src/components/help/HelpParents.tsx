@@ -9,7 +9,9 @@ export default function HelpParents() {
       <h2>Pro rodiče</h2>
       <p className="sub">Přehled pokroku, nastavení a co aplikace umí pro rodiče.</p>
 
-      <h3>Pro rodiče — přehled pokroku</h3>
+            <details className="song-lyrics" open style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Pro rodiče — přehled pokroku</summary>
+
       <p>
         Tlačítko „Pro rodiče" na domově ukáže, co dítě zvládá jistě a na čem
         příště jemně zapracovat — třeba říct celou adresu, popsat situaci
@@ -18,7 +20,10 @@ export default function HelpParents() {
         s dospělým — trénujte společně.
       </p>
 
-      <h3>Nastavení pro rodiče</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Nastavení pro rodiče</summary>
+
       <p>
         V nastavení vyplníte jméno a adresu dítěte. Nastavíte tu i předčítání
         (dispečer mluví nahlas) a klidný režim.
@@ -31,11 +36,17 @@ export default function HelpParents() {
         si dítě může nechat aktuální otázku přečíst znovu.
       </p>
 
-      <h3>Vzhled — tmavý režim a vlastní barvy</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Vzhled — barevná provedení a vlastní barvy</summary>
+
       <p>
-        V nastavení pro rodiče jde zvolit motiv: světlý, tmavý, nebo podle
-        systému (podle nastavení telefonu). Tmavý režim má tmavě zelené
-        pozadí — šetří oči i baterii.
+        V nastavení pro rodiče jde zvolit motiv (světlý, tmavý, nebo podle
+        systému) a barevné provedení celé aplikace: sedm provedení ve
+        světlé i tmavé variantě a tři černá OLED/AMOLED provedení
+        s pravým černým pozadím pro šetření baterie a očí. Kontrast
+        textu drží WCAG AA a posuvníkem Velikost prvků jde rodičovskou
+        část zvětšit nebo zmenšit podle displeje.
       </p>
       <p>
         Rodič si může zvolit i vlastní barvy: hlavní barvu, akcent, pozadí,
@@ -50,7 +61,10 @@ export default function HelpParents() {
         nemuselo nic učit znovu.
       </p>
 
-      <h3>Profily dětí</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Profily dětí</summary>
+
       <p>
         Každé dítě může mít svůj profil — jméno, avatara, adresu a svůj
         vlastní pokrok. Na domově vidíte, kdo zrovna hraje, a v „Profilech
@@ -58,7 +72,10 @@ export default function HelpParents() {
         se při aktualizaci převede na první profil, nic se neztratí.
       </p>
 
-      <h3>Rodičovský PIN na sekci „Více"</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Rodičovský PIN na sekci „Více"</summary>
+
       <p>
         Sekce „Více" v dolním menu — nastavení, AI dispečer, adresa a
         tahák, profily, účet a data — je zamčená rodičovským PINem
@@ -85,7 +102,10 @@ export default function HelpParents() {
         i krizová karta) a nejde to vrátit.
       </p>
 
-      <h3>Varianty — pro kluky, holky a dospělé</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Varianty — pro kluky, holky a dospělé</summary>
+
       <p>
         U každého profilu se volí, pro koho je: <b>Kluk</b>, <b>Holka</b>,
         nebo <b>Dospělý</b>. Oslovení v hodnocení a uvítání se přizpůsobí —
@@ -96,7 +116,10 @@ export default function HelpParents() {
         oslovení zůstane neutrální („Zvládl/a jsi to").
       </p>
 
-      <h3>Hlasové odpovídání</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Hlasové odpovídání</summary>
+
       <p>
         V nastavení jde zapnout hlasové odpovídání: v hovoru přibude
         tlačítko mikrofonu a dítě může odpověď říct nahlas místo klikání.
@@ -116,14 +139,20 @@ export default function HelpParents() {
         kliknutí — není to chyba a neubírá hvězdičku.
       </p>
 
-      <h3>Piktogramy u odpovědí</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Piktogramy u odpovědí</summary>
+
       <p>
         U odpovědí ano / ne / nevím se vedle textu ukáže jednoduchý
         obrázek — dítě, které čte pomalu, se chytne obrázku. Text je
         vidět vždycky. Piktogramy jdou v nastavení vypnout.
       </p>
 
-      <h3>Tipy, statistiky a podněty</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Tipy, statistiky a podněty</summary>
+
       <p>
         Po dokončení hovoru se na hodnocení ukážou tipy k dané situaci —
         třeba co udělat nejdřív a na co nezapomenout. Tipy vycházejí jen
@@ -141,12 +170,14 @@ export default function HelpParents() {
       </p>
       <p>
         V menu Více jsou Statistiky: kolik se trénuje, anonymně a bez
-        jmen a adres. Když je dostupný souhrn ze všech zařízení, ukáže
-        se ten; když ne, jen počítadla z tohoto zařízení. A Podnět pro
-        nás: rodiče nám můžou napsat nápad na zlepšení. Podnět se odešle
-        jen se souhlasem se zveřejněním a veřejně se ukáže až po
-        schválení.
+        jmen a adres. Anonymní souhrny návštěv a tréninků se počítají
+        u všech bez souhlasu, bez cookies a bez ukládání IP adresy;
+        denní počet unikátních připojení z otisku IP jen se souhlasem.
+        A Podnět pro nás: rodiče nám můžou napsat nápad na zlepšení
+        i soukromě bez souhlasu se zveřejněním; veřejně se ukáže jen
+        se souhlasem a až po schválení.
       </p>
+      </details>
     </div>
   );
 }

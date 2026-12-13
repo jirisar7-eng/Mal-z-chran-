@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { numberName } from "../lib/storage";
+import { newSynthesisId } from "../lib/ids";
 import type { DialogueOption, DialogueStep, Scenario } from "../types";
 
 interface Props {
@@ -65,7 +66,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
       builtSteps.push({ question: draft.question.trim(), options });
     }
     return {
-      id: existing?.id ?? `custom_${Date.now()}`,
+      id: existing?.id ?? newSynthesisId("SCENARIO"),
       icon: "✏️",
       title: title.trim(),
       description: description.trim() || "Vlastní situace.",

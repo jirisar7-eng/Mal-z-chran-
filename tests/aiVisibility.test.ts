@@ -64,7 +64,7 @@ test("1.15.1: landing odkazuje na AI nastavení (1.15.5: na stránce Pro rodiče
 test("1.15.1: nápověda má box a kotvy na AI sekce (1.15.5: kategorie AI dispečer)", () => {
   const ai = read("src/components/help/HelpAi.tsx");
   assert.ok(
-    ai.includes("AI dispečer: zapnutí a klíč zdarma"),
+    ai.includes("AI dispečer (Groq, Cloudflare a další)"),
     "nápověda: chybí box o AI dispečerovi",
   );
   assert.ok(ai.includes('id="gemini-key-guide"'), "nápověda: chybí id návodu na klíč");

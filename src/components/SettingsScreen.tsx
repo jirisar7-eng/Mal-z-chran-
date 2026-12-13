@@ -7,6 +7,7 @@ import SettingsAppearance from "./settings/SettingsAppearance";
 import SettingsPrivacy from "./settings/SettingsPrivacy";
 import SettingsSound from "./settings/SettingsSound";
 import SettingsTopics from "./settings/SettingsTopics";
+import SettingsUpdates from "./settings/SettingsUpdates";
 import SettingsVoice from "./settings/SettingsVoice";
 import SettingsLanguage from "./settings/SettingsLanguage";
 import { APP_VERSION_LABEL } from "../data/changelog";
@@ -55,7 +56,7 @@ interface Props {
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5, 1.18.6). */
-type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language";
+type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates";
 
 /**
  * Rozcestník „Nastavení pro rodiče" (1.15.5, přeskupeno 1.18.6):
@@ -108,6 +109,9 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
   }
   if (page === "voice") {
     return <SettingsVoice settings={settings} onSave={onSave} onBack={backToHub} />;
+  }
+  if (page === "updates") {
+    return <SettingsUpdates settings={settings} onSave={onSave} onBack={backToHub} />;
   }
   if (page === "language") {
     return <SettingsLanguage settings={settings} onSave={onSave} onBack={backToHub} />;
@@ -247,6 +251,14 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
       </button>
 
       <h3 className="section-title">Aplikace</h3>
+      <button type="button" className="menu-row" onClick={() => setPage("updates")}>
+        <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>
+        <span className="menu-text">
+          Aktualizace
+          <small className="menu-sub">Automatické aktualizace a kontrola nové verze</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
       {onChangelog && (
         <button type="button" className="menu-row" onClick={onChangelog}>
           <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>

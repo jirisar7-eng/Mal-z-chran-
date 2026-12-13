@@ -63,7 +63,7 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.18.21 beta</span>
+        <span class="brand-ver">web 1.18.22 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../bezpecnost-a-soukromi.html" data-lang="cs" hreflang="cs">CZ</a><a href="bezpecnost-a-soukromi.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
       <a class="account-btn" href="/app/?ucet=1">Prihlásiť / Registrácia</a>
@@ -93,12 +93,14 @@
     <section class="section">
       <div class="wrap narrow">
         <h1>Bezpečnosť a súkromie</h1>
+        <p class="cta-row cta-top"><a class="btn primary" href="/app/">Otvoriť aplikáciu</a></p>
         <p class="section-lead">Aplikácia je urobená tak, aby sa rodič nemusel báť, kam putujú údaje o jeho dieťati. Údaje dieťaťa zostávajú v zariadení; na server idú len veci, ktoré rodič sám odošle alebo k nim dá súhlas (účet rodiča, podnet, kontaktná správa) — a anonymné súhrnné štatistiky, ktoré sa počítajú u všetkých bez súhlasu, bez cookies a bez ukladania IP adresy.</p>
         <img class="page-illu" src="../images/scenare.webp" alt="Ilustrácia: dieťa a psík Sam pri dome sa učia bezpečie" width="960" height="640" loading="lazy">
         <ul class="checklist">
-          <li><strong>Údaje dieťaťa zostávajú v zariadení.</strong> Pokrok, hviezdičky, odznaky, nastavenia, profily, vlastné situácie aj krízová karta zostávajú v prehliadači alebo v telefóne a na server sa nesynchronizujú. Serverová cesta AI dispečera beží len s účtom rodiča a jeho súhlasom, ktorý sa dá kedykoľvek odvolať.</li>
-          <li><strong>Meno, telefón a e-mail nikdy neopúšťajú zariadenie.</strong> Pred odoslaním k AI sa vždy odstránia. Adresa sa AI môže odovzdať len vtedy, keď rodič AI zapne.</li>
-          <li><strong>Registrácia je dobrovoľná a len pre rodičov.</strong> Aplikácia funguje naplno aj bez účtu; deti sú profily pod rodičovským účtom, žiadny detský login neexistuje.</li>
+          <li><strong>Údaje dieťaťa zostávajú v zariadení.</strong> Pokrok, hviezdičky, odznaky, nastavenia, profily, vlastné situácie aj krízová karta zostávajú v prehliadači alebo v telefóne. Synchronizácia medzi zariadeniami je vypnutá, kým ju prihlásený rodič nezapne vlastným súhlasom; AI kľúče ani PIN sa nikdy nesynchronizujú a odvolanie súhlasu údaje zo servera vymaže. Serverová cesta AI dispečera beží len s účtom rodiča a jeho súhlasom, ktorý sa dá kedykoľvek odvolať.</li>
+          <li><strong>Meno, telefón a e-mail nikdy neopúšťajú zariadenie.</strong> Pred odoslaním k AI sa vždy odstránia. Adresa z krízovej karty sa AI môže odovzdať len pri zapnutej AI na priamej ceste; na serverovej ceste sa rediguje rovnako.</li>
+          <li><strong>Registrácia je dobrovoľná a len pre rodičov.</strong> Aplikácia funguje naplno aj bez účtu; deti sú profily pod rodičovským účtom, žiadny detský login neexistuje. Účet sa aktivuje overením e-mailu, prihlásiť sa dá aj passkey. Prihlásenie cez Google a pripojenie ChatGPT účtu zatiaľ nie sú dostupné a čakajú na sprístupnenie.</li>
+          <li><strong>Automatické aktualizácie.</strong> Aplikácia aj web sa samy aktualizujú na novú verziu — ticho a nikdy uprostred hovoru, omaľovánky ani rozpísaného formulára. V nastaveniach sa dajú automatické aktualizácie vypnúť; údaje dieťaťa pri aktualizácii zostávajú v zariadení.</li>
           <li><strong>Žiadna analytika tretích strán, žiadne reklamy, žiadni trackeri.</strong> Štatistiky sú len anonymné súhrny — návštevy, koľko sa trénovalo a odkiaľ návštevníci prišli (len doména odkazu a UTM parametre) — počítajú sa u všetkých bez súhlasu, bez cookies a bez ukladania IP adresy, bez mien, adries a detailov o deťoch. Len so súhlasom rodiča sa navyše z IP adresy vypočíta jednosmerný odtlačok pre denný počet unikátnych pripojení; IP sa neukladá a odtlačok sa do 48 hodín vymaže. Odmietnutie anonymné súčty nezastaví, zastaví len odtlačok. Podnety od rodičov sa verejne ukážu len so súhlasom so zverejnením a až po schválení; bez súhlasu zostávajú súkromné.</li>
           <li><strong>Rodičovský PIN</strong> chráni nastavenia a sekciu pre rodičov. Tréning ani krízová karta pod PINom nie sú — dieťa sa k nim dostane vždy.</li>
           <li><strong>Hlasový vstup je opt-in.</strong> Mikrofón sa zapne len po stlačení, prepis sa ukáže na potvrdenie a žiadna nahrávka sa neukladá.</li>
@@ -108,12 +110,13 @@
           <p><strong>Odborná revízia čaká.</strong> Zdravotnícke scenáre a tipy zatiaľ neboli odborne revidované a nie sú návodom na prvú pomoc ani schváleným obsahom. Informácia o revízii je pre rodičov v nápovede a nastaveniach aplikácie; dieťaťu sa odznak nezobrazuje. To isté platí pre požiarny obsah a slovenskú verziu podmienok.</p>
         </div>
         <p>Podrobnosti sú v <a href="podminky.html">podmienkach používania</a>.</p>
+              <p class="cta-row"><a class="btn primary" href="/app/">Otvoriť aplikáciu</a></p>
       </div>
     </section>
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.21 beta.</p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.18.22 beta.</p>
       <p><a href="/app/">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
         <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>

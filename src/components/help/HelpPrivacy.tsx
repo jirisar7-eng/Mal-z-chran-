@@ -10,10 +10,11 @@ export default function HelpPrivacy() {
 
       <p>
         Pokrok, nastavení, profily a krizová karta zůstávají jen v tomto
-        prohlížeči na tomto zařízení. Nejsou tu reklamy a nic se
-        nesynchronizuje.
+        prohlížeči na tomto zařízení. Nejsou tu reklamy. Synchronizace
+        mezi zařízeními je vypnutá, dokud ji rodič sám nezapne
+        v nastavení Rodič a účet.
       </p>
-      <p>Jsou čtyři výjimky, o kterých máte vědět:</p>
+      <p>Jsou výjimky, o kterých máte vědět:</p>
       <ul>
         <li>
           <b>Anonymní statistiky:</b> souhrnné počty (návštěvy, zahájené
@@ -41,6 +42,15 @@ export default function HelpPrivacy() {
           a e-mailu. Adresa z krizové karty se poskytovateli předat může,
           ale jen když je AI zapnuté, aby dispečer vedl trénink věrněji.
           Když AI vypnete, adresa se nikam neodesílá.
+        </li>
+        <li>
+          <b>Synchronizace (jen se souhlasem):</b> když ji přihlášený
+          rodič zapne, profily včetně krizové karty a adresy, pokrok,
+          odznaky, vlastní situace a nastavení se uloží na server pod
+          účet rodiče a sladí se mezi zařízeními. AI klíče, rodičovský
+          PIN ani aktivní profil se nikdy nesynchronizují. Odvolání
+          souhlasu synchronizovaná data ze serveru okamžitě vymaže;
+          export dat jde stáhnout v nastavení účtu.
         </li>
         <li>
           <b>Hlasový vstup:</b> používá Web Speech API prohlížeče, které

@@ -87,7 +87,7 @@ test("ROD-289/290: profily z nastavení i Více = správa pro rodiče", () => {
 test("KOD-005/ROD-310: UI netvrdí synchronizaci, která neexistuje", () => {
   const account = read("src/components/settings/SettingsAccount.tsx");
   assert.ok(!account.includes("Účet umožňuje synchronizaci"), "staré tvrzení o synchronizaci zůstalo");
-  assert.match(account, /Synchronizace mezi zařízeními zatím neexistuje/);
+  assert.match(account, /Synchronizace mezi zařízeními/);
 });
 
 test("E-V1: teal předvolba má kontrast AA na pozadí i kartě", () => {

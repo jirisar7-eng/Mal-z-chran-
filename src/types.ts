@@ -92,6 +92,10 @@ export interface Scenario {
   safetyAfter?: string;
   /** Kategorie pro cestu pokroku: "pozar" | "zdravi" | "bezpecnost" | "jine". */
   category?: string;
+  /** Čas poslední úpravy vlastní situace pro synchronizaci (1.18.22). */
+  updatedAt?: string;
+  /** Tombstone smazané vlastní situace pro synchronizaci. */
+  deletedAt?: string;
 }
 
 /** Avatar dítěte — 5 SVG v public/avatars/ a Sam pejsek s headsetem (1.18.22). */
@@ -138,6 +142,10 @@ export interface ChildProfile {
   closeContact: string;
   /** Motiv dítěte (1.6.0) — tmavý režim, vlastní barvy, velikost textu. */
   theme: ThemeSettings;
+  /** Čas poslední úpravy pro synchronizaci (1.18.22). */
+  updatedAt?: string;
+  /** Tombstone smazaného profilu pro synchronizaci; živý profil ho nemá. */
+  deletedAt?: string;
 }
 
 /** Stav profilů: seznam dětí a který profil je aktivní. */
@@ -255,6 +263,8 @@ export interface Settings {
    * hlasitost zařízení funguje jako hlavní regulátor nad tím.
    */
   musicVolume?: number;
+  /** Automatické aktualizace aplikace (1.18.22); chybí = zapnuté. */
+  autoUpdate?: boolean;
   /** Vánoční vzhled; chybí = automaticky zapnutý v prosinci. */
   christmasTheme?: boolean;
 }
@@ -287,6 +297,7 @@ export type Screen =
   | { name: "dial"; scenario: Scenario }
   | { name: "call"; scenario: Scenario; dialedNumber?: string }
   | { name: "freeCall" }
+  | { name: "callLogs" }
   | { name: "score"; scenario: Scenario; results: StepResult[]; newlyUnlocked: BadgeId[] }
   | { name: "crisisCard"; returnTo: Screen }
   | { name: "parents" }

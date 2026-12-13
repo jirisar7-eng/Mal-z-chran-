@@ -34,6 +34,7 @@ import { IconPerson, IconKey } from "../../MenuIcons";
 interface Props {
   form: AccountForm;
   onBack: () => void;
+  initialMode?: "login" | "register";
 }
 
 /**
@@ -51,7 +52,7 @@ interface Props {
  * včetně založení účtu přes Google. Passkey účet nezakládá —
  * přidává se jen k přihlášenému účtu.
  */
-export default function SettingsAccountLogin({ form, onBack }: Props) {
+export default function SettingsAccountLogin({ form, onBack, initialMode = "login" }: Props) {
   const {
     base,
     accountEmail,
@@ -73,7 +74,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
   const [googleMsg, setGoogleMsg] = useState<string | null>(null);
   const passkeySupported = isPasskeySupported();
   // Oddělené režimy (UCET-026): registrace × přihlášení.
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(initialMode);
   // Souhlas s podmínkami při registraci (UCET-027).
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [role, setRole] = useState<"user" | "admin">("user");

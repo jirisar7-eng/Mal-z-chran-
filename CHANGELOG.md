@@ -1,5 +1,12 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.22 beta — 2026-12-13
+
+- Nové omalovánky: 39 pořádných linkových obrázků (Sam, hasiči, zdravotníci, policie, bezpečí doma i venku, zvířata, Vánoce) místo jednoduchých geometrických tvarů a celostránkový editor přizpůsobený zařízení — na mobilu na výšku je paleta dole, na šířku, tabletu a počítači vedle obrázku. Vybarvuje se ťuknutím do plochy, nechybí guma, zpět a vpřed, vlastní barva, přiblížení s posunem, uložení obrázku a tisk prázdné i vybarvené omalovánky; rozdělaná se ukládá do zařízení
+- Sam je teď všude jeden pejsek: v seznamu situací, hodnocení i na Cestě pokroku místo dřívějšího lidského maskota a Operátor Sam 112 v hovoru má headset. Na Domově je nový obrázek Sama před hasičskou stanicí, nemocnicí a policejní stanicí
+- Situace Požár a Někdo nereaguje mají nové ilustrace místo jednoduchých obrázků; ostatní situace je dostanou postupně ve stejném stylu. Emoji v nadpisech nahradily jednotné ikony
+- Nová Cesta pokroku v Profilech dětí: místo šedých koleček ilustrovaná pěšinka se Samem, hasičskou stanicí, nemocnicí a policejní stanicí. Zastávky se rozsvěcují hvězdičkou podle zvládnutých situací, další zastávka je zvýrazněná a Sam se posouvá po cestě. Světlý vzhled má denní obrázek, tmavý a OLED noční s majákem
+
 ## 1.18.21 beta — 2026-12-13
 
 - V nastavení Vzhled si teď vyberete barevné provedení celé aplikace: Světle zelená, Tmavě zelená, Lesní, Modrá klidná, Teplá krémová, Fialová jemná nebo Tyrkysová. Každé provedení má světlou i tmavou variantu, takže přepínač Světlý/Tmavý/Podle systému i posuvník Velikost prvků fungují s každým z nich a volba se hned uloží do zařízení

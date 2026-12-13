@@ -219,7 +219,12 @@ export function deleteSession(db, token) {
   db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
 }
 
-/** Smaže účet i všechna jeho serverová data (sessiony, souhlas, reset tokeny, ChatGPT tokeny). */
+/**
+ * Smaže účet i všechna jeho serverová data (sessiony, souhlasy
+ * vč. consent_records, sync dokumenty, reset tokeny, ChatGPT
+ * tokeny). FK kaskáda se nespoléhá na PRAGMA foreign_keys —
+ * maže se explicitně.
+ */
 export function deleteUserData(db, userId) {
   db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM consents WHERE user_id = ?").run(userId);
@@ -227,6 +232,15 @@ export function deleteUserData(db, userId) {
   db.prepare("DELETE FROM email_verification_tokens WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM chatgpt_tokens WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM oauth_states WHERE user_id = ?").run(userId);
+  // Synchronizace a záznamy souhlasů (1.18.22); tabulky můžou
+  // v testech chybět — proto try.
+  for (const table of ["sync_documents", "consent_records"]) {
+    try {
+      db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
+    } catch {
+      // Tabulka neexistuje — nic k mazání.
+    }
+  }
   // Passkey a Google (tabulky můžou v testech chybět — proto try).
   for (const table of ["passkey_credentials", "passkey_challenges", "google_accounts", "google_login_codes"]) {
     try {

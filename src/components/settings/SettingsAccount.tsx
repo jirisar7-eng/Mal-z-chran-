@@ -5,6 +5,7 @@ import {
   getApiBase,
   getKnownAccountEmail,
   getSessionToken,
+  logoutParent,
   peekPendingResetToken,
   peekPendingVerifyToken,
 } from "../../lib/serverAi";
@@ -12,6 +13,7 @@ import type { Settings } from "../../types";
 import type { AccountForm } from "./account/accountForm";
 import SettingsAccountLogin from "./account/SettingsAccountLogin";
 import SettingsAccountConsent from "./account/SettingsAccountConsent";
+import SettingsAccountSync from "./account/SettingsAccountSync";
 import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
 import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
 import { IconPerson, IconShield } from "../MenuIcons";
@@ -26,7 +28,7 @@ interface Props {
   onTerms?: () => void;
 }
 
-type AccountSubpage = "login" | "consent" | "chatgpt" | "admin";
+type AccountSubpage = "login" | "consent" | "sync" | "chatgpt" | "admin";
 
 /**
  * Nastavení pro rodiče — Rodič a účet (1.18.6, dřív sekce
@@ -51,6 +53,7 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
   const ai = settings.ai;
   // Odkaz z e-mailu na reset hesla (1.18.16) i na ověření
   // e-mailu (1.18.17) otevře rovnou Účet rodiče, ne rozcestník.
+  const [loginMode, setLoginMode] = useState<"login" | "register">("login");
   const [subpage, setSubpage] = useState<AccountSubpage | null>(() =>
     peekPendingResetToken() || peekPendingVerifyToken() ? "login" : null,
   );
@@ -171,13 +174,18 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
     void refreshAccountState();
   };
 
-  if (subpage === "login") return <SettingsAccountLogin form={form} onBack={backToHub} />;
+  if (subpage === "login") return <SettingsAccountLogin form={form} onBack={backToHub} initialMode={loginMode} />;
   if (subpage === "consent") return <SettingsAccountConsent form={form} onBack={backToHub} />;
+  if (subpage === "sync") return <SettingsAccountSync form={form} onBack={backToHub} />;
   if (subpage === "chatgpt") return <SettingsAccountChatgpt form={form} onBack={backToHub} />;
   if (subpage === "admin" && role === "admin")
     return <SettingsAccountAdmin base={base} onBack={backToHub} />;
 
   const knownEmail = getKnownAccountEmail();
+  const openLogin = (mode: "login" | "register") => {
+    setLoginMode(mode);
+    setSubpage("login");
+  };
   return (
     <div className="card">
       <h2><IconPerson size={24} /> Rodič a účet</h2>
@@ -195,45 +203,94 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
           </>
         ) : knownEmail ? (
           <>
-            <b>Nejste přihlášeni.</b> Účet {knownEmail} je v tomto zařízení
-            známý — přihlaste se na stránce Účet rodiče.
+            <b>Nejste přihlášeni.</b> Účet {knownEmail} je v tomto zařízení známý.
           </>
         ) : (
           <>
-            <b>Nejste přihlášeni.</b> Aplikace funguje plně i bez účtu, jen
-            lokálně. Účet si můžete založit, nebo se přihlásit, pokud už ho
-            máte — na stránce Účet rodiče.
+            <b>Nejste přihlášeni.</b> Účet je volitelný, aplikace funguje plně i bez něj.
           </>
         )}
       </div>
-      <p className="sub">
-        Účet rodiče je volitelný — aplikace funguje plně i bez něj, jen
-        lokálně. Synchronizace mezi zařízeními zatím neexistuje: profily,
-        pokrok i nastavení zůstávají v tomto zařízení. Účet slouží
-        k přihlášení a k serverové cestě AI dispečera.
-      </p>
 
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("login")}>
-        <b>Účet rodiče</b>
-        <br />
-        <span className="sub">Založení a přihlášení, e-mail + heslo</span>
+      {sessionPresent ? (
+        <div className="row">
+          <button type="button" className="btn" style={{ flex: 1, marginTop: 0 }} onClick={() => openLogin("login")}>
+            Účet rodiče
+          </button>
+          <button
+            type="button"
+            className="btn ghost"
+            style={{ flex: 1, marginTop: 0 }}
+            disabled={accountBusy}
+            onClick={() =>
+              withAccountBusy(async () => {
+                await logoutParent(base);
+                setSessionPresent(false);
+                setRole("user");
+                setEmailVerified(null);
+                setChatgptConnected(false);
+                persistServerState({ chatgptConnected: false, accountEmailVerified: false });
+                await refreshAccountState();
+                return "Odhlášeno.";
+              })
+            }
+          >
+            Odhlásit se
+          </button>
+        </div>
+      ) : (
+        <div className="row">
+          <button type="button" className="btn" style={{ flex: 1, marginTop: 0 }} onClick={() => openLogin("login")}>
+            Přihlásit se
+          </button>
+          <button type="button" className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={() => openLogin("register")}>
+            Založit účet
+          </button>
+        </div>
+      )}
+      {accountMsg && <p className="sub" role="status">{accountMsg}</p>}
+
+      <details className="song-lyrics" style={{ marginTop: 12 }}>
+        <summary>Co účet umí a co zatím ne</summary>
+        <p className="sub">
+          Účet slouží k přihlášení, k serverové cestě AI dispečera a
+          volitelně k synchronizaci mezi zařízeními. Bez zapnuté
+          synchronizace zůstávají profily, pokrok i nastavení jen
+          v tomto zařízení. Děti jsou profily pod účtem rodiče, žádný
+          dětský login.
+        </p>
+      </details>
+
+      <button type="button" className="menu-row" style={{ marginTop: 12 }} onClick={() => setSubpage("consent")}>
+        <span className="menu-text">
+          Souhlas se serverovou cestou AI
+          <small className="menu-sub">Souhlas zákonného zástupce a výmaz účtu ze serveru</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("consent")}>
-        <b>Souhlas se serverovým ukládáním</b>
-        <br />
-        <span className="sub">Souhlas zákonného zástupce a výmaz ze serveru</span>
+      <button type="button" className="menu-row" onClick={() => setSubpage("sync")}>
+        <span className="menu-text">
+          Synchronizace mezi zařízeními
+          <small className="menu-sub">Profily, pokrok a nastavení na všech zařízeních — jen se souhlasem</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("chatgpt")}>
-        <b>ChatGPT účet</b>
-        <br />
-        <span className="sub">Připojení zatím není dostupné — vysvětlení uvnitř</span>
+      <button type="button" className="menu-row" onClick={() => setSubpage("chatgpt")}>
+        <span className="menu-text">
+          ChatGPT účet
+          <small className="menu-sub">Připojení zatím není dostupné — vysvětlení uvnitř</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
 
       {role === "admin" && sessionPresent && (
-        <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("admin")}>
-          <b><IconShield size={18} /> Administrace</b>
-          <br />
-          <span className="sub">Podněty, tickety, statistiky a role účtů — jen pro administrátory</span>
+        <button type="button" className="menu-row" onClick={() => setSubpage("admin")}>
+          <span className="menu-ico" aria-hidden="true"><IconShield size={20} /></span>
+          <span className="menu-text">
+            Administrace
+            <small className="menu-sub">Podněty, tickety, statistiky a role účtů — jen pro administrátory</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
         </button>
       )}
 

@@ -3,6 +3,7 @@ import { IconTarget } from "../MenuIcons";
  * Nápověda — Trénink (1.15.5, dřív část jedné dlouhé nápovědy).
  * Situace, tahák, odznaky, záchranná brzda, bezpečnostní kroky,
  * kvíz na adresu, ukončení tréninku a cvičné osobnosti.
+ * Od 1.18.22 (audit UX 13. 12. 2026) jsou témata rozbalovací sekce.
  * Od 1.18.6 je hlavním režimem volný hovor s AI dispečerem
  * a každý scénář má 7 kroků místo 4.
  *
@@ -15,7 +16,9 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <h2><IconTarget size={24} /> Trénink</h2>
       <p className="sub">Situace, tahák, odznaky a jak hovor probíhá.</p>
 
-      <h3>Volný hovor s AI dispečerem</h3>
+            <details className="song-lyrics" open style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Volný hovor s AI dispečerem</summary>
+
       <p>
         Hlavní režim tréninku je volný hovor — velká karta „Zavolat
         dispečerovi" na domově. Dítě si povídá s AI dispečerem volně,
@@ -32,7 +35,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         i bez AI, offline.
       </p>
 
-      <h3>Situace</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Situace</summary>
+
       <p>Na výběr je 23 situací, každá má 7 kroků. Pět nejčastějších je nahoře, zbytek je za tlačítkem „Více témat scénářů (18)".</p>
       <ul>
         <li>Požár — 150 hasiči</li>
@@ -62,7 +68,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         </p>
       )}
 
-      <h3>Najdi nebezpečí, Rozhodovací příběhy a Sociální příběhy</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Najdi nebezpečí, Rozhodovací příběhy a Sociální příběhy</summary>
+
       <p>
         V Tréninku jsou tři nové druhy výuky — každá má 30 témat, ale
         ukazuje se jen 12 nejčastějších. Další témata zapne rodič
@@ -94,7 +103,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         otázky.
       </p>
 
-      <h3>Linka bezpečí 116 111</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Linka bezpečí 116 111</summary>
+
       <p>
         Linka bezpečí 116 111: bezplatná linka pro děti a studenty do 26
         let, zdarma, nonstop, anonymní. Není to tísňové číslo a nevysílá
@@ -104,14 +116,20 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         606 021 021 (linkabezpeci.cz). Když dítěti někdo ubližuje právě
         teď a je v nebezpečí, volá se 158.
       </p>
-      <h3>Kdy volat které číslo</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Kdy volat které číslo</summary>
+
       <p>
         V Tréninku je obrazovka „Kdy volat které číslo" — obrázky situací
         podle linek 150, 155, 158 a 112. Ťuknutí na obrázek situaci přečte
         nahlas, tlačítko pod ním otevře odpovídající scénář.
       </p>
 
-      <h3>Krizová karta „Tahák"</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Krizová karta „Tahák"</summary>
+
       <p>
         Na domovské obrazovce je tlačítko „Můj tahák" — jedna obrazovka s tím,
         co dispečer vždycky chce vědět: adresa, jméno a věk dítěte, jak se
@@ -120,7 +138,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         hovor přerušil. Údaje vyplní rodič v nastavení.
       </p>
 
-      <h3>Odznaky za odvahu</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Odznaky za odvahu</summary>
+
       <p>
         Za trénink se odemykají odznaky — ne za výkon, ale za odvahu
         trénovat: první trénink, tři tréninky, všechny situace, hovor bez
@@ -130,14 +151,20 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         odpočty, žádné tresty za chyby.
       </p>
 
-      <h3>Tisk karty „Tahák"</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Tisk karty „Tahák"</summary>
+
       <p>
         Na obrazovce Tahák je tlačítko „Vytisknout tahák" — vytiskne se jen
         karta, na jednu stránku A4, třeba na ledničku. Tiskne se jen to, co
         rodič vyplnil; zdravotní poznámky jen když je rodič povolí.
       </p>
 
-      <h3>Záchranné brzdy v hovoru</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Záchranné brzdy v hovoru</summary>
+
       <p>
         Když dítě v hovoru zamrzne a neví, co odpovědět, je v hovoru
         tlačítko „Nevím, co říct“. Ukáže klidnou kartu s jednoduchou
@@ -148,7 +175,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         záchranné brzdy se nepočítá jako chyba a neubírá hvězdičku.
       </p>
 
-      <h3>Hlas dispečera</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Hlas dispečera</summary>
+
       <p>
         Dispečer mluví nahlas automaticky — předčítání je výchozí
         zapnuté. Přímo v hovoru je přepínač hlasu (ikona reproduktoru),
@@ -158,7 +188,10 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         nechat aktuální otázku přečíst znovu.
       </p>
 
-      <h3>Kdy jít do bezpečí</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Kdy jít do bezpečí</summary>
+
       <p>
         Před číselníkem je u každé situace výuková karta „Kdy jít do
         bezpečí": při požáru a zápachu plynu jít ven a volat až zvenku,
@@ -173,21 +206,30 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         že můžeš."
       </p>
 
-      <h3>Kvíz „Nauč se svou adresu"</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Kvíz „Nauč se svou adresu"</summary>
+
       <p>
         Adresa je to nejdůležitější, co musí dítě při volání znát. Dispečer
         se vždy zeptá, kde se to stalo. V kvízu si dítě procvičí ulici, číslo
         domu a město. Adresu vyplní rodič v nastavení.
       </p>
 
-      <h3>Ukončit trénink</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Ukončit trénink</summary>
+
       <p>
         Během tréninku je vpravo nahoře červené tlačítko „✕ Ukončit trénink". Jeden
         klik trénink ukončí a vrátí vás domů — bez uložení pokroku a bez
         hodnocení. Není tu žádné potvrzovací okno.
       </p>
 
-      <h3>Cvičné osobnosti</h3>
+            </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Cvičné osobnosti</summary>
+
       <p>
         Dispečer v hovoru není pokaždé stejný — hraje roli podle toho, co
         se právě nacvičuje. Každá osobnost má své jméno, uvítání a otázky,
@@ -219,6 +261,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         ve stejném tónu a ptá se na stejné věci. Když je AI zapnutá, hraje
         roli i živý AI dispečer.
       </p>
+      </details>
     </div>
   );
 }

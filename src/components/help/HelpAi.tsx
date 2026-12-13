@@ -1,5 +1,3 @@
-import { scrollToId } from "../../lib/scrollTo";
-import AiProviderTable from "../AiProviderTable";
 import { IconRobot } from "../MenuIcons";
 
 interface Props {
@@ -9,7 +7,9 @@ interface Props {
 
 /**
  * Nápověda — AI dispečer (1.17.0, dřív 1.15.5).
- * Zapnutí, přehled poskytovatelů a modelů, klíč zdarma a návod krok za krokem.
+ * Zapnutí, klíč zdarma a návody krok za krokem. Od 1.18.22 (audit UX
+ * 13. 12. 2026) jsou témata rozbalovací sekce a tabulka poskytovatelů
+ * tu není podruhé — je jen v nastavení AI, sem vede odkaz.
  */
 export default function HelpAi({ onAiSettings }: Props) {
   return (
@@ -17,67 +17,34 @@ export default function HelpAi({ onAiSettings }: Props) {
       <h2><IconRobot size={24} /> AI dispečer</h2>
       <p className="sub">Živé odpovědi dispečera — výchozí zdarma Groq a Cloudflare (netrénují), ostatní volitelně.</p>
 
-      <div className="card" style={{ background: "var(--blue-soft)", marginTop: 12 }}>
-        <h3 style={{ marginTop: 0 }}><IconRobot size={20} /> AI dispečer: zapnutí a klíč zdarma</h3>
-        <p>
-          V Nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá
-          dítěti volněji než předpřipravené texty. Výchozí zdarma jsou
-          Groq a Cloudflare — oba netrénují na datech z hovoru. Ostatní
-          poskytovatele (Gemini, OpenRouter, Z.ai, SambaNova, NVIDIA,
-          Cohere, OVHcloud nebo vlastní endpoint) zapínáte sami svým
-          klíčem — u každého je v tabulce níže vidět, jestli může
-          trénovat, jestli je vhodný pro běžné používání a jaké má
-          limity zdarma. Klíč zůstává jen v tomto zařízení.
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("providers-table")}>
-            Přehled poskytovatelů a modelů ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("gemini-key-guide")}>
-            Jak získat Gemini API klíč zdarma ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("groq-key-guide")}>
-            Jak získat Groq API klíč zdarma ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("cloudflare-key-guide")}>
-            Jak získat Cloudflare přístup zdarma ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("openrouter-key-guide")}>
-            Jak získat OpenRouter API klíč zdarma ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("custom-endpoint-guide")}>
-            Vlastní endpoint (libovolný poskytovatel) ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={() => scrollToId("server-ai-guide")}>
-            Serverový AI dispečer ↓
-          </button>
-        </p>
-        <p>
-          <button type="button" className="footer-link" onClick={onAiSettings}>
-            Otevřít Nastavení pro rodiče → AI dispečer
-          </button>
-        </p>
-      </div>
-
-      <h3 id="providers-table">Přehled poskytovatelů a modelů</h3>
       <p>
-        Stejná tabulka je i v nastavení AI a v podmínkách užití.
+        V Nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá
+        dítěti volněji než předpřipravené texty. Výchozí zdarma jsou
+        Groq a Cloudflare — oba netrénují na datech z hovoru. Ostatní
+        poskytovatele zapínáte sami svým klíčem; klíč zůstává jen
+        v tomto zařízení. Témata níže se rozbalují ťuknutím.
       </p>
-      <AiProviderTable />
+      <button type="button" className="btn" onClick={onAiSettings}>
+        Otevřít Nastavení pro rodiče → AI dispečer
+      </button>
 
-      <h3 id="ai-dispecer-help">AI dispečer (Groq, Cloudflare a další)</h3>
+            <details className="song-lyrics" id="providers-table" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Přehled poskytovatelů a modelů</summary>
+
+      <p>
+        Srovnání poskytovatelů — jestli můžou trénovat na datech
+        z hovoru, jestli jsou vhodní pro běžné používání a jaké mají
+        limity zdarma — je v nastavení AI dispečera, aby nebylo
+        na dvou místech. Stejná tabulka je i v podmínkách užití.
+      </p>
+      <button type="button" className="btn ghost" onClick={onAiSettings}>
+        Otevřít přehled poskytovatelů v nastavení
+      </button>
+
+            </details>
+      <details className="song-lyrics" id="ai-dispecer-help" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>AI dispečer (Groq, Cloudflare a další)</summary>
+
       <p>
         V nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá dítěti
         volněji a reaguje na to, co opravdu řekne. Používá váš vlastní klíč
@@ -90,9 +57,12 @@ export default function HelpAi({ onAiSettings }: Props) {
         neposílá jméno, telefon ani e-mail dítěte, adresa jen když je AI
         zapnuté, odpověď se před zobrazením kontroluje a při nejistotě
         jede předpřipravený dispečer. Liší se jen tím, jestli poskytovatel
-        může texty hovoru použít k učení svých modelů — viz tabulka výše.
+        může texty hovoru použít k učení svých modelů — viz přehled poskytovatelů v nastavení AI.
       </p>
-      <h3 id="volny-hovor">Volný hovor s AI dispečerem</h3>
+            </details>
+      <details className="song-lyrics" id="volny-hovor" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Volný hovor s AI dispečerem</summary>
+
       <p>
         Když je AI dispečer zapnutý a klíč vložený, dítě si může z domova
         pustit volný hovor — povídá si s dispečerem volně, bez scénáře,
@@ -105,7 +75,10 @@ export default function HelpAi({ onAiSettings }: Props) {
         Bez zapnuté AI a vloženého klíče domov místo volného hovoru
         nabídne zapnutí v nastavení.
       </p>
-      <h3 id="gemini-key-guide">Jak získat Gemini API klíč zdarma</h3>
+            </details>
+      <details className="song-lyrics" id="gemini-key-guide" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Jak získat Gemini API klíč zdarma</summary>
+
       <p>
         Google Gemini je jeden z volitelných poskytovatelů. Klíč je zdarma a karta není
         potřeba:
@@ -146,7 +119,10 @@ export default function HelpAi({ onAiSettings }: Props) {
         ale jen když je AI zapnuté. Když klíč unikne, smaž ho v AI
         Studio a vytvoř nový.
       </p>
-      <h3 id="groq-key-guide">Jak získat Groq API klíč zdarma</h3>
+            </details>
+      <details className="song-lyrics" id="groq-key-guide" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Jak získat Groq API klíč zdarma</summary>
+
       <p>
         Groq je výchozí poskytovatel zdarma. Klíč je zdarma, platební
         metoda není potřeba:
@@ -182,7 +158,10 @@ export default function HelpAi({ onAiSettings }: Props) {
         limity na groq.com. Když klíč unikne, smaž ho v konzoli
         a vytvoř nový.
       </p>
-      <h3 id="openrouter-key-guide">Jak získat OpenRouter API klíč zdarma</h3>
+            </details>
+      <details className="song-lyrics" id="openrouter-key-guide" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Jak získat OpenRouter API klíč zdarma</summary>
+
       <p>
         OpenRouter je třetí podporovaný poskytovatel — přes jeden klíč
         zpřístupní free modely různých tvůrců:
@@ -225,7 +204,10 @@ export default function HelpAi({ onAiSettings }: Props) {
         trénovat můžou. Proto je OpenRouter jen volitelný a před
         zapnutím v nastavení potvrdíte, že s tím počítáte.
       </p>
-      <h3 id="cloudflare-key-guide">Jak získat Cloudflare přístup zdarma</h3>
+            </details>
+      <details className="song-lyrics" id="cloudflare-key-guide" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Jak získat Cloudflare přístup zdarma</summary>
+
       <p>
         Cloudflare Workers AI je druhý výchozí poskytovatel zdarma —
         netrénuje na datech z hovoru. Místo jednoho klíče potřebuje
@@ -267,7 +249,10 @@ export default function HelpAi({ onAiSettings }: Props) {
         za den a 300 dotazů za minutu — na malé modely to pro cvičné
         hovory stačí. Když token unikne, smaž ho v dashboardu a vytvoř nový.
       </p>
-      <h3 id="custom-endpoint-guide">Vlastní endpoint (libovolný poskytovatel)</h3>
+            </details>
+      <details className="song-lyrics" id="custom-endpoint-guide" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Vlastní endpoint (libovolný poskytovatel)</summary>
+
       <p>
         Když máte API klíč u poskytovatele, který v seznamu není, nebo
         svůj vlastní placený klíč (třeba OpenAI, Claude přes kompatibilní
@@ -299,17 +284,20 @@ export default function HelpAi({ onAiSettings }: Props) {
         Ostatní volitelní poskytovatelé (Z.ai, SambaNova, NVIDIA,
         Cohere, OVHcloud) se zapínají stejně: vyberete je v nastavení,
         vložíte klíč a model a dáte „Otestovat připojení". Jejich
-        trénování, limity a vhodnost jsou v tabulce výše. OVHcloud jde
+        trénování, limity a vhodnost jsou v přehledu poskytovatelů
+        v nastavení AI. OVHcloud jde
         i bez klíče (anonymně, 2 dotazy za minutu na model). NVIDIA
         trénuje a je jen na prototypování; Cohere je jen zkušební klíč
         (1 000 volání měsíčně); SambaNova jen 20 dotazů denně a jen
         náhledové modely.
       </p>
-      <h3 id="server-ai-guide">Serverový AI dispečer</h3>
+            </details>
+      <details className="song-lyrics" id="server-ai-guide" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Serverový AI dispečer</summary>
+
       <p>
-        Místo přímého volání z telefonu může hovor jít přes server — ten pak volá poskytovatele svým klíčem, nebo přes váš
-        připojený ChatGPT účet (Plus/Pro). Potřebujete účet rodiče
-        (e-mail + heslo, zakládá ho jen dospělý) a souhlas zákonného
+        Místo přímého volání z telefonu může hovor jít přes server — ten pak volá poskytovatele svým klíčem. Potřebujete účet rodiče
+        s ověřeným e-mailem (zakládá ho jen dospělý) a souhlas zákonného
         zástupce se serverovým hovorem. Bez účtu a souhlasu serverová
         cesta neběží a nic se na server neukládá. Aplikace funguje
         plně i bez účtu, jen lokálně.
@@ -321,9 +309,11 @@ export default function HelpAi({ onAiSettings }: Props) {
         nebo to není ověřené — a jejich užití je na zvážení rodiče.
       </p>
       <p>
-        <strong>ChatGPT účet:</strong> připojení funguje jen pro Plus/Pro
-        a jen přes Responses API. Hostovaná cesta je zatím u OpenAI
-        v limited trial — připojení může vyžadovat schválení OpenAI.
+        <strong>ChatGPT účet:</strong> připojení zatím není dostupné —
+        čeká na zpřístupnění od OpenAI, tlačítko v nastavení je proto
+        zakázané s vysvětlením a žádný ChatGPT účet se nepřipojuje.
+        Přihlášení přes Google rovněž zatím není zapnuté; účet
+        e-mailem s ověřením a passkey fungují.
         <strong> Claude přes účet nejde</strong> (předplatné Claude Pro
         nezahrnuje API a OAuth pro třetí strany je podmínkami zakázaný)
         — jen přes API klíč z Claude Console, který v této verzi
@@ -340,6 +330,7 @@ export default function HelpAi({ onAiSettings }: Props) {
         jen uloží na server a odkaz nepřijde — pak jde účet smazat
         (i s daty) a založit znovu.
       </p>
+      </details>
     </div>
   );
 }

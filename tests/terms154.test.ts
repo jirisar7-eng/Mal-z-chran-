@@ -41,8 +41,8 @@ test("podmínky užití v aplikaci obsahují klíčové body", () => {
     "adresa k AI jen při zapnutém dispečerovi",
   );
   assert.ok(terms.includes("9.8"), "oddíl 9.8 o ukládání na server se souhlasem");
-  assert.ok(terms.includes("Souhlas se serverovým ukládáním"), "9.8 nadpis");
-  assert.ok(terms.includes("Aplikace na server zatím neexistuje"), "9.8 poctivě: synchronizace neexistuje");
+  assert.ok(terms.includes("Synchronizace mezi zařízeními"), "9.8 nadpis");
+  assert.ok(terms.includes("dokud ji přihlášený"), "9.8 poctivě: synchronizace jen se souhlasem");
   assert.ok(terms.includes("APP_VERSION_LABEL"), "verze podmínek");
   assert.ok(!terms.includes("tel:"), "žádné tel: odkazy");
 });

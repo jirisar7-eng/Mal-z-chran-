@@ -54,11 +54,17 @@ export default function SettingsAddress({ settings, onSave, onBack }: Props) {
     <div className="card">
       <h2><IconHome size={24} /> Adresa a tahák</h2>
       <p className="sub">
-        Adresa se použije v tréninku místo ukázkové. Všechno zůstává jen v tomto
-        zařízení. Upravuješ údaje aktivního profilu
+        Upravuješ údaje aktivního profilu
         {settings.childName ? ` „${settings.childName}“` : ""} — uložení
         nevytvoří nový profil.
       </p>
+      <details className="song-lyrics">
+        <summary style={{ display: "list-item", padding: "14px 0" }}>K čemu adresa slouží</summary>
+        <p className="hint-text">
+          Adresa se použije v tréninku místo ukázkové. Všechno zůstává jen
+          v tomto zařízení.
+        </p>
+      </details>
       <label htmlFor="set-name">Jméno dítěte</label>
       <input
         type="text"
@@ -105,12 +111,25 @@ export default function SettingsAddress({ settings, onSave, onBack }: Props) {
 
       <CrisisCardSettings value={card} onChange={(patch) => setCard((prev) => ({ ...prev, ...patch }))} />
 
-      <button className="btn" onClick={save}>
-        Uložit
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět
-      </button>
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          display: "flex",
+          gap: 8,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
+        <button className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={onBack}>
+          ← Zpět
+        </button>
+        <button className="btn" style={{ flex: 2, marginTop: 0 }} onClick={save}>
+          Uložit
+        </button>
+      </div>
     </div>
   );
 }

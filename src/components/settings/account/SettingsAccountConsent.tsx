@@ -24,17 +24,19 @@ export default function SettingsAccountConsent({ form, onBack }: Props) {
   } = form;
   return (
     <div className="card">
-      <h2>Souhlas se serverovým ukládáním</h2>
+      <h2>Souhlas se serverovou cestou AI</h2>
       <p className="sub">
-        Souhlas zákonného zástupce s tím, aby se hovory a data ukládaly
-        na server. Bez souhlasu serverová cesta neběží.
+        Souhlas zákonného zástupce se serverovou cestou AI dispečera
+        (hovor přes server). Bez souhlasu serverová cesta neběží.
+        Synchronizace dat má vlastní souhlas na stránce Synchronizace
+        mezi zařízeními.
       </p>
       <div className="row" style={{ marginTop: 12 }}>
         <button
           className={`toggle${serverConsent ? " on" : ""}`}
           role="switch"
           aria-checked={serverConsent}
-          aria-label="Souhlas se serverovým ukládáním"
+          aria-label="Souhlas se serverovou cestou AI"
           disabled={!getSessionToken()}
           onClick={() =>
             withAccountBusy(async () => {
@@ -49,13 +51,14 @@ export default function SettingsAccountConsent({ form, onBack }: Props) {
           }
         />
         <span>
-          Souhlasím, aby se hovory a data ukládaly na server (zákonný zástupce)
+          Souhlasím se serverovou cestou AI dispečera (zákonný zástupce)
         </span>
       </div>
       <p className="hint-text">
-        Bez souhlasu serverová cesta neběží. Souhlas lze kdykoli odvolat —
-        po odvolání se údaje ze serveru vymažou (tlačítko níže smaže celý
-        účet i všechna jeho data ze serveru).
+        Bez souhlasu serverová cesta neběží. Souhlas lze kdykoli
+        odvolat; hovory se na serveru neukládají jako historie.
+        Tlačítko níže smaže celý účet i všechna jeho data ze serveru
+        včetně synchronizovaných dokumentů.
       </p>
       <button
         type="button"

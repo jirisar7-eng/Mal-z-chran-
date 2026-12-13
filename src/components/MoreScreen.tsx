@@ -27,6 +27,7 @@ interface Props {
   onAccount: () => void;
   onProfiles: () => void;
   onParents: () => void;
+  onCallLogs: () => void;
   onCustom: () => void;
   onAppearance: () => void;
   onSound: () => void;
@@ -67,6 +68,7 @@ export default function MoreScreen(props: Props) {
         { id: "profiles", title: "Profily dětí", value: `${props.profileCount} ${props.profileCount === 1 ? "profil" : "profily"}`, keywords: "profil dite deti pridat upravit smazat avatar jmeno vek", icon: <IconFamily size={22} />, onClick: props.onProfiles },
         { id: "parents", title: "Přehled pokroku", keywords: "pokrok hvezdicky dovednosti rodice prehled", icon: <IconStar size={22} />, onClick: props.onParents },
         { id: "custom", title: "Vlastní situace", keywords: "vlastni situace vytvorit upravit smazat scenar", icon: <IconBook size={22} />, onClick: props.onCustom },
+        { id: "callLogs", title: "Záznamy hovorů", keywords: "zaznam hovoru log otazky odpovedi dispecer chyba export", icon: <IconPhone size={22} />, onClick: props.onCallLogs },
       ],
     },
     {

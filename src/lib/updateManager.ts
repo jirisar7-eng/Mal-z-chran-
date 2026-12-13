@@ -113,3 +113,64 @@ export async function checkVersionJson(
     return false;
   }
 }
+
+/**
+ * Automatické aktualizace (1.18.22, rozhodnutí Jiřího 13. 12. 2026):
+ * nová verze se stáhne na pozadí a přechod proběhne sám, ale jen
+ * na bezpečné obrazovce — nikdy uprostřed hovoru, tréninku,
+ * omalovánky ani rozepsaného formuláře. Tam se aktualizace odloží
+ * a provede se po návratu na bezpečnou obrazovku nebo při dalším
+ * startu. Data dítěte i nastavení jsou v localStorage, reload je
+ * nemaže; cache písniček mz-audio-v1 se při aktualizaci nemaže.
+ */
+export const UPDATE_SAFE_SCREENS = [
+  "landing",
+  "home",
+  "train",
+  "more",
+  "profiles",
+  "badges",
+  "whichNumber",
+  "linkaBezpeci",
+  "parents",
+  "changelog",
+  "help",
+  "stats",
+  "terms",
+  "downloadApk",
+  "installPwa",
+  "spotDanger",
+  "decisionStories",
+  "socialStories",
+  "custom",
+] as const;
+
+export function isSafeScreenForUpdate(screenName: string): boolean {
+  return (UPDATE_SAFE_SCREENS as readonly string[]).includes(screenName);
+}
+
+export type AutoUpdateDecision = "apply" | "banner" | "wait" | "none";
+
+/**
+ * Rozhodnutí o aktualizaci: zapnuté automatické aktualizace +
+ * bezpečná obrazovka = tichý přechod; zapnuté + nebezpečná
+ * obrazovka = počkat; vypnuté = banner na domově jako dřív
+ * (ruční potvrzení rodiče), jinde nic.
+ */
+export function decideAutoUpdate(input: {
+  available: boolean;
+  autoEnabled: boolean;
+  screenName: string;
+  dismissed: boolean;
+}): AutoUpdateDecision {
+  if (!input.available) return "none";
+  if (input.autoEnabled) {
+    return isSafeScreenForUpdate(input.screenName) ? "apply" : "wait";
+  }
+  return shouldShowUpdateBanner(true, input.screenName, input.dismissed)
+    ? "banner"
+    : "none";
+}
+
+/** Jak často se průběžně kontroluje nová verze (15 minut). */
+export const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;

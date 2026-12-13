@@ -4,7 +4,7 @@
  * pro rodiče, ověření e-mailu před aktivací/admin rolí, passkey
  * a Google, smazání účtu, HMAC otisk unikátních připojení,
  * soukromý podnět bez souhlasu, e-mailové kopie ticketů/podnětů,
- * synchronizace na server zatím neexistuje (9.8), skutečný
+ * synchronizace jen se souhlasem rodiče (9.8), skutečný
  * rozsah zdravotnického obsahu čekajícího na revizi (4.1) a APK
  * 1.18.7 nedostupná ke stažení kvůli známým vadám (1.1).
  * Právní text čeká na odbornou revizi, není schválený.
@@ -225,7 +225,10 @@ function TermsUsage() {
         11.1. Poskytovatel usiluje o to, aby Aplikace a Web byly dostupné,
         ale <strong>nezaručuje nepřetržitou ani bezchybnou dostupnost</strong>.
         Může provádět údržbu, aktualizace a změny funkcí, a to i bez
-        předchozího upozornění.
+        předchozího upozornění. Aplikace i Web se ve výchozím nastavení
+        automaticky aktualizují na novou verzi; automatické aktualizace
+        jde v nastavení Aplikace vypnout a aktualizace se nikdy
+        nespouští uprostřed hovoru ani rozepsaného formuláře.
       </p>
       <p>
         11.2. Poskytovatel může Aplikaci nebo Web kdykoli změnit, omezit nebo
@@ -273,20 +276,21 @@ function TermsPrivacy() {
         si k účtu může přidat passkey; na serveru se ukládá jen veřejný
         klíč a údaje potřebné k ověření, soukromý klíč zůstává v
         zařízení rodiče. Passkey lze v nastavení kdykoli smazat.
-        <strong>Přihlášení přes Google:</strong> pokud je na serveru
-        zapnuté, může se rodič přihlásit přes svůj Google účet; Google
+        <strong>Přihlášení přes Google:</strong> v současné verzi není
+        zapnuté a čeká na dokončení nastavení u poskytovatele; až bude
+        na serveru zapnuté, může se rodič přihlásit přes svůj Google účet; Google
         poskytovateli předá e-mailovou adresu a potvrzení, že je
         ověřená, a pro přihlášení platí také podmínky a zásady soukromí
         společnosti Google. Účet se s Google přihlášením propojí jen pro
         ověřený e-mail. <strong>Smazání účtu:</strong> účet včetně všech
         jeho dat lze kdykoli smazat ze serveru v nastavení Aplikace;
-        smazání účtu nemění data uložená v zařízení. Pokrok, nastavení,
+        smazání účtu nemění data uložená v zařízení, ale smaže i
+        synchronizované dokumenty podle bodu 9.8. Pokrok, nastavení,
         profily dětí, krizová karta a adresa zůstávají <strong>pouze v
-        zařízení uživatele</strong> a na server poskytovatele se
-        neodesílají ani nesynchronizují — s výjimkami podle bodu 8.3
-        (adresa službě AI při zapnutém AI dispečerovi) a bodu 8.6
-        (serverová cesta s účtem a souhlasem). Souhlas podle bodu 9.8
-        zatím žádnou synchronizaci nezapíná, viz bod 9.8.
+        zařízení uživatele</strong>, dokud rodič nezapne synchronizaci
+        podle bodu 9.8 — s výjimkami podle bodu 8.3 (adresa službě AI
+        při zapnutém AI dispečerovi) a bodu 8.6 (serverová cesta
+        s účtem a souhlasem).
       </p>
       <p>
         9.3. <strong>Anonymní statistiky:</strong> Aplikace a Web
@@ -370,22 +374,27 @@ function TermsPrivacy() {
         těchto dob jsou údaje vymazány.
       </p>
       <p>
-        9.8. <strong>Souhlas se serverovým ukládáním a
-        synchronizace:</strong> poctivě — <strong>synchronizace údajů
-        Aplikace na server zatím neexistuje</strong>. Profily dětí,
-        pokrok, nastavení ani krizová karta včetně adresy se na server
-        neukládají a mezi zařízeními se nepřenášejí, a to ani když rodič
-        udělí souhlas se serverovým ukládáním v nastavení. Tento souhlas
-        zatím povoluje jen serverovou cestu AI dispečera podle bodu 8.6
-        (hovor přes server poskytovatele); hovory se přitom na serveru
-        neukládají jako historie. Odvolání souhlasu serverovou cestu
-        vypne; protože se žádné údaje dítěte na serveru neukládají, není
-        po odvolání co ze serveru mazat — účet a jeho data lze smazat
-        podle bodu 9.2. Pokud poskytovatel v budoucnu ukládání nebo
-        synchronizaci na server zavede, bude to jen se souhlasem
-        uživatele — u dítěte se souhlasem zákonného zástupce — a
-        Podmínky budou předem upraveny podle oddílu 13. Právním základem
-        souhlasu je čl. 6 odst. 1 písm. a) GDPR.
+        9.8. <strong>Synchronizace mezi zařízeními:</strong> synchronizace
+        je <strong>vypnutá</strong>, dokud ji přihlášený
+        rodič se ověřeným e-mailem sám nezapne vlastním souhlasem
+        zákonného zástupce v nastavení Rodič a účet. Po zapnutí se
+        profily dětí včetně krizové karty a adresy, pokrok, odznaky,
+        vlastní situace a nastavení bez citlivých klíčů ukládají na
+        server poskytovatele pod účet rodiče a sladí se mezi jeho
+        zařízeními. AI klíče, rodičovský PIN, přihlašovací token ani
+        aktivní profil se nikdy nesynchronizují. Záznamy tréninkových
+        hovorů (otázky dispečera a odpovědi dítěte) zůstávají jen
+        v zařízení, rodič je najde za PINem v sekci Více, může je
+        smazat a exportovat pro nahlášení chyby; nikam se samy
+        neposílají, nesynchronizují se a drží se nejvýš 30 hovorů
+        a nejdéle 90 dnů. Souhlas se
+        synchronizací je oddělený od souhlasu se serverovou cestou AI
+        podle bodu 8.6 a zaznamenává se čas a verze jeho znění.
+        Odvolání souhlasu synchronizovaná data ze serveru okamžitě
+        vymaže; data v zařízení zůstanou. Export synchronizovaných
+        dat ve formátu JSON jde stáhnout v nastavení účtu. Právním
+        základem je souhlas zákonného zástupce (čl. 6 odst. 1 písm. a)
+        GDPR). Právní revize tohoto znění stále čeká.
       </p>
       <p>
         9.9. <strong>Kontaktní formulář:</strong> přes obrazovku
@@ -484,13 +493,14 @@ function TermsAi() {
         poskytovatele (primárně Groq nebo Cloudflare — netrénují;
         Gemini, NVIDIA nebo OpenRouter jen se souhlasem rodiče a
         s varováním, protože můžou trénovat na datech z hovoru, nebo
-        to není ověřené) svým serverovým klíčem, nebo přes připojený
-        ChatGPT účet rodiče (jen Plus/Pro, jen Responses API).
-        Serverová cesta vyžaduje účet rodiče a souhlas zákonného
+        to není ověřené) svým serverovým klíčem. Serverová cesta
+        vyžaduje účet rodiče s ověřeným e-mailem a souhlas zákonného
         zástupce; bez nich neběží. Server hovor znovu zrediguje
-        a zkontroluje odpověď, než ji vrátí. Připojení ChatGPT účtu je
-        hostovaná cesta v limited trial u OpenAI a může vyžadovat schválení
-        OpenAI. Claude přes účet nejde — jen přes API klíč, který tato
+        (včetně adresy z krizové karty, která se na serverové cestě AI
+        nepředává) a zkontroluje odpověď, než ji vrátí. Připojení
+        ChatGPT účtu zatím není dostupné — čeká na zpřístupnění od
+        OpenAI, tlačítko v Aplikaci je zakázané a žádný ChatGPT účet
+        se nepřipojuje. Claude přes účet nejde — jen přes API klíč, který tato
         verze nepřidává.
       </p>
       <p>
@@ -658,7 +668,7 @@ export default function TermsScreen({ onBack, language }: Props) {
         České republiky a Evropské unie. Používáním aplikace nebo webu
         s nimi souhlasíte.
       </p>
-      <p>Poslední aktualizace: 12. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}.</p>
+      <p>Poslední aktualizace: 13. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}.</p>
       <p className="hint-text">
         <strong>Stav tohoto textu:</strong> tyto Podmínky zatím
         <strong>neprošly odbornou právní revizí a nejsou právně

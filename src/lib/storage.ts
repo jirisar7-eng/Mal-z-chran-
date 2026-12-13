@@ -40,7 +40,27 @@ export function loadCustomScenarios(): Scenario[] {
 }
 
 export function saveCustomScenarios(list: Scenario[]): void {
-  localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+  try {
+    const prevRaw = localStorage.getItem(CUSTOM_KEY);
+    const prev = prevRaw ? (JSON.parse(prevRaw) as Scenario[]) : [];
+    const prevById = new Map(prev.map((s) => [s.id, s]));
+    const stamped = list.map((s) => {
+      const before = prevById.get(s.id);
+      const { updatedAt: _u, ...rest } = s;
+      const { updatedAt: _bu, ...beforeRest } = before ?? ({} as Scenario);
+      return before && JSON.stringify(rest) === JSON.stringify(beforeRest)
+        ? s
+        : { ...s, updatedAt: new Date().toISOString() };
+    });
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(stamped));
+  } catch {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("mz-sync-dirty", { detail: "custom_scenarios" }),
+    );
+  }
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -122,6 +142,9 @@ export function saveSettings(settings: Settings): void {
     ? settings
     : { ...settings, healthNotes: "" };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(toSave));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mz-sync-dirty", { detail: "settings" }));
+  }
 }
 
 /** Id scénářů, jejichž pokrok se smí načíst: vestavěné + vlastní od rodičů. */

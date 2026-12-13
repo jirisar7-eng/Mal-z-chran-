@@ -92,12 +92,13 @@ test("prezentace: jazyková preference nepřepíše explicitní URL (WEB-CZ-059/
 
 test("prezentace: SK tisková PDF jsou slovenská (1.18.21, dřív WEB-SK-747)", () => {
   if (!existsSync(prez)) return;
-  for (const rel of ["sk/tisk.html", "sk/pro-rodice.html", "sk/stahnout.html"]) {
+  // UX 1.18.22: plný seznam jen na Tisku, jinde 3 nejdůležitější listy.
+  for (const [rel, links] of [["sk/tisk.html", 20], ["sk/pro-rodice.html", 6], ["sk/stahnout.html", 6]]) {
     const html = read(rel);
     assert.equal(
       html.split('href="tisk/sam-').length - 1,
-      20,
-      `${rel}: všech 10 listů odkazuje na slovenské PDF v sk/tisk/`,
+      links,
+      `${rel}: odkazy na slovenské PDF v sk/tisk/`,
     );
     assert.ok(!html.includes("../tisk/"), `${rel}: odkaz na české listy`);
     assert.ok(!html.includes("Stiahnuť PDF (v češtine)"), `${rel}: PDF označené jako české`);

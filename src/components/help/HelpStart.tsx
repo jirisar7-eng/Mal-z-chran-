@@ -62,7 +62,8 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
       </p>
       <ul>
         <li>
-          <b>Trénink</b> — výběr situace a náhodná situace
+          <b>Domov</b> — cesty Pro dítě a Pro rodiče, výběr situace
+          a náhodná situace
         </li>
         <li>
           <b>Můj tahák</b> — krizová karta s adresou a čísly
@@ -71,14 +72,15 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
           <b>Profily</b> — profily dětí a přehled pokroku pro rodiče
         </li>
         <li>
-          <b>Více</b> — nastavení, vlastní situace, kvíz na adresu, odznaky,
-          statistiky, podnět pro nás, stažení aplikace, podpora a nápověda
+          <b>Více</b> — sekce pro rodiče za PINem: karta stavu účtu,
+          vyhledávání v nastavení a skupiny Dítě a trénink, Nastavení,
+          Pomoc a informace a Komunita
         </li>
       </ul>
       <p>
         Během číselníku a hovoru menu zmizí, aby nic neodvádělo pozornost —
         z hovoru se odchází přes „Ukončit trénink". Zpět z podstránky vede
-        vždy na Trénink.
+        vždy na Domov.
       </p>
 
       <h3>Dvě cesty, jak trénovat</h3>

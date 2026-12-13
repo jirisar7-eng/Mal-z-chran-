@@ -1,6 +1,7 @@
 import { assetUrl } from "../lib/assetUrl";
 import { useEffect, useRef, useState } from "react";
-import { buildSystemPrompt, isAiReady } from "../lib/ai";
+import { buildSystemPrompt, isAiReady, modelForProvider } from "../lib/ai";
+import { appendCallLog, finishCallLog, startCallLog } from "../lib/callLog";
 import type { ChatMessage } from "../lib/ai";
 import { askAiSmart, isServerAiReady } from "../lib/serverAi";
 import { validateAiReply } from "../lib/aiSafety";
@@ -101,6 +102,8 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     : settings;
   /** Pořadové číslo odpovědi — zastaralé asynchronní AI odpovědi se zahodí. */
   const callSeqRef = useRef(0);
+  /** Záznam hovoru jen v zařízení pro rodiče (1.18.22). */
+  const logIdRef = useRef<string | null>(null);
   const aliveRef = useRef(true);
 
   /** Hlasový vstup je k dispozici jen když ho rodič zapnul a prohlížeč ho umí. */
@@ -121,9 +124,28 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
 
   useEffect(() => {
     aliveRef.current = true;
+    if (!logIdRef.current) {
+      const ai = settings.ai;
+      const server = isServerAiReady(ai);
+      const direct = isAiReady(ai);
+      logIdRef.current = startCallLog({
+        kind: "scenario",
+        scenarioId: scenario.id,
+        scenarioTitle: scenario.title,
+        line: lineNumber,
+        personaName: persona.name,
+        profileId: profile.id,
+        profileName: profile.name,
+        provider: server ? (ai.serverProvider ?? "groq") : direct ? ai.provider : undefined,
+        model: direct && !server ? modelForProvider(ai) : undefined,
+        route: server ? "server" : direct ? "direct" : "prepared",
+      });
+    }
     return () => {
       aliveRef.current = false;
+      if (logIdRef.current) finishCallLog(logIdRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -146,6 +168,14 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
         ? `Dobrý den, tísňová linka ${lineNumber}${lineNumber === "112" ? "" : `, ${lineName}`}. Co se stalo?`
         : step.question;
     const question = fillAddress(rawQuestion, settings);
+    if (logIdRef.current) {
+      appendCallLog(
+        logIdRef.current,
+        "dispatcher",
+        stepIndex === 0 ? `${persona.intro} ${question}` : question,
+        "prepared",
+      );
+    }
     setCurrentQuestion(question);
     const spoken = stepIndex === 0 ? `${persona.intro} ${question}` : question;
     if (stepIndex === 0) setLastDisp(persona.intro);
@@ -168,8 +198,13 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     contentRef.current?.lastElementChild?.scrollIntoView({ behavior: settings.calmMode ? "auto" : "smooth", block: "nearest" });
   }, [lastDisp, currentQuestion, answering]);
 
-  const postReplyAndAdvance = (replyText: string, nextResults: StepResult[]) => {
+  const postReplyAndAdvance = (
+    replyText: string,
+    nextResults: StepResult[],
+    source: "ai" | "fallback" | "prepared" = "prepared",
+  ) => {
     if (!aliveRef.current) return;
+    if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", replyText, source);
     setLastDisp(replyText);
     shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(replyText, settings);
     window.setTimeout(() => {
@@ -181,6 +216,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
            (1.18.18, P2 z auditu 1.18.17): dřív ji závěr přepsal
            dřív, než ji dítě stihlo vidět — bublina ukázala jen
            „píše…" a rovnou závěr. */
+        if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", closing, "prepared");
         setLastDisp(closingBubbleText(replyText, closing, scenario.safetyAfter));
         shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(closing, settings);
         setDone(true);
@@ -199,6 +235,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     setAnswering(true);
     setShowRescue(false);
     setShowFear(false);
+    if (logIdRef.current) appendCallLog(logIdRef.current, "child", optionText);
     historyRef.current.push({ role: "user", text: redactForAI(optionText, aiPrivacy) });
     const nextResults = [...results, { ok: option.ok, tip: option.tip, skill: step.skill }];
     setResults(nextResults);
@@ -235,13 +272,13 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
           const check = validateAiReply(replyText, option.reply);
           const safeReply = check.ok ? replyText : fillAddress(option.reply, settings);
           historyRef.current.push({ role: "model", text: redactForAI(safeReply, aiPrivacy) });
-          postReplyAndAdvance(safeReply, nextResults);
+          postReplyAndAdvance(safeReply, nextResults, check.ok ? "ai" : "fallback");
         })
         .catch(() => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;
           const fallback = fillAddress(option.reply, settings);
           historyRef.current.push({ role: "model", text: redactForAI(fallback, aiPrivacy) });
-          postReplyAndAdvance(fallback, nextResults);
+          postReplyAndAdvance(fallback, nextResults, "fallback");
         });
       return;
     }
@@ -262,9 +299,11 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     if (answering) return;
     rescueUsedRef.current = true;
     setAnswering(true);
+    if (logIdRef.current) appendCallLog(logIdRef.current, "child", RESCUE_SENTENCE);
     historyRef.current.push({ role: "user", text: redactForAI(RESCUE_SENTENCE, aiPrivacy) });
     window.setTimeout(() => {
       if (!aliveRef.current) return;
+      if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", RESCUE_REPLY, "rescue");
       setLastDisp(RESCUE_REPLY);
       shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(RESCUE_REPLY, settings);
       setAnswering(false);
@@ -283,9 +322,11 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     if (answering) return;
     rescueUsedRef.current = true;
     setAnswering(true);
+    if (logIdRef.current) appendCallLog(logIdRef.current, "child", FEAR_SENTENCE);
     historyRef.current.push({ role: "user", text: redactForAI(FEAR_SENTENCE, aiPrivacy) });
     window.setTimeout(() => {
       if (!aliveRef.current) return;
+      if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", FEAR_REPLY, "rescue");
       setLastDisp(FEAR_REPLY);
       shouldAutoSpeak(settings.tts, settings.calmMode) && speakWithVoice(FEAR_REPLY, settings);
       setAnswering(false);

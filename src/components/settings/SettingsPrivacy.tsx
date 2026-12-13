@@ -38,6 +38,11 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
         <span>Unikátní připojení (otisk IP)</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
+        Anonymní součty běží všem bez souhlasu; otisk IP jen se souhlasem.
+      </p>
+      <details className="song-lyrics">
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Podrobnosti o statistikách a otisku IP</summary>
+        <p className="hint-text" style={{ marginTop: 4 }}>
         Souhrnné anonymní statistiky běží všem bez souhlasu: aplikace
         pošle na náš server jen anonymní počty — typ události
         (návštěva, zahájení a dokončení tréninku, stažení APK), id
@@ -53,17 +58,31 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
         12 měsíců). Výchozí je vypnuto. Když vypnete nebo souhlas
         odmítnete, anonymní součty běží dál, ale otisk IP se
         nepočítá. Události se na serveru uchovávají nejvýš 2 roky.
-        Lokální počítadlo na tomto zařízení běží dál, to nikam nejde.
-      </p>
+          Lokální počítadlo na tomto zařízení běží dál, to nikam nejde.
+        </p>
+      </details>
 
       <DeleteAllData />
 
-      <button className="btn" onClick={() => { writeConsent(statsEnabled ? "accepted" : "rejected"); onSave({ ...settings, statsEnabled }); }}>
-        Uložit
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět
-      </button>
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          display: "flex",
+          gap: 8,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
+        <button className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={onBack}>
+          ← Zpět
+        </button>
+        <button className="btn" style={{ flex: 2, marginTop: 0 }} onClick={() => { writeConsent(statsEnabled ? "accepted" : "rejected"); onSave({ ...settings, statsEnabled }); }}>
+          Uložit
+        </button>
+      </div>
     </div>
   );
 }

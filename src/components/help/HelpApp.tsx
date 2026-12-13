@@ -30,6 +30,15 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
         </button>
       </p>
 
+      <h3>Automatické aktualizace</h3>
+      <p>
+        Aplikace i prezentační web se samy aktualizují na novou verzi —
+        tiše, bez zavírání karet a nikdy uprostřed hovoru, omalovánky
+        ani rozepsaného formuláře. Data dítěte a nastavení při
+        aktualizaci zůstávají v zařízení. V nastavení Aktualizace jde
+        automatické aktualizace vypnout a verzi zkontrolovat ručně.
+      </p>
+
       <h3>Podpora vývoje</h3>
       <p>
         Bezpečně se Samem je zdarma a bez reklam. Když vám pomáhá, můžete
@@ -44,9 +53,10 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>O aplikaci</h3>
       <p>
-        Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo. Web, aplikace pro Android i tato webová verze mají stejný
-        obsah a funkce — liší se jen rozložení podle zařízení: telefon,
-        tablet nebo počítač, na výšku nebo na šířku.
+        Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo. Web a PWA mají stejný obsah a funkce — liší se jen
+        rozložení podle zařízení: telefon, tablet nebo počítač, na výšku
+        nebo na šířku. Aplikace pro Android (APK) je dočasně
+        nedostupná, viz výše.
       </p>
       <p>
         Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini. AI pomáhá s programováním, texty a testováním;

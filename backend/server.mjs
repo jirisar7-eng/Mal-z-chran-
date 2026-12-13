@@ -152,6 +152,16 @@ import {
   startGoogleLogin,
   verifyGoogleIdToken,
 } from "./server/google.mjs";
+import {
+  CONSENT_KINDS,
+  SYNC_DOC_KEYS,
+  createSyncTables,
+  getConsentState,
+  isValidDeviceId,
+  newSyncDocumentId,
+  setConsent,
+  validateSyncPayload,
+} from "./server/sync.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), ".");
 
@@ -259,6 +269,10 @@ ensureAdminRoles(db, ADMIN_EMAILS);
 createChatgptTables(db);
 createPasskeyTables(db);
 createGoogleTables(db);
+// Synchronizace + dva souhlasy (1.18.22): consent_records,
+// sync_documents, consents.sync_storage, migrace server_storage
+// souhlasu na server_ai. Idempotentní, viz server/sync.mjs.
+createSyncTables(db);
 
 /**
  * Unikátní připojení za den (1.18.14) — denní HMAC otisk IP.
@@ -285,11 +299,14 @@ createVisitorTables(db);
  * Verzování schématu (KOD-007, 1.18.21): PRAGMA user_version.
  * 0 = databáze před zavedením verzování (tabulky vznikají přes
  * CREATE TABLE IF NOT EXISTS + idempotentní ALTER výše).
- * 1 = admin_audit_log (BE-072). Další migrace: zvýšit
+ * 1 = admin_audit_log (BE-072).
+ * 2 = synchronizace 1.18.22 (consent_records, sync_documents,
+ * consents.sync_storage; migrace v createSyncTables).
+ * Další migrace: zvýšit
  * SCHEMA_VERSION a přidat krok podmíněný aktuální verzí;
  * nikdy nemazat data bez zálohy a schválení.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 db.exec(`
   CREATE TABLE IF NOT EXISTS admin_audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -811,6 +828,10 @@ export function createApp() {
     res.setHeader("Cache-Control", "no-store");
     next();
   });
+  // Synchronizace (1.18.22) má větší limit těla (256kb) jen pro
+  // /api/sync; parser musí běžet před globálním 16kb, jinak by
+  // globální větší sync tělo odmítl dřív. Ostatní cesty 16kb.
+  app.use("/api/sync", express.json({ limit: "256kb" }));
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
@@ -1305,6 +1326,7 @@ export function createApp() {
       role: normalizeRole(req.user.role),
       emailVerified: req.user.emailVerified === true,
       serverConsent: hasServerConsent(req.user.id),
+      syncConsent: getConsentState(db, req.user.id).syncStorage,
       chatgptConnected: !!chatgpt && hasPlanUsageScope(chatgpt.scope),
       passkeyCount,
       googleConnected: !!google,
@@ -1685,20 +1707,205 @@ export function createApp() {
     res.json({ ok: true, token, email: user.email, role: user.role, emailVerified: user.emailVerified });
   });
 
-  /** Souhlas zákonného zástupce se serverovým hovorem/ukládáním. */
+  /**
+   * Souhlasy zákonného zástupce (1.18.22): dva nezávislé —
+   * server_ai (serverový AI hovor, dřívější server_storage) a
+   * sync_storage (ukládání synchronizovaných dokumentů).
+   * Zpětně kompatibilní tvar { consent: boolean } znamená
+   * server_ai; nový tvar { kind, consent, consentVersion }.
+   * Každá změna se zapisuje do consent_records; odvolání
+   * sync_storage okamžitě maže sync dokumenty uživatele.
+   */
   app.post("/api/consent", requireAuth, (req, res) => {
+    const kind = req.body?.kind ?? "server_ai";
+    if (!CONSENT_KINDS.includes(kind)) {
+      return res.status(400).json({
+        ok: false,
+        code: "invalid_consent_kind",
+        error: "Neznámý druh souhlasu.",
+      });
+    }
     if (typeof req.body?.consent !== "boolean") {
       return res.status(400).json({ ok: false, error: "Souhlas musí být true nebo false." });
     }
-    db.prepare(
-      `INSERT INTO consents (user_id, server_storage, updated_at) VALUES (?, ?, datetime('now'))
-       ON CONFLICT(user_id) DO UPDATE SET server_storage = excluded.server_storage, updated_at = datetime('now')`,
-    ).run(req.user.id, req.body.consent ? 1 : 0);
-    res.json({ ok: true, consent: req.body.consent });
+    const consentVersion = req.body?.consentVersion;
+    if (
+      consentVersion !== undefined &&
+      (typeof consentVersion !== "string" ||
+        consentVersion.trim().length === 0 ||
+        consentVersion.length > 64)
+    ) {
+      return res.status(400).json({ ok: false, error: "Neplatná verze souhlasu." });
+    }
+    const state = setConsent(
+      db,
+      req.user.id,
+      kind,
+      req.body.consent,
+      consentVersion === undefined ? null : consentVersion.trim(),
+    );
+    res.json({
+      ok: true,
+      kind,
+      consent: req.body.consent,
+      serverAi: state.serverAi,
+      syncStorage: state.syncStorage,
+    });
   });
 
   app.get("/api/consent", requireAuth, (req, res) => {
-    res.json({ ok: true, consent: hasServerConsent(req.user.id) });
+    const state = getConsentState(db, req.user.id);
+    res.json({
+      ok: true,
+      consent: state.serverAi,
+      serverAi: state.serverAi,
+      syncStorage: state.syncStorage,
+    });
+  });
+
+  // ── Synchronizace dokumentů (1.18.22) ─────────────────────────
+  // Jen přihlášený rodič s ověřeným e-mailem a sync_storage
+  // souhlasem; dokumenty se vždy čtou/píšou přes WHERE user_id,
+  // takže cizí uživatel (ani admin token/session) sync data
+  // jiného účtu nevidí — žádný admin endpoint pro sync není.
+  // Payload se nikdy neloguje.
+
+  function requireSyncConsent(req, res, next) {
+    if (!getConsentState(db, req.user.id).syncStorage) {
+      return res.status(403).json({
+        ok: false,
+        code: "sync_consent_required",
+        error: "Synchronizace vyžaduje souhlas zákonného zástupce s ukládáním na serveru.",
+      });
+    }
+    next();
+  }
+  const syncGuards = [
+    makeRateLimit(60, "sync"),
+    requireAuth,
+    requireVerifiedEmail,
+    requireSyncConsent,
+  ];
+
+  function syncDocumentRow(userId, docKey) {
+    return db
+      .prepare(
+        `SELECT doc_key AS docKey, doc_id AS docId, payload, version,
+                updated_at AS updatedAt, updated_by AS updatedBy
+           FROM sync_documents WHERE user_id = ? AND doc_key = ?`,
+      )
+      .get(userId, docKey);
+  }
+  function syncDocumentMeta(row) {
+    return {
+      docKey: row.docKey,
+      docId: row.docId,
+      version: row.version,
+      updatedAt: row.updatedAt,
+      updatedBy: row.updatedBy,
+    };
+  }
+  function invalidDocKey(res) {
+    return res.status(400).json({
+      ok: false,
+      code: "invalid_doc_key",
+      error: "Neznámý synchronizovaný dokument.",
+    });
+  }
+
+  /** Manifest: metadata dokumentů uživatele, bez payloadů. */
+  app.get("/api/sync", ...syncGuards, (req, res) => {
+    const rows = db
+      .prepare(
+        `SELECT doc_key AS docKey, doc_id AS docId, version,
+                updated_at AS updatedAt, updated_by AS updatedBy
+           FROM sync_documents WHERE user_id = ? ORDER BY doc_key`,
+      )
+      .all(req.user.id);
+    res.json({ ok: true, documents: rows.map(syncDocumentMeta) });
+  });
+
+  /** Export všech sync dokumentů rodiči (vč. payloadů). */
+  app.get("/api/sync/export", ...syncGuards, (req, res) => {
+    const rows = db
+      .prepare(
+        `SELECT doc_key AS docKey, doc_id AS docId, payload, version,
+                updated_at AS updatedAt, updated_by AS updatedBy
+           FROM sync_documents WHERE user_id = ? ORDER BY doc_key`,
+      )
+      .all(req.user.id);
+    res.json({
+      ok: true,
+      exportedAt: new Date().toISOString(),
+      documents: rows.map((row) => ({ ...syncDocumentMeta(row), payload: JSON.parse(row.payload) })),
+    });
+  });
+
+  app.get("/api/sync/:docKey", ...syncGuards, (req, res) => {
+    if (!SYNC_DOC_KEYS.includes(req.params.docKey)) return invalidDocKey(res);
+    const row = syncDocumentRow(req.user.id, req.params.docKey);
+    if (!row) {
+      return res.status(404).json({
+        ok: false,
+        code: "sync_document_not_found",
+        error: "Dokument na serveru zatím není.",
+      });
+    }
+    res.json({ ok: true, ...syncDocumentMeta(row), payload: JSON.parse(row.payload) });
+  });
+
+  /**
+   * Uložení dokumentu s optimistickým zamykáním: klient posílá
+   * baseVersion (verzi, ze které vycházel; 0 = dokument zatím
+   * neexistuje). Nesoulad = 409 s aktuální verzí a payloadem,
+   * ať klient může sloučit. Úspěch zvýší verzi o 1; doc_id
+   * zůstává stabilní od prvního uložení. Handler je synchronní
+   * nad jedním procesem, takže čtení a zápis se neproloží.
+   */
+  app.put("/api/sync/:docKey", ...syncGuards, (req, res) => {
+    const docKey = req.params.docKey;
+    if (!SYNC_DOC_KEYS.includes(docKey)) return invalidDocKey(res);
+    const { payload, baseVersion, deviceId } = req.body ?? {};
+    if (!isValidDeviceId(deviceId)) {
+      return res.status(400).json({
+        ok: false,
+        code: "invalid_device_id",
+        error: "Neplatné id zařízení.",
+      });
+    }
+    if (!Number.isInteger(baseVersion) || baseVersion < 0) {
+      return res.status(400).json({
+        ok: false,
+        code: "invalid_base_version",
+        error: "baseVersion musí být celé číslo >= 0.",
+      });
+    }
+    const payloadError = validateSyncPayload(docKey, payload);
+    if (payloadError) {
+      return res.status(400).json({ ok: false, code: "invalid_sync_payload", error: payloadError });
+    }
+    const current = syncDocumentRow(req.user.id, docKey);
+    if ((!current && baseVersion !== 0) || (current && current.version !== baseVersion)) {
+      return res.status(409).json({
+        ok: false,
+        code: "sync_version_conflict",
+        error: "Dokument na serveru mezitím změnilo jiné zařízení.",
+        current: current
+          ? { ...syncDocumentMeta(current), payload: JSON.parse(current.payload) }
+          : null,
+      });
+    }
+    const docId = current?.docId ?? newSyncDocumentId();
+    const version = (current?.version ?? 0) + 1;
+    const updatedAt = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO sync_documents (user_id, doc_key, doc_id, payload, version, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, doc_key) DO UPDATE SET
+         payload = excluded.payload, version = excluded.version,
+         updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+    ).run(req.user.id, docKey, docId, JSON.stringify(payload), version, updatedAt, deviceId);
+    res.json({ ok: true, docKey, docId, version, updatedAt, updatedBy: deviceId });
   });
 
   /** Výmaz účtu a všech jeho dat ze serveru (odvolání souhlasu + GDPR čl. 17). */

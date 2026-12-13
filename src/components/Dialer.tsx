@@ -1,5 +1,5 @@
 import { assetUrl } from "../lib/assetUrl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SafetyTeachingCard from "./SafetyTeachingCard";
 import { dialedWrongNumber } from "../lib/addressing";
 import { playDialBeep } from "../lib/beep";
@@ -13,12 +13,32 @@ interface Props {
   onBack: () => void;
 }
 
+/**
+ * Číselník scénáře. UX audit 13. 12. 2026 (P1-1): číselník začínal
+ * pod ohybem a Zavolat bylo na 1,46 obrazovky. Nově se na mobilu
+ * 390×844 vejde bez scrollu celé: označení „Jen trénink" a
+ * Ukončit trénink nahoře, situace, jeden řádek výukové karty
+ * (zbytek pod tlačítkem v SafetyTeachingCard), displej, klávesy
+ * a Zavolat. Dětské prvky min. 56 px, text min. 17 px; proto
+ * inline styly (styles.css se v tomhle balíku nesahá).
+ */
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "112"];
 const EMERGENCY_NUMBERS = ["112", "150", "155", "158"];
 
 export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
   const [dialed, setDialed] = useState("");
   const [hint, setHint] = useState<{ bad: boolean; text: string } | null>(null);
+  const callRef = useRef<HTMLButtonElement>(null);
+
+  /* Po špatném čísle se oprava ukáže pod displejem a posune
+     číselník dolů — doscrollovat jen tolik, aby Zavolat nebylo
+     pod spodním Menu a dítě mohlo hned vytočit znovu. */
+  useEffect(() => {
+    if (!hint || !callRef.current) return;
+    const rect = callRef.current.getBoundingClientRect();
+    const limit = window.innerHeight - 64;
+    if (rect.bottom > limit) window.scrollBy(0, rect.bottom - limit + 8);
+  }, [hint]);
 
   const press = (key: string) => {
     if (key === "⌫") setDialed((d) => d.slice(0, -1));
@@ -50,48 +70,81 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
   };
 
   return (
-    <div className="card">
-      <div className="quit-row">
-        <button className="quit" onClick={onBack}>
+    <div className="card" style={{ padding: "12px 16px 16px" }}>
+      <div
+        className="quit-row"
+        style={{
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 8,
+          marginBottom: 4,
+        }}
+      >
+        <span className="train-badge" style={{ fontSize: 17, padding: "8px 14px" }}>
+          Jen trénink
+        </span>
+        <button className="quit" onClick={onBack} style={{ minHeight: 56, fontSize: 17 }}>
           ✕ Ukončit trénink
         </button>
       </div>
-      <h2>
+      <h2 style={{ margin: "2px 0 4px", fontSize: 22, lineHeight: 1.25 }}>
         {scenario.illustration ? (
-          <img className={`scen-illustration small${scenario.illustration.endsWith(".webp") ? " photo" : ""}`} src={assetUrl(scenario.illustration)} alt={scenario.title} />
+          <img
+            className={`scen-illustration small${scenario.illustration.endsWith(".webp") ? " photo" : ""}`}
+            src={assetUrl(scenario.illustration)}
+            alt={scenario.title}
+            style={{ width: 58, height: 40 }}
+          />
         ) : (
           scenario.icon
         )}{" "}
         {scenario.title}
       </h2>
-      <p className="sub">
+      <p className="sub" style={{ margin: "0 0 8px", fontSize: 17, lineHeight: 1.35 }}>
         {scenario.description} Vytoč číslo, na které zavoláš.
       </p>
 
       {/* Výuková karta (1.18.8) místo dřívější bezpečnostní brány:
-          jen informace, číselník je hned pod ní. */}
+          jen jeden řádek pro situaci, zbytek pod tlačítkem
+          „Kdy jít do bezpečí" (P1-1 auditu 13. 12. 2026). */}
       <SafetyTeachingCard scenario={scenario} />
 
-      <div className="phone-display">{dialed ? dialed.split("").join(" ") : "_ _ _"}</div>
-      <div className="pad">
+      <div
+        className="phone-display"
+        style={{ padding: "6px 12px", marginBottom: 8, minHeight: 58, fontSize: 30 }}
+      >
+        {dialed ? dialed.split("").join(" ") : "_ _ _"}
+      </div>
+      {hint && (
+        <div className={`hint${hint.bad ? " bad" : ""}`} style={{ marginBottom: 10, fontSize: 17 }}>
+          <span dangerouslySetInnerHTML={{ __html: hint.text }} />
+        </div>
+      )}
+      <div className="pad" style={{ gap: 8 }}>
         {KEYS.map((k) => (
-          <button key={k} className="key" onClick={() => press(k)}>
+          <button
+            key={k}
+            className="key"
+            onClick={() => press(k)}
+            style={{ height: 56, minHeight: 56, padding: 0, fontSize: 24 }}
+          >
             {k}
           </button>
         ))}
       </div>
-      <button className="btn red" disabled={dialed.length < 3} onClick={call}>
+      <button
+        ref={callRef}
+        className="btn red"
+        disabled={dialed.length < 3}
+        onClick={call}
+        style={{ minHeight: 58, marginTop: 10, padding: "12px 16px", fontSize: 20 }}
+      >
         Zavolat
       </button>
-      <p className="hint-text" style={{ marginTop: 12 }}>
+      <p className="hint-text" style={{ marginTop: 12, fontSize: 17 }}>
         Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj,
         dokud ti to neřekne. Tohle je jen trénink, nic se doopravdy nevolá.
       </p>
-      {hint && (
-        <div className={`hint${hint.bad ? " bad" : ""}`}>
-          <span dangerouslySetInnerHTML={{ __html: hint.text }} />
-        </div>
-      )}
     </div>
   );
 }

@@ -349,3 +349,21 @@ test("SEC-061: start bez platného klíče varuje bez hodnoty klíče", async ()
     rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test("volný hovor 13. 12. 2026: vymyšlená babička a zlehčení neprojdou", async () => {
+  const { buildServerSystemPrompt } = await import("./server/aiServer.mjs");
+  assert.equal(
+    validateServerReply("To je v pořádku. Hlavně zůstaň u babičky a mluv na ni, ano?").ok,
+    false,
+  );
+  assert.equal(
+    validateServerReply(
+      "Rozumím, to je vážné. Zůstaň na bezpečném místě a nechoď do silnice. Je u tebe někdo dospělý?",
+    ).ok,
+    true,
+  );
+  const prompt = buildServerSystemPrompt({ personaId: "operator112", line: "112" });
+  assert.match(prompt, /POSLEDNÍ větu dítěte/);
+  assert.match(prompt, /když mluví o zvířeti/);
+  assert.match(prompt, /Nevymýšlej žádné osoby/);
+});

@@ -376,10 +376,9 @@ test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovate
   assert.equal(custom.ai.customModel, "muj-model");
 });
 
-test("tabulka modelů je ve všech třech místech a vychází ze stejných dat", () => {
+test("tabulka modelů je v nastavení a podmínkách, nápověda na ni odkazuje (UX 1.18.22)", () => {
   for (const file of [
     "src/components/settings/ai/SettingsAiProvider.tsx",
-    "src/components/help/HelpAi.tsx",
     "src/components/TermsScreen.tsx",
   ]) {
     const src = read(file);
@@ -396,7 +395,8 @@ test("tabulka modelů je ve všech třech místech a vychází ze stejných dat"
   assert.ok(terms.includes("na zvážení"), "podmínky: chybí text o zvážení rodiče");
   assert.ok(terms.includes("netrénují"), "podmínky: §8.8 nemá text o netrénování výchozích");
   const help = read("src/components/help/HelpAi.tsx");
-  assert.ok(help.includes("providers-table"), "nápověda: chybí tabulka modelů");
+  assert.ok(!help.includes("AiProviderTable"), "nápověda: tabulka se nemá duplikovat");
+  assert.ok(help.includes("Otevřít přehled poskytovatelů v nastavení"), "nápověda: chybí odkaz na přehled v nastavení");
   assert.ok(help.includes("cloudflare-key-guide"), "nápověda: chybí návod Cloudflare");
   assert.ok(help.includes("custom-endpoint-guide"), "nápověda: chybí návod na vlastní endpoint");
   const settings = read("src/components/settings/ai/SettingsAiProvider.tsx");

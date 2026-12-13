@@ -147,12 +147,25 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       <button className="btn ghost" onClick={preview}>
         Poslechnout ukázku hlasu
       </button>
-      <button className="btn" onClick={save}>
-        Uložit
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět
-      </button>
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          display: "flex",
+          gap: 8,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
+        <button className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={onBack}>
+          ← Zpět
+        </button>
+        <button className="btn" style={{ flex: 2, marginTop: 0 }} onClick={save}>
+          Uložit
+        </button>
+      </div>
     </div>
   );
 }

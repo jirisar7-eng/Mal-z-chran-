@@ -11,11 +11,11 @@ Repozitář `jirisar7-eng/Mal-z-chran-` obsahuje PWA strom (kořen),
 včetně `backend/` a textové části `prezentace/`. Snapshot push přes
 GitHub API neumí binární soubory, proto v repu **nejsou**:
 
-- **108 binárních souborů** — přesný seznam je v
+- **154 binárních souborů** — přesný seznam je v
   `binarni-soubory-mimo-repo.txt` (22 mp3 písniček = 11 v `public/audio`
-  + 11 v `prezentace/audio`, 47 webp, 25 png, 10 PDF tiskových listů,
+  + 11 v `prezentace/audio`, 54 webp, 64 png včetně 39 omalovánek v `public/omalovanky`, 10 PDF tiskových listů,
   3 jpg, 1 ico). Audit 1.18.20 uváděl „111 chybějících souborů";
-  po přepočtu 13. 12. 2026 je to 108 binárních + `.github/workflows/
+  po přepočtu 13. 12. 2026 je to 154 binárních + `.github/workflows/
   test.yml` + 1 testovací soubor 1.18.21 + `tsconfig.tsbuildinfo`.
 - plain strom (`maly-zachranar/`) a Android strom — vůbec; plain je
   paritní kopie PWA, Android je zmrazený na 1.18.7 (AND-004/005/006)

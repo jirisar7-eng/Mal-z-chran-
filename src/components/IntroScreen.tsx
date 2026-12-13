@@ -28,13 +28,12 @@ export const INTRO_WORKS: string[] = [
   "Trénink volání: 23 scénářů, číselník a simulovaný hovor s dispečerem",
   "Výuka: Najdi nebezpečí, rozhodovací a sociální příběhy, Kdy volat které číslo, Linka bezpečí",
   "Písničky se Samem, tahák (krizová karta), kvíz na adresu, hvězdičky a odznaky",
-  "Profily dětí a nastavení — data zůstávají jen v tomto zařízení",
+  "Profily dětí a nastavení — data zůstávají v zařízení, synchronizace mezi zařízeními je volitelná se souhlasem rodiče",
   "AI dispečer a volný hovor jen s vlastním klíčem rodiče (výchozí Groq, netrénuje)",
 ];
 
 /** Co nefunguje / není hotové / není ověřené — poctivě sem, ne do „funguje". */
 export const INTRO_NOT_WORKING: string[] = [
-  "Synchronizace mezi zařízeními zatím neexistuje — data jsou jen v tomto zařízení",
   "Android aplikace (APK 1.18.7) jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA",
   "Obsah (zdraví, požární bezpečnost, výuková karta) čeká na odbornou revizi — není odborně schválený",
   "Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů — aplikace po požadavku řekne, jestli odkaz odešel",
@@ -67,7 +66,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
         <li>Zdravotnické scénáře a tipy čekají na odbornou revizi — neberte je jako schválené návody.</li>
         <li>AI dispečer je jen trénink a nikdy netvrdí, že pomoc je na cestě.</li>
         <li>Aplikace nenahrazuje skutečné volání ani první pomoc — v krizi volejte 112.</li>
-        <li>Synchronizace mezi zařízeními zatím neexistuje — data jsou jen v tomto zařízení.</li>
+        <li>Synchronizace mezi zařízeními je vypnutá, dokud ji rodič nezapne v nastavení účtu — do té doby jsou data jen v tomto zařízení.</li>
         <li>Android aplikace (APK 1.18.7) je kvůli známým vážným vadám stažená a ke stažení zatím není.</li>
       </ul>
 

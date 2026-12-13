@@ -60,6 +60,11 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
      kategorie, nikdy mezi horních 5 a nepočítají se do čísla 18.
      Číslo na kartě je pevné pořadové číslo scénáře (seq 1–23). */
   const [expanded, setExpanded] = useState(false);
+  /* UX audit 13. 12. 2026 (P2-7): scénáře nahoře, ostatní výuka
+     (čísla, Linka, adresa, odznaky, nebezpečí, příběhy, písničky,
+     omalovánky, volný hovor) jako sbalená sekce „Další trénink"
+     pod nimi — seznam není 2,88 obrazovky dlouhý. */
+  const [expandedMore, setExpandedMore] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const builtIn = scenarios.filter((s) => !s.custom);
   const custom = scenarios.filter((s) => s.custom);
@@ -107,7 +112,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
           <p className="home-sub">{homeGreeting(profile.audience)}</p>
         </div>
       </header>
-      <div className="notice">
+      <div className="notice" style={{ fontSize: 17 }}>
         <WarningIcon size={20} /> Tohle je jen trénink a hra. Nikdy se odsud doopravdy nikam
         nedovoláš. Když se něco stane doopravdy, volej <b>112</b>.
       </div>
@@ -144,14 +149,24 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       <button className="btn blue" onClick={onRandom}>
         <DiceIcon size={24} /> Náhodná situace
       </button>
-      <h2 className="section-title">Další trénink:</h2>
+      <button
+        type="button"
+        className="btn ghost"
+        aria-expanded={expandedMore}
+        onClick={() => setExpandedMore((v) => !v)}
+        style={{ minHeight: 56, fontSize: 19 }}
+      >
+        Další trénink {expandedMore ? "▴" : "▾"}
+      </button>
+      {expandedMore && (
+        <>
       <button type="button" className="menu-row" onClick={onWhichNumber}>
         <span className="menu-ico" aria-hidden="true">
           <IconTarget size={22} />
         </span>
         <span className="menu-text">
           Kdy volat které číslo
-          <small className="menu-sub">Obrázky situací podle čísel 150, 155, 158 a 112</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Obrázky situací podle čísel 150, 155, 158 a 112</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -161,7 +176,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Jak mluvit s Linkou bezpečí
-          <small className="menu-sub">Trénink rozhovoru na 116 111 — zdarma, nonstop, anonymní</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Trénink rozhovoru na 116 111 — zdarma, nonstop, anonymní</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -171,7 +186,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Nauč se svou adresu
-          <small className="menu-sub">Kvíz na adresu a nácvik „Najdi a řekni“</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Kvíz na adresu a nácvik „Najdi a řekni“</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -181,7 +196,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Moje odznaky
-          <small className="menu-sub">Co už dítě zvládlo, a co ještě čeká</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Co už dítě zvládlo, a co ještě čeká</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -191,7 +206,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Najdi nebezpečí
-          <small className="menu-sub">Najdi na obrázku nebezpečná místa</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Najdi na obrázku nebezpečná místa</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -201,7 +216,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Rozhodovací příběhy
-          <small className="menu-sub">Rozhodni sám, co uděláš</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Rozhodni sám, co uděláš</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -211,7 +226,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Sociální příběhy
-          <small className="menu-sub">Klidné příběhy krok za krokem</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Klidné příběhy krok za krokem</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -221,7 +236,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Písničky se Samem
-          <small className="menu-sub">Hymna s čísly 150, 155, 158 a 112 a klidná písnička</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Hymna s čísly 150, 155, 158 a 112 a klidná písnička</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -229,7 +244,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <span className="menu-ico" aria-hidden="true"><IconPalette size={22} /></span>
         <span className="menu-text">
           Vybarvování se Samem
-          <small className="menu-sub">Vybarvi obrázek a vytiskni si ho</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Vybarvi obrázek a vytiskni si ho</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -255,6 +270,8 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
             Nastavit AI dispečera
           </button>
         </div>
+      )}
+        </>
       )}
       <div className="numbers">
         <span><b>112</b> — tísňová linka</span>

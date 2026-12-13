@@ -77,6 +77,9 @@ export default defineConfig({
         // Celý app shell (JS, CSS, HTML, ikony, manifest) se precachuje,
         // takže aplikace funguje offline po první návštěvě.
         // webp: ilustrace „Najdi nebezpečí" (spot) musí být offline (PWA-003).
+        // png: 39 omalovánek (public/omalovanky, celkem 668 kB, 1.18.22)
+        // je v precache schválně — vybarvování má fungovat i offline;
+        // písničky (mp3) v precache nejsou, viz runtimeCaching níže.
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,webmanifest}"],
         cleanupOutdatedCaches: true,
         // Písničky (1.18.8) nejsou v precache instalace — ukládají se

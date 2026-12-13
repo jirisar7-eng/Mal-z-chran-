@@ -65,7 +65,8 @@ test("1.16.0: nápověda má návody Groq/OpenRouter s poctivými limity a serve
   assert.ok(help.includes("14. 12. 2026"), "HelpAi: chybí poctivá poznámka o změně limitů Groq");
   assert.ok(!help.includes("100 dotazů za den"), "HelpAi: tvrdí neověřený limit Groq 100/den");
   assert.ok(help.includes("Claude přes účet nejde"), "HelpAi: chybí verdikt o Claude");
-  assert.ok(help.includes("limited trial"), "HelpAi: chybí limited trial u ChatGPT");
+  assert.ok(!help.includes("limited trial"), "HelpAi: limited trial už neplatí (1.18.22)");
+  assert.ok(help.includes("připojení zatím není dostupné"), "HelpAi: chybí poctivý stav ChatGPT");
   assert.ok(help.includes("Reset hesla e-mailem"), "HelpAi: chybí reset hesla");
   assert.ok(help.includes("jen když je"), "HelpAi: chybí podmínka nastaveného odesílání");
 });
@@ -84,7 +85,7 @@ test("1.16.0: nastavení AI má výběr poskytovatele a serverovou sekci", () =>
   assert.ok(!settings.includes("Smazat účet a data ze serveru"), "SettingsAi: výmaz účtu pořád v AI stránce");
   assert.ok(!settings.includes("Připojit ChatGPT účet"), "SettingsAi: připojení ChatGPT pořád v AI stránce");
   const consent = read("src/components/settings/account/SettingsAccountConsent.tsx");
-  assert.ok(consent.includes("Souhlasím, aby se hovory a data ukládaly na server"), "SettingsAccount: chybí souhlas");
+  assert.ok(consent.includes("Souhlasím se serverovou cestou AI dispečera"), "SettingsAccount: chybí souhlas");
   assert.ok(consent.includes("Smazat účet a data ze serveru"), "SettingsAccount: chybí výmaz účtu");
   const chatgpt = read("src/components/settings/account/SettingsAccountChatgpt.tsx");
   assert.ok(chatgpt.includes("Připojit ChatGPT účet"), "SettingsAccount: chybí připojení ChatGPT");

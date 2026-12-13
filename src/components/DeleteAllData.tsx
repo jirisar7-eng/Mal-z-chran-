@@ -17,7 +17,7 @@ export default function DeleteAllData() {
       <h3 style={{ marginTop: 24 }}>Smazat všechna data</h3>
       <p className="sub">
         Smaže v tomto zařízení nastavení, pokrok, profily dětí, odznaky,
-        vlastní situace, krizovou kartu, rodičovský PIN, souhlas s cookies,
+        vlastní situace, krizovou kartu, záznamy hovorů, rodičovský PIN, souhlas s cookies,
         lokální statistiky i přihlášení k účtu. Aplikace pak bude jako po
         první instalaci a PIN i přihlášení bude potřeba nastavit znovu.
         Účet a data na serveru se tímhle nemažou — ty smažete zvlášť

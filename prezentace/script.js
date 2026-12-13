@@ -140,6 +140,8 @@
   var T = sk
     ? {
         text: "Pre rodičov: používame len nevyhnutné uloženie v zariadení. Návštevy, začaté a dokončené tréningy a odkiaľ návštevníci prišli (len doména odkazu a UTM parametre) počítame anonymne u všetkých — bez cookies, bez identifikácie osoby a bez ukladania IP adresy. Len s vaším súhlasom sa navyše z IP adresy vypočíta jednosmerný odtlačok pre denný počet unikátnych pripojení — IP sa neukladá a odtlačok sa do 48 hodín vymaže. Odmietnutie anonymné súčty nezastaví, zastaví len unikátne pripojenia.",
+        short: "Používame len nevyhnutné uloženie v zariadení. Návštevy počítame anonymne bez cookies; len s vaším súhlasom navyše vypočítame unikátne pripojenia z odtlačku IP adresy.",
+        more: "Viac informácií",
         accept: "Súhlasím",
         reject: "Nesúhlasím",
         settings: "Nastavenie cookies",
@@ -147,6 +149,8 @@
       }
     : {
         text: "Pro rodiče: používáme jen nezbytné uložení v zařízení. Návštěvy, zahájené a dokončené tréninky a odkud návštěvníci přišli (jen doména odkazu a UTM parametry) počítáme anonymně u všech — bez cookies, bez identifikace osoby a bez ukládání IP adresy. Jen s vaším souhlasem se navíc z IP adresy spočítá jednosměrný otisk pro denní počet unikátních připojení — IP se neukládá a otisk se do 48 hodin smaže. Odmítnutí anonymní součty nezastaví, zastaví jen unikátní připojení.",
+        short: "Používáme jen nezbytné uložení v zařízení. Návštěvy počítáme anonymně bez cookies; jen s vaším souhlasem navíc spočítáme unikátní připojení z otisku IP adresy.",
+        more: "Více informací",
         accept: "Souhlasím",
         reject: "Nesouhlasím",
         settings: "Nastavení cookies",
@@ -237,8 +241,21 @@
     banner.className = "cookie-banner";
     banner.setAttribute("role", "region");
     banner.setAttribute("aria-label", T.label);
+    var textWrap = document.createElement("div");
+    textWrap.className = "cookie-banner-text";
     var p = document.createElement("p");
-    p.textContent = T.text;
+    p.textContent = T.short;
+    var details = document.createElement("details");
+    details.className = "cookie-more";
+    var summary = document.createElement("summary");
+    summary.textContent = T.more;
+    var full = document.createElement("p");
+    full.textContent = T.text;
+    details.appendChild(summary);
+    details.appendChild(full);
+    details.addEventListener("toggle", function () { reserveSpace(banner); });
+    textWrap.appendChild(p);
+    textWrap.appendChild(details);
     var actions = document.createElement("div");
     actions.className = "cookie-banner-actions";
     var yes = document.createElement("button");
@@ -262,7 +279,7 @@
     });
     actions.appendChild(yes);
     actions.appendChild(no);
-    banner.appendChild(p);
+    banner.appendChild(textWrap);
     banner.appendChild(actions);
     document.body.appendChild(banner);
     reserveSpace(banner);
@@ -313,4 +330,113 @@
     label();
   });
   footer.appendChild(btn);
+})();
+
+// Automatické aktualizace webu (1.18.22, rozhodnutí Jiřího 13. 12. 2026):
+// web CZ+SK včetně Tisku si sám zjistí novou verzi z /version.json
+// (vždy čerstvý, bez cache) při načtení, při návratu do popředí,
+// po připojení k síti a průběžně každých 15 minut. Přechod je tichý
+// (reload), ale nikdy se neztratí rozepsaný formulář: když je něco
+// rozepsané, aktualizace se odloží a ukáže se nenápadná lišta.
+// Kořenový service worker se záměrně neregistruje — /sw.js je
+// kill-switch starého SW a aplikace na /app/ má vlastní SW se
+// scope /app/; kořenový SW by s ní kolidoval.
+(function () {
+  var SITE_VERSION = "1.18.22";
+  var CHECK_MS = 15 * 60 * 1000;
+  var formDirty = false;
+  var updateReady = false;
+  var reloading = false;
+
+  function newer(current, remote) {
+    var a = String(current).split(/[^0-9]+/).filter(Boolean).map(Number);
+    var b = String(remote).split(/[^0-9]+/).filter(Boolean).map(Number);
+    for (var i = 0; i < Math.max(a.length, b.length); i++) {
+      var x = a[i] || 0, y = b[i] || 0;
+      if (y > x) return true;
+      if (y < x) return false;
+    }
+    return false;
+  }
+
+  document.addEventListener("input", function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) formDirty = true;
+  }, true);
+
+  function saveForm() {
+    try {
+      var data = {};
+      document.querySelectorAll("input, textarea, select").forEach(function (el) {
+        if (el.name || el.id) data[el.name || el.id] = el.value;
+      });
+      if (Object.keys(data).length) sessionStorage.setItem("mz-web-form", JSON.stringify(data));
+    } catch (e) { /* úložiště nedostupné */ }
+  }
+
+  function restoreForm() {
+    try {
+      var raw = sessionStorage.getItem("mz-web-form");
+      if (!raw) return;
+      sessionStorage.removeItem("mz-web-form");
+      var data = JSON.parse(raw);
+      document.querySelectorAll("input, textarea, select").forEach(function (el) {
+        var key = el.name || el.id;
+        if (key && data[key]) { el.value = data[key]; formDirty = true; }
+      });
+    } catch (e) { /* poškozená data ignorovat */ }
+  }
+
+  function showBar() {
+    if (document.getElementById("mz-update-bar")) return;
+    var sk = (document.documentElement.lang || "").indexOf("sk") === 0;
+    var bar = document.createElement("div");
+    bar.id = "mz-update-bar";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#18332E;color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:inherit;box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    var text = document.createElement("span");
+    text.textContent = sk ? "Nová verzia stránky je pripravená." : "Nová verze stránky je připravená.";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = sk ? "Aktualizovať" : "Aktualizovat";
+    btn.style.cssText = "background:#fff;color:#18332E;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px";
+    btn.addEventListener("click", function () { saveForm(); location.reload(); });
+    bar.appendChild(text);
+    bar.appendChild(btn);
+    document.body.appendChild(bar);
+  }
+
+  function apply() {
+    if (reloading) return;
+    // Pojistka proti smyčce: když po reloadu verze pořád nesedí
+    // (částečné nasazení), podruhé už se samo neobnovuje.
+    try {
+      if (sessionStorage.getItem("mz-web-update-applied") === "1") { showBar(); return; }
+    } catch (e) { /* úložiště nedostupné */ }
+    if (formDirty) { showBar(); return; }
+    reloading = true;
+    try { sessionStorage.setItem("mz-web-update-applied", "1"); } catch (e) {}
+    location.reload();
+  }
+
+  function check() {
+    if (updateReady) { apply(); return; }
+    fetch("/version.json", { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (info) {
+        if (info && typeof info.version === "string" && newer(SITE_VERSION, info.version)) {
+          updateReady = true;
+          apply();
+        }
+      })
+      .catch(function () { /* offline — web běží dál, zkusí se příště */ });
+  }
+
+  restoreForm();
+  check();
+  setInterval(check, CHECK_MS);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("online", check);
+  window.addEventListener("focus", check);
 })();

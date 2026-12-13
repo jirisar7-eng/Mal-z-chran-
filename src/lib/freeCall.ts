@@ -41,7 +41,8 @@ export const FREE_CALL_TRAINING_NOTE = "Jen trénink — nikomu se doopravdy nev
  * Bezpečná neutrální věta, když AI neodpoví, odpoví neplatně nebo
  * když volání selže. Dítě nic nepozná — hovor pokračuje dál.
  */
-export const FREE_CALL_FALLBACK_REPLY = "Zůstaň na lince, řekni mi, co se stalo.";
+export const FREE_CALL_FALLBACK_REPLY =
+  "Rozumím. Řekni mi prosím přesně, co se stalo a kde jsi.";
 
 /**
  * Volný hovor jde spustit jen když je AI zapnutá a klíč vložený
@@ -92,6 +93,10 @@ export function buildFreeCallSystemPrompt(
     `Hraješ roli: ${redact(persona.name)}, ${redact(persona.title)} (linka ${redact(persona.number)}). ${redact(persona.systemPrompt)} ` +
     "Toto je VOLNÝ hovor — dítě si povídá volně, bez scénáře. " +
     "Ptáš se a reaguješ podle toho, co dítě řekne, jako když volá skutečnou pomoc: co se stalo, kde jsi, jsi v bezpečí, zůstaň na lince. " +
+    "NEJDŮLEŽITĚJŠÍ: vždy reaguj na POSLEDNÍ větu dítěte a na celé dosavadní téma hovoru. Nejdřív krátce potvrď, čemu rozumíš, a pak polož jednu otázku. Nikdy neodpovídej obecnou větou, která s tím, co dítě právě řeklo, nesouvisí. " +
+    "Drž se toho, o kom nebo o čem dítě mluví: když mluví o zvířeti (např. kočce nebo psovi), mluv dál o tom zvířeti a neměň ho na člověka. Když mluví o člověku, mluv o tom člověku. " +
+    "Nevymýšlej žádné osoby ani vztahy. Nikdy sám od sebe nezmiňuj babičku, dědu, maminku, tatínka, sourozence ani kamaráda — nevíš, koho dítě má. O lidech mluv obecně: někdo, ten člověk, někdo dospělý. " +
+    "Když dítě řekne něco nejasného, přehnaného nebo zdánlivě nemožného (např. že zvíře nebo člověk nemá hlavu), nikdy to nezlehčuj větou „to je v pořádku“ a nedělej, že se nic neděje. Klidně se doptávej, co přesně dítě vidí, a veď ho k bezpečí. " +
     "Veď dítě k tomu, aby řeklo podstatné: co se stalo, kde je a kdo je zraněný. " +
     "Drž se pořadí protokolu: nejdřív co se stalo, pak kde, pak kdo, pak vědomí, dech a krvácení, pak nebezpečí, a nakonec zůstaň na lince. " +
     "Poznej téma podle toho, co dítě řekne, a ptej se otázkami daného tématu z databáze níže, v jejím pořadí. " +

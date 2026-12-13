@@ -2,6 +2,7 @@ import { knownProgressIds, loadProgress, loadSettings } from "./storage";
 import { DEFAULT_THEME, normalizeTheme } from "./theme";
 import type { AvatarId, ChildProfile, ProfilesState, Progress, Settings } from "../types";
 import { validateProfile, validateProgress } from "./storageValidator";
+import { newSynthesisId } from "./ids";
 
 /**
  * Více dětských profilů (1.5.0).
@@ -19,12 +20,9 @@ export const PROFILES_KEY = "mz_profiles";
 export const PROGRESS_BY_PROFILE_KEY = "mz_progress_profiles";
 export const DEFAULT_PROFILE_ID = "p1";
 
-let idCounter = 0;
-
-/** Nové jedinečné id profilu. */
+/** Nové jedinečné ID profilu SYN-SAM-PROFILE-<uuid> (lib/ids). */
 export function newProfileId(): string {
-  idCounter += 1;
-  return `p${Date.now().toString(36)}${idCounter}`;
+  return newSynthesisId("PROFILE");
 }
 
 /** Profil s výchozími (prázdnými) údaji — pro formulář nového dítěte. */
@@ -138,7 +136,30 @@ export function upsertSettingsIntoProfiles(state: ProfilesState, s: Settings): P
 }
 
 export function saveProfiles(state: ProfilesState): void {
-  localStorage.setItem(PROFILES_KEY, JSON.stringify(state));
+  // Razítko úpravy pro synchronizaci: změněný profil dostane nový
+  // updatedAt, nezměněný si drží svůj (slučování po záznamech).
+  try {
+    const prevRaw = localStorage.getItem(PROFILES_KEY);
+    const prev = prevRaw ? (JSON.parse(prevRaw) as ProfilesState) : null;
+    const prevById = new Map((prev?.profiles ?? []).map((p) => [p.id, p]));
+    const stamped: ProfilesState = {
+      ...state,
+      profiles: state.profiles.map((p) => {
+        const before = prevById.get(p.id);
+        const { updatedAt: _u, ...rest } = p;
+        const { updatedAt: _bu, ...beforeRest } = before ?? ({} as ChildProfile);
+        return before && JSON.stringify(rest) === JSON.stringify(beforeRest)
+          ? p
+          : { ...p, updatedAt: new Date().toISOString() };
+      }),
+    };
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(stamped));
+  } catch {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(state));
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mz-sync-dirty", { detail: "profiles" }));
+  }
 }
 
 /**
@@ -182,6 +203,9 @@ function normalizeProgress(progress: Progress): Progress {
 
 export function saveProgressByProfile(map: Record<string, Progress>): void {
   localStorage.setItem(PROGRESS_BY_PROFILE_KEY, JSON.stringify(map));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mz-sync-dirty", { detail: "progress" }));
+  }
 }
 
 /**
