@@ -1,5 +1,10 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.23 beta — 2026-12-13
+
+- Editor omalovánek je na mobilu kompaktní: obrázek nahoře, jedna řada barev a jedna řada nástrojů dole bez posouvání, vlastní barva, uložení a tisk jsou pod tlačítkem Další. Ťuknutí přesně na linku najde nejbližší plochu a koruna stromu u Sama na procházce se vybarví celá jedním ťuknutím
+- Záznamy hovorů jsou snadno k nalezení: ve Více hned nahoře pod účtem rodiče a odkaz na ně je i v nastavení AI dispečera
+
 ## 1.18.22 beta — 2026-12-13
 
 - Jedna ikona na ploše: aplikace i web mají stejnou identitu PWA, takže instalace z webu nevytváří druhou aplikaci „Se Samem" a nové verze nahradí původní ikonu místo kupení dalších. Návod na instalaci pozná už nainstalovanou aplikaci a vysvětluje, jak poznat správnou ikonu a odstranit duplicity bez ztráty dat

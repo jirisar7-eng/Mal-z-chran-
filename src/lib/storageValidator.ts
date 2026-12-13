@@ -228,6 +228,7 @@ function validateAi(value: unknown): AiSettings {
   // zai / sambanova / nvidia / cohere / ovh / custom / off; stará
   // hodnota bez providera = gemini (zpětná kompatibilita s 1.15.6).
   const provider =
+    a.provider === "gemini" ||
     a.provider === "groq" ||
     a.provider === "cloudflare" ||
     a.provider === "openrouter" ||
@@ -279,6 +280,13 @@ function validateAi(value: unknown): AiSettings {
           p === "custom",
       )
     : [];
+  const trainingAckAt: Partial<Record<NonNullable<typeof a.provider>, number>> = {};
+  if (a.trainingAckAt && typeof a.trainingAckAt === "object") {
+    for (const p of trainingAckProviders) {
+      const v = (a.trainingAckAt as Record<string, unknown>)[p];
+      if (typeof v === "number" && Number.isFinite(v) && v > 0) trainingAckAt[p] = v;
+    }
+  }
   return {
     provider,
     apiKey: asString(a.apiKey, ""),
@@ -305,6 +313,7 @@ function validateAi(value: unknown): AiSettings {
     ovhModel: migrateStoredModel("ovh", a.ovhModel, OVH_MODEL),
     customModel: asString(a.customModel, ""),
     trainingAckProviders,
+    trainingAckAt,
     lastVerifiedAt,
     lastVerifiedProvider,
     serverMode: asBoolean(a.serverMode, false),

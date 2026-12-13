@@ -124,12 +124,26 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
           </div>
         </div>
       )}
-      <button className="btn" onClick={onRetry}>
-        🔄 Zkusit stejnou situaci znovu
-      </button>
-      <button className="btn ghost" onClick={onOther}>
-        Vybrat jinou situaci
-      </button>
+      {/* UX 1.18.23: akce byly až na 1,51 obrazovky pod tipy.
+          Sticky lišta dole je drží viditelné (min. 56 px). */}
+      <div
+        style={{
+          position: "sticky",
+          bottom: 8,
+          display: "flex",
+          gap: 8,
+          background: "var(--surface)",
+          padding: "8px 0 4px",
+          marginTop: 12,
+        }}
+      >
+        <button className="btn" onClick={onOther} style={{ flex: 1, marginTop: 0, minHeight: 56, fontSize: 17 }}>
+          Vybrat jinou situaci
+        </button>
+        <button className="btn ghost" onClick={onRetry} style={{ flex: 1, marginTop: 0, minHeight: 56, fontSize: 17 }}>
+          Zkusit znovu
+        </button>
+      </div>
     </div>
   );
 }

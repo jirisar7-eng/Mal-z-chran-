@@ -1098,6 +1098,10 @@ export default function App() {
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onAddress={() => goParent({ name: "settings", section: "address" })}
           onPin={() => setPinScreen({ mode: "change", pending: { name: "more" } })}
+          onTopics={() => goParent({ name: "settings", section: "topics" })}
+          onVoice={() => goParent({ name: "settings", section: "voice" })}
+          onPrivacy={() => goParent({ name: "settings", section: "privacy" })}
+          onUpdates={() => goParent({ name: "settings", section: "updates" })}
           onHelp={() => goParent({ name: "help" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
           onTerms={() => goParent({ name: "terms" })}
@@ -1178,6 +1182,7 @@ export default function App() {
           onTerms={() => goParent({ name: "terms" })}
           onSupport={() => goParent({ name: "support" })}
           onContact={() => goParent({ name: "contact" })}
+          onCallLogs={() => goParent({ name: "callLogs" })}
         />
       )}
       {screen.name === "spotDanger" && (

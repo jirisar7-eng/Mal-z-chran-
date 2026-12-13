@@ -37,13 +37,13 @@ test("editor 1.18.22: celostránkový, flood fill, guma, zpět/vpřed, tisk, PNG
   const screen = readFileSync("src/components/ColoringScreen.tsx", "utf8");
   for (const needle of [
     "COLORING_CATEGORIES", "coloring-thumb", "coloring-editor", "Guma", "Výplň",
-    "↩ Zpět", "Vpřed ↪", "Smazat vše", "Opravdu smazat vše?",
+    ">Zpět</button>", ">Vpřed</button>", "Smazat vše", "Opravdu smazat vše?",
     "Vytisknout vybarvenou", "Vytisknout prázdnou", "Uložit jako obrázek",
     'toDataURL("image/png")', "mz_coloring_ops", "localStorage",
     'type="color"', "COLORING_CUSTOM_COLOR_NAME",
-    "Přiblížit +", "Oddálit −", "Celý obrázek",
+    "Blíž", "Dál", "Celý",
     "floodFillRegion", "buildBarrierMask", "aria-label", "aria-pressed",
-    "← Jiný obrázek",
+    "← Obrázky",
   ]) {
     assert.ok(screen.includes(needle), `editor: chybí ${needle}`);
   }
@@ -53,5 +53,5 @@ test("editor 1.18.22: celostránkový, flood fill, guma, zpět/vpřed, tisk, PNG
   const css = readFileSync("src/styles.css", "utf8");
   assert.match(css, /\.coloring-editor \{[^}]*position: fixed/);
   assert.match(css, /@media \(orientation: landscape\), \(min-width: 700px\)/);
-  assert.match(css, /\.coloring-swatch \{[^}]*min-height: 76px/);
+  assert.match(css, /\.coloring-swatch \{[^}]*min-height: 56px/);
 });

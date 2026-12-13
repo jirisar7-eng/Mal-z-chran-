@@ -4,7 +4,7 @@ import {
   type ColoringPage,
 } from "../data/coloring";
 import { assetUrl } from "../lib/assetUrl";
-import { buildBarrierMask, floodFillRegion, hexToRgb } from "../lib/coloringFill";
+import { buildBarrierMask, findFillSeed, floodFillRegion, hexToRgb } from "../lib/coloringFill";
 
 /**
  * Omalovánky (1.18.22) — 39 linkových obrázků v kategoriích a
@@ -79,6 +79,7 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
   const [past, setPast] = useState<FillOp[][]>([]);
   const [future, setFuture] = useState<FillOp[][]>([]);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -204,8 +205,11 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
     if (!canvas || !colorCanvas || !barrier || !page || !ready) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    const x = Math.floor(((clientX - rect.left) / rect.width) * page.width);
-    const y = Math.floor(((clientY - rect.top) / rect.height) * page.height);
+    const rawX = Math.floor(((clientX - rect.left) / rect.width) * page.width);
+    const rawY = Math.floor(((clientY - rect.top) / rect.height) * page.height);
+    const seed = findFillSeed(barrier, page.width, page.height, rawX, rawY);
+    if (!seed) { setStatus("Ťukni do plochy uvnitř obrázku."); return; }
+    const { x, y } = seed;
     const value = tool === "eraser" ? "#ffffff" : color.value;
     // Nejdřív ověřit na kopii dat, jestli ťuknutí něco změní
     // (ťuknutí na černou linku nemá přidat krok do historie).
@@ -214,7 +218,7 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
     const imageData = ctx.getImageData(0, 0, colorCanvas.width, colorCanvas.height);
     const changed = floodFillRegion(imageData.data, barrier, colorCanvas.width, colorCanvas.height, x, y, hexToRgb(value));
     if (changed === 0) {
-      setStatus("Tohle je černá linka — ťukni do plochy uvnitř obrázku.");
+      setStatus("Tahle plocha už tuhle barvu má — vyber jinou barvu nebo jinou plochu.");
       return;
     }
     ctx.putImageData(imageData, 0, 0);
@@ -315,10 +319,10 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
   return (
     <main className="coloring-editor" aria-label={`Editor omalovánky ${page.title}`}>
       <div className="coloring-editor-head">
-        <button type="button" className="btn ghost coloring-back" onClick={closePage}>← Jiný obrázek</button>
+        <button type="button" className="btn ghost coloring-back" onClick={closePage}>← Obrázky</button>
         <h1>{page.title}</h1>
         <p className="coloring-current" role="status">
-          Vybraná barva: <b>{tool === "eraser" ? "Guma" : color.name}</b>
+          <b>{tool === "eraser" ? "Guma" : color.name}</b>
         </p>
       </div>
 
@@ -372,64 +376,50 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
         </div>
 
         <div className="coloring-panel">
-          <p className="coloring-hint">Ťukni na barvu a pak do plochy obrázku. Při přiblížení obrázek posuneš tažením.</p>
-          <div className="coloring-tools" role="group" aria-label="Nástroje">
-            <button type="button" className={`btn ghost${tool === "fill" ? " on" : ""}`} aria-pressed={tool === "fill"}
-              onClick={() => setTool("fill")}>Výplň</button>
-            <button type="button" className={`btn ghost${tool === "eraser" ? " on" : ""}`} aria-pressed={tool === "eraser"}
-              onClick={() => setTool("eraser")}>Guma</button>
-            <button type="button" className="btn ghost" onClick={undo} disabled={past.length === 0}>↩ Zpět</button>
-            <button type="button" className="btn ghost" onClick={redo} disabled={future.length === 0}>Vpřed ↪</button>
-            <button type="button" className="btn ghost" aria-label="Přiblížit obrázek"
-              onClick={() => changeZoom(zoom * 1.5)} disabled={zoom >= 4}>Přiblížit +</button>
-            <button type="button" className="btn ghost" aria-label="Oddálit obrázek"
-              onClick={() => changeZoom(zoom / 1.5)} disabled={zoom <= 1}>Oddálit −</button>
-            <button type="button" className="btn ghost" onClick={() => changeZoom(1)} disabled={zoom === 1}>Celý obrázek</button>
-          </div>
-
           <div className="coloring-palette" role="group" aria-label="Barvy">
             {COLORING_PALETTE.map((c) => (
               <button key={c.value} type="button"
                 className={`coloring-swatch${tool === "fill" && color.value === c.value && color.name === c.name ? " on" : ""}`}
-                aria-label={`Barva ${c.name}`}
+                aria-label={`Barva ${c.name}`} title={c.name}
                 aria-pressed={tool === "fill" && color.value === c.value && color.name === c.name}
                 onClick={() => { setColor(c); setTool("fill"); }}>
                 <span className="coloring-dot" style={{ background: c.value }} aria-hidden="true" />
-                {c.name}
               </button>
             ))}
-            <label className={`coloring-swatch coloring-custom${tool === "fill" && color.name === COLORING_CUSTOM_COLOR_NAME ? " on" : ""}`}>
-              <span className="coloring-dot" style={{ background: customColor }} aria-hidden="true" />
-              {COLORING_CUSTOM_COLOR_NAME}
-              <input
-                type="color"
-                value={customColor}
-                aria-label={COLORING_CUSTOM_COLOR_NAME}
-                onChange={(ev) => {
-                  setCustomColor(ev.target.value);
-                  setColor({ value: ev.target.value, name: COLORING_CUSTOM_COLOR_NAME });
-                  setTool("fill");
-                }}
-              />
-            </label>
           </div>
-
-          <div className="coloring-tools" role="group" aria-label="Uložení a tisk">
-            {confirmClear ? (
-              <>
-                <button type="button" className="btn red" onClick={() => applyOps([])}>Opravdu smazat vše?</button>
-                <button type="button" className="btn ghost" onClick={() => setConfirmClear(false)}>Ne, nechat</button>
-              </>
-            ) : (
-              <button type="button" className="btn ghost" onClick={() => setConfirmClear(true)} disabled={ops.length === 0}>Smazat vše</button>
-            )}
-            <button type="button" className="btn ghost" onClick={savePng} disabled={!ready}>Uložit jako obrázek</button>
-            <button type="button" className="btn primary" onClick={printColored} disabled={!ready}>🖨 Vytisknout vybarvenou</button>
-            <button type="button" className="btn ghost" onClick={printBlank}>🖨 Vytisknout prázdnou</button>
+          <div className="coloring-tools" role="group" aria-label="Nástroje">
+            <button type="button" className={`coloring-tool${tool === "fill" ? " on" : ""}`} aria-pressed={tool === "fill"} onClick={() => setTool("fill")}><span aria-hidden="true">◐</span>Výplň</button>
+            <button type="button" className={`coloring-tool${tool === "eraser" ? " on" : ""}`} aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")}><span aria-hidden="true">⌫</span>Guma</button>
+            <button type="button" className="coloring-tool" onClick={undo} disabled={past.length === 0}><span aria-hidden="true">↩</span>Zpět</button>
+            <button type="button" className="coloring-tool" onClick={redo} disabled={future.length === 0}><span aria-hidden="true">↪</span>Vpřed</button>
+            <button type="button" className="coloring-tool" aria-label="Přiblížit obrázek" onClick={() => changeZoom(zoom * 1.5)} disabled={zoom >= 4}><span aria-hidden="true">＋</span>Blíž</button>
+            <button type="button" className="coloring-tool" aria-label="Oddálit obrázek" onClick={() => changeZoom(zoom / 1.5)} disabled={zoom <= 1}><span aria-hidden="true">−</span>Dál</button>
+            <button type="button" className="coloring-tool" onClick={() => changeZoom(1)} disabled={zoom === 1}><span aria-hidden="true">⛶</span>Celý</button>
+            <button type="button" className={`coloring-tool${moreOpen ? " on" : ""}`} aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}><span aria-hidden="true">⋯</span>Další</button>
           </div>
-          <p className="coloring-note" role="status">
-            {status || "Rozdělaná omalovánka se ukládá do tohoto zařízení — příště ji najdeš vybarvenou."}
-          </p>
+          {moreOpen && (
+            <div className="coloring-more">
+              <label className={`coloring-custom-row${tool === "fill" && color.name === COLORING_CUSTOM_COLOR_NAME ? " on" : ""}`}>
+                <span className="coloring-dot" style={{ background: customColor }} aria-hidden="true" />
+                {COLORING_CUSTOM_COLOR_NAME}
+                <input type="color" value={customColor} aria-label={COLORING_CUSTOM_COLOR_NAME}
+                  onChange={(ev) => { setCustomColor(ev.target.value); setColor({ value: ev.target.value, name: COLORING_CUSTOM_COLOR_NAME }); setTool("fill"); }} />
+              </label>
+              {confirmClear ? (
+                <>
+                  <button type="button" className="btn red" onClick={() => applyOps([])}>Opravdu smazat vše?</button>
+                  <button type="button" className="btn ghost" onClick={() => setConfirmClear(false)}>Ne, nechat</button>
+                </>
+              ) : (
+                <button type="button" className="btn ghost" onClick={() => setConfirmClear(true)} disabled={ops.length === 0}>Smazat vše</button>
+              )}
+              <button type="button" className="btn ghost" onClick={savePng} disabled={!ready}>Uložit jako obrázek</button>
+              <button type="button" className="btn primary" onClick={printColored} disabled={!ready}>Vytisknout vybarvenou</button>
+              <button type="button" className="btn ghost" onClick={printBlank}>Vytisknout prázdnou</button>
+              <p className="coloring-note">Ťukni na barvu a pak do plochy obrázku. Při přiblížení obrázek posuneš tažením. Rozdělaná omalovánka se ukládá do tohoto zařízení.</p>
+            </div>
+          )}
+          {status && <p className="coloring-note coloring-status" role="status">{status}</p>}
         </div>
       </div>
     </main>

@@ -26,9 +26,9 @@ test("Více: karta účtu, vyhledávání, 4 skupiny podle návrhu", () => {
   for (const needle of [
     "Hledat v nastavení", "Účet rodiče", "Dítě a trénink", "Nastavení",
     "Pomoc a informace", "Komunita", "Profily dětí", "Přehled pokroku",
-    "Vzhled a barvy", "Zvuk a hlas", "Jazyk", "AI dispečer",
-    "Adresa a krizová karta", "PIN rodiče", "Linka bezpečí", "116 111",
-    "Podmínky a soukromí", "O aplikaci", "Podnět pro nás", "Statistiky",
+    "Vzhled a barvy", "Zvuk a hovor", "Hlas předčítání", "Jazyk", "AI dispečer",
+    "Adresa a tahák", "Rodičovský PIN", "Soukromí a data", "Aktualizace", "Témata výuky", "Linka bezpečí", "116 111",
+    "Podmínky užití", "Co je nového", "Podnět pro nás", "Statistiky",
     "more-account", "more-search", "fold(",
   ]) assert.ok(more.includes(needle), `Více: chybí ${needle}`);
   const app = read("src/App.tsx");

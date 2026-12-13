@@ -18,9 +18,8 @@ export default function SpotDangerList({ scenes, total, onSelect, onBack }: Prop
   return (
     <div>
       <h2>Najdi nebezpečí</h2>
-      <p className="sub">
-        Prohlédni si obrázek a najdi nebezpečná místa. U každého se
-        dozvíš, proč je nebezpečné a co máš udělat.
+      <p className="sub" style={{ fontSize: 17 }}>
+        Najdi na obrázku nebezpečná místa.
       </p>
       <div className="path">
         {scenes.map((s) => (
@@ -29,9 +28,7 @@ export default function SpotDangerList({ scenes, total, onSelect, onBack }: Prop
               <SpotDangerArt environment={s.environment} description={s.illustration} />
             </span>
             <span className="scen-text">
-              <span className="scen-title">
-                {s.id} — {s.title}
-              </span>
+              <span className="scen-title">{s.title}</span>
               <small>{s.environment}</small>
             </span>
             <span className="chev" aria-hidden="true">›</span>

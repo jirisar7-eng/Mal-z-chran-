@@ -43,6 +43,12 @@ export interface AiForm {
   setCustomBaseUrl: Dispatch<SetStateAction<string>>;
   trainingAck: AiProvider[];
   setTrainingAck: Dispatch<SetStateAction<AiProvider[]>>;
+  /** Potvrzení/odvolání souhlasu s trénováním vč. času (1.18.23). */
+  toggleTrainingAck: (checked: boolean) => void;
+  /** Plné potvrzení je potřeba (první výběr / změna poskytovatele či klíče). */
+  ackNeedsFull: boolean;
+  /** Kdy bylo potvrzení dáno (epoch ms), null = starší bez času. */
+  ackConfirmedAt: number | null;
   showKey: boolean;
   setShowKey: Dispatch<SetStateAction<boolean>>;
   testResult: AiTestResult | null;

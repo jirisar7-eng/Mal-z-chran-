@@ -49,35 +49,39 @@ export default function ProfileEditor({ existing, onSave, onBack }: Props) {
         zůstává jen v tomto zařízení.
       </p>
 
-      <label htmlFor="prof-name">Jméno dítěte</label>
-      <input
-        type="text"
-        id="prof-name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="např. Jiřík"
-      />
-
-      <label htmlFor="prof-age">Věk (v letech, nepovinné)</label>
-      <input
-        type="number"
-        id="prof-age"
-        inputMode="numeric"
-        min="1"
-        max="18"
-        value={age}
-        onChange={(e) => setAge(e.target.value)}
-        placeholder="např. 8"
-      />
+      <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ flex: 2 }}>
+          <label htmlFor="prof-name">Jméno dítěte</label>
+          <input
+            type="text"
+            id="prof-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="např. Jiřík"
+          />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label htmlFor="prof-age">Věk (nepovinné)</label>
+          <input
+            type="number"
+            id="prof-age"
+            inputMode="numeric"
+            min="1"
+            max="18"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+            placeholder="např. 8"
+          />
+        </div>
+      </div>
 
       <label>Avatar</label>
       <AvatarPicker value={avatar} onChange={setAvatar} />
 
       <label>Pro koho je profil</label>
       <p className="sub" style={{ marginTop: -6 }}>
-        Oslovení v hodnocení a uvítání se přizpůsobí. Dospělý režim je klidný
-        a věcný — bez hvězdiček a bez maskota. Obsah tréninku je pro všechny
-        stejný.
+        Určuje jen oslovení. Dospělý režim je věcný, bez hvězdiček
+        a maskota; obsah tréninku je stejný.
       </p>
       <div role="radiogroup" aria-label="Pro koho je profil">
         {AUDIENCE_OPTIONS.map((opt) => (
@@ -96,22 +100,28 @@ export default function ProfileEditor({ existing, onSave, onBack }: Props) {
         ))}
       </div>
 
-      <label htmlFor="prof-street">Ulice</label>
-      <input
-        type="text"
-        id="prof-street"
-        value={street}
-        onChange={(e) => setStreet(e.target.value)}
-        placeholder="např. Slunečná"
-      />
-      <label htmlFor="prof-num">Číslo domu</label>
-      <input
-        type="text"
-        id="prof-num"
-        value={houseNumber}
-        onChange={(e) => setHouseNumber(e.target.value)}
-        placeholder="např. 12"
-      />
+      <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ flex: 2 }}>
+          <label htmlFor="prof-street">Ulice</label>
+          <input
+            type="text"
+            id="prof-street"
+            value={street}
+            onChange={(e) => setStreet(e.target.value)}
+            placeholder="např. Slunečná"
+          />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label htmlFor="prof-num">Číslo domu</label>
+          <input
+            type="text"
+            id="prof-num"
+            value={houseNumber}
+            onChange={(e) => setHouseNumber(e.target.value)}
+            placeholder="např. 12"
+          />
+        </div>
+      </div>
       <label htmlFor="prof-city">Město</label>
       <input
         type="text"
@@ -121,12 +131,25 @@ export default function ProfileEditor({ existing, onSave, onBack }: Props) {
         placeholder="např. Pardubice"
       />
 
-      <button className="btn" onClick={save}>
-        Uložit profil
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět
-      </button>
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          display: "flex",
+          gap: 8,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
+        <button className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={onBack}>
+          ← Zpět
+        </button>
+        <button className="btn" style={{ flex: 2, marginTop: 0 }} onClick={save}>
+          Uložit profil
+        </button>
+      </div>
     </div>
   );
 }

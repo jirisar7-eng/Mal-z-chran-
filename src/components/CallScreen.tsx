@@ -359,29 +359,35 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
 
   return (
     <div className="card">
-      <div className="call-top">
-        <span className="train-badge">TRÉNINK · NENÍ TO SKUTEČNÉ VOLÁNÍ</span>
-        <button className="quit" onClick={onQuit}>
+      {/* UX 1.18.23: jedna otázka byla 1,54–1,65 obrazovky a třetí
+          odpověď pod ohybem. Horní řádky se slučují (odznak jako na
+          číselníku, hlas vedle jména dispečera, jméno jen jednou),
+          prvky se nezmenšují — odpovědi jsou vidět bez scrollu. */}
+      <div className="call-top" style={{ marginBottom: 8 }}>
+        <span className="train-badge" style={{ fontSize: 17, padding: "8px 14px" }}>
+          Jen trénink
+        </span>
+        <button className="quit" onClick={onQuit} style={{ minHeight: 56, whiteSpace: "nowrap" }}>
           ✕ Ukončit trénink
         </button>
       </div>
-      <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} />
-      <div className="call-progress" aria-label={`Krok ${currentStep} z ${totalSteps}`}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <img className="avatar-img" src={assetUrl(AVATARS[persona.avatar].file)} alt={`${persona.name}, ${persona.title}`} width="52" height="52" style={{ borderRadius: "50%", flexShrink: 0 }} />
+        <div className="name" style={{ fontWeight: 800, fontSize: 19 }}>
+          {persona.name} · {lineNumber}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} compact />
+        </div>
+      </div>
+      <div className="call-progress" aria-label={`Krok ${currentStep} z ${totalSteps}`} style={{ marginBottom: 4 }}>
         {Array.from({ length: totalSteps }, (_, i) => (
           <i key={i} className={i < currentStep ? "on" : ""} />
         ))}
       </div>
-      <p className="call-progress-label">
+      <p className="call-progress-label" style={{ marginBottom: 8 }}>
         Krok {currentStep} z {totalSteps} · nikam nespěcháme
       </p>
-      <div className="call-head">
-        <img className="avatar-img" src={assetUrl(AVATARS[persona.avatar].file)} alt={`${persona.name}, ${persona.title}`} width="52" height="52" />
-        <div>
-          <div className="name">
-            {persona.name} · {lineNumber}
-          </div>
-        </div>
-      </div>
 
       {showCard ? (
         <div>
@@ -393,10 +399,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
         </div>
       ) : (
         <div ref={contentRef}>
-          <div className="bubble disp" aria-live="polite" aria-label="Dispečer říká">
-            <div className="who">
-              {persona.name} · {lineNumber}
-            </div>
+          <div className="bubble disp" aria-live="polite" aria-label="Dispečer říká" style={{ marginBottom: 8 }}>
             {answering ? (
               <span className="typing">{persona.name} píše…</span>
             ) : (
@@ -409,7 +412,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
             )}
           </div>
           {!done && (
-            <p className="q-title">{currentQuestion}</p>
+            <p className="q-title" style={{ marginBottom: 8 }}>{currentQuestion}</p>
           )}
           {!done && step && !answering && !showRescue && !showFear && (
             <>
@@ -469,8 +472,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
           )}
           {!done && (
             <>
-              <p className="call-note">Odpověz, až budeš připravený. Čas neběží.</p>
-              <p className="call-note">Nezavěšuj první — čekej, až dispečer řekne, že můžeš.</p>
+              <p className="call-note">Odpověz, až budeš připravený — čas neběží. Nezavěšuj první.</p>
             </>
           )}
           {done && (

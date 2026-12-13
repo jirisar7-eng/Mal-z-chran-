@@ -14,7 +14,7 @@ const src = readFileSync(
 );
 
 test("klíč je hned pod výběrem, tabulka až sbalená dole", () => {
-  const vyber = src.indexOf("Volitelné — zapínáte sami");
+  const vyber = src.indexOf('id="set-provider"');
   const klic = src.indexOf('id="set-apikey"');
   const ulozit = src.indexOf("onClick={save}");
   const tabulka = src.indexOf("<AiProviderTable />");
@@ -33,5 +33,5 @@ test("potvrzení o trénování je nad polem klíče, akce u pole", () => {
   for (const t of ["Ukázat", "Otestovat připojení", "Smazat klíč", "Jak získat klíč zdarma"]) {
     assert.ok(src.indexOf(t) > klic - 400, `chybí ${t} u pole klíče`);
   }
-  assert.ok(src.includes("jen v tomto zařízení"), "chybí BYOAI varování");
+  assert.ok(src.includes("uložený v tomto zařízení"), "chybí BYOAI varování");
 });

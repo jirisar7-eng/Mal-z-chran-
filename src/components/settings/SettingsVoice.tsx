@@ -51,6 +51,7 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
     <button
       type="button"
       className={`btn ${selected ? "" : "ghost"}`}
+      style={{ flex: 1, marginTop: 0 }}
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
@@ -65,19 +66,19 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       <p className="sub">Jaký hlas čte otázky, odpovědi a dlaždice nahlas.</p>
 
       <h3 className="section-title">Zdroj hlasu</h3>
-      {choice("Systémový hlas", voice.source === "system", () => patch({ source: "system" }))}
-      {choice(
-        "AI hlas (Gemini)",
-        voice.source === "ai",
-        () => patch({ source: "ai" }),
-        !geminiKey,
-      )}
+      <div className="row">
+        {choice("Systémový hlas", voice.source === "system", () => patch({ source: "system" }))}
+        {choice(
+          "AI hlas (Gemini)",
+          voice.source === "ai",
+          () => patch({ source: "ai" }),
+          !geminiKey,
+        )}
+      </div>
       {!geminiKey && (
         <p className="hint-text">
-          AI hlas potřebuje nastavený Gemini klíč — stejný jako AI dispečer
-          (Nastavení → AI dispečer). Bez klíče se používá systémový hlas
-          zařízení. Při výpadku sítě nebo limitu AI hlasu se předčítání
-          samo vrátí k systémovému hlasu.
+          AI hlas potřebuje Gemini klíč (Nastavení → AI dispečer).
+          Bez něj se používá systémový hlas zařízení.
         </p>
       )}
       {geminiKey && (
@@ -88,12 +89,14 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       )}
 
       <h3 className="section-title">Hlas</h3>
-      {choice("Ženský hlas", voice.gender === "female", () =>
-        patch({ gender: "female", geminiVoice: GEMINI_VOICES.female[0].name }),
-      )}
-      {choice("Mužský hlas", voice.gender === "male", () =>
-        patch({ gender: "male", geminiVoice: GEMINI_VOICES.male[0].name }),
-      )}
+      <div className="row">
+        {choice("Ženský hlas", voice.gender === "female", () =>
+          patch({ gender: "female", geminiVoice: GEMINI_VOICES.female[0].name }),
+        )}
+        {choice("Mužský hlas", voice.gender === "male", () =>
+          patch({ gender: "male", geminiVoice: GEMINI_VOICES.male[0].name }),
+        )}
+      </div>
 
       {voice.source === "ai" && geminiKey ? (
         <>
@@ -135,14 +138,18 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       )}
 
       <h3 className="section-title">Rychlost</h3>
-      {choice("Pomalá", voice.speed === "slow", () => patch({ speed: "slow" }))}
-      {choice("Normální", voice.speed === "normal", () => patch({ speed: "normal" }))}
-      {choice("Rychlá", voice.speed === "fast", () => patch({ speed: "fast" }))}
+      <div className="row">
+        {choice("Pomalá", voice.speed === "slow", () => patch({ speed: "slow" }))}
+        {choice("Normální", voice.speed === "normal", () => patch({ speed: "normal" }))}
+        {choice("Rychlá", voice.speed === "fast", () => patch({ speed: "fast" }))}
+      </div>
 
       <h3 className="section-title">Tón</h3>
-      {choice("Klidný", voice.tone === "calm", () => patch({ tone: "calm" }))}
-      {choice("Veselý", voice.tone === "cheerful", () => patch({ tone: "cheerful" }))}
-      {choice("Vážný", voice.tone === "serious", () => patch({ tone: "serious" }))}
+      <div className="row">
+        {choice("Klidný", voice.tone === "calm", () => patch({ tone: "calm" }))}
+        {choice("Veselý", voice.tone === "cheerful", () => patch({ tone: "cheerful" }))}
+        {choice("Vážný", voice.tone === "serious", () => patch({ tone: "serious" }))}
+      </div>
 
       <button className="btn ghost" onClick={preview}>
         Poslechnout ukázku hlasu

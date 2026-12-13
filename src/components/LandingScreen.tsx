@@ -52,7 +52,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
   return (
     <div>
       <div className="hero-sam">
-        <SamMascot width={120} />
+        <SamMascot width={84} />
         <h2>Ahoj! Já jsem Sam.</h2>
         <p>
           Naučím tě, jak zavolat pomoc.
@@ -100,17 +100,13 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
         </button>
       </div>
 
-      <p className="hint-text">
-        Vývoj Android aplikace (APK) je dočasně pozastavený a poslední APK 1.18.7 jsme kvůli známým vážným vadám stáhli — ke stažení zatím není.
-        Webová verze a PWA fungují a vyvíjejí se dál — na Androidu je můžete používat přes prohlížeč.{" "}
-        <button type="button" className="footer-link" onClick={onApk}>
+      <p className="hint-text" style={{ fontSize: 17 }}>
+        Vývoj Android aplikace (APK) je dočasně pozastavený a APK je
+        stažená. Aplikace pro iOS nebude — na Androidu i iPhonu
+        je webová verze nebo PWA.{" "}
+        <button type="button" className="footer-link" onClick={onApk} style={{ fontSize: 17, minHeight: 56 }}>
           Proč APK zatím není ke stažení
         </button>
-      </p>
-      <p className="hint-text">
-        Aplikace pro iOS nebude — na iPhonu a iPadu se používá webová verze: otevřete tuto stránku v Safari a trénujte přímo na webu,
-        nebo si ji přes „Sdílet → Přidat na plochu" dejte na plochu jako
-        zástupce.
       </p>
 
       <h3 className="menu-title">Zjistit víc</h3>

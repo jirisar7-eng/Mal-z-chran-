@@ -97,45 +97,14 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
   return (
     <div className="card">
       <h2>{existing ? "Upravit situaci" : "Nová vlastní situace"}</h2>
+      {/* UX 1.18.23: nepovinná pole byla před povinným názvem
+          a Uložit na 1,75 obrazovky. Nově povinné nahoře
+          (název, číslo, otázky), nepovinné pod rozbalením
+          a Uložit sticky dole. */}
       <p className="sub">
-        Každá otázka má správnou odpověď a jednu špatnou — dítě se při hovoru učí,
-        co říct. Dispečer se ptá: co se stalo — kde — jak je na tom člověk —
-        kdo volá. Zkuste otázky pokrýt v tomto pořadí.
+        Každá otázka má správnou a jednu špatnou odpověď. Osoby pište obecně
+        — „někdo“, „někdo dospělý“ — ne konkrétní členy rodiny.
       </p>
-      <p className="sub">
-        Osoby pište obecně — „někdo“, „někdo dospělý“ — ne konkrétní členy
-        rodiny. Nevíme, kolik sourozenců kdo má, a konkrétní člen rodiny
-        může být pro dítě bolestivý.
-      </p>
-
-      <label htmlFor="ce-safety-before">Výuková informace před voláním (nepovinné)</label>
-      <input
-        id="ce-safety-before"
-        type="text"
-        value={safetyBefore}
-        onChange={(e) => setSafetyBefore(e.target.value)}
-        placeholder="např. Jdi ven a zavři za sebou dveře."
-      />
-      <label htmlFor="ce-safety-after">Tip po hovoru (nepovinné)</label>
-      <input
-        id="ce-safety-after"
-        type="text"
-        value={safetyAfter}
-        onChange={(e) => setSafetyAfter(e.target.value)}
-        placeholder="např. Nech telefon zapnutý, dispečer může volat zpátky."
-      />
-      <label htmlFor="ce-category">Kategorie</label>
-      <select
-        id="ce-category"
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        className="select"
-      >
-        <option value="pozar">Požár / plyn</option>
-        <option value="zdravi">Zdraví</option>
-        <option value="bezpecnost">Bezpečnost</option>
-        <option value="jine">Jiné</option>
-      </select>
 
       <label htmlFor="ce-title">Název situace</label>
       <input
@@ -155,30 +124,30 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
       />
 
       <label>Na jaké číslo se volá?</label>
-      <div className="numbers">
+      <div style={{ display: "flex", gap: 8 }}>
         {NUMBERS.map((n) => (
-          <span
+          <button
             key={n}
+            type="button"
+            aria-pressed={n === number}
             onClick={() => setNumber(n)}
             style={{
-              cursor: "pointer",
+              flex: 1,
+              minHeight: 56,
+              borderRadius: 14,
+              border: n === number ? "3px solid var(--ink)" : "2px solid var(--border)",
               background: n === number ? "var(--blue)" : "var(--surface)",
-              color: n === number ? "var(--on-blue)" : undefined,
+              color: n === number ? "var(--on-blue)" : "var(--ink)",
+              fontFamily: "inherit",
+              fontSize: 19,
+              fontWeight: 800,
+              cursor: "pointer",
             }}
           >
-            {n === number ? `● ${n}` : n}
-          </span>
+            {n}
+          </button>
         ))}
       </div>
-
-      <label htmlFor="ce-closing">Závěrečná slova dispečera</label>
-      <input
-        id="ce-closing"
-        type="text"
-        value={closing}
-        placeholder="např. Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi."
-        onChange={(e) => setClosing(e.target.value)}
-      />
 
       {steps.map((draft, i) => (
         <div key={i} className="card" style={{ background: "var(--surface-soft)", marginTop: 12 }}>
@@ -221,14 +190,66 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         </button>
       )}
 
+      <details className="song-lyrics" style={{ marginTop: 12 }}>
+        <summary>Nepovinné: tipy, kategorie a závěr</summary>
+        <label htmlFor="ce-safety-before">Výuková informace před voláním (nepovinné)</label>
+        <input
+          id="ce-safety-before"
+          type="text"
+          value={safetyBefore}
+          onChange={(e) => setSafetyBefore(e.target.value)}
+          placeholder="např. Jdi ven a zavři za sebou dveře."
+        />
+        <label htmlFor="ce-safety-after">Tip po hovoru (nepovinné)</label>
+        <input
+          id="ce-safety-after"
+          type="text"
+          value={safetyAfter}
+          onChange={(e) => setSafetyAfter(e.target.value)}
+          placeholder="např. Nech telefon zapnutý, dispečer může volat zpátky."
+        />
+        <label htmlFor="ce-category">Kategorie</label>
+        <select
+          id="ce-category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="select"
+        >
+          <option value="pozar">Požár / plyn</option>
+          <option value="zdravi">Zdraví</option>
+          <option value="bezpecnost">Bezpečnost</option>
+          <option value="jine">Jiné</option>
+        </select>
+        <label htmlFor="ce-closing">Závěrečná slova dispečera</label>
+        <input
+          id="ce-closing"
+          type="text"
+          value={closing}
+          placeholder="např. Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi."
+          onChange={(e) => setClosing(e.target.value)}
+        />
+      </details>
+
       {error && <div className="hint bad">{error}</div>}
 
-      <button className="btn" onClick={save}>
-        Uložit situaci
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět bez uložení
-      </button>
+      <div
+        style={{
+          position: "sticky",
+          bottom: 76,
+          display: "flex",
+          gap: 8,
+          background: "var(--surface)",
+          padding: "8px 0 4px",
+          marginTop: 12,
+        }}
+      >
+        <button className="btn" onClick={save} style={{ flex: 1, marginTop: 0 }}>
+          Uložit situaci
+        </button>
+        <button className="btn ghost" onClick={onBack} style={{ flex: 1, marginTop: 0 }}>
+          ← Zpět bez uložení
+        </button>
+      </div>
     </div>
   );
 }

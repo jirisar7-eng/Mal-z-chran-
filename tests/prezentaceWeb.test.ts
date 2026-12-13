@@ -45,7 +45,7 @@ test("prezentace: kompaktní měřítko webu (12. 12. 2026)", () => {
   assert.ok(css.includes("h2 { font-size: 19px;"));
   assert.ok(css.includes(".hero h1 { font-size: 26px; }"));
   assert.ok(!css.includes("48px"), "zůstal 48px prvek");
-  assert.ok(!css.includes("56px"), "zůstal 56px prvek");
+  assert.ok(!/min-height: 56px/.test(css), "zůstal 56px ovládací prvek");
   for (const sel of [
     ".btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;",
     ".mainnav a { display: flex; align-items: center; min-height: 44px;",
@@ -76,7 +76,7 @@ test("prezentace: seek písniček — širší přehrávač CZ+SK", () => {
     const html = read(rel);
     assert.equal(html.split("song-cards").length - 1, 2, `${rel}: song-cards 2×`);
     assert.ok(!html.includes('class="wrap narrow"'), `${rel}: úzký obal zužuje přehrávač`);
-    assert.equal(html.split("<audio ").length - 1, 11, `${rel}: 11 přehrávačů`);
+    assert.equal(html.split("<audio ").length - 1, 15, `${rel}: 15 přehrávačů`);
   }
 });
 
@@ -93,7 +93,7 @@ test("prezentace: jazyková preference nepřepíše explicitní URL (WEB-CZ-059/
 test("prezentace: SK tisková PDF jsou slovenská (1.18.21, dřív WEB-SK-747)", () => {
   if (!existsSync(prez)) return;
   // UX 1.18.22: plný seznam jen na Tisku, jinde 3 nejdůležitější listy.
-  for (const [rel, links] of [["sk/tisk.html", 20], ["sk/pro-rodice.html", 6], ["sk/stahnout.html", 6]]) {
+  for (const [rel, links] of [["sk/tisk.html", 20], ["sk/pro-rodice.html", 0], ["sk/stahnout.html", 0]]) {
     const html = read(rel);
     assert.equal(
       html.split('href="tisk/sam-').length - 1,

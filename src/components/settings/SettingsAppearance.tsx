@@ -35,8 +35,7 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
 
   return (
     <div className="card">
-      {/* Nadpis „Vzhled“ má ThemeSettingsPanel — tady se neopakuje (audit UX 13. 12. 2026). */}
-      <p className="sub">Změna se hned ukáže i uloží pro toto dítě.</p>
+      {/* Nadpis i poznámka o uložení jsou v ThemeSettingsPanel (UX 1.18.23). */}
       <ThemeSettingsPanel value={theme} onChange={changeTheme} language={settings.language} />
       <div className="row" style={{ marginTop: 20 }}>
         <button

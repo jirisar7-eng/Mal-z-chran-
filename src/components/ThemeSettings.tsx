@@ -51,9 +51,9 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
 
   return (
     <div>
-      <h3 style={{ marginTop: 24 }}><IconPalette size={20} /> Vzhled</h3>
+      <h3 style={{ marginTop: 0 }}><IconPalette size={20} /> Vzhled</h3>
       <p className="sub">
-        Rozložení a chování aplikace zůstává v obou režimech stejné.
+        Změna se hned ukáže i uloží pro toto dítě. Rozložení a chování aplikace zůstává v obou režimech stejné.
       </p>
       <label>Motiv</label>
       <div className="theme-modes">
@@ -77,9 +77,8 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
         ))}
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Tmavý režim má velmi tmavé pozadí — šetří oči i baterii. „Podle
-        systému" se řídí nastavením telefonu. Přepnutí motivu vrátí
-        vestavěné barvy zvoleného režimu, barevné provedení zůstává.
+        „Podle systému" se řídí nastavením telefonu. Přepnutí motivu
+        vrátí vestavěné barvy, provedení zůstává.
       </p>
 
       <label>Barevné provedení</label>
@@ -129,44 +128,9 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
         </button>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Každé provedení má světlou i tmavou variantu — přepínač motivu
-        i velikost prvků fungují s každým z nich. Černá OLED provedení
-        mají pravé černé pozadí a jejich výběr zapne tmavý režim.
-        Změna se hned ukáže i uloží do zařízení.
+        Každé provedení má světlou i tmavou variantu. Černá OLED
+        provedení mají pravé černé pozadí a zapnou tmavý režim.
       </p>
-      <label>Předvolby barev</label>
-      <div className="theme-modes">
-        {PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`theme-mode${activePreset === p.id ? " selected" : ""}`}
-            aria-pressed={activePreset === p.id}
-            onClick={() => {
-              const next = { ...p.theme, textSize: value.textSize, uiScale: value.uiScale };
-              onChange(next);
-              applyTheme(document.documentElement, next);
-            }}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-      <ThemeEditor
-        value={effective}
-        isCustom={value.custom !== null}
-        onChange={(colors) => {
-          // Vlastní barvy ruší barevné provedení (1.18.21).
-          const next = withCustomColors(value, colors);
-          onChange(next);
-          applyTheme(document.documentElement, next);
-        }}
-        onReset={() => {
-          const next = withCustomColors(value, null);
-          onChange(next);
-          applyTheme(document.documentElement, next);
-        }}
-      />
       <label style={{ marginTop: 16 }}>Velikost textu</label>
       <div className="theme-modes">
         <button
@@ -221,6 +185,42 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
         kompaktní velikost. Změna se ukáže hned při posouvání. Trénink
         pro dítě zůstává vždycky velký.
       </p>
+      <details className="song-lyrics" open={value.custom !== null} style={{ borderTop: "1px solid var(--border)", marginTop: 16 }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Vlastní barvy</summary>
+      <label>Předvolby barev</label>
+      <div className="theme-modes">
+        {PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`theme-mode${activePreset === p.id ? " selected" : ""}`}
+            aria-pressed={activePreset === p.id}
+            onClick={() => {
+              const next = { ...p.theme, textSize: value.textSize, uiScale: value.uiScale };
+              onChange(next);
+              applyTheme(document.documentElement, next);
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <ThemeEditor
+        value={effective}
+        isCustom={value.custom !== null}
+        onChange={(colors) => {
+          // Vlastní barvy ruší barevné provedení (1.18.21).
+          const next = withCustomColors(value, colors);
+          onChange(next);
+          applyTheme(document.documentElement, next);
+        }}
+        onReset={() => {
+          const next = withCustomColors(value, null);
+          onChange(next);
+          applyTheme(document.documentElement, next);
+        }}
+      />
+      </details>
     </div>
   );
 }

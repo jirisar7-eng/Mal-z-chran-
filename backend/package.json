@@ -15,6 +15,6 @@
     "backup": "node scripts/backup.mjs"
   },
   "type": "module",
-  "version": "1.18.22",
+  "version": "1.18.23",
   "versionCode": 23
 }

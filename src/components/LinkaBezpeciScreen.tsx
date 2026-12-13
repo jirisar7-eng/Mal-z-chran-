@@ -39,36 +39,27 @@ export default function LinkaBezpeciScreen({ settings, onBack }: Props) {
   return (
     <div className="card">
       <div className="call-top">
-        <span className="train-badge">TRÉNINK · NENÍ TO SKUTEČNÉ VOLÁNÍ</span>
-        <button className="quit" onClick={onBack}>
+        <span className="train-badge" style={{ fontSize: 17, padding: "8px 14px" }}>Jen trénink</span>
+        <button className="quit" onClick={onBack} style={{ minHeight: 56, whiteSpace: "nowrap" }}>
           ✕ Ukončit trénink
         </button>
       </div>
       <h2>{isSk ? "Ako hovoriť s Linkou detskej istoty" : "Jak mluvit s Linkou bezpečí"}</h2>
+      {/* UX 1.18.23: odpovědi začínaly na 1,00 obrazovky pod
+          ilustrací a dlouhým úvodem. Ilustrace menší, úvod jeden
+          řádek s bezpečnostní větou, zbytek pod rozbalením. */}
       <img
         className="scen-illustration"
         src={assetUrl("illustrations/linka-bezpeci.svg")}
         alt={isSk ? "Telefón so srdcom — Linka detskej istoty" : "Telefon se srdcem — Linka bezpečí"}
-        style={{ width: 160, height: 120 }}
+        style={{ width: 96, height: 72 }}
       />
-      <p className="sub">
-        {isSk ? (
-          <>
-            Linka detskej istoty {LINKA_BEZPECI_INFO.number}: pre deti a
-            študentov do 26 rokov, zadarmo, nonstop, anonymná. Nemusíš
-            hovoriť svoje meno. Nie je to tiesňové číslo — keď ti niekto
-            ubližuje práve teraz a si v nebezpečenstve, volaj 158.
-          </>
-        ) : (
-          <>
-            Linka bezpečí {LINKA_BEZPECI_INFO.number}: pro {LINKA_BEZPECI_INFO.forWhom},
-            {" "}{LINKA_BEZPECI_INFO.price}, {LINKA_BEZPECI_INFO.hours}, anonymní.
-            Nemusíš říkat svoje jméno. Není to tísňové číslo — když ti někdo
-            ubližuje právě teď a jsi v nebezpečí, volej 158.
-          </>
-        )}
+      <p className="sub" style={{ fontSize: 17, marginBottom: 8 }}>
+        {isSk
+          ? `Linka detskej istoty ${LINKA_BEZPECI_INFO.number} — zadarmo, nonstop, anonymná. Keď si v nebezpečenstve práve teraz, volaj 158.`
+          : `Linka bezpečí ${LINKA_BEZPECI_INFO.number} — zdarma, nonstop, anonymní. Když jsi v nebezpečí právě teď, volej 158.`}
       </p>
-      <div className="bubble disp" aria-live="polite">
+      <div className="bubble disp" aria-live="polite" style={{ marginBottom: 8 }}>
         <div className="who">{isSk ? "Konzultant Linky detskej istoty" : "Konzultant Linky bezpečí"} · {LINKA_BEZPECI_INFO.number}</div>
         <span>{reply ?? step.consultant}</span>
         <button
@@ -80,7 +71,7 @@ export default function LinkaBezpeciScreen({ settings, onBack }: Props) {
       </div>
       {!done && (
         <>
-          <p className="q-title">{step.consultant}</p>
+          {reply && <p className="q-title" style={{ marginBottom: 8 }}>{step.consultant}</p>}
           <div className="answers">
             {step.options.map((o, i) => (
               <span key={i} className="opt-row">
@@ -107,12 +98,32 @@ export default function LinkaBezpeciScreen({ settings, onBack }: Props) {
             : `Trénink je hotový. Doopravdy můžeš na Linku bezpečí ${LINKA_BEZPECI_INFO.number} volat kdykoliv, zdarma a anonymně.`}
         </p>
       )}
-      <div className="card" style={{ marginTop: 16 }}>
-        <h3>
+      <details className="song-lyrics" style={{ marginBottom: 12 }}>
+        <summary>{isSk ? "Viac o Linke detskej istoty" : "Více o Lince bezpečí"}</summary>
+      <p className="sub" style={{ fontSize: 17 }}>
+        {isSk ? (
+          <>
+            Linka detskej istoty {LINKA_BEZPECI_INFO.number}: pre deti a
+            študentov do 26 rokov, zadarmo, nonstop, anonymná. Nemusíš
+            hovoriť svoje meno. Nie je to tiesňové číslo — keď ti niekto
+            ubližuje práve teraz a si v nebezpečenstve, volaj 158.
+          </>
+        ) : (
+          <>
+            Linka bezpečí {LINKA_BEZPECI_INFO.number}: pro {LINKA_BEZPECI_INFO.forWhom},
+            {" "}{LINKA_BEZPECI_INFO.price}, {LINKA_BEZPECI_INFO.hours}, anonymní.
+            Nemusíš říkat svoje jméno. Není to tísňové číslo — když ti někdo
+            ubližuje právě teď a jsi v nebezpečí, volej 158.
+          </>
+        )}
+      </p>
+      </details>
+      <details className="song-lyrics" style={{ marginTop: 16 }}>
+        <summary>
           {isSk
             ? `Pre dospelých: česká ${LINKA_BEZPECI_INFO.parentLine.name}`
             : `Pro dospělé: ${LINKA_BEZPECI_INFO.parentLine.name}`}
-        </h3>
+        </summary>
         <p>
           {isSk ? (
             <>
@@ -130,7 +141,7 @@ export default function LinkaBezpeciScreen({ settings, onBack }: Props) {
             </>
           )}
         </p>
-      </div>
+      </details>
       <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>

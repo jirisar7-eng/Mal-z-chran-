@@ -101,7 +101,8 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
         </div>
       )}
 
-      <h3>Android — Chrome</h3>
+      <details className="song-lyrics" open style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Android — Chrome</summary>
       <ol>
         <li>Otevřete tuto stránku v Chrome.</li>
         <li>Klepněte na ⋮ vpravo nahoře.</li>
@@ -116,7 +117,10 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
       </p>
 
 
-      <h3>iPhone — Safari</h3>
+      </details>
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>iPhone — Safari</summary>
       <ol>
         <li>Otevřete tuto stránku v Safari.</li>
         <li>Klepněte na tlačítko Sdílet (čtvereček se šipkou nahoru).</li>
@@ -128,12 +132,17 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
         na ploše otevře trénink v prohlížeči, stejně jako tady.
       </p>
 
-      <h3>Počítač — Chrome nebo Edge</h3>
+      </details>
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Počítač — Chrome nebo Edge</summary>
       <ol>
         <li>Otevřete tuto stránku v Chrome nebo Edge.</li>
         <li>Klikněte na ikonu instalace v adresním řádku (monitor se šipkou).</li>
         <li>Potvrďte „Nainstalovat".</li>
       </ol>
+
+      </details>
 
       <p>
         Po instalaci se aplikace otevírá jako běžná aplikace s ikonou a
@@ -141,7 +150,8 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
         tady na webu. Instalace není povinná: trénovat jde i přímo tady.
       </p>
 
-      <h3>Máte na ploše víc ikon „Se Samem"?</h3>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Máte na ploše víc ikon „Se Samem"?</summary>
       <p>
         Dřívější verze a zástupce z webu mohly vytvořit víc ikon. Správná
         ikona otevře rovnou aplikaci s Domovem, bez adresního řádku
@@ -154,6 +164,8 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
         <li>Ostatní ikony podržte prstem a zvolte „Odebrat" nebo „Odinstalovat".</li>
         <li>Odstranění ikony ani zástupce nemaže profily, pokrok ani nastavení — data zůstávají v prohlížeči. Jen v nastavení prohlížeče nemažte data webu, tím byste o ně přišli. Pro jistotu si před úklidem můžete zapnout synchronizaci v účtu rodiče.</li>
       </ol>
+
+      </details>
 
       <button type="button" className="btn blue" onClick={onWeb}>
         Učit se přímo na webu

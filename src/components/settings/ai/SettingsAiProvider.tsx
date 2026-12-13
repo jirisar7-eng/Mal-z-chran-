@@ -5,7 +5,6 @@ import {
   productionLabel,
 } from "../../../lib/aiProviderCatalog";
 import AiProviderTable from "../../AiProviderTable";
-import { hasProviderKey } from "../../../lib/aiProviders";
 import {
   CLOUDFLARE_TEST_ADVICE,
   CUSTOM_TEST_ADVICE,
@@ -16,6 +15,7 @@ import {
 } from "../../../lib/aiConnection";
 import type { AiTestResult } from "../../../lib/aiConnection";
 import type { AiForm } from "./aiForm";
+import { useState } from "react";
 
 const TEST_ADVICE: Record<Exclude<AiProvider, "off">, Record<Exclude<AiTestResult, "ok">, string>> = {
   gemini: GEMINI_TEST_ADVICE,
@@ -78,23 +78,27 @@ interface Props {
 }
 
 /**
- * Podstránka AI dispečera — Poskytovatel a klíč (1.18.6, uspořádání
- * 1.18.22). Právě jedno téma: výběr poskytovatele a hned pod ním
- * jeho klíč s testem připojení; srovnávací tabulka je sbalená zvlášť
- * dole. Model je na vlastní podstránce, serverová cesta taky.
+ * Podstránka AI dispečera — Poskytovatel a klíč (přepracováno
+ * 1.18.23). Nahoře stav jednou větou, pod ním kompaktní rozbalovací
+ * výběr poskytovatele a hned klíč s testem. Fajfku má jen vybraný
+ * poskytovatel; uložený klíč u ostatních je popsaný textem, aby se
+ * nepletl s aktivní volbou. Detaily, limity a srovnávací tabulka
+ * jsou sbalené dole. Potvrzení o trénování se celé ukazuje jen při
+ * změně (1.18.23), jinak krátký řádek se stavem.
  */
 export default function SettingsAiProvider({ form, onBack }: Props) {
   const {
     ai,
     provider,
     setProvider,
-    keys,
     setKeys,
     cloudflareAccountId,
     setCloudflareAccountId,
     customBaseUrl,
     setCustomBaseUrl,
-    setTrainingAck,
+    toggleTrainingAck,
+    ackNeedsFull,
+    ackConfirmedAt,
     showKey,
     setShowKey,
     testResult,
@@ -113,76 +117,114 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
     save,
     onHelp,
   } = form;
-  const providerButton = (p: Exclude<AiProvider, "off">) => (
-    <button
-      key={p}
-      type="button"
-      className={`btn ghost small${provider === p ? " blue" : ""}`}
-      style={{ flex: 1, marginTop: 0, minWidth: 100 }}
-      onClick={() => {
-        setProvider(p);
-        setTestResult(null);
-        setTestedProvider(null);
-      }}
-      aria-pressed={provider === p}
-    >
-      {AI_PROVIDER_LABELS[p]}
-      {hasProviderKey({ ...ai, groqApiKey: keys.groq, cloudflareApiKey: keys.cloudflare, openRouterApiKey: keys.openrouter, apiKey: keys.gemini, zaiApiKey: keys.zai, sambanovaApiKey: keys.sambanova, nvidiaApiKey: keys.nvidia, cohereApiKey: keys.cohere, ovhApiKey: keys.ovh, customBaseUrl, customApiKey: keys.custom, customModel: form.models.custom }, p)
-        ? " ✓"
-        : ""}
-    </button>
-  );
+  const [ackExpanded, setAckExpanded] = useState(false);
+
+  // Uložené klíče z nastavení — ne rozepsaný formulář. OVHcloud
+  // žádný klíč nepotřebuje, proto se u něj „uložený klíč" tvrdí jen
+  // tehdy, když ho rodič opravdu vložil.
+  const savedKeys: Record<Exclude<AiProvider, "off">, string> = {
+    gemini: ai?.apiKey ?? "",
+    groq: ai?.groqApiKey ?? "",
+    cloudflare: ai?.cloudflareApiKey ?? "",
+    openrouter: ai?.openRouterApiKey ?? "",
+    zai: ai?.zaiApiKey ?? "",
+    sambanova: ai?.sambanovaApiKey ?? "",
+    nvidia: ai?.nvidiaApiKey ?? "",
+    cohere: ai?.cohereApiKey ?? "",
+    ovh: ai?.ovhApiKey ?? "",
+    custom: ai?.customApiKey ?? "",
+  };
+  const hasSavedKey = (p: Exclude<AiProvider, "off">) =>
+    savedKeys[p].trim().length > 0;
+  const hasSavedCustomEndpoint =
+    (ai?.customBaseUrl ?? "").trim().length > 0 &&
+    (ai?.customModel ?? "").trim().length > 0;
+
+  const providerOption = (p: Exclude<AiProvider, "off">) => {
+    const suffix =
+      p === "custom"
+        ? hasSavedCustomEndpoint
+          ? " · endpoint uložený"
+          : ""
+        : hasSavedKey(p)
+          ? " · klíč uložený"
+          : "";
+    return (
+      <option key={p} value={p}>
+        {provider === p ? "✓ " : ""}
+        {AI_PROVIDER_LABELS[p]}
+        {suffix}
+      </option>
+    );
+  };
+
+  const providerChanged = activeProvider !== (ai?.provider ?? "groq");
+  const keyChanged =
+    activeProvider !== "off" &&
+    activeKey.trim() !== savedKeys[activeProvider].trim();
+  const statusText =
+    activeProvider === "off"
+      ? "Poskytovatel zatím není vybraný — vyberte ho níže."
+      : `Vybraný poskytovatel: ${AI_PROVIDER_LABELS[activeProvider]} · ${
+          activeProvider === "ovh" && !activeKey.trim()
+            ? "klíč není potřeba"
+            : activeProvider === "custom" && !activeKey.trim()
+              ? activeCredentialReady
+                ? "endpoint je vyplněný, klíč může být prázdný"
+                : "doplňte adresu endpointu a model"
+              : !activeKey.trim()
+                ? "klíč zatím chybí"
+                : keyChanged
+                  ? "klíč je vyplněný, uloží se tlačítkem Uložit"
+                  : "klíč je uložený v zařízení"
+        }${providerChanged ? "; změna se uloží tlačítkem Uložit" : ""}.`;
+
   return (
     <div className="card">
       <h2>Poskytovatel a klíč</h2>
-      <p className="sub">
-        Vyberte poskytovatele a hned pod ním zadejte jeho klíč.
-        Klíč zůstává jen v tomto zařízení.
+      <p className="hint" style={{ background: "var(--blue-soft)", marginTop: 8 }}>
+        {statusText}
       </p>
 
       <label htmlFor="set-provider">Poskytovatel AI</label>
-      <p className="hint-text" style={{ marginTop: 0 }}>
-        <b>Výchozí zdarma (netrénují):</b>
+      <select
+        id="set-provider"
+        className="select"
+        value={provider}
+        onChange={(e) => {
+          setProvider(e.target.value as AiProvider);
+          setTestResult(null);
+          setTestedProvider(null);
+          setAckExpanded(false);
+        }}
+      >
+        <option value="off">Vyberte poskytovatele</option>
+        <optgroup label="Výchozí zdarma (netrénují)">
+          {DEFAULT_PROVIDERS.map(providerOption)}
+        </optgroup>
+        <optgroup label="Volitelné — zapínáte sami">
+          {OPTIONAL_PROVIDERS.map(providerOption)}
+        </optgroup>
+      </select>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Fajfka označuje vybraného poskytovatele. „Klíč uložený“ u
+        ostatních znamená jen uložený klíč, ne aktivní volbu.
       </p>
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        {DEFAULT_PROVIDERS.map(providerButton)}
-      </div>
-      <p className="hint-text" style={{ marginTop: 12 }}>
-        <b>Volitelné — zapínáte sami:</b>
-      </p>
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        {OPTIONAL_PROVIDERS.map(providerButton)}
-      </div>
 
       {activeProvider !== "off" && activeInfo && (
         <>
-          <div
-            className="card"
-            style={{ background: "var(--blue-soft)", marginTop: 16 }}
-          >
-            <h3 style={{ marginTop: 0 }}>{activeInfo.label}</h3>
-            <p className="hint-text" style={{ marginTop: 0 }}>
-              <b>Trénuje na datech?</b> {trainingLabel(activeInfo.training)}
-              {" · "}
-              <b>Použití:</b> {productionLabel(activeInfo.production)}
-              {" · "}
-              <b>Limity zdarma:</b> {activeInfo.limits}
-              {activeInfo.cardRequired ? " Karta je potřeba." : " Karta není potřeba."}
-            </p>
-            {activeNeedsAck && (
-              <div className="row" style={{ marginTop: 8 }}>
+          {activeNeedsAck && (ackNeedsFull || ackExpanded ? (
+            <>
+              <div className="row" style={{ marginTop: 12 }}>
                 <button
-                  className={`toggle${activeAcked ? " on" : ""}`}
+                  className={`toggle${activeAcked && !ackNeedsFull ? " on" : ""}`}
                   role="switch"
-                  aria-checked={activeAcked}
+                  aria-checked={activeAcked && !ackNeedsFull}
                   aria-label="Rozumím trénování"
-                  onClick={() =>
-                    setTrainingAck((prev) =>
-                      prev.includes(activeProvider)
-                        ? prev.filter((p) => p !== activeProvider)
-                        : [...prev, activeProvider],
-                    )
-                  }
+                  onClick={() => {
+                    toggleTrainingAck(!(activeAcked && !ackNeedsFull));
+                    setAckExpanded(false);
+                  }}
                 />
                 <span>
                   Rozumím, že tento poskytovatel může použít texty hovoru
@@ -190,14 +232,29 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
                   zapínám ho vědomě.
                 </span>
               </div>
-            )}
-            {!activeAcked && (
-              <p className="hint bad" style={{ marginTop: 8 }}>
-                Bez tohoto potvrzení se poskytovatel nedá otestovat
-                ani zapnout.
-              </p>
-            )}
-          </div>
+              {ackNeedsFull && (
+                <p className="hint bad" style={{ marginTop: 8 }}>
+                  Bez tohoto potvrzení se poskytovatel nedá otestovat
+                  ani zapnout.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="hint-text" style={{ marginTop: 12 }}>
+              Trénování na datech: <b>potvrzeno</b>
+              {ackConfirmedAt !== null &&
+                ` (${new Date(ackConfirmedAt).toLocaleDateString("cs-CZ")})`}
+              .{" "}
+              <button
+                type="button"
+                className="btn ghost small"
+                style={{ width: "auto", marginTop: 0, padding: "6px 14px" }}
+                onClick={() => setAckExpanded(true)}
+              >
+                Změnit
+              </button>
+            </p>
+          ))}
 
           {activeProvider === "cloudflare" && (
             <>
@@ -214,8 +271,8 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
                 autoComplete="off"
               />
               <p className="hint-text">
-                ID účtu najdete v Cloudflare dashboardu vpravo dole (Account
-                ID). Bez něj Cloudflare nefunguje — adresa API ho obsahuje.
+                Account ID najdete v Cloudflare dashboardu vpravo dole.
+                Bez něj Cloudflare nefunguje.
               </p>
             </>
           )}
@@ -234,9 +291,8 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
                 autoComplete="off"
               />
               <p className="hint-text">
-                Libovolný OpenAI-kompatibilní endpoint — aplikace k adrese
-                přidá /chat/completions. Klíč se posílá jen na tuto adresu,
-                nikdy na server. Zda poskytovatel trénuje, si ověřte u něj.
+                OpenAI-kompatibilní endpoint; aplikace přidá
+                /chat/completions. Klíč se posílá jen na tuto adresu.
               </p>
             </>
           )}
@@ -269,7 +325,7 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
               className="btn ghost small"
               style={{ flex: 1, marginTop: 0 }}
               onClick={testConnection}
-              disabled={!activeCredentialReady || testing || !activeAcked}
+              disabled={!activeCredentialReady || testing || !activeAcked || ackNeedsFull}
             >
               {testing ? "Testuji…" : "Otestovat připojení"}
             </button>
@@ -299,14 +355,7 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
             </button>
           </p>
           <p className="hint-text">
-            Každý poskytovatel má svůj vlastní klíč (BYOAI). Pozor: vlastní AI klíč je uložený v tomto zařízení
-            (v úložišti prohlížeče),
-            ne v trezoru. Kdo
-            získá přístup k odemčenému zařízení, mohl by klíč získat.
-            Proto doporučujeme serverovou cestu (klíč drží server), nebo
-            vlastní klíč s co nejmenšími právy a limitem útraty, jen
-            pro tuhle aplikaci, a smazat ho, když AI nepoužíváte.
-            Vypnout AI jde přepínačem na stránce AI dispečera.
+            Každý poskytovatel má svůj vlastní klíč (BYOAI). Pozor: vlastní AI klíč je uložený v tomto zařízení, ne v trezoru. Doporučujeme serverovou cestu, nebo klíč jen pro tuhle aplikaci s limitem útraty.
           </p>
         </>
       )}
@@ -319,12 +368,25 @@ export default function SettingsAiProvider({ form, onBack }: Props) {
       </button>
 
       <details className="song-lyrics" style={{ marginTop: 16 }}>
-        <summary>Přehled poskytovatelů a modelů</summary>
+        <summary>Detaily, limity a přehled poskytovatelů</summary>
+        {activeInfo && (
+          <>
+            <h3>{activeInfo.label}</h3>
+            <p className="hint-text" style={{ marginTop: 0 }}>
+              <b>Trénuje na datech?</b> {trainingLabel(activeInfo.training)}
+              {" · "}
+              <b>Použití:</b> {productionLabel(activeInfo.production)}
+              {" · "}
+              <b>Limity zdarma:</b> {activeInfo.limits}
+              {activeInfo.cardRequired ? " Karta je potřeba." : " Karta není potřeba."}
+            </p>
+            <p className="hint-text">{activeInfo.parentNote}</p>
+          </>
+        )}
         <p className="hint-text">
           Srovnání trénování, vhodnosti a limitů zdarma. Stejná tabulka
           je i v nápovědě a v podmínkách užití.
         </p>
-        {activeInfo && <p className="hint-text">{activeInfo.parentNote}</p>}
         <AiProviderTable />
         <p style={{ marginTop: 8 }}>
           <button type="button" className="footer-link" onClick={() => onHelp("providers-table")}>

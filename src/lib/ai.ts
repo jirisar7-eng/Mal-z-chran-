@@ -159,6 +159,12 @@ export interface AiSettings {
    */
   trainingAckProviders?: AiProvider[];
   /**
+   * Kdy rodič potvrzení o trénování dal (1.18.23, epoch ms podle
+   * poskytovatele) — souhlas je doložitelný a odvolatelný v
+   * nastavení; starší potvrzení bez času zůstávají platná.
+   */
+  trainingAckAt?: Partial<Record<AiProvider, number>>;
+  /**
    * Kdy byl vložený klíč naposledy úspěšně ověřen testem připojení
    * (1.15.3, epoch ms). null / chybí = připojení nebylo ověřeno.
    * Po změně klíče se při uložení vynuluje, aby staré „ověřeno"
@@ -244,6 +250,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   groqModel: GROQ_MODEL,
   openRouterModel: OPENROUTER_MODEL,
   trainingAckProviders: [],
+  trainingAckAt: {},
   lastVerifiedAt: null,
   lastVerifiedProvider: null,
   serverMode: false,

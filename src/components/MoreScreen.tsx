@@ -35,6 +35,12 @@ interface Props {
   onAiSettings: () => void;
   onAddress: () => void;
   onPin: () => void;
+  /** Témata výuky, hlas, soukromí/data a aktualizace (UX 1.18.23:
+      dřív jen přes hub nastavení, hledání ve Více je nenašlo). */
+  onTopics: () => void;
+  onVoice: () => void;
+  onPrivacy: () => void;
+  onUpdates: () => void;
   onHelp: () => void;
   onLinkaBezpeci: () => void;
   onTerms: () => void;
@@ -68,18 +74,21 @@ export default function MoreScreen(props: Props) {
         { id: "profiles", title: "Profily dětí", value: `${props.profileCount} ${props.profileCount === 1 ? "profil" : "profily"}`, keywords: "profil dite deti pridat upravit smazat avatar jmeno vek", icon: <IconFamily size={22} />, onClick: props.onProfiles },
         { id: "parents", title: "Přehled pokroku", keywords: "pokrok hvezdicky dovednosti rodice prehled", icon: <IconStar size={22} />, onClick: props.onParents },
         { id: "custom", title: "Vlastní situace", keywords: "vlastni situace vytvorit upravit smazat scenar", icon: <IconBook size={22} />, onClick: props.onCustom },
-        { id: "callLogs", title: "Záznamy hovorů", keywords: "zaznam hovoru log otazky odpovedi dispecer chyba export", icon: <IconPhone size={22} />, onClick: props.onCallLogs },
+        { id: "topics", title: "Témata výuky", keywords: "temata vyuky najdi nebezpecí rozhodovaci socialni pribehy zapnout vypnout", icon: <IconBook size={22} />, onClick: props.onTopics },
       ],
     },
     {
       title: "Nastavení",
       rows: [
         { id: "appearance", title: "Vzhled a barvy", value: props.schemeLabel, keywords: "vzhled barvy motiv tmavy svetly oled velikost prvku textu", icon: <IconPalette size={22} />, onClick: props.onAppearance },
-        { id: "sound", title: "Zvuk a hlas", keywords: "zvuk hlas predcitani hudba klidny rezim hlasitost", icon: <IconSound size={22} />, onClick: props.onSound },
+        { id: "sound", title: "Zvuk a hovor", keywords: "zvuk hovor predcitani hudba klidny rezim hlasitost zachranna brzda piktogramy", icon: <IconSound size={22} />, onClick: props.onSound },
+        { id: "voice", title: "Hlas předčítání", keywords: "hlas predcitani systemovy ai hlas rychlost ton ukazka", icon: <IconSound size={22} />, onClick: props.onVoice },
         { id: "language", title: "Jazyk", value: props.languageLabel, keywords: "jazyk cestina slovencina language", icon: <IconBook size={22} />, onClick: props.onLanguage },
         { id: "ai", title: "AI dispečer", value: props.aiEnabled ? "Zapnuto" : "Vypnuto", keywords: "ai dispecer klic gemini groq model volny hovor", icon: <IconRobot size={22} />, onClick: props.onAiSettings },
-        { id: "address", title: "Adresa a krizová karta", keywords: "adresa tahak krizova karta jmeno bydliste", icon: <IconHome size={22} />, onClick: props.onAddress },
-        { id: "pin", title: "PIN rodiče", keywords: "pin rodice zamek zmenit heslo", icon: <IconLock size={22} />, onClick: props.onPin },
+        { id: "address", title: "Adresa a tahák", keywords: "adresa tahak krizova karta jmeno bydliste", icon: <IconHome size={22} />, onClick: props.onAddress },
+        { id: "pin", title: "Rodičovský PIN", keywords: "pin rodice rodicovsky zamek zmenit heslo", icon: <IconLock size={22} />, onClick: props.onPin },
+        { id: "privacy", title: "Soukromí a data", keywords: "soukromi data smazat vsechna data vymazat unikátní pripojeni otisk ip cookies souhlas", icon: <IconShield size={22} />, onClick: props.onPrivacy },
+        { id: "updates", title: "Aktualizace", keywords: "aktualizace nova verze zkontrolovat automaticke", icon: <IconGear size={22} />, onClick: props.onUpdates },
       ],
     },
     {
@@ -87,8 +96,8 @@ export default function MoreScreen(props: Props) {
       rows: [
         { id: "help", title: "Nápověda", keywords: "napoveda jak funguje cisla soukromi navod", icon: <IconHelp size={22} />, onClick: props.onHelp },
         { id: "linka", title: "Linka bezpečí", value: "116 111", keywords: "linka bezpeci 116 111 pomoc krize", icon: <IconPhone size={22} />, onClick: props.onLinkaBezpeci },
-        { id: "terms", title: "Podmínky a soukromí", keywords: "podminky soukromi gdpr data pravidla", icon: <IconShield size={22} />, onClick: props.onTerms },
-        { id: "about", title: "O aplikaci", value: APP_VERSION_LABEL, keywords: "o aplikaci verze co je noveho changelog", icon: <IconGear size={22} />, onClick: props.onChangelog },
+        { id: "terms", title: "Podmínky užití", keywords: "podminky soukromi gdpr data pravidla", icon: <IconShield size={22} />, onClick: props.onTerms },
+        { id: "about", title: "Co je nového", value: APP_VERSION_LABEL, keywords: "o aplikaci verze co je noveho changelog zmeny", icon: <IconGear size={22} />, onClick: props.onChangelog },
         { id: "landing", title: "Úvodní stránka", keywords: "uvod zacatek instalace stahnout", icon: <IconHome size={22} />, onClick: props.onLanding },
       ],
     },
@@ -139,6 +148,17 @@ export default function MoreScreen(props: Props) {
           <span className="menu-text">
             Účet rodiče
             <small className="menu-sub" data-no-translate>{props.accountStatus}{props.accountDetail ? ` · ${props.accountDetail}` : ""}</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
+
+      {(!q || fold("záznamy hovorů log otázky odpovědi dispečer chyba export").includes(q)) && (
+        <button type="button" className="menu-row more-account" onClick={props.onCallLogs}>
+          <span className="menu-ico" aria-hidden="true"><IconPhone size={24} /></span>
+          <span className="menu-text">
+            Záznamy hovorů
+            <small className="menu-sub">Otázky a odpovědi z hovorů v tomto zařízení — pro nahlášení chyby</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

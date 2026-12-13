@@ -68,7 +68,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
         alt="Sam před hasičskou stanicí, nemocnicí a policejní stanicí"
         width="1200"
         height="800"
-        style={{ height: 120, margin: "0 0 4px" }}
+        style={{ height: 88, margin: "0 0 4px" }}
       />
 
       <h3 className="home-section-title" style={{ margin: "10px 0 8px" }}>Pro dítě</h3>
@@ -79,7 +79,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </span>
           <span className="path-text">
             Zavolat dispečerovi
-            <small className="path-sub">{aiReady ? "Volný hovor s AI dispečerem — jen cvičně" : aiHint}</small>
+            <small className="path-sub">{aiReady ? "Volný hovor s AI dispečerem — jen cvičně" : aiHint.replace("Volný hovor s AI — ", "")}</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -119,7 +119,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </span>
           <span className="path-text">
             Písničky se Samem
-            <small className="path-sub">Poslechni si písničky o důležitých číslech</small>
+            <small className="path-sub">Písničky o důležitých číslech</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -129,7 +129,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </span>
           <span className="path-text">
             Omalovánky
-            <small className="path-sub">Vybarvi si Sama, hasiče, sanitku a další obrázky</small>
+            <small className="path-sub">Vybarvi Sama a záchranáře</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -143,7 +143,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </span>
           <span className="path-text">
             Účet rodiče — přihlášení a registrace
-            <small className="path-sub">Pro rodiče: e-mail, passkey nebo Google. Trénink funguje i bez účtu.</small>
+            <small className="path-sub">E-mail, passkey nebo Google — trénink jde i bez účtu</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -153,7 +153,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           </span>
           <span className="path-text">
             Více pro rodiče
-            <small className="path-sub">Nastavení, profily, pokrok a nápověda — za PINem</small>
+            <small className="path-sub">Nastavení a nápověda — za PINem</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

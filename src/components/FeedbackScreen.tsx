@@ -129,15 +129,19 @@ export default function FeedbackScreen({ onBack }: Props) {
             Souhlasím se zveřejněním podnětu (nepovinné)
           </label>
           <p className="sub">
-            Bez souhlasu podnět zůstane soukromý a veřejně se nikdy
-            neukáže. Se souhlasem se podnět může ukázat veřejně na této
-            stránce, ale až po schválení. Kontakt se veřejně nikdy
-            neukáže.
-            Schválený podnět se na serveru uchovává nejvýš 1 rok, zamítnutý
-            se maže do 30 dnů a kontakt se po vyřízení podnětu smaže.
-            Souhlas se zveřejněním jde odvolat — napište nám přes nový
-            podnět nebo kontaktem v podmínkách užití.
+            Bez souhlasu podnět zůstane soukromý. Se souhlasem se může
+            ukázat veřejně na této stránce, až po schválení. Kontakt se
+            veřejně nikdy neukáže.
           </p>
+          <details className="song-lyrics">
+            <summary style={{ display: "list-item", padding: "10px 0" }}>Jak dlouho podnět uchováváme</summary>
+            <p className="sub">
+              Schválený podnět se na serveru uchovává nejvýš 1 rok, zamítnutý
+              se maže do 30 dnů a kontakt se po vyřízení podnětu smaže.
+              Souhlas se zveřejněním jde odvolat — napište nám přes nový
+              podnět nebo kontaktem v podmínkách užití.
+            </p>
+          </details>
           {errors.length > 0 && (
             <div role="alert" style={{ marginBottom: 12 }}>
               {errors.map((err) => (
@@ -162,7 +166,8 @@ export default function FeedbackScreen({ onBack }: Props) {
         </div>
       )}
 
-      <h3>Schválené podněty od rodičů</h3>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)", marginTop: 16 }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Schválené podněty od rodičů</summary>
       {!listLoaded && <p>Načítám podněty…</p>}
       {listLoaded && approved === null && (
         <p>
@@ -184,6 +189,8 @@ export default function FeedbackScreen({ onBack }: Props) {
           ))}
         </ul>
       )}
+
+      </details>
 
       <button className="btn ghost" onClick={onBack}>
         ← Zpět

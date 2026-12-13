@@ -32,28 +32,19 @@ export default function SpotDangerDetail({ scene, onBack }: Props) {
 
   return (
     <div>
-      <h2>
-        {scene.id} — {scene.title}
-      </h2>
-      <p className="sub">{scene.environment}</p>
+      <h2>{scene.title}</h2>
       <div className="card" style={{ marginTop: 0 }}>
         <div className="spot-stage">
           <img
             className="spot-img"
             src={assetUrl(spotImage(scene))}
-            alt={`Ilustrace prostředí: ${scene.environment}`}
+            alt={`Obrázek ukazuje prostředí: ${scene.environment}`}
           />
         </div>
-        <p className="hint-text" style={{ marginBottom: 0 }}>
-          Obrázek ukazuje prostředí. Nebezpečí hledej v možnostech pod ním.
-        </p>
       </div>
-      <p>
-        Najdi 4 nebezpečná místa. Vyber z možností pod obrázkem.
-        Ne všechno je nebezpečné.
-      </p>
-      <p className="hint-text">
-        Našel jsi {found.length} ze {scene.spots.length}. Nikam nespěcháme.
+      <p style={{ fontSize: 17 }}>
+        Najdi 4 nebezpečná místa. Ne všechno je nebezpečné.
+        Našel jsi {found.length} ze {scene.spots.length}.
       </p>
       {open && (
         <div className="card" style={{ marginTop: 0 }} aria-live="polite">

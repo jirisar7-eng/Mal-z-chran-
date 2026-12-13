@@ -40,7 +40,7 @@ interface Props {
    * ostatní hodnoty na stejnojmenné podstránce — volá se z menu Více,
    * z landingu a z průvodce pro rodiče.
    */
-  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language";
+  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates";
   /** Otevře vlastní situace. */
   onCustom?: () => void;
   /** Otevře seznam změn (verze aplikace). */
@@ -53,6 +53,8 @@ interface Props {
   onSupport?: () => void;
   /** Otevře kontakt. */
   onContact?: () => void;
+  /** Otevře záznamy hovorů pro rodiče (1.18.23 odkaz z AI dispečera). */
+  onCallLogs?: () => void;
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5, 1.18.6). */
@@ -82,12 +84,12 @@ type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "top
  * - Verze, nápověda, podmínky, podpora a kontakt (dřív ve Více)
  *   → oddíl Aplikace (odkazy ven z nastavení, nic se nemazalo)
  */
-export default function SettingsScreen({ settings, onSave, onSettingsChange, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact }: Props) {
+export default function SettingsScreen({ settings, onSave, onSettingsChange, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact, onCallLogs }: Props) {
   const [page, setPage] = useState<SettingsPage | null>(initialSection ?? null);
   const backToHub = () => setPage(null);
 
   if (page === "ai") {
-    return <SettingsAi settings={settings} onSave={onSave} onBack={backToHub} onHelp={onHelp} />;
+    return <SettingsAi settings={settings} onSave={onSave} onBack={backToHub} onHelp={onHelp} onCallLogs={onCallLogs} />;
   }
   if (page === "account") {
     return <SettingsAccount settings={settings} onSave={onSave} onBack={backToHub} onHelp={(section) => onHelp(section)} onTerms={onTerms} />;
@@ -136,7 +138,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
           <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
           <span className="menu-text">
             Vlastní situace
-            <small className="menu-sub">Vlastní situace od rodičů — vytvořit, upravit, smazat</small>
+            <small className="menu-sub">Vytvořit, upravit, smazat</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -147,7 +149,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="menu-ico" aria-hidden="true"><IconRobot size={22} /></span>
         <span className="menu-text">
           AI dispečer
-          <small className="menu-sub">Živé odpovědi zdarma (Groq a Cloudflare) · volný hovor</small>
+          <small className="menu-sub">Živé odpovědi a volný hovor</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -157,7 +159,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="menu-ico" aria-hidden="true"><IconSound size={22} /></span>
         <span className="menu-text">
           Zvuk a hovor
-          <small className="menu-sub">Předčítání, klidný režim, hlasové odpovídání</small>
+          <small className="menu-sub">Předčítání, klidný režim, hudba</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -184,7 +186,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="menu-ico" aria-hidden="true"><IconCalm size={22} /></span>
         <span className="menu-text">
           Klidný režim
-          <small className="menu-sub">Žádné animace, přechody ani hudba na pozadí — platí pro všechny profily, na hlas nemá vliv</small>
+          <small className="menu-sub">Bez animací a hudby — na hlas nemá vliv</small>
         </span>
         <button
           type="button"
@@ -255,7 +257,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>
         <span className="menu-text">
           Aktualizace
-          <small className="menu-sub">Automatické aktualizace a kontrola nové verze</small>
+          <small className="menu-sub">Kontrola nové verze</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -263,8 +265,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <button type="button" className="menu-row" onClick={onChangelog}>
           <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>
           <span className="menu-text">
-            Verze aplikace
-            <small className="menu-sub">Bezpečně se Samem • verze {APP_VERSION_LABEL} — seznam změn</small>
+            Co je nového
+            <small className="menu-sub">verze {APP_VERSION_LABEL} — seznam změn</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

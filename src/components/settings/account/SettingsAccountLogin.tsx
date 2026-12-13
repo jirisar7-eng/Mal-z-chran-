@@ -305,12 +305,15 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
       {statusCard}
       <p className="sub">
         Účet zakládá jen rodič (dospělý), e-mail + heslo. Děti zůstávají
-        profily pod účtem, žádný dětský login. Heslo se ukládá jen jako
-        otisk (hash), nikdy jako text.
+        profily pod účtem, žádný dětský login.
       </p>
-      <p className="hint-text">
-        Adresu backendu nastavíte v nastavení AI dispečera → Serverová cesta.
-      </p>
+      <details className="song-lyrics">
+        <summary style={{ display: "list-item", padding: "10px 0" }}>Jak se chrání heslo a adresa serveru</summary>
+        <p className="hint-text">
+          Heslo se ukládá jen jako otisk (hash), nikdy jako text. Adresu
+          serveru nastavíte v nastavení AI dispečera → Serverová cesta.
+        </p>
+      </details>
       {resetToken && (
         <>
           <h3>Nastavení nového hesla</h3>

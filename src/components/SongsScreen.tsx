@@ -71,12 +71,15 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
           marginBottom: 8,
         }}
       >
-        <SamMascot width={64} />
-        <h2 style={{ margin: "4px 0" }}>Písničky se Samem</h2>
-        <p style={{ margin: 0, color: "var(--muted)", fontSize: 17 }}>
-          Poslechni si písničky o číslech, která pomáhají.
-        </p>
-        <p className="hint-text">Písničky se zpěvem jsou česky.</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+          <SamMascot width={56} />
+          <div>
+            <h2 style={{ margin: "4px 0" }}>Písničky se Samem</h2>
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: 17 }}>
+              Písničky o číslech, která pomáhají. Písničky se zpěvem jsou česky.
+            </p>
+          </div>
+        </div>
       </div>
       <VolumeSlider value={volume} onChange={onVolumeChange} />
       {offlineCacheAvailable() && (
@@ -88,9 +91,8 @@ export default function SongsScreen({ onBack, volume, onVolumeChange }: Props) {
                 ? `Stahuji písničky… ${progress?.done ?? 0} z ${progress?.total ?? SONGS.length}`
                 : "Stáhnout písničky do aplikace"}
           </button>
-          <p className="hint-text">
-            Po stažení hrají písničky i bez internetu. Stahují se jen
-            na tvoje ťuknutí, ne samy při instalaci.
+          <p className="hint-text" style={{ fontSize: 17, margin: "4px 0 0" }}>
+            Po stažení hrají i bez internetu.
           </p>
         </>
       )}

@@ -211,7 +211,7 @@ test("1.18.21 UI: mřížka vzorků v nastavení Vzhled, aria-pressed, CZ/SK ná
   assert.ok(css.includes(".wrap-compact .scheme-tile { min-height: max(56px"), "kompaktní dlaždice může klesnout pod 44px");
   // Nové texty mají slovenský překlad.
   assert.equal(translateSk("Barevné provedení"), "Farebné prevedenie");
-  assert.ok(translateSk(CHANGELOG[1].changes[0]).includes("farebné prevedenie"));
+  assert.ok(translateSk(CHANGELOG.find((e) => e.version.startsWith("1.18.21"))!.changes[0]).includes("farebné prevedenie"));
 });
 
 test("1.18.21 regrese: Cesta pokroku na Profilech se zalomí uvnitř karty", () => {
@@ -229,9 +229,9 @@ test("1.18.21 regrese: Cesta pokroku na Profilech se zalomí uvnitř karty", () 
 });
 
 test("1.18.21: verze konzistentní", () => {
-  assert.equal(APP_VERSION, "1.18.22");
-  assert.equal(APP_VERSION_LABEL, "1.18.22 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.22"));
+  assert.equal(APP_VERSION, "1.18.23");
+  assert.equal(APP_VERSION_LABEL, "1.18.23 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.23"));
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "1.18.22");
+  assert.equal(pkg.version, "1.18.23");
 });

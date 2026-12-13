@@ -38,20 +38,45 @@ export default function SettingsTopics({ settings, onSave, onBack }: Props) {
     setTopics({});
   };
 
+  /** Hromadné zapnutí/vypnutí celé skupiny (UX 1.18.23). */
+  const setGroup = (items: readonly { id: string }[], on: boolean) => {
+    const next = { ...topics };
+    for (const item of items) next[item.id] = on;
+    setTopics(next);
+  };
+
   return (
     <div className="card">
       <h2>Témata výuky</h2>
       <p className="sub">
-        Která témata se ukazují v Tréninku. Zapnutá témata dítě vidí,
-        vypnutá zůstanou schovaná.
+        Která témata se ukazují v Tréninku. Bez změny se ukazuje
+        12 nejčastějších témat z každé skupiny.
       </p>
-      <p className="hint-text">
-        Když nic nezměníš, ukazuje se 12 nejčastějších témat z každé
-        skupiny. Změna se projeví hned po uložení.
-      </p>
-      {GROUPS.map((group) => (
-        <div key={group.key}>
-          <h3>{group.title}</h3>
+      {GROUPS.map((group) => {
+        const onCount = group.items.filter((item) => isTopicVisible(item, topics)).length;
+        return (
+        <details key={group.key} className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+          <summary style={{ display: "list-item", padding: "14px 0" }}>
+            {group.title} — zapnuto {onCount} z {group.items.length}
+          </summary>
+          <div className="row" style={{ marginBottom: 8 }}>
+            <button
+              type="button"
+              className="btn ghost small"
+              style={{ flex: 1, marginTop: 0 }}
+              onClick={() => setGroup(group.items, true)}
+            >
+              Zapnout vše
+            </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              style={{ flex: 1, marginTop: 0 }}
+              onClick={() => setGroup(group.items, false)}
+            >
+              Vypnout vše
+            </button>
+          </div>
           {group.items.map((item) => {
             const on = isTopicVisible(item, topics);
             return (
@@ -78,8 +103,9 @@ export default function SettingsTopics({ settings, onSave, onBack }: Props) {
               </div>
             );
           })}
-        </div>
-      ))}
+        </details>
+        );
+      })}
       <button className="btn ghost" onClick={resetDefaults}>
         Vrátit výchozí témata
       </button>

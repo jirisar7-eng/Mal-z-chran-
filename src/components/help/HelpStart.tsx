@@ -15,7 +15,36 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
       <h2>Začínáme</h2>
       <p className="sub">Co je Bezpečně se Samem a jak s ním začít.</p>
 
-      <h3>Co je Bezpečně se Samem</h3>
+      <p>
+        Nastavení krok za krokem — profily dětí, adresa a tahák, AI
+        dispečer, zvuk a hovor, vzhled, rodičovský PIN a soukromí.
+        Postup se ukládá, takže můžete pokračovat tam, kde jste
+        skončili:
+      </p>
+      <button type="button" className="menu-row" onClick={onShowGuide}>
+        <span className="menu-text">
+          Průvodce pro rodiče
+          <small className="menu-sub">Nastavení krok za krokem, 7 krátkých kroků</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
+      <p>
+        Při prvním spuštění se ukázala úvodní obrazovka pro rodiče — co je
+        beta verze, na co si dát pozor a co funguje a co zatím ne. Kdykoliv
+        si ji můžete přečíst znovu:
+      </p>
+      <button type="button" className="menu-row" onClick={onShowIntro}>
+        <span className="menu-text">
+          Úvodní informace
+          <small className="menu-sub">Beta verze, rizika a co funguje / nefunguje</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
+
+      <details className="song-lyrics" open style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Co je Bezpečně se Samem</summary>
       <p>
         Bezpečně se Samem učí děti, jak zavolat pomoc, když se něco stane. Dítě si
         vybere situaci, vytočí číslo a popovídá si s cvičným dispečerem.
@@ -26,7 +55,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         <b>112</b>.
       </p>
 
-      <h3>Jak hrát</h3>
+      </details>
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Jak hrát</summary>
       <ol>
         <li>Vyber, co se stalo.</li>
         <li>Vytoč číslo — 112 funguje vždy.</li>
@@ -40,7 +72,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         můžeš se k situaci vrátit a zkusit ji lépe.
       </p>
 
-      <h3>Tísňová čísla</h3>
+      </details>
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Tísňová čísla</summary>
       <ul>
         <li>
           <b>112</b> — tísňová linka, funguje vždy a na všechno
@@ -56,7 +91,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         </li>
       </ul>
 
-      <h3>Menu dole</h3>
+      </details>
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Menu dole</summary>
       <p>
         Dole na obrazovce je pořád stejné menu se čtyřmi záložkami:
       </p>
@@ -83,7 +121,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         vždy na Domov.
       </p>
 
-      <h3>Dvě cesty, jak trénovat</h3>
+      </details>
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Dvě cesty, jak trénovat</summary>
       <p>
         Když web poprvé otevřete, ukáže se úvodní stránka: co je Bezpečně se Samem, pro koho je a jak trénink funguje. Na ní si vyberete
         jednu ze dvou cest:
@@ -107,36 +148,10 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         „Zpět na úvod".
       </p>
 
-      <h3>Průvodce pro rodiče</h3>
-      <p>
-        Nastavení krok za krokem — profily dětí, adresa a tahák, AI
-        dispečer, zvuk a hovor, vzhled, rodičovský PIN a soukromí.
-        Postup se ukládá, takže můžete pokračovat tam, kde jste
-        skončili:
-      </p>
-      <button type="button" className="menu-row" onClick={onShowGuide}>
-        <span className="menu-text">
-          Průvodce pro rodiče
-          <small className="menu-sub">Nastavení krok za krokem, 7 krátkých kroků</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
+      </details>
 
-      <h3>Úvodní informace</h3>
-      <p>
-        Při prvním spuštění se ukázala úvodní obrazovka pro rodiče — co je
-        beta verze, na co si dát pozor a co funguje a co zatím ne. Kdykoliv
-        si ji můžete přečíst znovu:
-      </p>
-      <button type="button" className="menu-row" onClick={onShowIntro}>
-        <span className="menu-text">
-          Úvodní informace
-          <small className="menu-sub">Beta verze, rizika a co funguje / nefunguje</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-
-      <h3>Instalace jako aplikace</h3>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Instalace jako aplikace</summary>
       <p>
         Aplikaci si můžete v prohlížeči na telefonu nainstalovat: v menu
         prohlížeče zvolte „Přidat na plochu" nebo „Instalovat aplikaci".
@@ -144,6 +159,7 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         aplikace bez adresního řádku. Když to prohlížeč nabídne, je na
         stránce instalace i tlačítko „Nainstalovat aplikaci".
       </p>
+      </details>
     </div>
   );
 }

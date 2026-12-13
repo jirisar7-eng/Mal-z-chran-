@@ -331,3 +331,51 @@ h2[id] { scroll-margin-top: 76px; }
   .index-compact .card { padding: 11px 12px; }
   .index-compact .cards3, .index-compact .features { gap: 8px; }
 }
+
+/* UX průchod ostatních stránek 13. 12. 2026 (1.18.23, mobil
+   390×844): hlavní akce nahoře, kompaktní řádky místo velkých
+   karet, detaily pod rozbalení, žádný opakovaný seznam PDF mimo
+   Tisk. Desktop se nemění, kromě nadpisu v kartě a rozbalení. */
+.more-details { margin: 6px 0 12px; }
+.more-details summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--blue-dark); text-decoration: underline; text-underline-offset: 3px; }
+.more-details p { margin-bottom: 8px; }
+.card h2 { margin-top: 0; font-size: 17px; }
+h2[id] { scroll-margin-top: 76px; }
+@media (max-width: 699px) {
+  /* Hlavička na mobilu zabírá dva řádky (~118 px i s vánočním
+     proužkem); jako sticky by trvale ukrajovala 14 % obrazovky. */
+  .topbar { position: static; }
+  h2[id] { scroll-margin-top: 12px; }
+  .brand-ver { display: none; } /* verze je v patičce */
+  .account-btn { padding: 5px 10px; font-size: 14px; }
+  .section { padding: 12px 0 16px; }
+  /* Obrázky karet na mobilu pryč všude (dosud jen úvod):
+     karta 4:3 přes celou šířku = ~250 px před textem i akcí. */
+  .card-img { display: none; }
+  .card { padding: 11px 12px; }
+  .cards3, .cards4, .features, .support-grid, .scenarios { gap: 8px; }
+  /* Scénáře jako kompaktní řádky: náhled vlevo, název a popis
+     vpravo (bylo ~340 px na scénář, nově ~105 px). */
+  .scenario { display: grid; grid-template-columns: 104px 1fr; column-gap: 10px; align-items: start; padding: 10px; }
+  .scenario-img { grid-row: 1 / span 2; width: 104px; height: 78px; object-fit: cover; margin-bottom: 0; }
+  .scenario h3 { margin-bottom: 3px; }
+  /* Ilustrace stránky nesmí oddálit obsah o čtvrt obrazovky. */
+  .page-illu { width: min(210px, 70vw); margin-bottom: 8px; }
+  .page-illu.round { width: 96px; }
+  img.page-illu[src$="sam-mascot.svg"] { width: 110px; }
+  .hero-img { width: min(300px, 100%); }
+  .persona-img { width: 56px; height: 56px; }
+  .card img[src$="qr-platba.svg"] { max-width: 150px; }
+  /* Obsah podmínek a tabulka poskytovatelů kompaktněji. */
+  .toc { padding: 10px 12px; }
+  .toc a { min-height: 28px; font-size: 14px; }
+  .provider-table { display: block; overflow-x: auto; font-size: 12px; }
+  .footer { padding: 12px 0 14px; }
+}
+@media (max-width: 699px) {
+  /* Rozcestník na úvodu opakuje odkazy z „Co aplikace umí“:
+     na mobilu jen kompaktní dlaždice ve dvou sloupcích. */
+  .rozcestnik .cards3 { grid-template-columns: 1fr 1fr; }
+  .rozcestnik .card p { display: none; }
+  .rozcestnik .card { padding: 10px 12px; }
+}

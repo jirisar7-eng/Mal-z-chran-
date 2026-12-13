@@ -27,10 +27,8 @@ export default function VolumeSlider({ value, onChange }: Props) {
         aria-label="Hlasitost písniček"
         onChange={(e) => onChange(Number(e.target.value) / 100)}
       />
-      <p className="hint-text">
-        Písničky začínají potichu a hlasitost nabíhá pozvolna. Když
-        chceš hlasitěji, posuň posuvník — hlasitost zařízení funguje
-        jako hlavní regulátor.
+      <p className="hint-text" style={{ fontSize: 17, margin: "4px 0 0" }}>
+        Písničky začínají potichu.
       </p>
     </div>
   );

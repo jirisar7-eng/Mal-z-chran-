@@ -60,11 +60,12 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
      kategorie, nikdy mezi horních 5 a nepočítají se do čísla 18.
      Číslo na kartě je pevné pořadové číslo scénáře (seq 1–23). */
   const [expanded, setExpanded] = useState(false);
-  /* UX audit 13. 12. 2026 (P2-7): scénáře nahoře, ostatní výuka
-     (čísla, Linka, adresa, odznaky, nebezpečí, příběhy, písničky,
-     omalovánky, volný hovor) jako sbalená sekce „Další trénink"
-     pod nimi — seznam není 2,88 obrazovky dlouhý. */
-  const [expandedMore, setExpandedMore] = useState(false);
+  /* UX 1.18.23 (Jiří 13. 12. „projdi i ostatní stránky"): sbalená
+     sekce „Další trénink" byla na 1,45 obrazovky a po rozbalení
+     obojího začínala výuka až na 4,93 — dítě ji nenašlo. Nově dvě
+     záložky nahoře (min. 56 px): „Situace" a „Další trénink",
+     výuka je hned po ťuknutí vidět bez scrollu přes scénáře. */
+  const [tab, setTab] = useState<"situace" | "dalsi">("situace");
   const toggleRef = useRef<HTMLButtonElement>(null);
   const builtIn = scenarios.filter((s) => !s.custom);
   const custom = scenarios.filter((s) => s.custom);
@@ -105,17 +106,46 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
   };
   return (
     <>
-      <header className="home-head">
-        {!adult && <img className="mascot" src={assetUrl("images/sam-cely.webp")} alt="Sam, pejsek záchranář" width="120" height="72" />}
-        <div>
-          <h1>Bezpečně se Samem</h1>
-          <p className="home-sub">{homeGreeting(profile.audience)}</p>
-        </div>
+      <header className="home-head" style={{ margin: "4px 0 8px" }}>
+        {!adult && <img className="mascot" src={assetUrl("images/sam-cely.webp")} alt="Sam, pejsek záchranář" width="120" height="72" style={{ width: 96, height: 58 }} />}
+        <h1 style={{ fontSize: 22, margin: 0 }}>{homeGreeting(profile.audience)}</h1>
       </header>
-      <div className="notice" style={{ fontSize: 17 }}>
-        <WarningIcon size={20} /> Tohle je jen trénink a hra. Nikdy se odsud doopravdy nikam
-        nedovoláš. Když se něco stane doopravdy, volej <b>112</b>.
+      <div className="notice" style={{ fontSize: 17, marginBottom: 10 }}>
+        <WarningIcon size={20} /> Jen trénink — doopravdy se nikam nedovoláš.
+        V nouzi volej <b>112</b>.
       </div>
+      <div role="tablist" aria-label="Trénink" style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        {(
+          [
+            ["situace", "Situace"],
+            ["dalsi", "Další trénink"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            style={{
+              flex: 1,
+              minHeight: 56,
+              borderRadius: 14,
+              border: tab === id ? "3px solid var(--ink)" : "2px solid var(--border)",
+              background: tab === id ? "var(--blue)" : "var(--surface)",
+              color: tab === id ? "var(--on-blue)" : "var(--ink)",
+              fontFamily: "inherit",
+              fontSize: 19,
+              fontWeight: 800,
+              cursor: "pointer",
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "situace" && (
+        <>
       <h2 className="section-title">Vyber, co se stalo:</h2>
       <div className="path">
         {topScenarios.map((s) => renderCard(s))}
@@ -149,16 +179,15 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       <button className="btn blue" onClick={onRandom}>
         <DiceIcon size={24} /> Náhodná situace
       </button>
-      <button
-        type="button"
-        className="btn ghost"
-        aria-expanded={expandedMore}
-        onClick={() => setExpandedMore((v) => !v)}
-        style={{ minHeight: 56, fontSize: 19 }}
-      >
-        Další trénink {expandedMore ? "▴" : "▾"}
-      </button>
-      {expandedMore && (
+      <div className="numbers">
+        <span><b>112</b> — tísňová linka</span>
+        <span><b>155</b> — záchranka</span>
+        <span><b>150</b> — hasiči</span>
+        <span><b>158</b> — policie</span>
+      </div>
+        </>
+      )}
+      {tab === "dalsi" && (
         <>
       <button type="button" className="menu-row" onClick={onWhichNumber}>
         <span className="menu-ico" aria-hidden="true">
@@ -196,7 +225,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </span>
         <span className="menu-text">
           Moje odznaky
-          <small className="menu-sub" style={{ fontSize: 17 }}>Co už dítě zvládlo, a co ještě čeká</small>
+          <small className="menu-sub" style={{ fontSize: 17 }}>Co už umíš, a co ještě čeká</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
@@ -273,12 +302,6 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
       )}
         </>
       )}
-      <div className="numbers">
-        <span><b>112</b> — tísňová linka</span>
-        <span><b>155</b> — záchranka</span>
-        <span><b>150</b> — hasiči</span>
-        <span><b>158</b> — policie</span>
-      </div>
     </>
   );
 }

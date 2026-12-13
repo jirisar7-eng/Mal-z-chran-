@@ -313,7 +313,7 @@ test("SEC-062: CSP meta v aplikaci, varování ke klíči CZ/SK, BLOCKED cookie 
   assert.ok(html.includes("base-uri 'self'"), "CSP base-uri");
   const provider = read("src/components/settings/ai/SettingsAiProvider.tsx");
   assert.ok(provider.includes("vlastní AI klíč je uložený v tomto zařízení"));
-  assert.ok(provider.includes("doporučujeme serverovou cestu"));
+  assert.ok(provider.includes("Doporučujeme serverovou cestu"));
   assert.ok(provider.includes("limitem útraty"));
   const sk = translateSk(
     "Pozor: vlastní AI klíč je uložený v tomto zařízení (v úložišti prohlížeče), ne v trezoru. Kdo získá přístup k odemčenému zařízení nebo zneužije chybu stránky, mohl by klíč získat a používat na váš účet. Proto doporučujeme serverovou cestu (klíč drží server, vy žádný nevkládáte), nebo vlastní klíč s co nejmenšími právy a limitem útraty, určený jen pro tuhle aplikaci — a klíč smazat, když AI nepoužíváte.",

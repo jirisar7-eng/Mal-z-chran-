@@ -73,41 +73,53 @@ export default function SettingsAddress({ settings, onSave, onBack }: Props) {
         onChange={(e) => setName(e.target.value)}
         placeholder="např. Jiřík"
       />
-      <label htmlFor="set-street">Ulice</label>
-      <input
-        type="text"
-        id="set-street"
-        value={street}
-        onChange={(e) => setStreet(e.target.value)}
-        placeholder="např. Slunečná"
-      />
-      <label htmlFor="set-num">Číslo domu</label>
-      <input
-        type="text"
-        id="set-num"
-        value={houseNumber}
-        onChange={(e) => setHouseNumber(e.target.value)}
-        placeholder="např. 12"
-      />
-      <label htmlFor="set-city">Město</label>
-      <input
-        type="text"
-        id="set-city"
-        value={city}
-        onChange={(e) => setCity(e.target.value)}
-        placeholder="např. Pardubice"
-      />
-      <label htmlFor="set-age">Věk dítěte (v letech, nepovinné)</label>
-      <input
-        type="number"
-        id="set-age"
-        inputMode="numeric"
-        min="1"
-        max="18"
-        value={age}
-        onChange={(e) => setAge(e.target.value)}
-        placeholder="např. 8"
-      />
+      <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ flex: 2 }}>
+          <label htmlFor="set-street">Ulice</label>
+          <input
+            type="text"
+            id="set-street"
+            value={street}
+            onChange={(e) => setStreet(e.target.value)}
+            placeholder="např. Slunečná"
+          />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label htmlFor="set-num">Číslo domu</label>
+          <input
+            type="text"
+            id="set-num"
+            value={houseNumber}
+            onChange={(e) => setHouseNumber(e.target.value)}
+            placeholder="např. 12"
+          />
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ flex: 2 }}>
+          <label htmlFor="set-city">Město</label>
+          <input
+            type="text"
+            id="set-city"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            placeholder="např. Pardubice"
+          />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label htmlFor="set-age">Věk (nepovinné)</label>
+          <input
+            type="number"
+            id="set-age"
+            inputMode="numeric"
+            min="1"
+            max="18"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+            placeholder="např. 8"
+          />
+        </div>
+      </div>
 
       <CrisisCardSettings value={card} onChange={(patch) => setCard((prev) => ({ ...prev, ...patch }))} />
 

@@ -10,6 +10,7 @@ const root = process.cwd();
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 const IMAGES = [
   "public/images/sam-cely.webp",
+  "public/images/sam-cesta.webp",
   "public/images/sam-operator.webp",
   "public/images/scenar-pozar.webp",
   "public/images/scenar-nereaguje.webp",
@@ -25,11 +26,13 @@ test("obrázky existují a jsou optimalizované", () => {
 
 test("Sam je pejsek: avatar operátora i maskot", () => {
   assert.equal(AVATARS.sam.file, "images/sam-operator.webp");
-  for (const f of ["src/components/ScenarioList.tsx", "src/components/ScoreScreen.tsx", "src/components/ProfilesScreen.tsx"]) {
+  for (const f of ["src/components/ScenarioList.tsx", "src/components/ScoreScreen.tsx"]) {
     const src = read(f);
     assert.ok(src.includes("images/sam-cely.webp"), f);
     assert.ok(!src.includes("mascot.svg"), f);
   }
+  // Cesta pokroku používá průhledný výřez téhož Sama (1.18.23).
+  assert.ok(read("src/components/ProfilesScreen.tsx").includes("images/sam-cesta.webp"));
 });
 
 test("karty Požár a Někdo nereaguje mají nové ilustrace", () => {

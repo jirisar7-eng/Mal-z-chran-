@@ -65,7 +65,7 @@ test("1.16.0: nápověda má návody Groq/OpenRouter s poctivými limity a serve
   assert.ok(help.includes("14. 12. 2026"), "HelpAi: chybí poctivá poznámka o změně limitů Groq");
   assert.ok(!help.includes("100 dotazů za den"), "HelpAi: tvrdí neověřený limit Groq 100/den");
   assert.ok(help.includes("Claude přes účet nejde"), "HelpAi: chybí verdikt o Claude");
-  assert.ok(!help.includes("limited trial"), "HelpAi: limited trial už neplatí (1.18.22)");
+  assert.ok(!help.includes("limited trial"), "HelpAi: limited trial už neplatí (1.18.23)");
   assert.ok(help.includes("připojení zatím není dostupné"), "HelpAi: chybí poctivý stav ChatGPT");
   assert.ok(help.includes("Reset hesla e-mailem"), "HelpAi: chybí reset hesla");
   assert.ok(help.includes("jen když je"), "HelpAi: chybí podmínka nastaveného odesílání");
@@ -156,7 +156,7 @@ test("1.18.6: backend zrcadlo 1.18.6 — moduly, endpointy a zrcadlo v PWA backe
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
   // Backend zrcadlo má vlastní verzi (1.18.8 web ji nemění).
-  assert.equal(pkg.version, "1.18.22");
+  assert.equal(pkg.version, "1.18.23");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);

@@ -32,9 +32,7 @@ export default function DecisionStoryDetail({ story, onBack }: Props) {
   if (finished) {
     return (
       <div>
-        <h2>
-          {story.id} — {story.title}
-        </h2>
+        <h2>{story.title}</h2>
         <div className="card">
           <p style={{ marginTop: 0 }}>
             <b>{LEARNING_PRAISE}</b>
@@ -54,10 +52,7 @@ export default function DecisionStoryDetail({ story, onBack }: Props) {
 
   return (
     <div>
-      <h2>
-        {story.id} — {story.title}
-      </h2>
-      <p className="sub">{story.topic}</p>
+      <h2>{story.title}</h2>
       <div className="card" style={{ marginTop: 0 }}>
         <p style={{ margin: 0 }}>{story.situation}</p>
       </div>

@@ -18,10 +18,7 @@ export default function SocialStoryDetail({ story, onBack }: Props) {
 
   return (
     <div>
-      <h2>
-        {story.id} — {story.title}
-      </h2>
-      <p className="sub">{story.topic}</p>
+      <h2>{story.title}</h2>
       <p className="hint-text">
         Krok {stepIdx + 1} z {story.steps.length} · nikam nespěcháme
       </p>
@@ -40,16 +37,18 @@ export default function SocialStoryDetail({ story, onBack }: Props) {
       )}
       {lastStep ? (
         <button className="btn" onClick={onBack}>
-          Zpět na seznam
+          ← Zpět na seznam
         </button>
       ) : (
-        <button className="btn" onClick={() => setStepIdx(stepIdx + 1)}>
-          Další
-        </button>
+        <>
+          <button className="btn" onClick={() => setStepIdx(stepIdx + 1)}>
+            Další
+          </button>
+          <button className="btn ghost" onClick={onBack}>
+            ← Zpět na seznam
+          </button>
+        </>
       )}
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět na seznam
-      </button>
     </div>
   );
 }

@@ -35,9 +35,8 @@ export default function WhichNumberScreen({ settings, scenarios, onSelect, onBac
   return (
     <div className="card">
       <h2>Kdy volat které číslo</h2>
-      <p className="sub" style={{ fontSize: 17 }}>
-        Ťukni na obrázek a poslechneš si, kdy se které číslo volá.
-        Tohle je jen trénink — nikam se doopravdy nevolá.
+      <p className="sub" style={{ fontSize: 17, marginBottom: 10 }}>
+        Ťukni na obrázek a poslechneš si, kdy se číslo volá. Jen trénink.
       </p>
       <div role="tablist" aria-label="Kdy volat které číslo" style={{ display: "flex", gap: 8 }}>
         {sections.map((s) => {
@@ -70,10 +69,7 @@ export default function WhichNumberScreen({ settings, scenarios, onSelect, onBac
         })}
       </div>
       <section aria-label={`${section.number} ${section.name}`}>
-        <h3
-          className="number-section-title"
-          style={{ background: section.color, marginTop: 12, fontSize: 20 }}
-        >
+        <h3 className="number-section-title" style={{ background: section.color, margin: "12px 0 10px", fontSize: 20, padding: "6px 14px" }}>
           {section.number} — {section.name}
         </h3>
         <div className="tile-grid">

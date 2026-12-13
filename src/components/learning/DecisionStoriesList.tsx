@@ -18,9 +18,8 @@ export default function DecisionStoriesList({ stories, total, onSelect, onBack }
   return (
     <div>
       <h2>Rozhodovací příběhy</h2>
-      <p className="sub">
-        Rozhodni sám, co uděláš. Každá volba ukáže, co by se stalo,
-        a co si z toho vzít. Žádná volba není trest — z každé se něco naučíš.
+      <p className="sub" style={{ fontSize: 17 }}>
+        Rozhodni sám, co uděláš. Žádná volba není trest.
       </p>
       <div className="path">
         {stories.map((s) => (
@@ -29,9 +28,7 @@ export default function DecisionStoriesList({ stories, total, onSelect, onBack }
               <IconBook size={56} />
             </span>
             <span className="scen-text">
-              <span className="scen-title">
-                {s.id} — {s.title}
-              </span>
+              <span className="scen-title">{s.title}</span>
               <small>
                 {s.topic} · {s.points.length} body
               </small>

@@ -371,6 +371,11 @@ test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovate
     { ...DEFAULT_SETTINGS, ai: aiSettings("custom") },
     DEFAULT_SETTINGS,
   );
+  const gemini = validateSettings(
+    { ...DEFAULT_SETTINGS, ai: aiSettings("gemini") },
+    DEFAULT_SETTINGS,
+  );
+  assert.equal(gemini.ai.provider, "gemini", "uložený Gemini se nesmí přepnout na Groq");
   assert.equal(custom.ai.provider, "custom");
   assert.equal(custom.ai.customBaseUrl, "https://api.example.cz/v1");
   assert.equal(custom.ai.customModel, "muj-model");
@@ -400,7 +405,7 @@ test("tabulka modelů je v nastavení a podmínkách, nápověda na ni odkazuje 
   assert.ok(help.includes("cloudflare-key-guide"), "nápověda: chybí návod Cloudflare");
   assert.ok(help.includes("custom-endpoint-guide"), "nápověda: chybí návod na vlastní endpoint");
   const settings = read("src/components/settings/ai/SettingsAiProvider.tsx");
-  assert.ok(settings.includes("Přehled poskytovatelů a modelů"), "nastavení: chybí tabulka");
+  assert.ok(settings.includes("Detaily, limity a přehled poskytovatelů"), "nastavení: chybí tabulka");
   assert.ok(settings.includes("Rozumím, že tento poskytovatel"), "nastavení: chybí potvrzení o trénování");
 });
 

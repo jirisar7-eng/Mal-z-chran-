@@ -22,15 +22,16 @@ const candidates = [
 const root = candidates.find((c) => existsSync(join(c, "package.json"))) ?? candidates[0];
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
-test("seznam písniček: 11 skladeb, soubory existují v public/audio", () => {
-  assert.equal(SONGS.length, 11);
+test("seznam písniček: 15 skladeb, soubory existují v public/audio", () => {
+  assert.equal(SONGS.length, 15);
   assert.equal(SONGS.filter((s) => s.kind === "anthem").length, 4);
-  assert.equal(SONGS.filter((s) => s.kind === "calm").length, 2);
+  assert.equal(SONGS.filter((s) => s.kind === "calm").length, 4);
+  assert.equal(SONGS.filter((s) => s.kind === "learn").length, 2);
   assert.equal(SONGS.filter((s) => s.kind === "jingle").length, 1);
   assert.equal(SONGS.filter((s) => s.kind === "march").length, 2);
   assert.equal(SONGS.filter((s) => s.kind === "dream").length, 2);
   assert.equal(SONGS.filter((s) => s.instrumental).length, 4);
-  assert.equal(SONGS.filter((s) => !s.instrumental).length, 7);
+  assert.equal(SONGS.filter((s) => !s.instrumental).length, 11);
   for (const song of SONGS) {
     if (process.env.MZ_CI_BEZ_BINAREK === "1") {
       // CI z čistého repa: mp3 nejsou v repozitáři

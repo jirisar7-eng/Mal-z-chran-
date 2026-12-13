@@ -26,6 +26,10 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
         Tady můžeš jako rodič vytvořit vlastní tréninkovou situaci. Ukládá se jen
         do tohoto zařízení.
       </p>
+      {/* UX 1.18.23: vytvoření bylo až pod seznamem. */}
+      <button className="btn" onClick={onCreate} style={{ marginBottom: 12 }}>
+        ＋ Vytvořit novou situaci
+      </button>
       {customScenarios.length === 0 && (
         <div className="hint">
           Zatím tu žádná vlastní situace není. Vytvoř první — třeba situaci, která
@@ -34,7 +38,7 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
       )}
       {customScenarios.map((s) => (
         <div key={s.id} className="card" style={{ background: "var(--surface-soft)", marginBottom: 10 }}>
-          <button className={`scen cat-${categoryKey(s.category)}`} style={{ marginBottom: 4 }} onClick={() => onPlay(s)}>
+          <button className={`scen cat-${categoryKey(s.category)}`} style={{ marginBottom: 4 }} onClick={() => onPlay(s)} aria-label={`Hrát situaci: ${s.title}`}>
             {s.illustration ? (
               <img className={`scen-illustration${s.illustration.endsWith(".webp") ? " photo" : ""}`} src={assetUrl(s.illustration)} alt="" loading="lazy" />
             ) : (
@@ -71,9 +75,6 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
           </div>
         </div>
       ))}
-      <button className="btn" onClick={onCreate}>
-        ＋ Vytvořit novou situaci
-      </button>
       <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>

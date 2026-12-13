@@ -286,7 +286,7 @@ export type Screen =
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
-  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" }
+  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates" }
   | { name: "whichNumber" }
   | { name: "songs" }
   | { name: "coloring"; returnTo?: "home" | "train" }

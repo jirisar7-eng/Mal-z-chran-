@@ -142,8 +142,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
         Zavolat
       </button>
       <p className="hint-text" style={{ marginTop: 12, fontSize: 17 }}>
-        Po vytočení uslyšíš pípnutí a pak se ozve dispečer. Nezavěšuj,
-        dokud ti to neřekne. Tohle je jen trénink, nic se doopravdy nevolá.
+        Po vytočení se ozve dispečer. Nezavěšuj, dokud ti to neřekne.
       </p>
     </div>
   );

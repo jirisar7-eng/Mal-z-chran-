@@ -117,12 +117,30 @@ export default function ParentsGuide({ initialStep, onClose, onFinish, onGoTo }:
           Otevřít v nastavení
         </button>
       )}
-      <div className="row">
+      <p className="small-note">
+        {isLast
+          ? "Tlačítkem Hotovo průvodce dokončíte — pak se už sám nenabízí."
+          : "Kdykoli můžete přeskočit — postup se uloží a pokračovat jde z nápovědy (Začínáme → Průvodce pro rodiče)."}
+      </p>
+      {/* Sticky lišta (UX 1.18.23): Další je vidět bez scrollu,
+          ne až pod textem kroku a sekundárním tlačítkem. */}
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          display: "flex",
+          gap: 8,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
         {step > 0 && (
           <button
             type="button"
             className="btn ghost"
-            style={{ flex: 1 }}
+            style={{ flex: 1, marginTop: 0 }}
             onClick={() => setStep((s) => Math.max(0, s - 1))}
           >
             ← Zpět
@@ -131,7 +149,7 @@ export default function ParentsGuide({ initialStep, onClose, onFinish, onGoTo }:
         <button
           type="button"
           className="btn"
-          style={{ flex: 1 }}
+          style={{ flex: 2, marginTop: 0 }}
           onClick={() => {
             if (isLast) onFinish();
             else setStep((s) => Math.min(GUIDE_STEPS.length - 1, s + 1));
@@ -140,11 +158,6 @@ export default function ParentsGuide({ initialStep, onClose, onFinish, onGoTo }:
           {isLast ? "Hotovo" : "Další →"}
         </button>
       </div>
-      <p className="small-note">
-        {isLast
-          ? "Tlačítkem Hotovo průvodce dokončíte — pak se už sám nenabízí."
-          : "Kdykoli můžete přeskočit — postup se uloží a pokračovat jde z nápovědy (Začínáme → Průvodce pro rodiče)."}
-      </p>
     </div>
   );
 }

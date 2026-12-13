@@ -36,6 +36,32 @@ export function buildBarrierMask(
 }
 
 /**
+ * Tolerance ťuknutí (1.18.23): dítě často ťukne přesně na linku.
+ * Když je bod na bariéře, najde nejbližší volný pixel v okolí
+ * (výchozí poloměr 14 px obrázku) a vrátí ho jako začátek výplně.
+ * Obrázky jsou čistě černobílé (ověřeno na všech 39 PNG), takže
+ * práh jasu toleranci nemění — rozhoduje právě tahle vzdálenost.
+ */
+export function findFillSeed(
+  barrier: Uint8Array, width: number, height: number,
+  sx: number, sy: number, radius = 14,
+): { x: number; y: number } | null {
+  const x0 = Math.floor(sx); const y0 = Math.floor(sy);
+  if (x0 < 0 || y0 < 0 || x0 >= width || y0 >= height) return null;
+  if (!barrier[y0 * width + x0]) return { x: x0, y: y0 };
+  let best: { x: number; y: number } | null = null;
+  let bestD = Infinity;
+  for (let y = Math.max(0, y0 - radius); y <= Math.min(height - 1, y0 + radius); y += 1) {
+    for (let x = Math.max(0, x0 - radius); x <= Math.min(width - 1, x0 + radius); x += 1) {
+      if (barrier[y * width + x]) continue;
+      const d = (x - x0) ** 2 + (y - y0) ** 2;
+      if (d < bestD) { bestD = d; best = { x, y }; }
+    }
+  }
+  return best;
+}
+
+/**
  * Rozlije barvu z bodu (sx, sy) po souvislé ploše ohraničené
  * bariérou. Mění `data` (RGBA barevné vrstvy) na místě a vrací
  * počet změněných pixelů; 0 = ťuknutí na linku, mimo obrázek,

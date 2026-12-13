@@ -18,10 +18,9 @@ export default function BadgesScreen({ unlocked, onBack }: Props) {
   return (
     <div className="card">
       <h2><IconStar size={24} /> Moje odznaky</h2>
-      <p className="sub">
-        Odznaky jsou za odvahu trénovat — ne za výkon. Získáš je za to, že
-        trénuješ, ne za to, že jsi bez chyby. Máš jich {unlocked.length} ze{" "}
-        {BADGES.length}.
+      <p className="sub" style={{ fontSize: 17 }}>
+        Odznaky jsou za odvahu trénovat, ne za výkon. Máš jich{" "}
+        {unlocked.length} ze {BADGES.length}.
       </p>
       {BADGES.map((badge) => {
         const has = unlocked.includes(badge.id);

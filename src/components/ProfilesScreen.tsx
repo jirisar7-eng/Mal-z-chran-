@@ -40,9 +40,10 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
   return (
     <div className="card">
       <h2>Profily dětí</h2>
-      <p className="sub">
-        Každé dítě má svůj profil — jméno, avatara, adresu a svůj pokrok.
-        Hraje vždycky jen aktivní profil. Všechno zůstává jen v tomto zařízení.
+      <p className="sub" style={{ fontSize: 17 }}>
+        {parentMode
+          ? "Každé dítě má svůj profil a pokrok. Všechno zůstává jen v tomto zařízení."
+          : "Kdo právě hraje?"}
       </p>
 
       {profiles.profiles.map((p) => {
@@ -93,8 +94,8 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
       })}
 
       {scenarios.length > 0 && (
-        <div className="card" style={{ marginBottom: 16 }}>
-          <b>Cesta pokroku — {activeProfileName(profiles)}</b>
+        <div className="card journey-card" style={{ marginBottom: 16 }}>
+          <b className="journey-title">Cesta pokroku — {activeProfileName(profiles)}</b>
           <div
             className="journey-map"
             role="img"
@@ -128,7 +129,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
                 return (
                   <img
                     className="journey-sam"
-                    src={assetUrl("images/sam-cely.webp")}
+                    src={assetUrl("images/sam-cesta.webp")}
                     alt=""
                     aria-hidden="true"
                     style={{ "--x": `${x}%`, "--y": `${y}%`, "--xd": `${xd}%`, "--yd": `${yd}%` } as React.CSSProperties}
@@ -137,7 +138,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
               })()}
             </div>
           </div>
-          <p className="small-note" style={{ textAlign: "left", marginTop: 10 }}>
+          <p className="small-note journey-note" style={{ textAlign: "left", marginTop: 10 }}>
             Zvládnuto {scenarios.filter((s) => (progress[s.id]?.count ?? 0) > 0).length} z {scenarios.length} situací.
             Hvězdičky se nikdy neberou zpět.
           </p>
@@ -149,9 +150,8 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
         </button>
       )}
       {!parentMode && (
-        <p className="hint-text">
-          Profily přidává, upravuje a maže jen rodič — v sekci Více
-          po odemčení PINem (Dítě a trénink → Profily dětí).
+        <p className="hint-text" style={{ fontSize: 17 }}>
+          Profily mění jen rodič v sekci Více.
         </p>
       )}
       <button className="btn ghost" onClick={onBack}>

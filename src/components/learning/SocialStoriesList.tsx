@@ -18,9 +18,8 @@ export default function SocialStoriesList({ stories, total, onSelect, onBack }: 
   return (
     <div>
       <h2>Sociální příběhy</h2>
-      <p className="sub">
-        Klidné příběhy krok za krokem — předem víš, co se stane.
-        Žádný test, žádné hodnocení. Kdykoli můžeš přestat.
+      <p className="sub" style={{ fontSize: 17 }}>
+        Klidné příběhy krok za krokem. Žádný test.
       </p>
       <div className="path">
         {stories.map((s) => (
@@ -29,9 +28,7 @@ export default function SocialStoriesList({ stories, total, onSelect, onBack }: 
               <IconFamily size={56} />
             </span>
             <span className="scen-text">
-              <span className="scen-title">
-                {s.id} — {s.title}
-              </span>
+              <span className="scen-title">{s.title}</span>
               <small>
                 {s.topic} · {s.steps.length} kroků
               </small>

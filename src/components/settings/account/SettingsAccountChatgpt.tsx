@@ -65,11 +65,12 @@ export default function SettingsAccountChatgpt({ form, onBack }: Props) {
         >
           Připojit ChatGPT účet
         </button>
+        {chatgptConnected && (
         <button
           type="button"
           className="btn ghost small"
           style={{ flex: 1, marginTop: 0 }}
-          disabled={accountBusy || !getSessionToken() || !chatgptConnected}
+          disabled={accountBusy || !getSessionToken()}
           onClick={() =>
             withAccountBusy(async () => {
               await disconnectChatgpt(base);
@@ -82,6 +83,7 @@ export default function SettingsAccountChatgpt({ form, onBack }: Props) {
         >
           Odpojit ChatGPT účet
         </button>
+        )}
       </div>
       {accountMsg && (
         <p className="hint" style={{ marginTop: 12 }}>

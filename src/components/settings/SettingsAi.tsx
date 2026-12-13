@@ -31,6 +31,7 @@ interface Props {
   onBack: () => void;
   /** Otevře nápovědu (sekce AI dispečer — návod na klíč daného poskytovatele). */
   onHelp: (section?: AiHelpSection) => void;
+  onCallLogs?: () => void;
 }
 
 type AiSubpage = "provider" | "model" | "behavior" | "server";
@@ -47,7 +48,7 @@ type AiSubpage = "provider" | "model" | "behavior" | "server";
  * Stav formuláře drží hub, podstránky ho jen čtou a mění; uložení
  * je pořád jedno (Uložit na hubu i na každé podstránce).
  */
-export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) {
+export default function SettingsAi({ settings, onSave, onBack, onHelp, onCallLogs }: Props) {
   const ai: AiSettings = settings.ai;
   const [subpage, setSubpage] = useState<AiSubpage | null>(null);
   const [aiEnabled, setAiEnabled] = useState(ai?.enabled ?? false);
@@ -84,6 +85,16 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   const [trainingAck, setTrainingAck] = useState<AiProvider[]>(
     (ai?.trainingAckProviders ?? []).filter((p) => p !== "off"),
   );
+  const [trainingAckAt, setTrainingAckAt] = useState<
+    Partial<Record<AiProvider, number>>
+  >(ai?.trainingAckAt ?? {});
+  // Po potvrzení se velké potvrzení schová do krátkého řádku
+  // (1.18.23); znovu se ukáže celé jen při změně poskytovatele
+  // nebo klíče, případně přes tlačítko Změnit (odvolání).
+  const [ackExpanded, setAckExpanded] = useState(false);
+  // Kontekst (poskytovatel + klíč), pro který rodič v tomto
+  // otevření nastavení potvrzení znovu dal — jen v paměti.
+  const [ackConfirmedContext, setAckConfirmedContext] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
   const [testResult, setTestResult] = useState<AiTestResult | null>(null);
   const [testedProvider, setTestedProvider] = useState<AiProvider | null>(null);
@@ -115,6 +126,43 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   const activeInfo = providerInfo(activeProvider);
   const activeNeedsAck = needsTrainingAck(activeProvider);
   const activeAcked = activeProvider === "off" || !activeNeedsAck || trainingAck.includes(activeProvider);
+  const savedKeyFor = (p: AiProvider): string =>
+    p === "off" ? "" : ({
+      gemini: ai?.apiKey ?? "", groq: ai?.groqApiKey ?? "",
+      cloudflare: ai?.cloudflareApiKey ?? "", openrouter: ai?.openRouterApiKey ?? "",
+      zai: ai?.zaiApiKey ?? "", sambanova: ai?.sambanovaApiKey ?? "",
+      nvidia: ai?.nvidiaApiKey ?? "", cohere: ai?.cohereApiKey ?? "",
+      ovh: ai?.ovhApiKey ?? "", custom: ai?.customApiKey ?? "",
+    })[p];
+  const ackContextChanged =
+    activeProvider !== (ai?.provider ?? "groq") ||
+    activeKey.trim() !== savedKeyFor(activeProvider).trim();
+  const ackContext = `${activeProvider}\n${activeKey.trim()}`;
+  const ackNeedsFull =
+    activeNeedsAck &&
+    (!activeAcked || (ackContextChanged && ackConfirmedContext !== ackContext));
+  const ackConfirmedAt =
+    activeProvider === "off" ? null : (trainingAckAt[activeProvider] ?? null);
+  const toggleTrainingAck = (checked: boolean) => {
+    if (activeProvider === "off") return;
+    setTrainingAck((prev) =>
+      checked
+        ? [...new Set([...prev, activeProvider])]
+        : prev.filter((p) => p !== activeProvider),
+    );
+    setTrainingAckAt((prev) => {
+      const next = { ...prev };
+      if (checked) next[activeProvider] = Date.now();
+      else delete next[activeProvider];
+      return next;
+    });
+    if (checked) {
+      setAckExpanded(false);
+      setAckConfirmedContext(ackContext);
+    } else {
+      setAckConfirmedContext(null);
+    }
+  };
   // OVHcloud jde anonymně i bez klíče; vlastní endpoint potřebuje
   // adresu a model (klíč může být prázdný).
   const activeCredentialReady =
@@ -185,9 +233,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
     // trénovat, neuloží jako zapnutý (1.17.0) — rodič ho musí
     // nejdřív vědomě potvrdit.
     const enabledToSave =
-      aiEnabled && activeProvider !== "off" && activeNeedsAck && !trainingAck.includes(activeProvider)
-        ? false
-        : aiEnabled;
+      aiEnabled && activeProvider !== "off" && ackNeedsFull ? false : aiEnabled;
     onSave({
       ...settings,
       ai: {
@@ -216,6 +262,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
         ovhModel: trimmedModels.ovh,
         customModel: trimmedModels.custom,
         trainingAckProviders: trainingAck,
+        trainingAckAt,
         lastVerifiedAt: verified ? verifiedAt : null,
         lastVerifiedProvider: verified ? verifiedProvider : null,
         serverMode,
@@ -230,7 +277,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
 
   const testConnection = async () => {
     if (activeProvider === "off" || !activeCredentialReady || testing) return;
-    if (activeNeedsAck && !activeAcked) return;
+    if (ackNeedsFull) return;
     setTesting(true);
     setTestResult(null);
     setTestedProvider(activeProvider);
@@ -277,6 +324,9 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
     setCustomBaseUrl,
     trainingAck,
     setTrainingAck,
+    toggleTrainingAck,
+    ackNeedsFull,
+    ackConfirmedAt,
     showKey,
     setShowKey,
     testResult,
@@ -312,12 +362,30 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
   return (
     <div className="card">
       <h2><IconRobot size={24} /> AI dispečer</h2>
-      <p className="sub">
-        Když je AI zapnuté a připojení k vybranému poskytovateli funguje,
-        odpovídá dítěti AI dispečer místo předpřipravených textů. Klíč
-        zůstává jen v tomto zařízení. Když klíč chybí nebo AI neodpoví,
-        jede dál předpřipravený dispečer — dítě nic nepozná.
-      </p>
+      {aiEnabled && activeProvider !== "off" && activeCredentialReady ? (
+        <>
+          <p className="sub">
+            AI dispečer je nastavený. Klíč zůstává jen v tomto zařízení;
+            když AI neodpoví, jede předpřipravený dispečer.
+          </p>
+          <details>
+            <summary>Jak AI dispečer funguje</summary>
+            <p className="sub">
+              Když je AI zapnuté a připojení k vybranému poskytovateli
+              funguje, odpovídá dítěti AI dispečer místo předpřipravených
+              textů. Když klíč chybí nebo AI neodpoví, jede dál
+              předpřipravený dispečer — dítě nic nepozná.
+            </p>
+          </details>
+        </>
+      ) : (
+        <p className="sub">
+          Když je AI zapnuté a připojení k vybranému poskytovateli funguje,
+          odpovídá dítěti AI dispečer místo předpřipravených textů. Klíč
+          zůstává jen v tomto zařízení. Když klíč chybí nebo AI neodpoví,
+          jede dál předpřipravený dispečer — dítě nic nepozná.
+        </p>
+      )}
       <p className="hint-text">
         Stav: <b>{aiStatus()}</b>
         {activeProvider !== "off" && (
@@ -338,22 +406,32 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
         <span><IconRobot size={18} /> Zapnout AI dispečera</span>
       </div>
       {aiEnabled && activeProvider !== "off" && activeNeedsAck && (
-        <label style={{ display: "block", marginBottom: 12 }}>
-          <input
-            type="checkbox"
-            checked={activeAcked}
-            onChange={(e) =>
-              setTrainingAck((prev) =>
-                e.target.checked
-                  ? [...new Set([...prev, activeProvider])]
-                  : prev.filter((p) => p !== activeProvider),
-              )
-            }
-          />{" "}
-          Rozumím, že {AI_PROVIDER_LABELS[activeProvider]} může trénovat
-          na datech z hovoru (nebo to není ověřené), a souhlasím s jeho
-          použitím. Groq a Cloudflare netrénují.
-        </label>
+        ackNeedsFull || ackExpanded ? (
+          <label style={{ display: "block", marginBottom: 12 }}>
+            <input
+              type="checkbox"
+              checked={activeAcked && !ackNeedsFull}
+              onChange={(e) => toggleTrainingAck(e.target.checked)}
+            />{" "}
+            Rozumím, že {AI_PROVIDER_LABELS[activeProvider]} může trénovat
+            na datech z hovoru (nebo to není ověřené), a souhlasím s jeho
+            použitím. Groq a Cloudflare netrénují.
+          </label>
+        ) : (
+          <p className="hint-text" style={{ marginBottom: 12 }}>
+            Trénování na datech: <b>potvrzeno</b>
+            {ackConfirmedAt !== null &&
+              ` (${new Date(ackConfirmedAt).toLocaleDateString("cs-CZ")})`}
+            .{" "}
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => setAckExpanded(true)}
+            >
+              Změnit
+            </button>
+          </p>
+        )
       )}
 
       <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("provider")}>
@@ -377,6 +455,13 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
         <span className="sub">Hovor přes server místo přímo z telefonu</span>
       </button>
 
+      {onCallLogs && (
+        <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={onCallLogs}>
+          <b>Záznamy hovorů</b>
+          <br />
+          <span className="sub">Co dispečer a dítě v hovoru řekli — jen v tomto zařízení, pro nahlášení chyby</span>
+        </button>
+      )}
       <button className="btn" onClick={save}>
         Uložit
       </button>

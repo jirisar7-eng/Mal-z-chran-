@@ -4,15 +4,17 @@ import { assetUrl } from "../lib/assetUrl";
  * vytvořená v Suno AI z textů připravených pro projekt (účet Jiřího).
  * Soubory jsou v public/audio/, názvy se nemění.
  *
- * Tři druhy se zpěvem: hymna (čísla 150/155/158/112), klidová
- * skladba a krátká znělka. K nim čtyři instrumentální (bez zpěvu):
+ * Druhy se zpěvem: hymna (čísla 150/155/158/112), klidové
+ * skladby, výuková Kdy volat a kdy ne a krátká znělka.
+ * Klidný hlas a Kdy volat a kdy ne přibyly 13. 12. 2026;
+ * účet Suno je bezplatný a licence čeká na ověření. K nim čtyři instrumentální (bez zpěvu):
  * pochod záchranářů a klidné místo ke snění, každé ve 2 verzích —
  * hodí se jako hudba na pozadí, protože neruší soustředění.
  * Hudba je podpůrný prvek, ne součást krizového protokolu — při
  * hovoru a předčítání vždy ztichne (lib/music).
  */
 
-export type SongKind = "anthem" | "calm" | "jingle" | "march" | "dream";
+export type SongKind = "anthem" | "calm" | "jingle" | "march" | "dream" | "learn";
 
 export interface Song {
   id: string;
@@ -124,6 +126,38 @@ Odvahu v srdci má!
 Malý záchranář!
 Už ví, co dělat má!`;
 
+/** Text písničky Klidný hlas — návrh 13. 12. 2026. */
+const KLIDNY_HLAS_TEXT = `Nádech, výdech, pomalu,
+klidný hlas mám.
+Jednu větu řeknu,
+pak poslouchám.
+
+Když se mi třese hlas,
+to vůbec nevadí.
+Nadechnu se pomalu,
+slova se srovnají.
+
+Dispečer se zeptá,
+já odpovím.
+Když něčemu nerozumím,
+řeknu: zopakujte, prosím.`;
+
+/** Text písničky Kdy volat a kdy ne — návrh 13. 12. 2026. */
+const KDY_VOLAT_TEXT = `Když je někdo v nebezpečí,
+volám, to je správné.
+Když si jenom hraju,
+nevolám, to je jasné.
+
+Když hoří nebo někdo leží,
+když někdo ubližuje,
+to je chvíle pro volání,
+to každý pozná.
+
+Když jsem ztratil hračku,
+když se nudím doma,
+řeknu to dospělému,
+linka není hračka.`;
+
 export const SONGS: Song[] = [
   { id: "hymna-1", file: "hymna-1-112.mp3", title: "Hymna — Neboj, víš co dělat (verze 1)", duration: "1:12", kind: "anthem", description: "Hlavní písnička programu. Zpívá se v ní, kdy volat hasiče, záchranku, policii a kdy číslo 112.", lyrics: HYMNA_TEXT },
   { id: "hymna-2", file: "hymna-2-115.mp3", title: "Hymna — Neboj, víš co dělat (verze 2)", duration: "1:16", kind: "anthem", description: "Druhá verze hymny s čísly 150, 155, 158 a 112.", lyrics: HYMNA_TEXT },
@@ -131,6 +165,10 @@ export const SONGS: Song[] = [
   { id: "hymna-4", file: "hymna-4-312.mp3", title: "Hymna — Neboj, víš co dělat (verze 4)", duration: "3:12", kind: "anthem", description: "Nejdelší verze hymny pro společný poslech a zpívání.", lyrics: HYMNA_TEXT },
   { id: "klidova-1", file: "jsme-tu-s-tebou-1-247.mp3", title: "Jsme tu s tebou (verze 1)", duration: "2:47", kind: "calm", description: "Klidná písnička o tom, že dítě v těžké chvíli není samo a může si říct o pomoc.", lyrics: KLIDOVA_TEXT },
   { id: "klidova-2", file: "jsme-tu-s-tebou-2-259.mp3", title: "Jsme tu s tebou (verze 2)", duration: "2:59", kind: "calm", description: "Druhá verze klidné písničky, vhodná i jako tichý podkres.", lyrics: KLIDOVA_TEXT },
+  { id: "klidny-hlas-1", file: "klidny-hlas-1-158.mp3", title: "Klidný hlas, pomalá slova (verze 1)", duration: "1:58", kind: "calm", description: "Klidná písnička o dýchání a pomalé řeči při hovoru: nádech, výdech, jedna věta a pak poslouchám.", lyrics: KLIDNY_HLAS_TEXT },
+  { id: "klidny-hlas-2", file: "klidny-hlas-2-210.mp3", title: "Klidný hlas, pomalá slova (verze 2)", duration: "2:10", kind: "calm", description: "Druhá verze písničky o klidném hlasu a pomalých slovech při hovoru s dispečerem.", lyrics: KLIDNY_HLAS_TEXT },
+  { id: "kdy-volat-1", file: "kdy-volat-kdy-ne-1-052.mp3", title: "Kdy volat a kdy ne (verze 1)", duration: "0:52", kind: "learn", description: "Krátká písnička o tom, kdy volat pomoc a kdy říct dospělému — linka není hračka.", lyrics: KDY_VOLAT_TEXT },
+  { id: "kdy-volat-2", file: "kdy-volat-kdy-ne-2-054.mp3", title: "Kdy volat a kdy ne (verze 2)", duration: "0:54", kind: "learn", description: "Druhá verze písničky o tom, kdy volat a kdy nevolat z legrace.", lyrics: KDY_VOLAT_TEXT },
   { id: "znelka", file: "znelka-027.mp3", title: "Znělka — Jsme připraveni", duration: "0:27", kind: "jingle", description: "Krátká znělka programu — Samův hudební podpis.", lyrics: ZNELKA_TEXT },
   { id: "pochod-1", file: "pochod-1-118.mp3", title: "Pochod záchranářů (bez zpěvu, verze 1)", duration: "1:18", kind: "march", instrumental: true, description: "Instrumentální pochod bez zpěvu — melodie vhodná jako podkres i k pochodování." },
   { id: "pochod-2", file: "pochod-2-118.mp3", title: "Pochod záchranářů (bez zpěvu, verze 2)", duration: "1:18", kind: "march", instrumental: true, description: "Druhá verze instrumentálního pochodu bez zpěvu." },
@@ -155,13 +193,13 @@ export type MusicTrackChoice = "dream" | "march" | "calm" | "anthem";
 export function backgroundSong(choice: MusicTrackChoice | undefined): Song {
   switch (choice) {
     case "anthem":
-      return SONGS[0];
+      return SONGS.find((s) => s.id === "hymna-1") ?? SONGS[0];
     case "calm":
-      return SONGS[4];
+      return SONGS.find((s) => s.id === "klidova-1") ?? SONGS[0];
     case "march":
-      return SONGS[7];
+      return SONGS.find((s) => s.id === "pochod-1") ?? SONGS[0];
     case "dream":
     default:
-      return SONGS[9];
+      return SONGS.find((s) => s.id === "klidne-misto-1") ?? SONGS[0];
   }
 }

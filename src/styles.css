@@ -1055,9 +1055,13 @@ input[type="number"] {
    Zastávky jsou absolutně nad obrázkem v procentech, takže nic
    nepřetéká na mobilu, tabletu ani desktopu. Klidný režim animace
    vypíná globálně (body.calm), tady žádná animace není. */
-.journey-map { margin-top: 12px; border-radius: 16px; overflow: hidden; max-width: 100%; }
-.journey-canvas { position: relative; width: 100%; aspect-ratio: 3 / 2; }
-.journey-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Karta nikdy nesmí roztáhnout stránku: při posuvníku prvků,
+   velkém textu i zoomu prohlížeče zůstává cesta celá v kartě. */
+.journey-card { min-width: 0; max-width: 100%; overflow: hidden; padding: 16px; margin-top: 16px; }
+.journey-title, .journey-note { overflow-wrap: anywhere; }
+.journey-map { margin-top: 12px; border-radius: 16px; overflow: hidden; width: 100%; max-width: 100%; min-width: 0; }
+.journey-canvas { position: relative; width: 100%; max-width: 100%; min-width: 0; aspect-ratio: 3 / 2; overflow: hidden; }
+.journey-bg { position: absolute; inset: 0; width: 100%; max-width: 100%; height: 100%; object-fit: cover; display: block; }
 .journey-bg-night { display: none; }
 :root[data-theme="dark"] .journey-map { background: #101c2c; }
 :root[data-theme="dark"] .journey-canvas { aspect-ratio: 1 / 2; width: min(78%, 360px); margin: 0 auto; }
@@ -1066,21 +1070,21 @@ input[type="number"] {
 .journey-stop {
   position: absolute; left: var(--x); top: var(--y);
   transform: translate(-50%, -50%);
-  width: calc(clamp(18px, 5.5%, 30px) * var(--s, 1)); aspect-ratio: 1; border-radius: 50%;
+  width: calc(clamp(14px, 4.2%, 24px) * var(--s, 1)); max-width: 34px; aspect-ratio: 1; border-radius: 50%;
   display: grid; place-items: center;
-  font-size: clamp(11px, 3vw, 16px); font-weight: 800; line-height: 1;
-  background: rgba(255, 255, 255, 0.55); color: #6b7280;
-  border: 2px solid rgba(107, 114, 128, 0.55);
+  font-size: clamp(10px, 2.6vw, 14px); font-weight: 800; line-height: 1;
+  background: rgba(255, 255, 255, 0.35); color: #6b7280;
+  border: 1.5px solid rgba(107, 114, 128, 0.45);
 }
 .journey-stop.done { background: #f5b921; border-color: #b97f06; color: #5c3d00; }
 .journey-stop.next { background: #fff; border-color: var(--accent, #1f7a68); color: var(--accent, #1f7a68); box-shadow: 0 0 0 3px rgba(31, 122, 104, 0.35); }
-:root[data-theme="dark"] .journey-stop { left: var(--xd); top: var(--yd); background: rgba(16, 28, 44, 0.45); border-color: rgba(255, 255, 255, 0.5); color: #dbe7f5; }
+:root[data-theme="dark"] .journey-stop { left: var(--xd); top: var(--yd); background: rgba(16, 28, 44, 0.35); border-color: rgba(255, 255, 255, 0.45); color: #dbe7f5; }
 :root[data-theme="dark"] .journey-stop.done { background: #f5b921; border-color: #ffe08a; color: #5c3d00; }
 :root[data-theme="dark"] .journey-stop.next { background: #fff; color: #14532d; }
 .journey-sam {
   position: absolute; left: var(--x); top: var(--y);
-  transform: translate(-50%, -115%);
-  width: clamp(30px, 9%, 48px); height: auto; pointer-events: none;
+  transform: translate(-50%, -105%);
+  width: clamp(26px, 7.5%, 40px); max-width: 40px; height: auto; pointer-events: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 :root[data-theme="dark"] .journey-sam { left: var(--xd); top: var(--yd); }
@@ -1568,69 +1572,49 @@ body.christmas .wrap-compact .card { border-width: var(--ui-border); }
 .more-account { border: 2px solid var(--blue); background: var(--blue-soft); }
 .more-value { color: var(--muted); font-weight: 700; flex-shrink: 0; text-align: right; }
 .more-empty { color: var(--muted); padding: 16px 4px; font-size: max(15px, var(--ui-font, 15px)); }
-/* Omalovánky (1.18.22): seznam s náhledy linka na bílém a vlastní
-   celostránkový editor. Mobil na výšku: obrázek nahoře, paleta
-   dole. Na šířku / tablet / desktop: paleta vedle obrázku.
-   Tlačítka min. 56 px, text dítěte min. 17 px, žádné animace. */
+/* Omalovánky (1.18.22, editor kompaktní 1.18.23): mobil na
+   výšku = obrázek nahoře, jedna řada barev a jedna řada nástrojů
+   dole bez posouvání stránky; vlastní barva, uložení a tisk jsou
+   pod tlačítkem Další. Na šířku/tablet/desktop panel vedle. */
 .coloring-cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
-.coloring-cat {
-  min-height: 56px; padding: 10px 16px; border-radius: 999px; cursor: pointer;
-  background: var(--surface); color: var(--ink); border: 2px solid var(--border);
-  font: inherit; font-size: 17px; font-weight: 700;
-}
+.coloring-cat { min-height: 56px; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 2px solid var(--border); font: inherit; font-size: 17px; font-weight: 700; }
 .coloring-cat.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
 .coloring-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.coloring-thumb {
-  background: #fff; color: #18332e; border: 2px solid var(--border);
-  border-radius: 18px; padding: 10px; cursor: pointer; font: inherit;
-  font-size: 17px; font-weight: 700; min-height: 72px; text-align: center;
-}
+.coloring-thumb { background: #fff; color: #18332e; border: 2px solid var(--border); border-radius: 18px; padding: 10px; cursor: pointer; font: inherit; font-size: 17px; font-weight: 700; min-height: 72px; text-align: center; }
 .coloring-thumb img { width: 100%; height: auto; display: block; margin-bottom: 6px; background: #fff; border-radius: 10px; }
 .coloring-started { display: block; font-size: 17px; font-weight: 800; color: var(--blue-dark); }
-.coloring-editor {
-  position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink);
-  display: flex; flex-direction: column; gap: 8px; padding: 10px;
-}
-.coloring-editor-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.coloring-editor-head h1 { font-size: 24px; margin: 0; }
-.coloring-back { width: auto; min-height: 56px; padding: 10px 18px; font-size: 17px; margin: 0; }
-.coloring-current { font-size: 17px; margin: 0; }
-.coloring-editor-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.coloring-stage {
-  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-  overflow: hidden; background: var(--surface); border: 2px solid var(--border);
-  border-radius: 18px; touch-action: none; padding: 8px;
-}
+.coloring-editor { position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: hidden; }
+.coloring-editor-head { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+.coloring-editor-head h1 { font-size: 20px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coloring-back { width: auto; min-height: 56px; padding: 8px 12px; font-size: 17px; margin: 0; flex-shrink: 0; }
+.coloring-current { font-size: 17px; margin: 0; flex-shrink: 0; }
+.coloring-editor-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.coloring-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--surface); border: 2px solid var(--border); border-radius: 18px; touch-action: none; padding: 6px; }
 .coloring-stage-inner { display: flex; max-width: 100%; max-height: 100%; }
-.coloring-canvas {
-  max-width: 100%; max-height: 100%; width: auto; height: auto;
-  display: block; background: #fff; border-radius: 10px; cursor: pointer;
-}
-.coloring-panel { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 46dvh; padding-right: 2px; }
-.coloring-hint, .coloring-note { font-size: 17px; margin: 0; }
-.coloring-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
-.coloring-tools .btn { min-height: 56px; font-size: 17px; flex: 1 1 130px; width: auto; margin-top: 0; }
-.coloring-tools .btn.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
-.coloring-palette { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
-.coloring-swatch {
-  min-width: 76px; min-height: 76px; flex: 1 1 76px; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: var(--surface); color: var(--ink); border: 2px solid var(--border);
-  border-radius: 16px; font: inherit; font-size: 17px; font-weight: 700; padding: 8px 4px;
-  text-align: center;
-}
-.coloring-swatch.on { border: 5px solid var(--ink); }
-.coloring-dot { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
-.coloring-custom { position: relative; }
-.coloring-custom input[type="color"] {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  opacity: 0; cursor: pointer; border: none; padding: 0;
-}
+.coloring-canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; background: #fff; border-radius: 10px; cursor: pointer; }
+.coloring-panel { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.coloring-palette { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: thin; }
+.coloring-swatch { width: 56px; height: 56px; min-width: 56px; min-height: 56px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 2px solid var(--border); border-radius: 50%; padding: 4px; }
+.coloring-swatch.on { border: 4px solid var(--ink); }
+.coloring-dot { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: block; }
+.coloring-tools { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.coloring-tool { min-height: 56px; min-width: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; padding: 4px 1px; }
+.coloring-tool span { font-size: 20px; line-height: 1; }
+.coloring-tool.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
+.coloring-tool:disabled { opacity: .45; }
+.coloring-more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 34dvh; overflow-y: auto; padding: 2px; }
+.coloring-more .btn { min-height: 56px; font-size: 17px; margin: 0; }
+.coloring-custom-row { position: relative; min-height: 56px; display: flex; align-items: center; gap: 10px; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: 12px; font-size: 17px; font-weight: 700; padding: 6px 12px; cursor: pointer; }
+.coloring-custom-row .coloring-dot { width: 36px; height: 36px; }
+.coloring-custom-row input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; padding: 0; }
+.coloring-note { font-size: 17px; margin: 0; grid-column: 1 / -1; }
+.coloring-status { min-height: 24px; }
 @media (orientation: landscape), (min-width: 700px) {
   .coloring-editor-main { flex-direction: row; }
-  .coloring-panel { width: 330px; flex-shrink: 0; max-height: none; }
-  .coloring-palette { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .coloring-swatch { min-width: 0; }
+  .coloring-panel { width: 304px; flex-shrink: 0; justify-content: flex-start; overflow-y: auto; }
+  .coloring-palette { display: grid; grid-template-columns: repeat(5, 56px); overflow: visible; justify-content: center; }
+  .coloring-tools { grid-template-columns: repeat(4, 1fr); }
+  .coloring-more { grid-template-columns: 1fr; max-height: none; overflow: visible; }
 }
 
 /* --- Grafika 1.18.22: Sam pejsek všude, karty scénářů, Domov pruh --- */

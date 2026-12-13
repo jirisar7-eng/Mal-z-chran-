@@ -70,13 +70,18 @@ export default function CallLogsScreen({ onBack }: Props) {
     <div className="card">
       <h2>Záznamy hovorů</h2>
       <p className="sub">
-        Otázky dispečera a odpovědi dítěte z tréninkových i volných hovorů.
-        Záznamy jsou jen v tomto zařízení, nikam se samy neposílají a
-        nesynchronizují se mezi zařízeními. Drží se nejvýš {CALL_LOG_MAX_COUNT}{" "}
-        hovorů a nejdéle {CALL_LOG_MAX_AGE_DAYS} dnů, starší se mažou samy.
-        Když dispečer řekne něco divného, záznam můžete exportovat a poslat
-        nám ho jako nahlášení chyby.
+        Otázky dispečera a odpovědi dítěte z hovorů — jen v tomto
+        zařízení, nikam se samy neposílají.
       </p>
+      <details className="song-lyrics">
+        <summary style={{ display: "list-item", padding: "10px 0" }}>Jak záznamy fungují</summary>
+        <p className="hint-text">
+          Záznamy se nesynchronizují mezi zařízeními. Drží se nejvýš{" "}
+          {CALL_LOG_MAX_COUNT} hovorů a nejdéle {CALL_LOG_MAX_AGE_DAYS}{" "}
+          dnů, starší se mažou samy. Když dispečer řekne něco divného,
+          záznam můžete exportovat a poslat nám ho jako nahlášení chyby.
+        </p>
+      </details>
 
       {logs.length === 0 && (
         <p className="hint-text" role="status">

@@ -24,15 +24,15 @@ assert.ok(root, "kořen projektu nenalezen");
 const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 
 test("1.18.8 verze", () => {
-  assert.equal(APP_VERSION, "1.18.22");
-  assert.equal(APP_VERSION_LABEL, "1.18.22 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.22"));
+  assert.equal(APP_VERSION, "1.18.23");
+  assert.equal(APP_VERSION_LABEL, "1.18.23 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.23"));
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.22");
+  assert.equal(pkg.version, "1.18.23");
   // Verze v podmínkách z jedné konstanty, ne natvrdo.
   const terms = read("src/components/TermsScreen.tsx");
-  assert.ok(terms.includes("Verze aplikace: {APP_VERSION_LABEL}"));
-  assert.ok(!/Verze aplikace: 1\.18\.\d/.test(terms), "verze v podmínkách je natvrdo");
+  assert.ok(terms.includes("verze {APP_VERSION_LABEL}"));
+  assert.ok(!/aktualizace:[^<]*verze 1\.18\.\d/.test(terms), "verze v podmínkách je natvrdo");
 });
 
 test("1.18.8 bezpečnostní brána je pryč, výuková karta místo ní", () => {

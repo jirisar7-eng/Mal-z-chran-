@@ -34,13 +34,13 @@ test("1.18.2 (E5): hovor ukazuje jen aktuální otázku — žádná historie ch
   assert.ok(call.includes("q-title"), "CallScreen: chybí velký nadpis otázky (.q-title)");
   assert.ok(call.includes("currentQuestion"), "CallScreen: chybí stav aktuální otázky");
   assert.ok(call.includes("lastDisp"), "CallScreen: chybí jedna bublina dispečera (lastDisp)");
-  assert.ok(call.includes("TRÉNINK · NENÍ TO SKUTEČNÉ VOLÁNÍ"), "CallScreen: chybí odznak TRÉNINK");
+  assert.ok(call.includes("Jen trénink"), "CallScreen: chybí odznak Jen trénink (1.18.23, jako na číselníku)");
   assert.ok(!call.includes("Hraje:"), "CallScreen: řádek „Hraje: <jméno>“ se má smazat");
   assert.ok(!call.includes("● Tréninkový hovor"), "CallScreen: starý řádek „● Tréninkový hovor“ má nahradit odznak");
   assert.ok(call.includes("Nezavěšuj první"), "CallScreen: bezpečnostní pravidlo „Nezavěšuj první“ musí zůstat");
   assert.ok(
-    call.includes("Odpověz, až budeš připravený. Čas neběží."),
-    "CallScreen: chybí poznámka „Odpověz, až budeš připravený. Čas neběží.“",
+    call.includes("Odpověz, až budeš připravený — čas neběží."),
+    "CallScreen: chybí poznámka „Odpověz, až budeš připravený — čas neběží.“",
   );
   // Řádek dispečera: jen „Jméno · číslo“, bez dalších řádků.
   assert.ok(call.includes("{persona.name} · {lineNumber}"), "CallScreen: řádek dispečera není „Jméno · číslo“");

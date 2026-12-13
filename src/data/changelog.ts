@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.22";
+export const APP_VERSION = "1.18.23";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.22 beta";
+export const APP_VERSION_LABEL = "1.18.23 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,20 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.23 beta",
+    date: "2026-12-13",
+    changes: [
+      "Čtyři nové písničky se zpěvem: Klidný hlas, pomalá slova ve dvou verzích o dýchání a pomalé řeči při hovoru a Kdy volat a kdy ne ve dvou verzích o tom, kdy volat pomoc a kdy říct dospělému. Jsou v aplikaci i na webu a jdou stáhnout pro poslech bez internetu",
+      "Rodičovské stránky jsou na mobilu kratší a přehlednější: Témata výuky jsou tři rozbalovací skupiny s počtem zapnutých témat a tlačítky Zapnout vše / Vypnout vše místo 90 přepínačů pod sebou, ve Více přibyly chybějící řádky Témata výuky, Hlas předčítání, Soukromí a data a Aktualizace a názvy řádků sedí s cílovými stránkami, ve Vzhledu jsou vlastní barvy pod rozbalením, v průvodci pro rodiče i editoru profilu drží hlavní tlačítko dole na obrazovce a dlouhá vysvětlení ve Statistikách, Podnětu, Podpoře, Instalaci a nápovědě jsou schovaná pod rozbalením",
+      "Cesta pokroku v Profilech je opravená: celá se vejde do karty i při větší velikosti prvků a zoomu, Sam je malý a průhledný bez bílého obdélníku a zastávky sedí na kamenech denní cesty i hvězdách noční cesty",
+      "Stránka Poskytovatel a klíč je kompaktní: nahoře stav vybraného poskytovatele jednou větou, výběr jako rozbalovací seznam, klíč a test hned pod ním a detaily, limity i srovnávací tabulka pod rozbalením. Fajfku má jen vybraný poskytovatel, uložený klíč u ostatních je popsaný textem",
+      "Editor omalovánek je na mobilu kompaktní: obrázek nahoře, jedna řada barev a jedna řada nástrojů dole bez posouvání, vlastní barva, uložení a tisk jsou pod tlačítkem Další. Ťuknutí přesně na linku najde nejbližší plochu a koruna stromu u Sama na procházce se vybarví celá jedním ťuknutím",
+      "Záznamy hovorů jsou snadno k nalezení: ve Více hned nahoře pod účtem rodiče a odkaz na ně je i v nastavení AI dispečera",
+      "Stránka AI dispečer je po nastavení přehlednější: velké potvrzení o trénování na datech se ukazuje jen při prvním výběru poskytovatele nebo změně poskytovatele či klíče, po potvrzení zůstává krátký řádek se stavem a tlačítkem Změnit, přes které jde souhlas odvolat. Dlouhý úvod je po nastavení zkrácený a celé vysvětlení je pod rozbalením Jak AI dispečer funguje",
+      "Dětské a výukové stránky jsou na mobilu přehlednější: v Tréninku jsou nahoře záložky Situace a Další trénink, takže výuka není schovaná pod scénáři, v hovoru i volném hovoru jsou odpovědi a ovládání vidět bez posouvání, u Linky bezpečí jsou odpovědi hned pod otázkou a informace pro dospělé pod rozbalením, výukové seznamy už neukazují kódy témat, v hodnocení a úvodu drží hlavní tlačítka dole na obrazovce a v editoru vlastní situace je povinné nahoře, nepovinné pod rozbalením a Uložit dole",
+    ],
+  },
   {
     version: "1.18.22 beta",
     date: "2026-12-13",

@@ -272,36 +272,36 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
 
   return (
     <div className="card phone-call">
-      <div className="quit-row">
-        <button className="quit" onClick={endCall}>
+      {/* UX 1.18.23: mikrofon byl na 0,94 a Zavěsit na 1,07
+          obrazovky. Hlavička je vodorovná, označení tréninku
+          v řádku s ukončením a přepínač hlasu až pod ovládáním —
+          hlavní akce (mluvit / zavěsit) jsou vidět bez scrollu. */}
+      <div className="quit-row" style={{ justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <span className="train-badge" style={{ fontSize: 17, padding: "8px 14px" }}>
+          Jen trénink
+        </span>
+        <button className="quit" onClick={endCall} style={{ minHeight: 56, whiteSpace: "nowrap" }}>
           ✕ Ukončit trénink
         </button>
       </div>
-      <p className="notice phone-training-note">
-        Tréninkový hovor — nikomu se doopravdy nevolá.
-      </p>
-      <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} />
 
-      <div className="phone-head">
+      <div className="phone-head" style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", marginBottom: 10 }}>
         <img
           className="phone-avatar"
           src={assetUrl(AVATARS[persona.avatar].file)}
           alt={`${persona.name}, ${persona.title}`}
-          width="120"
-          height="120"
+          width="72"
+          height="72"
+          style={{ width: 72, height: 72, flexShrink: 0 }}
         />
-        <div className="phone-name">
-          {persona.name} — {persona.title}
-          {persona.title.includes(persona.number) ? "" : ` (${persona.number})`}
-        </div>
-        <div className="phone-state" aria-live="polite">
-          {stateText}
-        </div>
-        <div className="call-child">
-          <img src={assetUrl(AVATARS[profile.avatar].file)} alt={AVATARS[profile.avatar].label} width="36" height="36" />
-          <span>
-            Hraje: <b>{profile.name}</b>
-          </span>
+        <div>
+          <div className="phone-name" style={{ marginTop: 0 }}>
+            {persona.name} — {persona.title}
+            {persona.title.includes(persona.number) ? "" : ` (${persona.number})`}
+          </div>
+          <div className="phone-state" aria-live="polite">
+            {stateText}
+          </div>
         </div>
       </div>
 
@@ -332,7 +332,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       <div className="phone-controls">
         {voiceEnabled ? (
           state === "listening" ? (
-            <button type="button" className="mic-btn listening" onClick={cancelListening} aria-label="Zrušit poslech">
+            <button type="button" className="mic-btn listening" onClick={cancelListening} aria-label="Zrušit poslech" style={{ flex: "1 1 0", minWidth: 0 }}>
               <IconMic size={40} />
               <span>Poslouchám… ťukni pro zrušení</span>
             </button>
@@ -343,6 +343,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
               onClick={startListening}
               disabled={state === "answering"}
               aria-label="Mluvit s dispečerem"
+              style={{ flex: "1 1 0", minWidth: 0 }}
             >
               <IconMic size={40} />
               <span>{state === "speaking" ? "Mluvit" : "Stiskni a mluv"}</span>
@@ -357,7 +358,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
               void startListening();
             }}
             disabled={state === "answering"}
-            aria-label="Zapnout mikrofon a mluvit s dispečerem"
+            aria-label="Zapnout mikrofon a mluvit s dispečerem" style={{ flex: "1 1 0", minWidth: 0 }}
           >
             <IconMic size={40} />
             <span>Zapnout mikrofon a mluvit</span>
@@ -368,7 +369,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
           </p>
         )}
 
-        <button type="button" className="hangup-btn" onClick={endCall} aria-label="Zavěsit a ukončit hovor">
+        <button type="button" className="hangup-btn" onClick={endCall} aria-label="Zavěsit a ukončit hovor" style={{ flex: "1 1 0", minWidth: 0 }}>
           <IconPhone size={40} />
           <span>Zavěsit</span>
         </button>
@@ -392,7 +393,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
             aria-label="Zpráva dispečerovi"
             autoComplete="off"
             disabled={state === "answering" || state === "listening"}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minHeight: 56, fontSize: 17 }}
           />
           <button
             type="button"
@@ -406,8 +407,11 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
         </div>
       )}
 
-      <p className="hint-text" style={{ marginTop: 12 }}>
-        {FREE_CALL_TRAINING_NOTE} Když se něco stane doopravdy, volej 112.
+      <div style={{ marginTop: 12 }}>
+        <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} compact />
+      </div>
+      <p className="hint-text" style={{ marginTop: 4, fontSize: 17 }}>
+        Tréninkový hovor — nikomu se doopravdy nevolá. Když se něco stane doopravdy, volej 112.
       </p>
     </div>
   );

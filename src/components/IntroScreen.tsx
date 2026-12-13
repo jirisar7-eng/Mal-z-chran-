@@ -89,12 +89,25 @@ export default function IntroScreen({ mode, onDone }: Props) {
         právo. Podrobnosti jsou v podmínkách užití a v nápovědě.
       </p>
 
-      <button type="button" className="btn" onClick={onDone}>
-        {mode === "firstRun" ? "Rozumím, pokračovat" : "Zavřít"}
-      </button>
-      {mode === "firstRun" && (
-        <p className="small-note">Pokračováním souhlasíte se stavem aplikace popsaným výše. Upozornění se pro tuto verzi znovu nezobrazí; znovu ho najdete v nápovědě a v Co je nového.</p>
-      )}
+      {/* UX 1.18.23: potvrzení bylo na 1,63 obrazovky. Obsah
+          (rizika, co funguje/nefunguje) se nekrátí, akce je sticky
+          dole a viditelná hned. */}
+      <div
+        style={{
+          position: "sticky",
+          bottom: 8,
+          background: "var(--surface)",
+          padding: "8px 0 4px",
+          marginTop: 12,
+        }}
+      >
+        <button type="button" className="btn" onClick={onDone} style={{ marginTop: 0, minHeight: 56, fontSize: 17 }}>
+          {mode === "firstRun" ? "Rozumím, pokračovat" : "Zavřít"}
+        </button>
+        {mode === "firstRun" && (
+          <p className="small-note" style={{ marginBottom: 0 }}>Pokračováním souhlasíte se stavem aplikace popsaným výše. Upozornění se pro tuto verzi znovu nezobrazí; znovu ho najdete v nápovědě a v Co je nového.</p>
+        )}
+      </div>
     </div>
   );
 }

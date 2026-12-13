@@ -76,19 +76,6 @@ export default function SupportScreen({ onBack }: Props) {
         dalších aplikací pro děti.
       </p>
 
-      <h3>Proč podpořit</h3>
-      <p>
-        Vaše podpora jde na další vývoj programu Bezpečně se Samem — nové situace k
-        nácviku, nové hlasy a jazyky — a na další aplikace pro děti,
-        třeba nácvik volání pro další věkové skupiny nebo další
-        pomůcky pro děti s PAS a ADHD.
-      </p>
-      <p>
-        Podpora je dobrovolná. Aplikace zůstane zdarma pro všechny,
-        ať už podpoříte, nebo ne. Žádná částka není „správná" —
-        pomůže každá.
-      </p>
-
       <h3>Podpora bankovním převodem</h3>
       <p>
         <img
@@ -167,6 +154,22 @@ export default function SupportScreen({ onBack }: Props) {
           Měna: česká koruna ({account.currency})
         </p>
       )}
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)", marginTop: 16 }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Proč podpořit</summary>
+      <p>
+        Vaše podpora jde na další vývoj programu Bezpečně se Samem — nové situace k
+        nácviku, nové hlasy a jazyky — a na další aplikace pro děti,
+        třeba nácvik volání pro další věkové skupiny nebo další
+        pomůcky pro děti s PAS a ADHD.
+      </p>
+      <p>
+        Podpora je dobrovolná. Aplikace zůstane zdarma pro všechny,
+        ať už podpoříte, nebo ne. Žádná částka není „správná" —
+        pomůže každá.
+      </p>
+
+      </details>
 
       <h3>Jiná podpora než peníze</h3>
       <ul>

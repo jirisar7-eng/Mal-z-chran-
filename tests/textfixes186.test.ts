@@ -144,8 +144,8 @@ test("textfix 1.18.6 (5): věta o ukládání motivu je na stránce Vzhled práv
     appearance.split(sentence).length - 1 + panel.split(sentence).length - 1;
   assert.equal(count, 1, `Vzhled: věta je na stránce ${count}×, má být 1×`);
   assert.ok(
-    appearance.includes(sentence),
-    "SettingsAppearance: věta zmizela ze stránky",
+    panel.includes(sentence),
+    "ThemeSettings: věta zmizela ze stránky Vzhled (UX 1.18.23: je v panelu pod nadpisem)",
   );
   assert.ok(
     appearance.includes('import ThemeSettingsPanel from "../ThemeSettings"'),

@@ -39,7 +39,7 @@ type TermsCategoryId = "about" | "usage" | "privacy" | "ai" | "liability";
 function TermsAbout() {
   return (
     <>
-    <h3>1. Úvodní ustanovení</h3>
+    <h3 id="bod-1">1. Úvodní ustanovení</h3>
       <p>
         1.1. Tyto podmínky užití (dále jen „Podmínky&quot;) upravují
         používání aplikace Bezpečně se Samem — webové verze a verze PWA
@@ -70,7 +70,7 @@ function TermsAbout() {
         jeho zákonný zástupce (rodič), který zároveň odpovídá za dohled nad
         dítětem při používání Aplikace (viz oddíl 5).
       </p>
-    <h3>2. Identifikace poskytovatele</h3>
+    <h3 id="bod-2">2. Identifikace poskytovatele</h3>
       <p>
         2.1. Poskytovatelem Aplikace a Webu je <strong>Jiří Šár, fyzická
         osoba, nepodnikatel</strong> — samouk a nadšenec, který Aplikaci
@@ -90,7 +90,7 @@ function TermsAbout() {
         2.3. Zdrojový kód Aplikace je veřejně dostupný v repozitáři
         jirisar7-eng/Mal-z-chran- na GitHubu.
       </p>
-    <h3>12. Duševní vlastnictví</h3>
+    <h3 id="bod-12">12. Duševní vlastnictví</h3>
       <p>
         12.1. Aplikace, Web, jejich texty, ilustrace, loga a další obsah jsou
         chráněny autorským právem podle zákona č. 121/2000 Sb., autorský
@@ -103,7 +103,7 @@ function TermsAbout() {
         používat ke komerčním účelům nad rámec toho, co dovoluje zákon nebo
         licence zdrojového kódu.
       </p>
-    <h3>13. Změny Podmínek</h3>
+    <h3 id="bod-13">13. Změny Podmínek</h3>
       <p>
         13.1. Poskytovatel může Podmínky měnit. Aktuální znění je vždy
         zveřejněno na této stránce a v Aplikaci (nápověda). O podstatné
@@ -114,7 +114,7 @@ function TermsAbout() {
         se změnou souhlasí. Pokud se změnou nesouhlasí, má Aplikaci a Web
         přestat používat.
       </p>
-    <h3>15. Závěrečná ustanovení</h3>
+    <h3 id="bod-15">15. Závěrečná ustanovení</h3>
       <p>
         15.1. Pokud se některé ustanovení těchto Podmínek ukáže neplatným
         nebo nevymahatelným, ostatní ustanovení zůstávají v platnosti.
@@ -135,7 +135,7 @@ function TermsAbout() {
 function TermsUsage() {
   return (
     <>
-    <h3>3. Povaha služby — jen trénink, nikdy skutečné volání</h3>
+    <h3 id="bod-3">3. Povaha služby — jen trénink, nikdy skutečné volání</h3>
       <p>
         3.1. Bezpečně se Samem je pouze <strong>tréninková pomůcka a simulace
         pro děti</strong>. Hovor v Aplikaci nikam doopravdy nevede, z Aplikace
@@ -153,7 +153,7 @@ function TermsUsage() {
         říct, co se stalo, říct, kde jsou, a poslouchat dispečera. Nenahrazuje
         výuku první pomoci ani zdravotnické vzdělávání.
       </p>
-    <h3>5. Uživatelé a děti, dohled rodiče</h3>
+    <h3 id="bod-5">5. Uživatelé a děti, dohled rodiče</h3>
       <p>
         5.1. Aplikace je určena dětem přibližně 6–12 let, především dětem
         s poruchou autistického spektra a ADHD, a jejich rodičům. Používat
@@ -176,7 +176,7 @@ function TermsUsage() {
         zákonného zástupce neukládá osobní údaje dětí na server
         (viz oddíl 9).
       </p>
-    <h3>6. Práva a povinnosti uživatele</h3>
+    <h3 id="bod-6">6. Práva a povinnosti uživatele</h3>
       <p>
         6.1. Uživatel se zavazuje používat Aplikaci a Web pouze k účelu, ke
         kterému slouží, a neporušovat právní předpisy České republiky
@@ -199,7 +199,7 @@ function TermsUsage() {
         poskytovatel může její funkce měnit, omezit nebo ukončit bez náhrady
         (viz oddíl 11).
       </p>
-    <h3>10. Podněty od uživatelů a jejich moderování</h3>
+    <h3 id="bod-10">10. Podněty od uživatelů a jejich moderování</h3>
       <p>
         10.1. Jen když uživatel při odeslání podnětu udělí souhlas se
         zveřejněním, uděluje poskytovateli bezúplatnou nevýhradní
@@ -220,7 +220,7 @@ function TermsUsage() {
         Proti rozhodnutí o nezveřejnění nebo odstranění obsahu se lze
         odvolat kontaktem podle oddílu 2.
       </p>
-    <h3>11. Dostupnost, změny a ukončení služby</h3>
+    <h3 id="bod-11">11. Dostupnost, změny a ukončení služby</h3>
       <p>
         11.1. Poskytovatel usiluje o to, aby Aplikace a Web byly dostupné,
         ale <strong>nezaručuje nepřetržitou ani bezchybnou dostupnost</strong>.
@@ -246,7 +246,7 @@ function TermsUsage() {
 function TermsPrivacy() {
   return (
     <>
-    <h3>9. Ochrana osobních údajů (GDPR)</h3>
+    <h3 id="bod-9">9. Ochrana osobních údajů (GDPR)</h3>
       <p>
         9.1. Správcem osobních údajů je poskytovatel podle oddílu 2.
         Zpracování osobních údajů se řídí nařízením Evropského parlamentu
@@ -432,7 +432,7 @@ function TermsPrivacy() {
 function TermsAi() {
   return (
     <>
-    <h3>8. AI dispečer (Groq, Cloudflare a další, serverová cesta)</h3>
+    <h3 id="bod-8">8. AI dispečer (Groq, Cloudflare a další, serverová cesta)</h3>
       <p>
         8.1. Volitelná funkce AI dispečera využívá službu některého
         z poskytovatelů z tabulky v bodě 8.7 (free tier). Zapnutí AI
@@ -531,7 +531,7 @@ function TermsAi() {
 function TermsLiability() {
   return (
     <>
-    <h3>4. Zdravotnický obsah — zatím bez odborné revize</h3>
+    <h3 id="bod-4">4. Zdravotnický obsah — zatím bez odborné revize</h3>
       <p>
         4.1. Zdravotnický obsah Aplikace je rozsáhlejší, než jen
         původních pět témat: Aplikace obsahuje 13 zdravotnických scénářů
@@ -557,7 +557,7 @@ function TermsLiability() {
         a podle platných zásad první pomoci. V případě pochybností volejte
         112.
       </p>
-    <h3>7. Odpovědnost poskytovatele a její omezení</h3>
+    <h3 id="bod-7">7. Odpovědnost poskytovatele a její omezení</h3>
       <p>
         7.1. Aplikace a Web jsou poskytovány ve stavu „jak stojí&quot; (as
         is), bez záruky jakéhokoli druhu, výslovné ani konkludentní, včetně
@@ -593,7 +593,7 @@ function TermsLiability() {
         do Aplikace nesprávné údaje (například špatnou adresu do krizové
         karty) nebo že se spolehl na zastaralou verzi Aplikace.
       </p>
-    <h3>14. Rozhodné právo, řešení sporů</h3>
+    <h3 id="bod-14">14. Rozhodné právo, řešení sporů</h3>
       <p>
         14.1. Tyto Podmínky a vztahy z nich vyplývající se řídí{" "}
         <strong>právem České republiky</strong>, zejména zákonem
@@ -619,21 +619,48 @@ function TermsLiability() {
   );
 }
 
-function TermsCategory({ title, onBack, children }: {
+function TermsCategory({ title, points, onBack, children }: {
   title: string;
+  /** Rozcestník bodů kategorie (UX 1.18.23) — skok na nadpis bodu. */
+  points: { num: number; label: string }[];
   onBack: () => void;
   children: ReactNode;
 }) {
   return (
     <div className="card">
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět na Podmínky užití
-      </button>
       <h2>{title}</h2>
+      <div className="row" style={{ flexWrap: "wrap", marginTop: 0, marginBottom: 8 }}>
+        {points.map((point) => (
+          <button
+            key={point.num}
+            type="button"
+            className="btn ghost small"
+            style={{ marginTop: 0 }}
+            onClick={() =>
+              document
+                .getElementById(`bod-${point.num}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+          >
+            {point.num}. {point.label}
+          </button>
+        ))}
+      </div>
       {children}
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět na Podmínky užití
-      </button>
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
+        <button className="btn ghost" style={{ marginTop: 0 }} onClick={onBack}>
+          ← Zpět na Podmínky užití
+        </button>
+      </div>
     </div>
   );
 }
@@ -650,25 +677,20 @@ export default function TermsScreen({ onBack, language }: Props) {
   const [category, setCategory] = useState<TermsCategoryId | null>(null);
   const backToHub = () => setCategory(null);
 
-  if (category === "about") return <TermsCategory title="O aplikaci" onBack={backToHub}><TermsAbout /></TermsCategory>;
-  if (category === "usage") return <TermsCategory title="Používání" onBack={backToHub}><TermsUsage /></TermsCategory>;
-  if (category === "privacy") return <TermsCategory title="Soukromí a data" onBack={backToHub}><TermsPrivacy /></TermsCategory>;
-  if (category === "ai") return <TermsCategory title="AI dispečer" onBack={backToHub}><TermsAi /></TermsCategory>;
-  if (category === "liability") return <TermsCategory title="Odpovědnost a právo" onBack={backToHub}><TermsLiability /></TermsCategory>;
+  if (category === "about") return <TermsCategory title="O aplikaci" points={[{ num: 1, label: "Úvod" }, { num: 2, label: "Poskytovatel" }, { num: 12, label: "Autorská práva" }, { num: 13, label: "Změny" }, { num: 15, label: "Závěr" }]} onBack={backToHub}><TermsAbout /></TermsCategory>;
+  if (category === "usage") return <TermsCategory title="Používání" points={[{ num: 3, label: "Jen trénink" }, { num: 5, label: "Děti a dohled" }, { num: 6, label: "Práva a povinnosti" }, { num: 10, label: "Podněty" }, { num: 11, label: "Dostupnost" }]} onBack={backToHub}><TermsUsage /></TermsCategory>;
+  if (category === "privacy") return <TermsCategory title="Soukromí a data" points={[{ num: 9, label: "Ochrana osobních údajů" }]} onBack={backToHub}><TermsPrivacy /></TermsCategory>;
+  if (category === "ai") return <TermsCategory title="AI dispečer" points={[{ num: 8, label: "AI dispečer" }]} onBack={backToHub}><TermsAi /></TermsCategory>;
+  if (category === "liability") return <TermsCategory title="Odpovědnost a právo" points={[{ num: 4, label: "Zdravotnický obsah" }, { num: 7, label: "Odpovědnost" }, { num: 14, label: "Právo a spory" }]} onBack={backToHub}><TermsLiability /></TermsCategory>;
 
   return (
     <div className="card">
-      <button className="btn ghost" onClick={onBack}>
-        ← Zpět
-      </button>
       <h2>Podmínky užití — Bezpečně se Samem</h2>
       <p className="sub">
-        Přečtěte si prosím celé podmínky, než aplikaci pustíte dítěti. Jsou
-        napsané srozumitelně, ale podrobně, jak to vyžadují právní předpisy
-        České republiky a Evropské unie. Používáním aplikace nebo webu
-        s nimi souhlasíte.
+        Přečtěte si prosím celé podmínky, než aplikaci pustíte dítěti.
+        Používáním aplikace nebo webu s nimi souhlasíte. Poslední
+        aktualizace: 13. prosince 2026, verze {APP_VERSION_LABEL}.
       </p>
-      <p>Poslední aktualizace: 13. prosince 2026. Verze aplikace: {APP_VERSION_LABEL}.</p>
       <p className="hint-text">
         <strong>Stav tohoto textu:</strong> tyto Podmínky zatím
         <strong>neprošly odbornou právní revizí a nejsou právně
@@ -687,32 +709,55 @@ export default function TermsScreen({ onBack, language }: Props) {
         Podmínky jsou rozdělené do pěti kategorií — otevřete jen tu,
         kterou potřebujete. Číslování bodů zůstává stejné jako dřív.
       </p>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setCategory("about")}>
-        <b>O aplikaci</b>
-        <br />
-        <span className="sub">Body 1, 2, 12, 13 a 15 — Co služba je, kdo ji poskytuje, autorská práva, změny a závěr</span>
+      <button type="button" className="menu-row" onClick={() => setCategory("about")}>
+        <span className="menu-text">
+          O aplikaci
+          <small className="menu-sub">Body 1, 2, 12, 13 a 15 — Co služba je, kdo ji poskytuje, autorská práva, změny a závěr</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setCategory("usage")}>
-        <b>Používání</b>
-        <br />
-        <span className="sub">Body 3, 5, 6, 10 a 11 — Jen trénink, děti a dohled rodiče, práva a povinnosti, podněty, dostupnost</span>
+      <button type="button" className="menu-row" onClick={() => setCategory("usage")}>
+        <span className="menu-text">
+          Používání
+          <small className="menu-sub">Body 3, 5, 6, 10 a 11 — Jen trénink, děti a dohled rodiče, práva a povinnosti, podněty, dostupnost</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setCategory("privacy")}>
-        <b>Soukromí a data</b>
-        <br />
-        <span className="sub">Bod 9 — Jak se chrání osobní údaje, účet, statistiky, práva podle GDPR</span>
+      <button type="button" className="menu-row" onClick={() => setCategory("privacy")}>
+        <span className="menu-text">
+          Soukromí a data
+          <small className="menu-sub">Bod 9 — Jak se chrání osobní údaje, účet, statistiky, práva podle GDPR</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setCategory("ai")}>
-        <b>AI dispečer</b>
-        <br />
-        <span className="sub">Bod 8 — Jak funguje AI dispečer, co se posílá, serverová cesta, tabulka modelů</span>
+      <button type="button" className="menu-row" onClick={() => setCategory("ai")}>
+        <span className="menu-text">
+          AI dispečer
+          <small className="menu-sub">Bod 8 — Jak funguje AI dispečer, co se posílá, serverová cesta, tabulka modelů</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setCategory("liability")}>
-        <b>Odpovědnost a právo</b>
-        <br />
-        <span className="sub">Body 4, 7 a 14 — Zdravotnický obsah bez revize, omezení odpovědnosti, právo a spory</span>
+      <button type="button" className="menu-row" onClick={() => setCategory("liability")}>
+        <span className="menu-text">
+          Odpovědnost a právo
+          <small className="menu-sub">Body 4, 7 a 14 — Zdravotnický obsah bez revize, omezení odpovědnosti, právo a spory</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
-
+      <div
+        style={{
+          position: "sticky",
+          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          zIndex: 20,
+          marginTop: 16,
+          padding: "8px 0",
+          background: "var(--surface)",
+        }}
+      >
+        <button className="btn ghost" style={{ marginTop: 0 }} onClick={onBack}>
+          ← Zpět
+        </button>
+      </div>
     </div>
   );
 }

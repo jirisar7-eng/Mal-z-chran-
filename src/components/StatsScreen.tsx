@@ -41,23 +41,6 @@ export default function StatsScreen({ onBack }: Props) {
     <div className="card help">
       <h2><IconTarget size={24} /> Statistiky</h2>
       <p className="sub">Kolik se trénuje — anonymně, bez jmen a adres.</p>
-      <p className="hint-text">
-        Co se odesílá: jen typ události (návštěva, zahájení a dokončení
-        tréninku, stažení APK), id situace, verze aplikace a u návštěvy
-        anonymní zdroj (doména odkazující stránky a UTM parametry).
-        Tyto souhrnné anonymní počty se počítají u všech bez souhlasu,
-        bez cookies a bez ukládání IP adresy. Žádná jména, adresy,
-        telefony, e-maily ani údaje, podle kterých by šlo někoho
-        poznat. Jen se souhlasem rodiče se navíc pro denní počet
-        unikátních připojení z IP adresy návštěvy spočítá
-        jednosměrný otisk — IP se neukládá a otisk se do 48 hodin smaže, zůstane
-        jen číslo za den. Souhlas jde kdykoli změnit v nastavení
-        Soukromí a data (Unikátní připojení); odmítnutí zastaví jen
-        otisk IP, anonymní součty běží dál. Události se na serveru
-        uchovávají nejvýš 2 roky. Lokální počítadlo na tomto zařízení
-        běží dál a nikam nejde.
-      </p>
-
       {!loaded && <p>Načítám statistiky…</p>}
 
       {loaded && summary && (
@@ -156,6 +139,26 @@ export default function StatsScreen({ onBack }: Props) {
           </p>
         </div>
       )}
+
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Co se odesílá a jak se počítá</summary>
+        <p className="hint-text">
+        Co se odesílá: jen typ události (návštěva, zahájení a dokončení
+        tréninku, stažení APK), id situace, verze aplikace a u návštěvy
+        anonymní zdroj (doména odkazující stránky a UTM parametry).
+        Tyto souhrnné anonymní počty se počítají u všech bez souhlasu,
+        bez cookies a bez ukládání IP adresy. Žádná jména, adresy,
+        telefony, e-maily ani údaje, podle kterých by šlo někoho
+        poznat. Jen se souhlasem rodiče se navíc pro denní počet
+        unikátních připojení z IP adresy návštěvy spočítá
+        jednosměrný otisk — IP se neukládá a otisk se do 48 hodin smaže, zůstane
+        jen číslo za den. Souhlas jde kdykoli změnit v nastavení
+        Soukromí a data (Unikátní připojení); odmítnutí zastaví jen
+        otisk IP, anonymní součty běží dál. Události se na serveru
+        uchovávají nejvýš 2 roky. Lokální počítadlo na tomto zařízení
+        běží dál a nikam nejde.
+              </p>
+      </details>
 
       <button className="btn ghost" onClick={onBack}>
         ← Zpět

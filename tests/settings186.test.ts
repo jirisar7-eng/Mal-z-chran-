@@ -48,7 +48,7 @@ test("1.18.6 nastavení: hub vede na všech 7 podstránek včetně nové stránk
   assert.ok(hub.includes("Rodič a účet"), "hub: chybí řádek Rodič a účet");
   assert.ok(hub.includes("Klidný režim"), "hub: chybí klidný režim ve Vzhledu");
   assert.ok(hub.includes("Vlastní situace"), "hub: chybí vlastní situace ve Výuce");
-  assert.ok(hub.includes("Verze aplikace"), "hub: chybí verze aplikace v oddílu Aplikace");
+  assert.ok(hub.includes("Co je nového"), "hub: chybí Co je nového v oddílu Aplikace (UX 1.18.23)");
   assert.ok(hub.includes("Podmínky užití"), "hub: chybí podmínky užití v oddílu Aplikace");
   assert.ok(hub.includes("Kontakt"), "hub: chybí kontakt v oddílu Aplikace");
 });

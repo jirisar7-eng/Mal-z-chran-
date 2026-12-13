@@ -57,9 +57,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         <span>Záchranné brzdy „Nevím, co říct" a „Bojím se" v hovoru</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Když dítě v hovoru zamrzne nebo se bojí, tlačítko mu nabídne
-        klidnou kartu s jednoduchou větou a uklidněním. Nepočítá se to
-        jako chyba a neubírá hvězdičku.
+        Když dítě zamrzne nebo se bojí, nabídne klidnou kartu
+        s jednoduchou větou. Není to chyba, hvězdičku neubírá.
       </p>
       <div className="row">
         <button
@@ -72,8 +71,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         <span><IconSound size={18} /> Předčítat otázky dispečera nahlas</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Výchozí zapnuto: dispečer mluví sám. Hlas jde vypnout i přímo
-        v hovoru přepínačem u dispečera — bez chození do nastavení.
+        Výchozí zapnuto: dispečer mluví sám, vypnout jde i v hovoru.
       </p>
       {czechVoiceAvailable === false && (
         <p className="hint-text" style={{ marginTop: 4 }}>
@@ -92,8 +90,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         <span><IconLeaf size={18} /> Klidný režim</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Vypne animace, jemné přechody i hudbu na pozadí. Na hlas dispečera nemá vliv —
-        ten se řídí přepínačem předčítání, nebo přímo v hovoru.
+        Vypne animace, přechody i hudbu. Na hlas dispečera nemá vliv.
       </p>
       <div className="row">
         <button
@@ -108,7 +105,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         {sttSupported()
-          ? "V hovoru přibude tlačítko mikrofonu — dítě může odpověď říct nahlas. Přepis se ukáže k potvrzení a žádná nahrávka se neukládá."
+          ? "Dítě může odpověď říct nahlas; přepis se ukáže k potvrzení, nahrávka se neukládá."
           : "V tomto prohlížeči není hlasový vstup k dispozici (funguje v Chrome a Edge). Dítě odpovídá klikáním."}
       </p>
       <div className="row">
@@ -122,8 +119,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         <span>Piktogramy u odpovědí</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
-        Text je vidět vždycky.
+        U odpovědí ano / ne / nevím obrázek vedle textu.
       </p>
       <div className="row">
         <button
@@ -136,9 +132,8 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         <span><IconMusic size={18} /> Hudba na pozadí</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Písničky se Samem hrají tiše na běžných obrazovkách. Při hovoru,
-        na číselníku a při předčítání hudba sama ztichne. Klidný režim
-        hudbu vypíná. Výchozí je vypnutá.
+        Písničky tiše na pozadí; při hovoru a předčítání ztichnou.
+        Klidný režim hudbu vypíná.
       </p>
       {musicEnabled && (
         <div className="row" role="group" aria-label="Skladba na pozadí">

@@ -1,6 +1,6 @@
 # Binární soubory mimo repozitář — Bezpečně se Samem 1.18.22
 # Snapshot push do GitHubu binární soubory neumí, proto v repu nejsou.
-# Počet: 154 (115 do 1.18.22 grafiky + 39 omalovánek 1.18.22;
+# Počet: 162 (115 do 1.18.22 grafiky + 39 omalovánek 1.18.22;
 # audit 1.18.20 uváděl 111 chybějících souborů celkem;
 # z toho 108 binárních + workflow + test + tsbuildinfo — viz
 # REPRODUKOVATELNY-BUILD.md). Cesty jsou relativní ke kořeni stromu
@@ -24,6 +24,10 @@ prezentace/audio/klidne-misto-2-304.mp3
 prezentace/audio/pochod-1-118.mp3
 prezentace/audio/pochod-2-118.mp3
 prezentace/audio/znelka-027.mp3
+prezentace/audio/kdy-volat-kdy-ne-2-054.mp3
+prezentace/audio/kdy-volat-kdy-ne-1-052.mp3
+prezentace/audio/klidny-hlas-2-210.mp3
+prezentace/audio/klidny-hlas-1-158.mp3
 prezentace/favicon-16x16.png
 prezentace/favicon-32x32.png
 prezentace/favicon.ico
@@ -94,6 +98,10 @@ public/audio/klidne-misto-2-304.mp3
 public/audio/pochod-1-118.mp3
 public/audio/pochod-2-118.mp3
 public/audio/znelka-027.mp3
+public/audio/kdy-volat-kdy-ne-2-054.mp3
+public/audio/kdy-volat-kdy-ne-1-052.mp3
+public/audio/klidny-hlas-2-210.mp3
+public/audio/klidny-hlas-1-158.mp3
 public/icons/apple-touch-icon.png
 public/icons/icon-192.png
 public/icons/icon-512-maskable.png
@@ -121,6 +129,7 @@ public/qr-platba.png
 public/images/cesta-pokroku-den.webp
 public/images/cesta-pokroku-noc.webp
 public/images/sam-cely.webp
+public/images/sam-cesta.webp
 public/images/sam-operator.webp
 public/images/scenar-pozar.webp
 public/images/scenar-nereaguje.webp
