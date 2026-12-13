@@ -14,6 +14,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.18.22 beta",
     date: "2026-12-13",
     changes: [
+      "Přehlednější ovládání: číselník situace a tlačítko Zavolat jsou vidět bez posouvání, v dlouhých nastaveních drží tlačítko Uložit dole na obrazovce, changelog a nápověda jsou po tématech a starší verze schované pod tlačítkem, cookies lišta je malá a na webu jsou tisknutelné listy jen na stránce Tisk",
+      "Instalace aplikace má stabilní identitu: nová verze nahradí původní ikonu na ploše místo přidání další a instalační výzva se ukazuje jen jednou",
       "Záznamy hovorů pro rodiče: otázky dispečera a odpovědi dítěte z každého tréninkového i volného hovoru se zapisují jen do tohoto zařízení, včetně toho, jestli odpověď napsala AI, nebo šlo o záložní větu. Rodič je najde za PINem v sekci Více, může je smazat a exportovat pro nahlášení chyby. Nikam se samy neposílají, nesynchronizují se a po 90 dnech nebo nad 30 hovorů se starší mažou",
       "Volný hovor s AI dispečerem reaguje na to, co dítě řekne: drží téma hovoru (i když jde o zvíře), nevymýšlí babičku ani jiné osoby, nic nezlehčuje a při nejasném sdělení se klidně doptá. Mikrofon jde zapnout přímo v hovoru tlačítkem Zapnout mikrofon a mluvit",
       "Synchronizace mezi zařízeními: přihlášený rodič ji může zapnout vlastním souhlasem v nastavení Rodič a účet. Profily včetně krizové karty, pokrok, odznaky, vlastní situace a nastavení se pak sladí mezi zařízeními; AI klíče, PIN ani aktivní profil se nikdy nesynchronizují. Při prvním zapnutí jde data sloučit, odvolání souhlasu je ze serveru vymaže a export jde stáhnout jako JSON",

@@ -34,6 +34,12 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Identita PWA a duplicitní ikony (1.18.22).
+  "Máte na ploše víc ikon": "Máte na ploche viac ikon",
+  "Správná ikona otevře rovnou aplikaci s Domovem, bez adresního řádku prohlížeče": "Správna ikona otvorí rovno aplikáciu s Domovom, bez adresného riadku prehliadača",
+  "Odstranění ikony ani zástupce nemaže profily, pokrok ani nastavení": "Odstránenie ikony ani zástupcu nemaže profily, pokrok ani nastavenia",
+  "vytvoří jen zástupce a při každém opakování další ikonu": "vytvorí len zástupcu a pri každom opakovaní ďalšiu ikonu",
+  "nové verze se pak aktualizují samy a ikona na ploše zůstává jedna": "nové verzie sa potom aktualizujú samy a ikona na ploche zostáva jedna",
   // Rodič a účet — stav a akce nahoře (1.18.22).
   "Účet je volitelný, aplikace funguje plně i bez něj": "Účet je voliteľný, aplikácia funguje plne aj bez neho",
   "je v tomto zařízení známý": "je v tomto zariadení známy",

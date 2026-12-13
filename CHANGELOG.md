@@ -2,6 +2,7 @@
 
 ## 1.18.22 beta — 2026-12-13
 
+- Jedna ikona na ploše: aplikace i web mají stejnou identitu PWA, takže instalace z webu nevytváří druhou aplikaci „Se Samem" a nové verze nahradí původní ikonu místo kupení dalších. Návod na instalaci pozná už nainstalovanou aplikaci a vysvětluje, jak poznat správnou ikonu a odstranit duplicity bez ztráty dat
 - Nové omalovánky: 39 pořádných linkových obrázků (Sam, hasiči, zdravotníci, policie, bezpečí doma i venku, zvířata, Vánoce) místo jednoduchých geometrických tvarů a celostránkový editor přizpůsobený zařízení — na mobilu na výšku je paleta dole, na šířku, tabletu a počítači vedle obrázku. Vybarvuje se ťuknutím do plochy, nechybí guma, zpět a vpřed, vlastní barva, přiblížení s posunem, uložení obrázku a tisk prázdné i vybarvené omalovánky; rozdělaná se ukládá do zařízení
 - Sam je teď všude jeden pejsek: v seznamu situací, hodnocení i na Cestě pokroku místo dřívějšího lidského maskota a Operátor Sam 112 v hovoru má headset. Na Domově je nový obrázek Sama před hasičskou stanicí, nemocnicí a policejní stanicí
 - Situace Požár a Někdo nereaguje mají nové ilustrace místo jednoduchých obrázků; ostatní situace je dostanou postupně ve stejném stylu. Emoji v nadpisech nahradily jednotné ikony

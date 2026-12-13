@@ -3,11 +3,20 @@
   "short_name": "Se Samem",
   "description": "Trénink volání tísňových linek pro děti 6–12 let. Jen simulace, nikam se doopravdy nevolá.",
   "lang": "cs",
-  "start_url": "/",
-  "scope": "/",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/app/",
   "display": "standalone",
   "background_color": "#EEF6F3",
   "theme_color": "#1F7A68",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/app/manifest.webmanifest",
+      "id": "/app/"
+    }
+  ],
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

@@ -50,6 +50,12 @@ export default defineConfig({
         description:
           "Trénink volání tísňových linek pro děti — jen simulace, nikam se doopravdy nevolá.",
         lang: "cs",
+        // IDENTITA PWA (1.18.22): id, start_url i scope jsou navždy
+        // "/app/". Chrome podle id pozná tutéž aplikaci a nová verze
+        // nahradí původní ikonu; změna id/scope by vytvořila další
+        // ikonu na ploše. Stejnou identitu má i manifest webu
+        // (prezentace/site.webmanifest), aby instalace z webu
+        // nevytvářela druhou aplikaci "Se Samem".
         id: "/app/",
         categories: ["education", "kids"],
         start_url: "/app/",
@@ -58,6 +64,10 @@ export default defineConfig({
         orientation: "portrait",
         background_color: "#F4F8FC",
         theme_color: "#1F7A68",
+        prefer_related_applications: false,
+        related_applications: [
+          { platform: "webapp", url: "/app/manifest.webmanifest", id: "/app/" },
+        ],
         shortcuts: [
           { name: "Trénink", short_name: "Trénink", url: "/app/", icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }] },
           { name: "Účet rodiče", short_name: "Účet rodiče", url: "/app/?ucet=1", icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }] },

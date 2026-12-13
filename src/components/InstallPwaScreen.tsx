@@ -21,9 +21,30 @@ interface Props {
   onWeb: () => void;
 }
 
+/** Klíč: aplikace už byla na tomto zařízení nainstalovaná (1.18.22). */
+const INSTALLED_KEY = "mz_pwa_installed";
+
+/** Běžíme jako nainstalovaná aplikace (bez adresního řádku)? */
+function isStandalone(): boolean {
+  try {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as { standalone?: boolean }).standalone === true
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function InstallPwaScreen({ onBack, onWeb }: Props) {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
+  const [installed, setInstalled] = useState<boolean>(() => {
+    try {
+      return isStandalone() || localStorage.getItem(INSTALLED_KEY) === "1";
+    } catch {
+      return isStandalone();
+    }
+  });
 
   useEffect(() => {
     const onBeforeInstall = (e: Event) => {
@@ -35,6 +56,11 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
     const onInstalled = () => {
       setInstalled(true);
       setInstallEvent(null);
+      try {
+        localStorage.setItem(INSTALLED_KEY, "1");
+      } catch {
+        /* úložiště nedostupné — instalace tím není dotčená */
+      }
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
@@ -79,9 +105,16 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
       <ol>
         <li>Otevřete tuto stránku v Chrome.</li>
         <li>Klepněte na ⋮ vpravo nahoře.</li>
-        <li>Zvolte „Nainstalovat aplikaci" (nebo „Přidat na plochu").</li>
+        <li>Zvolte „Nainstalovat aplikaci".</li>
         <li>Potvrďte „Nainstalovat".</li>
       </ol>
+      <p>
+        Pozor na rozdíl: „Přidat na plochu" vytvoří jen zástupce a při
+        každém opakování další ikonu. „Nainstalovat aplikaci" nainstaluje
+        jednu aplikaci — nové verze se pak aktualizují samy a ikona na
+        ploše zůstává jedna.
+      </p>
+
 
       <h3>iPhone — Safari</h3>
       <ol>
@@ -107,6 +140,20 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
         funguje i offline — trénink, tahák i pokrok jsou v ní stejně jako
         tady na webu. Instalace není povinná: trénovat jde i přímo tady.
       </p>
+
+      <h3>Máte na ploše víc ikon „Se Samem"?</h3>
+      <p>
+        Dřívější verze a zástupce z webu mohly vytvořit víc ikon. Správná
+        ikona otevře rovnou aplikaci s Domovem, bez adresního řádku
+        prohlížeče. Ikona, která otevře úvodní stránku webu, je jen
+        zástupce webu a starou aplikaci „Malý záchranář" (APK) už
+        nepoužívejte.
+      </p>
+      <ol>
+        <li>Otevřete ikony jednu po druhé a nechte si tu, která otevře aplikaci a kde vidíte své profily.</li>
+        <li>Ostatní ikony podržte prstem a zvolte „Odebrat" nebo „Odinstalovat".</li>
+        <li>Odstranění ikony ani zástupce nemaže profily, pokrok ani nastavení — data zůstávají v prohlížeči. Jen v nastavení prohlížeče nemažte data webu, tím byste o ně přišli. Pro jistotu si před úklidem můžete zapnout synchronizaci v účtu rodiče.</li>
+      </ol>
 
       <button type="button" className="btn blue" onClick={onWeb}>
         Učit se přímo na webu
