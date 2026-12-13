@@ -156,7 +156,8 @@ test("1.15.2: domov používá SVG místo emoji, žádný šedý kroužek", () =
   assert.ok(list.includes("CategoryIcon"), "ScenarioList.tsx: chybí CategoryIcon");
   assert.ok(list.includes("DiceIcon"), "ScenarioList.tsx: chybí DiceIcon");
   assert.ok(list.includes("WarningIcon"), "ScenarioList.tsx: chybí WarningIcon");
-  assert.ok(list.includes('width="96"'), "ScenarioList.tsx: Sam nemá 96 px");
+  assert.ok(list.includes('width="120"'), "ScenarioList.tsx: Sam pejsek nemá 120 px");
+  assert.ok(list.includes("images/sam-cely.webp"), "ScenarioList.tsx: chybí Sam pejsek");
   const safety = read("src/components/SafetyTeachingCard.tsx");
   assert.ok(!safety.includes("🛡️"), "SafetyTeachingCard.tsx: emoji štítu zůstalo");
   assert.ok(safety.includes("CategoryIcon"), "SafetyTeachingCard.tsx: chybí CategoryIcon");

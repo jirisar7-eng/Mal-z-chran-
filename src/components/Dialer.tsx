@@ -58,7 +58,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
       </div>
       <h2>
         {scenario.illustration ? (
-          <img className="scen-illustration small" src={assetUrl(scenario.illustration)} alt={scenario.title} />
+          <img className={`scen-illustration small${scenario.illustration.endsWith(".webp") ? " photo" : ""}`} src={assetUrl(scenario.illustration)} alt={scenario.title} />
         ) : (
           scenario.icon
         )}{" "}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { homeAddress } from "../lib/storage";
 import { ACCESS_LABELS } from "../types";
 import type { Settings } from "../types";
+import { IconHome, IconPin, IconSpeak } from "./MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -42,7 +43,7 @@ function FindAndSayDrill({ settings, onBack }: { settings: Settings; onBack: () 
   ];
   return (
     <div className="card">
-      <h2>🗣️ Najdi a řekni</h2>
+      <h2><IconSpeak size={24} /> Najdi a řekni</h2>
       <p className="sub">
         Krátké cvičení jen na jednu otázku dispečera — bez celého hovoru.
         Klikni na otázku a ukáže se, co říct.
@@ -119,7 +120,7 @@ export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
   if (!hasAddress) {
     return (
       <div className="card">
-        <h2>🏠 Nauč se svou adresu</h2>
+        <h2><IconHome size={24} /> Nauč se svou adresu</h2>
         <div className="hint bad">
           Nejdřív vyplň adresu v <b>Nastavení pro rodiče</b> — pak si ji tu můžeš
           procvičit.
@@ -138,8 +139,8 @@ export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
   if (phase === "intro") {
     return (
       <div className="card">
-        <h2>🏠 Nauč se svou adresu</h2>
-        <div className="big-addr">📍 {homeAddress(settings)}</div>
+        <h2><IconHome size={24} /> Nauč se svou adresu</h2>
+        <div className="big-addr"><IconPin size={22} /> {homeAddress(settings)}</div>
         <p className="sub">Přečti si adresu pozorně. Pak ji zkus říct zpaměti.</p>
         <button className="btn" onClick={() => setPhase("quiz")}>
           Jdu na to!
@@ -157,7 +158,7 @@ export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
   if (phase === "done") {
     return (
       <div className="card">
-        <h2>🏠 Nauč se svou adresu</h2>
+        <h2><IconHome size={24} /> Nauč se svou adresu</h2>
         <div className="big-addr">
           {score === parts.length ? "🎉 Umíš to celou!" : "👍 Dobrá práce!"}
         </div>
@@ -188,7 +189,7 @@ export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
 
   return (
     <div className="card">
-      <h2>🏠 Nauč se svou adresu</h2>
+      <h2><IconHome size={24} /> Nauč se svou adresu</h2>
       <div className="quiz-q">{part.question}</div>
       {options.map((option) => (
         <button

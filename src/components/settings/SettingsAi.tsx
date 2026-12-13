@@ -23,6 +23,7 @@ import SettingsAiProvider from "./ai/SettingsAiProvider";
 import SettingsAiModel from "./ai/SettingsAiModel";
 import SettingsAiBehavior from "./ai/SettingsAiBehavior";
 import SettingsAiServer from "./ai/SettingsAiServer";
+import { IconRobot } from "../MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -310,7 +311,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
 
   return (
     <div className="card">
-      <h2>🤖 AI dispečer</h2>
+      <h2><IconRobot size={24} /> AI dispečer</h2>
       <p className="sub">
         Když je AI zapnuté a připojení k vybranému poskytovateli funguje,
         odpovídá dítěti AI dispečer místo předpřipravených textů. Klíč
@@ -334,7 +335,7 @@ export default function SettingsAi({ settings, onSave, onBack, onHelp }: Props) 
           aria-label="AI dispečer"
           onClick={() => setAiEnabled((v) => !v)}
         />
-        <span>🤖 Zapnout AI dispečera</span>
+        <span><IconRobot size={18} /> Zapnout AI dispečera</span>
       </div>
       {aiEnabled && activeProvider !== "off" && activeNeedsAck && (
         <label style={{ display: "block", marginBottom: 12 }}>

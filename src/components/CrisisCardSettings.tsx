@@ -1,5 +1,6 @@
 import { ACCESS_LABELS } from "../types";
 import type { AccessInfo } from "../types";
+import { IconCard, IconHealth } from "./MenuIcons";
 
 export interface CrisisCardForm {
   placeNote: string;
@@ -24,7 +25,7 @@ interface Props {
 export default function CrisisCardSettings({ value, onChange }: Props) {
   return (
     <>
-      <h3 style={{ marginTop: 24 }}>📋 Krizová karta „Tahák"</h3>
+      <h3 style={{ marginTop: 24 }}><IconCard size={20} /> Krizová karta „Tahák"</h3>
       <p className="sub">
         Údaje z taháku se ukážou jen na kartě v tomto telefonu. Nikam se
         neposílají — ani do AI dispečera. Prázdné položky se na kartě vůbec
@@ -88,7 +89,7 @@ export default function CrisisCardSettings({ value, onChange }: Props) {
             })
           }
         />
-        <span>💊 Ukazovat zdravotní poznámky na taháku</span>
+        <span><IconHealth size={18} /> Ukazovat zdravotní poznámky na taháku</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Zdravotní poznámky se ukážou jen na taháku v tomto telefonu. Nikam se

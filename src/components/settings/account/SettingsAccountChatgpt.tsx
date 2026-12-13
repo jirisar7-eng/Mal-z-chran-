@@ -1,5 +1,6 @@
 import { disconnectChatgpt, getSessionToken } from "../../../lib/serverAi";
 import type { AccountForm } from "./accountForm";
+import { IconSpeak } from "../../MenuIcons";
 
 interface Props {
   form: AccountForm;
@@ -32,7 +33,7 @@ export default function SettingsAccountChatgpt({ form, onBack }: Props) {
   } = form;
   return (
     <div className="card">
-      <h2>💬 ChatGPT účet (serverová cesta)</h2>
+      <h2><IconSpeak size={24} /> ChatGPT účet (serverová cesta)</h2>
       <div className="check" role="status" style={{ marginBottom: 12 }}>
         <b>Připojení ChatGPT účtu zatím není dostupné.</b> OpenAI zatím
         nezpřístupnilo Sign in with ChatGPT pro naši aplikaci. Žádost o

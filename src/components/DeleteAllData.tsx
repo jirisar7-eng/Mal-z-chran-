@@ -14,7 +14,7 @@ export default function DeleteAllData() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <>
-      <h3 style={{ marginTop: 24 }}>🗑️ Smazat všechna data</h3>
+      <h3 style={{ marginTop: 24 }}>Smazat všechna data</h3>
       <p className="sub">
         Smaže v tomto zařízení nastavení, pokrok, profily dětí, odznaky,
         vlastní situace, krizovou kartu, rodičovský PIN, souhlas s cookies,
@@ -50,7 +50,7 @@ export default function DeleteAllData() {
         </div>
       ) : (
         <button type="button" className="btn ghost small" onClick={() => setConfirmDelete(true)}>
-          🗑️ Smazat všechna data aplikace
+          Smazat všechna data aplikace
         </button>
       )}
     </>

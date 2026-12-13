@@ -1,4 +1,5 @@
 import SamMascot from "./SamMascot";
+import { assetUrl } from "../lib/assetUrl";
 import { IconCard, IconMusic, IconPalette, IconPerson, IconPhone, IconStar, IconTarget } from "./MenuIcons";
 
 /**
@@ -45,6 +46,14 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
           <br />V klidu a krok za krokem.
         </p>
       </div>
+
+      <img
+        className="home-banner"
+        src={assetUrl("images/domov-pruh.webp")}
+        alt="Sam před hasičskou stanicí, nemocnicí a policejní stanicí"
+        width="1200"
+        height="800"
+      />
 
       <h3 className="home-section-title">Pro dítě</h3>
       <div className="path-cards home-kid-cards">

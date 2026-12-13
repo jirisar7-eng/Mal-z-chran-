@@ -128,7 +128,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
                 return (
                   <img
                     className="journey-sam"
-                    src={assetUrl("mascot.svg")}
+                    src={assetUrl("images/sam-cely.webp")}
                     alt=""
                     aria-hidden="true"
                     style={{ "--x": `${x}%`, "--y": `${y}%`, "--xd": `${xd}%`, "--yd": `${yd}%` } as React.CSSProperties}

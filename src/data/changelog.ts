@@ -14,6 +14,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.18.22 beta",
     date: "2026-12-13",
     changes: [
+      "Sam je teď všude jeden pejsek: v seznamu situací, hodnocení i na Cestě pokroku místo dřívějšího lidského maskota a Operátor Sam 112 v hovoru má headset. Na Domově je nový obrázek Sama před hasičskou stanicí, nemocnicí a policejní stanicí",
+      "Situace Požár a Někdo nereaguje mají nové ilustrace místo jednoduchých obrázků; ostatní situace je dostanou postupně ve stejném stylu. Emoji v nadpisech nahradily jednotné ikony",
       "Nová Cesta pokroku v Profilech dětí: místo šedých koleček ilustrovaná pěšinka se Samem, hasičskou stanicí, nemocnicí a policejní stanicí. Zastávky se rozsvěcují hvězdičkou podle zvládnutých situací, další zastávka je zvýrazněná a Sam se posouvá po cestě. Světlý vzhled má denní obrázek, tmavý a OLED noční s majákem",
     ],
   },

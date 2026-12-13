@@ -4,7 +4,7 @@ export const BEZVEDOMI: Scenario = {
   id: "bezvedomi",
   seq: 3,
   icon: "😴",
-  illustration: "illustrations/unresponsive.svg",
+  illustration: "images/scenar-nereaguje.webp",
   safetyBefore: "Zůstaň u člověka, ale nic mu nedávej jíst ani pít.",
   safetyAfter: "Zůstaň u toho člověka a nech telefon zapnutý — dispečer může volat zpátky.",
   category: "zdravi",

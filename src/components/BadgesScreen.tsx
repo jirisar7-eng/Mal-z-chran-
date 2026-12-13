@@ -1,6 +1,7 @@
 import { assetUrl } from "../lib/assetUrl";
 import { BADGES } from "../lib/badges";
 import type { BadgeId } from "../lib/badges";
+import { IconLock, IconStar } from "./MenuIcons";
 
 interface Props {
   /** Odemčené odznaky aktivního profilu. */
@@ -16,7 +17,7 @@ interface Props {
 export default function BadgesScreen({ unlocked, onBack }: Props) {
   return (
     <div className="card">
-      <h2>🏅 Moje odznaky</h2>
+      <h2><IconStar size={24} /> Moje odznaky</h2>
       <p className="sub">
         Odznaky jsou za odvahu trénovat — ne za výkon. Získáš je za to, že
         trénuješ, ne za to, že jsi bez chyby. Máš jich {unlocked.length} ze{" "}
@@ -33,7 +34,7 @@ export default function BadgesScreen({ unlocked, onBack }: Props) {
               height="56"
             />
             <span className="badge-text">
-              <b>{has ? badge.title : `🔒 ${badge.title}`}</b>
+              <b>{has ? badge.title : <><IconLock size={16} /> {badge.title}</>}</b>
               <small>{has ? badge.description : badge.howTo}</small>
             </span>
           </div>

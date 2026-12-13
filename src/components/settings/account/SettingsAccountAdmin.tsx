@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { IconShield } from "../../MenuIcons";
 import {
   decideFeedback,
   fetchAdminStats,
@@ -70,7 +71,7 @@ export default function SettingsAccountAdmin({ base, onBack }: Props) {
 
   return (
     <div className="card">
-      <h2>🛡️ Administrace</h2>
+      <h2><IconShield size={24} /> Administrace</h2>
       <p className="sub">Jen pro administrátory. Podněty, tickety, statistiky a role účtů.</p>
       {msg && <p className="sub" role="status">{msg}</p>}
 

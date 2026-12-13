@@ -84,7 +84,7 @@ export interface Scenario {
   closing: string;
   /** true = situace vytvořená rodičem, ne vestavěná (jako v Android aplikaci). */
   custom?: boolean;
-  /** Ilustrace místo emoji: cesta k SVG v public/illustrations/, např. "illustrations/fire.svg". */
+  /** Ilustrace místo emoji: cesta v public/, SVG v illustrations/ nebo generovaná webp v images/ (1.18.22, zatím Požár a Někdo nereaguje; systém připravený na celou sadu). */
   illustration?: string;
   /** Výuková věta k situaci na kartě „Kdy jít do bezpečí" před číselníkem (1.18.8; dřív bezpečnostní brána). */
   safetyBefore?: string;
@@ -94,11 +94,11 @@ export interface Scenario {
   category?: string;
 }
 
-/** Avatar dítěte — 6 hotových SVG v public/avatars/ (1.5.0). */
+/** Avatar dítěte — 5 SVG v public/avatars/ a Sam pejsek s headsetem (1.18.22). */
 export type AvatarId = "sam" | "ema" | "hasik" | "zdravotnice" | "kocour" | "robot";
 
 export const AVATARS: Record<AvatarId, { file: string; label: string }> = {
-  sam: { file: "avatars/sam.svg", label: "Sam Záchranář" },
+  sam: { file: "images/sam-operator.webp", label: "Sam Záchranář" },
   ema: { file: "avatars/ema.svg", label: "Ema Záchranářka" },
   hasik: { file: "avatars/hasik.svg", label: "Hasič Tom" },
   zdravotnice: { file: "avatars/zdravotnice.svg", label: "Zdravotnice Lucka" },

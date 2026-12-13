@@ -1,4 +1,5 @@
 import { APP_VERSION_LABEL, CHANGELOG } from "../data/changelog";
+import { IconBook } from "./MenuIcons";
 
 interface Props {
   onBack: () => void;
@@ -14,7 +15,7 @@ function formatDate(iso: string): string {
 export default function ChangelogScreen({ onBack }: Props) {
   return (
     <div className="card changelog">
-      <h2>📋 Co je nového</h2>
+      <h2><IconBook size={24} /> Co je nového</h2>
       <p className="sub">Bezpečně se Samem • verze {APP_VERSION_LABEL}</p>
       {CHANGELOG.map((entry) => (
         <div key={entry.version}>

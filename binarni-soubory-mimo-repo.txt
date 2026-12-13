@@ -118,3 +118,8 @@ public/images/spot/scenar-ztraceny.webp
 public/qr-platba.png
 public/images/cesta-pokroku-den.webp
 public/images/cesta-pokroku-noc.webp
+public/images/sam-cely.webp
+public/images/sam-operator.webp
+public/images/scenar-pozar.webp
+public/images/scenar-nereaguje.webp
+public/images/domov-pruh.webp

@@ -4,6 +4,7 @@ import type { ThemeSettings } from "../../lib/theme";
 import ThemeSettingsPanel from "../ThemeSettings";
 import type { Settings } from "../../types";
 import { resolveChristmasTheme } from "../../lib/christmas";
+import { IconPalette } from "../MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -35,7 +36,7 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
 
   return (
     <div className="card">
-      <h2>🎨 Vzhled</h2>
+      <h2><IconPalette size={24} /> Vzhled</h2>
       <p className="sub">
         Motiv a velikost textu se ukládají pro toto dítě. Změna se hned
         ukáže i uloží — po obnovení stránky zůstane.
@@ -54,7 +55,7 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
             autoSave({ ...settings, theme, christmasTheme: next });
           }}
         />
-        <span>🎄 Vánoční vzhled</span>
+        <span>Vánoční vzhled</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Jemné statické vločky a čepice na Samovi — nic nebliká ani se

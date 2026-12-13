@@ -1,6 +1,7 @@
 import ParentTip from "./ParentTip";
 import { SKILL_LABELS } from "../types";
 import type { Progress, Scenario, SkillId } from "../types";
+import { IconFamily, IconCard, IconGear } from "./MenuIcons";
 
 interface Props {
   scenarios: Scenario[];
@@ -48,7 +49,7 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
 
   return (
     <div className="card">
-      <h2>👨‍👩‍👧 Pro rodiče — přehled pokroku</h2>
+      <h2><IconFamily size={24} /> Pro rodiče — přehled pokroku</h2>
       {profileName && (
         <p className="sub">
           Přehled pro: <b>{profileName}</b> — každé dítě má svůj vlastní pokrok.
@@ -70,7 +71,7 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
 
       {mastered.length > 0 && (
         <>
-          <h3>✅ Co dítě zvládá jistě</h3>
+          <h3>Co dítě zvládá jistě</h3>
           {mastered.map((s) => (
             <div key={s} className="check">
               ✅ {SKILL_LABELS[s]} <span className="hint-text">({skillTotals[s]}×)</span>
@@ -81,7 +82,7 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
 
       {anyProgress && practicing.length > 0 && (
         <>
-          <h3>💡 Na čem příště jemně zapracovat</h3>
+          <h3>Na čem příště jemně zapracovat</h3>
           {practicing.map((s) => (
             <div key={s} className="check">
               💡 {SKILL_LABELS[s]}{" "}
@@ -93,7 +94,7 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
         </>
       )}
 
-      <h3>📋 Jednotlivé situace</h3>
+      <h3>Jednotlivé situace</h3>
       {scenarios.map((s) => {
         const p = progress[s.id];
         const stars = p?.stars ? "★".repeat(p.stars) + "☆".repeat(3 - p.stars) : "—";
@@ -106,10 +107,10 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
       })}
 
       <button className="btn blue" onClick={onCrisisCard}>
-        📋 Můj tahák
+        <IconCard size={18} /> Můj tahák
       </button>
       <button className="btn ghost" onClick={onSettings}>
-        ⚙️ Nastavení pro rodiče
+        <IconGear size={18} /> Nastavení pro rodiče
       </button>
       <button className="btn ghost" onClick={onBack}>
         ← Zpět

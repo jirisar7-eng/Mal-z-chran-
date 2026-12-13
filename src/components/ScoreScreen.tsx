@@ -51,7 +51,7 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
   return (
     <div className="card">
       <div className="score-head">
-        {!adult && <img src={assetUrl("mascot.svg")} alt="Sam Záchranář" width="64" height="64" />}
+        {!adult && <img className="score-sam" src={assetUrl("images/sam-cely.webp")} alt="Sam, pejsek záchranář" width="96" height="58" />}
         <div>
           <h2>{title}</h2>
           <p className="sub" style={{ marginBottom: 0 }}>{headline}</p>
@@ -64,7 +64,7 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
       )}
       {newlyUnlocked && newlyUnlocked.length > 0 && (
         <div className="new-badge">
-          <b>🏅 Nový odznak!</b>
+          <b>Nový odznak!</b>
           {newlyUnlocked.map((id) => {
             const def = badgeDef(id);
             return (

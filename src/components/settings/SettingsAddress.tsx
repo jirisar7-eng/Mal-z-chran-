@@ -2,6 +2,7 @@ import { useState } from "react";
 import CrisisCardSettings from "../CrisisCardSettings";
 import type { CrisisCardForm } from "../CrisisCardSettings";
 import type { Settings } from "../../types";
+import { IconHome } from "../MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -51,7 +52,7 @@ export default function SettingsAddress({ settings, onSave, onBack }: Props) {
 
   return (
     <div className="card">
-      <h2>🏠 Adresa a tahák</h2>
+      <h2><IconHome size={24} /> Adresa a tahák</h2>
       <p className="sub">
         Adresa se použije v tréninku místo ukázkové. Všechno zůstává jen v tomto
         zařízení. Upravuješ údaje aktivního profilu

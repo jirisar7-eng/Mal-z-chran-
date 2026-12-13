@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { fetchStatsSummary, loadLocalStats } from "../lib/stats";
 import type { LocalStats, StatsSummary } from "../lib/stats";
 import { SCENARIOS } from "../data/scenarios";
+import { IconTarget } from "./MenuIcons";
 
 interface Props {
   onBack: () => void;
@@ -38,7 +39,7 @@ export default function StatsScreen({ onBack }: Props) {
 
   return (
     <div className="card help">
-      <h2>📊 Statistiky</h2>
+      <h2><IconTarget size={24} /> Statistiky</h2>
       <p className="sub">Kolik se trénuje — anonymně, bez jmen a adres.</p>
       <p className="hint-text">
         Co se odesílá: jen typ události (návštěva, zahájení a dokončení

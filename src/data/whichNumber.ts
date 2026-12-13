@@ -28,7 +28,7 @@ export const NUMBER_SECTIONS: NumberSection[] = [
     name: "Hasiči",
     color: "#B94A2E",
     tiles: [
-      { label: "Hoří", illustration: "illustrations/fire.svg", scenarioId: "pozar" },
+      { label: "Hoří", illustration: "images/scenar-pozar.webp", scenarioId: "pozar" },
       { label: "Zápach plynu", illustration: "illustrations/gas.svg", scenarioId: "plyn" },
       { label: "Bouřka a povodeň", illustration: "illustrations/bourka.svg", scenarioId: "bourka" },
     ],
@@ -39,7 +39,7 @@ export const NUMBER_SECTIONS: NumberSection[] = [
     color: "#C23B4E",
     tiles: [
       { label: "Někdo se zranil", illustration: "illustrations/injury.svg", scenarioId: "uraz" },
-      { label: "Někdo nereaguje", illustration: "illustrations/unresponsive.svg", scenarioId: "bezvedomi" },
+      { label: "Někdo nereaguje", illustration: "images/scenar-nereaguje.webp", scenarioId: "bezvedomi" },
       { label: "Dopravní nehoda", illustration: "illustrations/accident.svg", scenarioId: "nehoda" },
       { label: "Popálenina", illustration: "illustrations/burn.svg", scenarioId: "popalenina" },
       { label: "Silné krvácení", illustration: "illustrations/bleeding.svg", scenarioId: "krvaceni" },

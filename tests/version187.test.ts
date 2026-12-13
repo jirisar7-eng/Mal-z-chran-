@@ -55,8 +55,13 @@ test("1.18.7 scénáře: 23 celkem, pevné číslování 1–23, horních 5 a 18
     }
     assert.ok(s.illustration, `${s.id}: chybí ilustrace`);
     assert.ok(existsSync(join(root as string, "public", s.illustration as string)), `${s.id}: ilustrace neexistuje`);
-    const svg = read(join("public", s.illustration as string));
-    assert.ok(svg.includes('viewBox="0 0 240 180"'), `${s.id}: ilustrace nemá viewBox 240×180`);
+    if ((s.illustration as string).endsWith(".svg")) {
+      const svg = read(join("public", s.illustration as string));
+      assert.ok(svg.includes('viewBox="0 0 240 180"'), `${s.id}: ilustrace nemá viewBox 240×180`);
+    } else {
+      // 1.18.22: generované webp karty (Požár, Někdo nereaguje).
+      assert.ok((s.illustration as string).endsWith(".webp"), `${s.id}: ilustrace není SVG ani webp`);
+    }
   }
   // Nové scénáře 11–23: přesně 3 odpovědi v každém kroku.
   for (const s of SCENARIOS.filter((x) => (x.seq ?? 0) >= 11)) {

@@ -1,5 +1,6 @@
 import { scrollToId } from "../../lib/scrollTo";
 import AiProviderTable from "../AiProviderTable";
+import { IconRobot } from "../MenuIcons";
 
 interface Props {
   /** Otevře Nastavení rovnou na sekci AI dispečera (1.15.1). */
@@ -13,11 +14,11 @@ interface Props {
 export default function HelpAi({ onAiSettings }: Props) {
   return (
     <div className="card help">
-      <h2>🤖 AI dispečer</h2>
+      <h2><IconRobot size={24} /> AI dispečer</h2>
       <p className="sub">Živé odpovědi dispečera — výchozí zdarma Groq a Cloudflare (netrénují), ostatní volitelně.</p>
 
       <div className="card" style={{ background: "var(--blue-soft)", marginTop: 12 }}>
-        <h3 style={{ marginTop: 0 }}>🤖 AI dispečer: zapnutí a klíč zdarma</h3>
+        <h3 style={{ marginTop: 0 }}><IconRobot size={20} /> AI dispečer: zapnutí a klíč zdarma</h3>
         <p>
           V Nastavení pro rodiče jde zapnout živý AI dispečer — odpovídá
           dítěti volněji než předpřipravené texty. Výchozí zdarma jsou

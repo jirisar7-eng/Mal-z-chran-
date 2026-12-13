@@ -9,6 +9,7 @@
  */
 
 import { APP_VERSION } from "../data/changelog";
+import { IconMobile } from "./MenuIcons";
 
 interface Props {
   onBack: () => void;
@@ -17,7 +18,7 @@ interface Props {
 export default function DownloadApkScreen({ onBack }: Props) {
   return (
     <div className="card help">
-      <h2>📱 Aplikace pro Android (APK) zatím není ke stažení</h2>
+      <h2><IconMobile size={24} /> Aplikace pro Android (APK) zatím není ke stažení</h2>
       <p className="sub">
         Poslední vydaná APK 1.18.7 má známé vážné vady, proto jsme ji stáhli z webu a ke stažení ji nenabízíme.
       </p>

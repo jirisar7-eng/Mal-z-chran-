@@ -29,6 +29,7 @@ import {
   type PasskeyInfo,
 } from "../../../lib/passkey";
 import type { AccountForm } from "./accountForm";
+import { IconPerson, IconKey } from "../../MenuIcons";
 
 interface Props {
   form: AccountForm;
@@ -299,7 +300,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
 
   return (
     <div className="card">
-      <h2>👤 Účet rodiče (volitelný)</h2>
+      <h2><IconPerson size={24} /> Účet rodiče (volitelný)</h2>
       {statusCard}
       <p className="sub">
         Účet zakládá jen rodič (dospělý), e-mail + heslo. Děti zůstávají
@@ -567,7 +568,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                     })
                   }
                 >
-                  🔑 Přihlásit passkey
+                  <IconKey size={18} /> Přihlásit passkey
                 </button>
               </div>
               {!passkeySupported && (
@@ -614,7 +615,7 @@ export default function SettingsAccountLogin({ form, onBack }: Props) {
                 })
               }
             >
-              🔑 Přidat passkey
+              <IconKey size={18} /> Přidat passkey
             </button>
             <button
               type="button"

@@ -4,6 +4,7 @@ import { watchCzechVoiceAvailability } from "../../lib/tts";
 import VolumeSlider from "../VolumeSlider";
 import { setMusicVolume } from "../../lib/music";
 import type { Settings } from "../../types";
+import { IconSound, IconLeaf, IconMic, IconMusic } from "../MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -41,7 +42,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
 
   return (
     <div className="card">
-      <h2>🔊 Zvuk a hovor</h2>
+      <h2><IconSound size={24} /> Zvuk a hovor</h2>
       <p className="sub">
         Jak dispečer mluví, jak dítě odpovídá a co mu v hovoru pomůže.
       </p>
@@ -68,7 +69,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           aria-label="Předčítání"
           onClick={() => setTts((v) => !v)}
         />
-        <span>🔊 Předčítat otázky dispečera nahlas</span>
+        <span><IconSound size={18} /> Předčítat otázky dispečera nahlas</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Výchozí zapnuto: dispečer mluví sám. Hlas jde vypnout i přímo
@@ -88,7 +89,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           aria-label="Klidný režim"
           onClick={() => setCalmMode((v) => !v)}
         />
-        <span>🌿 Klidný režim</span>
+        <span><IconLeaf size={18} /> Klidný režim</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Vypne animace, jemné přechody i hudbu na pozadí. Na hlas dispečera nemá vliv —
@@ -103,7 +104,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           onClick={() => setSttEnabled((v) => !v)}
           disabled={!sttSupported()}
         />
-        <span>🎤 Hlasové odpovídání (mluvení místo klikání)</span>
+        <span><IconMic size={18} /> Hlasové odpovídání (mluvení místo klikání)</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         {sttSupported()
@@ -118,7 +119,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           aria-label="Piktogramy u odpovědí"
           onClick={() => setPictograms((v) => !v)}
         />
-        <span>🖼️ Piktogramy u odpovědí</span>
+        <span>Piktogramy u odpovědí</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         U odpovědí ano / ne / nevím se ukáže jednoduchý obrázek vedle textu.
@@ -132,7 +133,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
           aria-label="Hudba na pozadí"
           onClick={() => setMusicEnabled((v) => !v)}
         />
-        <span>🎵 Hudba na pozadí</span>
+        <span><IconMusic size={18} /> Hudba na pozadí</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Písničky se Samem hrají tiše na běžných obrazovkách. Při hovoru,

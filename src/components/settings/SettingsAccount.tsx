@@ -14,6 +14,7 @@ import SettingsAccountLogin from "./account/SettingsAccountLogin";
 import SettingsAccountConsent from "./account/SettingsAccountConsent";
 import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
 import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
+import { IconPerson, IconShield } from "../MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -179,7 +180,7 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
   const knownEmail = getKnownAccountEmail();
   return (
     <div className="card">
-      <h2>👤 Rodič a účet</h2>
+      <h2><IconPerson size={24} /> Rodič a účet</h2>
       <div className="check" role="status" style={{ marginBottom: 12 }}>
         {sessionPresent ? (
           <>
@@ -230,7 +231,7 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
 
       {role === "admin" && sessionPresent && (
         <button type="button" className="btn ghost" style={{ textAlign: "left" }} onClick={() => setSubpage("admin")}>
-          <b>🛡️ Administrace</b>
+          <b><IconShield size={18} /> Administrace</b>
           <br />
           <span className="sub">Podněty, tickety, statistiky a role účtů — jen pro administrátory</span>
         </button>

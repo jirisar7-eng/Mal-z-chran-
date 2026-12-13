@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { assetUrl } from "../lib/assetUrl";
+import { IconHealth } from "./MenuIcons";
 
 /**
  * Stránka Podpora (1.11.0) — jak rodiče můžou podpořit další vývoj
@@ -68,7 +69,7 @@ export default function SupportScreen({ onBack }: Props) {
 
   return (
     <div className="card help">
-      <h2>❤️ Podpora</h2>
+      <h2><IconHealth size={24} /> Podpora</h2>
       <p className="sub">
         Bezpečně se Samem je zdarma a bez reklam. Když
         vám pomáhá, můžete podpořit jeho další vývoj — nebo vznik

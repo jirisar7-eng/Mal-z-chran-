@@ -4,7 +4,7 @@ import { homeGreeting } from "../lib/addressing";
 import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
-import { IconBook, IconFamily, IconHome, IconMusic, IconStar, IconTarget } from "./MenuIcons";
+import { IconBook, IconFamily, IconHome, IconMusic, IconPalette, IconStar, IconTarget } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
@@ -76,7 +76,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
     return (
       <button key={s.id} className={`scen cat-${cat}`} onClick={() => onSelect(s)}>
         {s.illustration ? (
-          <img className="scen-illustration" src={assetUrl(s.illustration)} alt="" />
+          <img className={`scen-illustration${s.illustration.endsWith(".webp") ? " photo" : ""}`} src={assetUrl(s.illustration)} alt="" loading="lazy" />
         ) : (
           <span className="scen-cat-ico" aria-hidden="true">
             <CategoryIcon category={cat} size={56} />
@@ -101,7 +101,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
   return (
     <>
       <header className="home-head">
-        {!adult && <img className="mascot" src={assetUrl("mascot.svg")} alt="Sam Záchranář" width="96" height="96" />}
+        {!adult && <img className="mascot" src={assetUrl("images/sam-cely.webp")} alt="Sam, pejsek záchranář" width="120" height="72" />}
         <div>
           <h1>Bezpečně se Samem</h1>
           <p className="home-sub">{homeGreeting(profile.audience)}</p>
@@ -226,7 +226,7 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={onColoring}>
-        <span className="menu-ico" aria-hidden="true">🎨</span>
+        <span className="menu-ico" aria-hidden="true"><IconPalette size={22} /></span>
         <span className="menu-text">
           Vybarvování se Samem
           <small className="menu-sub">Vybarvi obrázek a vytiskni si ho</small>

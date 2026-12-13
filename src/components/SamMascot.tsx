@@ -4,8 +4,9 @@
  * Přesný SVG symbol ze schváleného návrhu vzhledu 1.18.0
  * (~/workspace/ts-spaces/novy-vzhled-maleho-zachranare-navrh/),
  * jen jako samostatná komponenta. Nepřekreslovat, neměnit barvy.
- * Starý celoplošný maskot (public/mascot.svg, dispečer v uniformě)
- * zůstává tam, kde se používá (hodnocení apod.).
+ * Od 1.18.22 je Sam všude pejsek: seznam situací, hodnocení
+ * a Cesta pokroku používají images/sam-cely.webp, Operátor Sam
+ * 112 v hovoru images/sam-operator.webp (headset).
  */
 
 interface Props {

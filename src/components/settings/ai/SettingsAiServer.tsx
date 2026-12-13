@@ -1,4 +1,5 @@
 import type { AiForm, ServerProvider } from "./aiForm";
+import { IconRobot } from "../../MenuIcons";
 
 interface Props {
   form: AiForm;
@@ -14,7 +15,7 @@ export default function SettingsAiServer({ form, onBack }: Props) {
   const { ai, apiBase, setApiBase, serverMode, setServerMode, serverProvider, setServerProvider, save } = form;
   return (
     <div className="card">
-      <h2>🖥️ Serverový AI dispečer (volitelné)</h2>
+      <h2><IconRobot size={24} /> Serverový AI dispečer (volitelné)</h2>
       <p className="sub">
         Hovor může jít přes server místo přímo z telefonu — ten pak volá poskytovatele svým klíčem, nebo přes váš připojený
         ChatGPT účet (Plus/Pro). Vyžaduje účet rodiče a souhlas

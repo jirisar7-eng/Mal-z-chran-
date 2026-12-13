@@ -18,6 +18,7 @@ import {
 } from "../lib/theme";
 import type { ThemeSettings } from "../lib/theme";
 import ThemeEditor from "./ThemeEditor";
+import { IconPalette } from "./MenuIcons";
 
 interface Props {
   value: ThemeSettings;
@@ -27,9 +28,9 @@ interface Props {
 }
 
 const MODES: { id: ThemeSettings["mode"]; label: string }[] = [
-  { id: "light", label: "☀️ Světlý" },
-  { id: "dark", label: "🌙 Tmavý" },
-  { id: "system", label: "📱 Podle systému" },
+  { id: "light", label: "Světlý" },
+  { id: "dark", label: "Tmavý" },
+  { id: "system", label: "Podle systému" },
 ];
 
 export default function ThemeSettings({ value, onChange, language = "cs" }: Props) {
@@ -50,7 +51,7 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
 
   return (
     <div>
-      <h3 style={{ marginTop: 24 }}>🎨 Vzhled</h3>
+      <h3 style={{ marginTop: 24 }}><IconPalette size={20} /> Vzhled</h3>
       <p className="sub">
         Rozložení a chování aplikace zůstává v obou režimech stejné.
       </p>

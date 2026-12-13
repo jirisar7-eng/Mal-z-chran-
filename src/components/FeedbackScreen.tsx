@@ -23,6 +23,7 @@ import {
   validateFeedback,
 } from "../lib/feedback";
 import type { FeedbackItem } from "../lib/feedback";
+import { IconSpeak } from "./MenuIcons";
 
 interface Props {
   onBack: () => void;
@@ -81,7 +82,7 @@ export default function FeedbackScreen({ onBack }: Props) {
 
   return (
     <div className="card help">
-      <h2>💬 Podnět pro nás</h2>
+      <h2><IconSpeak size={24} /> Podnět pro nás</h2>
       <p className="sub">
         Máš nápad, co zlepšit, nebo nám chceš něco říct? Napiš nám — podněty
         od rodičů nám pomáhají program Bezpečně se Samem vylepšovat.

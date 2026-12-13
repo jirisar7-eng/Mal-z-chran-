@@ -4,7 +4,7 @@ export const POZAR: Scenario = {
   id: "pozar",
   seq: 1,
   icon: "🔥",
-  illustration: "illustrations/fire.svg",
+  illustration: "images/scenar-pozar.webp",
   safetyBefore: "Nejdřív jdi ven a zavři za sebou dveře. Nechoď zpátky dovnitř.",
   safetyAfter: "Zůstaň venku, nechoď dovnitř a nech telefon zapnutý — dispečer může volat zpátky.",
   category: "pozar",

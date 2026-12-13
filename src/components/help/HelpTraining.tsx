@@ -1,3 +1,4 @@
+import { IconTarget } from "../MenuIcons";
 /**
  * Nápověda — Trénink (1.15.5, dřív část jedné dlouhé nápovědy).
  * Situace, tahák, odznaky, záchranná brzda, bezpečnostní kroky,
@@ -11,7 +12,7 @@
 export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenarios: boolean }) {
   return (
     <div className="card help">
-      <h2>🎯 Trénink</h2>
+      <h2><IconTarget size={24} /> Trénink</h2>
       <p className="sub">Situace, tahák, odznaky a jak hovor probíhá.</p>
 
       <h3>Volný hovor s AI dispečerem</h3>

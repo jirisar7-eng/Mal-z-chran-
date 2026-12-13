@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { IconMobile } from "./MenuIcons";
 
 /** Událost, kterou prohlížeč pošle, když lze aplikaci nainstalovat. */
 interface BeforeInstallPromptEvent extends Event {
@@ -52,7 +53,7 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
 
   return (
     <div className="card help">
-      <h2>📲 Nainstalovat jako aplikaci</h2>
+      <h2><IconMobile size={24} /> Nainstalovat jako aplikaci</h2>
       <p className="sub">
         Bezpečně se Samem jako aplikace na ploše — s vlastní ikonou, bez
         adresního řádku, funguje i offline.

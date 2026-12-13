@@ -2,6 +2,7 @@ import { useState } from "react";
 import DeleteAllData from "../DeleteAllData";
 import type { Settings } from "../../types";
 import { readConsent, writeConsent } from "../../lib/consent";
+import { IconLock } from "../MenuIcons";
 
 interface Props {
   settings: Settings;
@@ -21,7 +22,7 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
 
   return (
     <div className="card">
-      <h2>🔒 Soukromí a data</h2>
+      <h2><IconLock size={24} /> Soukromí a data</h2>
       <p className="sub">
         Co aplikace odesílá a jak všechna data smazat. Pokrok, nastavení
         a profily jinak zůstávají jen v tomto zařízení.
@@ -34,7 +35,7 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
           aria-label="Unikátní připojení (otisk IP)"
           onClick={() => setStatsEnabled((v) => !v)}
         />
-        <span>📊 Unikátní připojení (otisk IP)</span>
+        <span>Unikátní připojení (otisk IP)</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
         Souhrnné anonymní statistiky běží všem bez souhlasu: aplikace

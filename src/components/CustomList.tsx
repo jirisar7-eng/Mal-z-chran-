@@ -36,7 +36,7 @@ export default function CustomList({ customScenarios, onPlay, onCreate, onEdit, 
         <div key={s.id} className="card" style={{ background: "var(--surface-soft)", marginBottom: 10 }}>
           <button className={`scen cat-${categoryKey(s.category)}`} style={{ marginBottom: 4 }} onClick={() => onPlay(s)}>
             {s.illustration ? (
-              <img className="scen-illustration" src={assetUrl(s.illustration)} alt="" />
+              <img className={`scen-illustration${s.illustration.endsWith(".webp") ? " photo" : ""}`} src={assetUrl(s.illustration)} alt="" loading="lazy" />
             ) : (
               <span className="scen-cat-ico" aria-hidden="true">
                 <CategoryIcon category={s.category} size={40} />

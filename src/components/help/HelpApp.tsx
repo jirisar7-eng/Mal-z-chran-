@@ -1,4 +1,5 @@
 import { APP_VERSION_LABEL } from "../../data/changelog";
+import { IconMobile } from "../MenuIcons";
 
 interface Props {
   onChangelog: () => void;
@@ -16,7 +17,7 @@ interface Props {
 export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms }: Props) {
   return (
     <div className="card help">
-      <h2>📱 Aplikace</h2>
+      <h2><IconMobile size={24} /> Aplikace</h2>
       <p className="sub">Stažení, podpora, o aplikaci a verze.</p>
 
       <h3>Aplikace pro Android (APK)</h3>
