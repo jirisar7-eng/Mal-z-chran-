@@ -4,12 +4,18 @@ import type { ThemeSettings } from "./lib/theme";
 import type { TopicPreferences } from "./data/learning185";
 
 /** Druh piktogramu u odpovědi (1.5.0) — doplněk k textu, ne náhrada. */
-export type PictogramKind = "ano" | "ne" | "nevim" | "bezpecí" | "nebezpeci" | "telefon";
+export type PictogramKind = "ano" | "ne" | "nevim" | "bezpecí" | "nebezpeci" | "telefon" | "rec";
 
 export interface DialogueOption {
   /** Text odpovědi, kterou dítě vybere. */
   text: string;
-  /** Zda je odpověď dobrá (pro hodnocení a tipy). */
+  /**
+   * Zda je odpověď dobrá (pro hodnocení a tipy). Pozorování stavu
+   * („dýchá / nedýchá / nevím") je vždy ok — dítě popisuje, co
+   * vidí, a žádná poctivá odpověď není past pravdy (1.18.24).
+   * ok=false má jen riziková volba jednání; dispečer dítě jemně
+   * vrátí na bezpečnou cestu a hovor pokračuje, není to prohra.
+   */
   ok: boolean;
   /** Reakce dispečera na tuto odpověď. */
   reply: string;
@@ -17,9 +23,24 @@ export interface DialogueOption {
   tip?: string;
   /** Piktogram u odpovědi (1.5.0); když chybí, odvodí se z textu. */
   pictogram?: PictogramKind;
+  /**
+   * Větvení (1.18.24): id dalšího uzlu grafu scénáře, nebo
+   * „konec" pro závěr hovoru. Když chybí (vlastní situace
+   * rodičů), pokračuje se dalším krokem v `steps` jako dřív.
+   */
+  next?: string;
 }
 
 export interface DialogueStep {
+  /** Id uzlu v grafu scénáře (1.18.24); vlastní situace ho nemají. */
+  id?: string;
+  /**
+   * Fáze hovoru 1–7 (1.18.24): 1 co se stalo, 2 vlastní bezpečí,
+   * 3 kde, 4 stav, 5 pokyn dispečera podle větve, 6 změna stavu,
+   * 7 uklidnění. Odbočky mají fázi svého hlavního kroku, takže
+   * proužek postupu nikdy necouvá.
+   */
+  stage?: number;
   /** Otázka dispečera. */
   question: string;
   options: DialogueOption[];
@@ -80,7 +101,23 @@ export interface Scenario {
   /** Primární správné číslo pro tuto situaci (112 funguje vždy). */
   number: string;
   numberName: string;
+  /**
+   * Hlavní cesta hovoru (7 kroků) — u větvených scénářů odkazuje
+   * na uzly grafu v pořadí fází; drží kompatibilitu hodnocení,
+   * validace a vlastních situací (1.18.24).
+   */
   steps: DialogueStep[];
+  /**
+   * Větvený graf hovoru (1.18.24, vestavěné scénáře): uzly podle
+   * id, odpovědi vedou přes `next`, „konec" uzavírá hovor.
+   * Model: situace → vlastní bezpečí → volba čísla (číselník) →
+   * co se stalo → kde → stav s větvemi podle pozorování dítěte
+   * včetně poctivého „Nevím" → pokyn dispečera podle větve →
+   * uklidnění → závěr v podmiňovacím způsobu → výuková karta.
+   */
+  nodes?: Record<string, DialogueStep>;
+  /** Id prvního uzlu grafu (1.18.24). */
+  startNode?: string;
   closing: string;
   /** true = situace vytvořená rodičem, ne vestavěná (jako v Android aplikaci). */
   custom?: boolean;

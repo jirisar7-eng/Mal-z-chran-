@@ -12,11 +12,13 @@ import { fillAddress } from "../lib/storage";
 import { matchSpokenToOption, sttSupported } from "../lib/stt";
 import { shouldAutoSpeak } from "../lib/tts";
 import { closingBubbleText } from "../lib/closingReply";
+import { GRAPH_END, graphNode, isBranched } from "../lib/scenarioGraph";
 import { speakWithVoice, stopVoice } from "../lib/voice";
 import { AVATARS } from "../types";
 import CrisisCardContent from "./CrisisCardContent";
 import { PictogramIcon, pictogramForOption } from "./Pictograms";
-import { IconSound } from "./MenuIcons";
+import { IconPhone, IconSound } from "./MenuIcons";
+import { LINE_COLORS } from "../lib/theme";
 import RescueCard, { RESCUE_REPLY, RESCUE_SENTENCE } from "./RescueCard";
 import FearCard, { FEAR_REPLY, FEAR_SENTENCE } from "./FearCard";
 import VoiceToggle from "./VoiceToggle";
@@ -42,16 +44,17 @@ interface Props {
 }
 
 /**
- * Tréninkový hovor (1.18.2, mockup 2 schváleného návrhu): na
- * obrazovce je JEN aktuální otázka jako velký centrovaný nadpis
- * a jedna bublina dispečera s jeho poslední větou — žádná rostoucí
- * historie chatu. Proužek ukazuje vytočení + otázky dialogu
- * („Krok X z 8 · nikam nespěcháme" — od 1.18.6 má každý scénář
- * 7 kroků), nahoře je odznak TRÉNINK
- * a přepínač hlasu dispečera. Brzdy „Nevím, co říct" a „Bojím se"
- * jsou klidné karty uvnitř hovoru, ne vyskakovací okna.
- * Krok, který čeká na odborné schválení, nese odznak
- * Štítek revize se dítěti od 1.18.8 nezobrazuje (jen rodičům).
+ * Tréninkový hovor scénáře — varianta B „Bublina" (1.18.24, Jiří
+ * 13. 12. 2026): světlá klidná obrazovka jako skutečný hovor.
+ * Avatar vlevo, jméno dispečera jen jednou, odznak linky v její
+ * stálé barvě, doba hovoru, otázka v řečové bublině s tlačítkem
+ * Přečíst otázku, odpovědi s piktogramem a předčítáním, brzdy
+ * „Nevím, co říct" a „Bojím se", tahák a tečky pokroku dole.
+ * Reakce dispečera na předchozí odpověď je v téže bublině nad
+ * otázkou — žádná historie chatu, otázka se neopakuje. Odznak
+ * Jen trénink a Ukončit trénink jsou nahoře; na mobilu 390×844
+ * se hovor vejde bez posouvání. Štítek revize se dítěti
+ * nezobrazuje (jen rodičům).
  */
 export default function CallScreen({ scenario, dialedNumber, settings, profile, onFinish, onQuit, onSettingsChange }: Props) {
   /* Dispečer se hlásí podle čísla, které dítě vytočilo (1.18.9,
@@ -62,6 +65,8 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     lineNumber === "112" ? "tísňová linka" : scenario.numberName;
   const persona = personaForNumber(lineNumber);
   const [stepIndex, setStepIndex] = useState(0);
+  /** Aktuální uzel větveného grafu scénáře (1.18.24); vlastní situace graf nemají a jedou lineárně přes steps. */
+  const [nodeId, setNodeId] = useState<string | null>(scenario.startNode ?? null);
   const [results, setResults] = useState<StepResult[]>([]);
   const [answering, setAnswering] = useState(false);
   const [done, setDone] = useState(false);
@@ -84,9 +89,13 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
   const [showCard, setShowCard] = useState(false);
   /** Hlasové odpovídání zaneprázdněné (poslech/potvrzení) — klikací odpovědi se skryjí. */
   const [voiceBusy, setVoiceBusy] = useState(false);
+  /** Doba hovoru v sekundách (varianta B „Bublina", 1.18.24):
+      jen informace jako na skutečném hovoru, žádný limit ani
+      odpočet — po skončení hovoru se zastaví. */
+  const [elapsed, setElapsed] = useState(0);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const step = scenario.steps[stepIndex];
+  const step = graphNode(scenario, nodeId) ?? scenario.steps[stepIndex];
   const askedRef = useRef(-1);
   /** Historie pro AI: jen ZREDIGOVANÉ texty dispečera a odpovědi dítěte
       v tomto hovoru (privacyGuard.redactForAI). Jméno, telefon a e-mail
@@ -112,10 +121,20 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
   /** Proužek kroků (1.18.2, od 1.18.6 sedm otázek): vytočení + otázky dialogu. U vestavěných
       scénářů 8 dílků (1 + 7 otázek), u vlastních podle počtu kroků. */
   const totalSteps = scenario.steps.length + 1;
-  const currentStep = done ? totalSteps : Math.min(stepIndex + 2, totalSteps);
+  /* Větvený scénář: proužek podle fáze uzlu (odbočka necouvá);
+     lineární vlastní situace podle indexu kroku jako dřív. */
+  const currentStep = done
+    ? totalSteps
+    : Math.min((isBranched(scenario) ? (step?.stage ?? stepIndex + 1) : stepIndex + 1) + 1, totalSteps);
 
   /** Přepínač hlasu dispečera (1.18.2): mění nastavení a platí dál.
       Při vypnutí se hned zastaví i právě mluvená věta. */
+  useEffect(() => {
+    if (done) return;
+    const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [done]);
+
   const toggleVoice = () => {
     const next = !settings.tts;
     if (!next) stopVoice();
@@ -202,6 +221,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     replyText: string,
     nextResults: StepResult[],
     source: "ai" | "fallback" | "prepared" = "prepared",
+    nextNode?: string,
   ) => {
     if (!aliveRef.current) return;
     if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", replyText, source);
@@ -210,7 +230,10 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
     window.setTimeout(() => {
       if (!aliveRef.current) return;
       setAnswering(false);
-      if (stepIndex + 1 >= scenario.steps.length) {
+      /* Větvení (1.18.24): další uzel určuje odpověď dítěte;
+         „konec" uzavírá hovor závěrem. Bez grafu lineárně. */
+      const branched = isBranched(scenario);
+      if (branched ? !nextNode || nextNode === GRAPH_END : stepIndex + 1 >= scenario.steps.length) {
         const closing = fillAddress(scenario.closing, settings);
         /* Reakce na poslední odpověď se zobrazí před závěrem
            (1.18.18, P2 z auditu 1.18.17): dřív ji závěr přepsal
@@ -222,6 +245,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
         setDone(true);
         setResults(nextResults);
       } else {
+        if (branched && nextNode) setNodeId(nextNode);
         setStepIndex((i) => i + 1);
       }
     }, 900);
@@ -272,13 +296,13 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
           const check = validateAiReply(replyText, option.reply);
           const safeReply = check.ok ? replyText : fillAddress(option.reply, settings);
           historyRef.current.push({ role: "model", text: redactForAI(safeReply, aiPrivacy) });
-          postReplyAndAdvance(safeReply, nextResults, check.ok ? "ai" : "fallback");
+          postReplyAndAdvance(safeReply, nextResults, check.ok ? "ai" : "fallback", option.next);
         })
         .catch(() => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;
           const fallback = fillAddress(option.reply, settings);
           historyRef.current.push({ role: "model", text: redactForAI(fallback, aiPrivacy) });
-          postReplyAndAdvance(fallback, nextResults, "fallback");
+          postReplyAndAdvance(fallback, nextResults, "fallback", option.next);
         });
       return;
     }
@@ -288,7 +312,7 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
       if (seq !== callSeqRef.current || !aliveRef.current) return;
       const reply = fillAddress(option.reply, settings);
       historyRef.current.push({ role: "model", text: redactForAI(reply, aiPrivacy) });
-      postReplyAndAdvance(reply, nextResults);
+      postReplyAndAdvance(reply, nextResults, "prepared", option.next);
     }, 600);
   };
 
@@ -357,37 +381,43 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
    */
   const readText = done ? lastDisp : currentQuestion;
 
+  /* Varianta B „Bublina" (Jiří 13. 12. 2026 18:46, 1.18.24):
+     světlá klidná obrazovka jako skutečný hovor — avatar vlevo,
+     jméno dispečera jen jednou, odznak linky v její stálé barvě,
+     otázka v řečové bublině s tlačítkem Přečíst otázku, odpovědi
+     s piktogramem a předčítáním, brzdy a tečky pokroku dole.
+     Reakce dispečera na předchozí odpověď je v téže bublině nad
+     otázkou, takže bublina je vždy jedna a otázka se neopakuje. */
+  const showReply =
+    !answering && !done && lastDisp !== null && lastDisp !== persona.intro;
+  const elapsedLabel = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+
   return (
-    <div className="card">
-      {/* UX 1.18.23: jedna otázka byla 1,54–1,65 obrazovky a třetí
-          odpověď pod ohybem. Horní řádky se slučují (odznak jako na
-          číselníku, hlas vedle jména dispečera, jméno jen jednou),
-          prvky se nezmenšují — odpovědi jsou vidět bez scrollu. */}
-      <div className="call-top" style={{ marginBottom: 8 }}>
-        <span className="train-badge" style={{ fontSize: 17, padding: "8px 14px" }}>
-          Jen trénink
-        </span>
-        <button className="quit" onClick={onQuit} style={{ minHeight: 56, whiteSpace: "nowrap" }}>
+    <div className="card call-card">
+      <div className="call-top">
+        <span className="train-badge">Jen trénink</span>
+        <button className="quit" onClick={onQuit}>
           ✕ Ukončit trénink
         </button>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <img className="avatar-img" src={assetUrl(AVATARS[persona.avatar].file)} alt={`${persona.name}, ${persona.title}`} width="52" height="52" style={{ borderRadius: "50%", flexShrink: 0 }} />
-        <div className="name" style={{ fontWeight: 800, fontSize: 19 }}>
-          {persona.name} · {lineNumber}
+      <div className="call-persona">
+        <img className="avatar-img" src={assetUrl(AVATARS[persona.avatar].file)} alt={`${persona.name}, ${persona.title}`} width="76" height="76" />
+        <div className="call-persona-main">
+          <div className="name">{persona.name}</div>
+          <div className="call-persona-meta">
+            <span
+              className="call-line-badge"
+              style={{ background: LINE_COLORS[lineNumber as keyof typeof LINE_COLORS] ?? LINE_COLORS["112"] }}
+            >
+              <IconPhone size={18} /> {lineNumber}
+            </span>
+            <span className="call-timer" aria-hidden="true">
+              <span className="call-timer-label">Hovor běží</span> · {elapsedLabel}
+            </span>
+          </div>
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} compact />
-        </div>
+        <VoiceToggle enabled={settings.tts} onToggle={toggleVoice} compact />
       </div>
-      <div className="call-progress" aria-label={`Krok ${currentStep} z ${totalSteps}`} style={{ marginBottom: 4 }}>
-        {Array.from({ length: totalSteps }, (_, i) => (
-          <i key={i} className={i < currentStep ? "on" : ""} />
-        ))}
-      </div>
-      <p className="call-progress-label" style={{ marginBottom: 8 }}>
-        Krok {currentStep} z {totalSteps} · nikam nespěcháme
-      </p>
 
       {showCard ? (
         <div>
@@ -399,21 +429,25 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
         </div>
       ) : (
         <div ref={contentRef}>
-          <div className="bubble disp" aria-live="polite" aria-label="Dispečer říká" style={{ marginBottom: 8 }}>
-            {answering ? (
-              <span className="typing">{persona.name} píše…</span>
-            ) : (
-              <span style={{ whiteSpace: "pre-line" }}>{lastDisp}</span>
-            )}
-            {lastDisp && !answering && readText && (
-              <button className="read-btn" onClick={() => speakWithVoice(readText, settings)}>
-                <IconSound size={18} /> Přečíst
+          <div className={`bubble disp call-bubble${showReply ? " has-reply" : ""}`} aria-label="Dispečer říká">
+            <div aria-live="polite">
+              {answering ? (
+                <span className="typing">Dispečer píše…</span>
+              ) : done ? (
+                <span className="call-reply" style={{ whiteSpace: "pre-line" }}>{lastDisp}</span>
+              ) : (
+                <>
+                  {showReply && <p className="call-reply">{lastDisp}</p>}
+                  <p className={`q-title${currentQuestion.length > 90 ? " q-long" : ""}`}>{currentQuestion}</p>
+                </>
+              )}
+            </div>
+            {!done && !answering && readText && (
+              <button type="button" className="call-read-btn" onClick={() => speakWithVoice(readText, settings)}>
+                <IconSound size={22} /> Přečíst otázku
               </button>
             )}
           </div>
-          {!done && (
-            <p className="q-title" style={{ marginBottom: 8 }}>{currentQuestion}</p>
-          )}
           {!done && step && !answering && !showRescue && !showFear && (
             <>
               {!voiceBusy && (
@@ -425,9 +459,12 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
                     return (
                       <span key={i} className="opt-row">
                         <button className="opt" onClick={() => answer(origIndex)}>
-                          <span className="opt-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
-                          {pictogram && <PictogramIcon kind={pictogram} />}
-                          {text}
+                          {pictogram && (
+                            <span className={`opt-pic opt-pic-${i % 3}`} aria-hidden="true">
+                              <PictogramIcon kind={pictogram} />
+                            </span>
+                          )}
+                          <span className="opt-text">{text}</span>
                         </button>
                         <button
                           type="button"
@@ -446,21 +483,21 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
                 <VoiceAnswer onConfirm={handleVoiceConfirm} onBusyChange={setVoiceBusy} audience={profile.audience} language={settings.language} />
               )}
               {!voiceBusy && (
-                <>
+                <div className="brake-row">
                   {settings.rescueButton !== false && (
-                    <div className="brake-row">
+                    <>
                       <button className="brake-btn" onClick={() => setShowRescue(true)}>
                         Nevím, co říct
                       </button>
                       <button className="brake-btn" onClick={() => setShowFear(true)}>
                         Bojím se
                       </button>
-                    </div>
+                    </>
                   )}
-                  <button className="btn ghost" onClick={() => setShowCard(true)}>
+                  <button className="brake-btn tahak-btn" onClick={() => setShowCard(true)}>
                     Můj tahák
                   </button>
-                </>
+                </div>
               )}
             </>
           )}
@@ -470,16 +507,25 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
           {!done && showFear && !answering && (
             <FearCard onSaySentence={sayFearSentence} onBack={() => setShowFear(false)} />
           )}
-          {!done && (
-            <>
-              <p className="call-note">Odpověz, až budeš připravený — čas neběží. Nezavěšuj první.</p>
-            </>
+          {!done && <p className="call-note">Odpověz v klidu. Nezavěšuj první.</p>}
+          {done && readText && (
+            <button className="read-btn" onClick={() => speakWithVoice(readText, settings)}>
+              <IconSound size={18} /> Přečíst
+            </button>
           )}
           {done && (
             <button className="btn" onClick={() => onFinish(results, rescueUsedRef.current)}>
               Ukončit hovor a zobrazit hodnocení
             </button>
           )}
+          <div className="call-dots-row">
+            <span className="call-step-label">Krok {currentStep} z {totalSteps}</span>
+            <div className="call-progress" aria-label={`Krok ${currentStep} z ${totalSteps}`}>
+              {Array.from({ length: totalSteps }, (_, i) => (
+                <i key={i} className={i < currentStep ? "on" : ""} />
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -209,8 +209,8 @@ test("1.18.7 slovenština: překlad, čísla beze změny, parita dat cs/sk", () 
 });
 
 test("1.18.7 opravy z živého testu a verze", () => {
-  assert.equal(APP_VERSION, "1.18.23");
-  assert.equal(APP_VERSION_LABEL, "1.18.23 beta");
+  assert.equal(APP_VERSION, "1.18.24");
+  assert.equal(APP_VERSION_LABEL, "1.18.24 beta");
   const intro = read("src/components/IntroScreen.tsx");
   assert.ok(!intro.includes("BETA · {APP_VERSION_LABEL}"), "odznak má zdvojené beta");
   const free = read("src/components/FreeCallScreen.tsx");
@@ -222,15 +222,16 @@ test("1.18.7 opravy z živého testu a verze", () => {
   const styles = read("src/styles.css");
   assert.ok(styles.includes("aspect-ratio: 4 / 3"), "ilustrace nemá poměr 4:3");
   assert.ok(styles.includes("object-fit: contain"), "ilustrace se ořezává");
+  // Větvené scénáře 1.18.24 místo starých replik B02/B07.
   const uraz = read("src/data/scenarios/uraz.ts");
-  assert.ok(uraz.includes("co se mu stalo — krvácí, nebo ho něco bolí?"), "B02 replika není sjednocená s pomlčkou");
+  assert.ok(uraz.includes("Jsi na bezpečném místě, mimo silnici?"), "uraz: chybí vlastní bezpečí");
   const popalenina = read("src/data/scenarios/popalenina.ts");
-  assert.ok(popalenina.includes("co se mu stalo — opařil se, nebo ho něco bolí?"), "B07 replika není sjednocená s pomlčkou");
+  assert.ok(popalenina.includes("Chlaď popáleninu vlažnou vodou"), "popalenina: chybí pokyn podle větve");
   const apk = read("src/components/DownloadApkScreen.tsx");
   assert.ok(apk.includes("APK) zatím není ke stažení"), "APK 1.18.7 se pořád nabízí");
   assert.ok(!apk.includes(".apk"), "obrazovka APK odkazuje na soubor APK");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.18.23");
+  assert.equal(versionJson.version, "1.18.24");
   assert.equal(versionJson.versionCode, 23);
   assert.equal(versionJson.apkUrl, undefined, "version.json nabízí vadnou APK");
 });

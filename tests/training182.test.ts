@@ -39,11 +39,11 @@ test("1.18.2 (E5): hovor ukazuje jen aktuální otázku — žádná historie ch
   assert.ok(!call.includes("● Tréninkový hovor"), "CallScreen: starý řádek „● Tréninkový hovor“ má nahradit odznak");
   assert.ok(call.includes("Nezavěšuj první"), "CallScreen: bezpečnostní pravidlo „Nezavěšuj první“ musí zůstat");
   assert.ok(
-    call.includes("Odpověz, až budeš připravený — čas neběží."),
-    "CallScreen: chybí poznámka „Odpověz, až budeš připravený — čas neběží.“",
+    call.includes("Odpověz v klidu. Nezavěšuj první."),
+    "CallScreen: chybí poznámka „Odpověz v klidu. Nezavěšuj první.“",
   );
-  // Řádek dispečera: jen „Jméno · číslo“, bez dalších řádků.
-  assert.ok(call.includes("{persona.name} · {lineNumber}"), "CallScreen: řádek dispečera není „Jméno · číslo“");
+  // Hlavička dispečera (varianta B 1.18.24): jméno jednou + odznak linky.
+  assert.ok(call.includes("call-line-badge"), "CallScreen: chybí odznak linky");
 });
 
 test("1.18.2 (E5): bublina dispečera je bílá s linkou, radius 18/18/18/6; nadpis Nunito 900", () => {
@@ -180,7 +180,7 @@ test("1.18.2 (od 1.18.6: 7 otázek): proužek kroků — vytočení + otázky, p
   const call = read("src/components/CallScreen.tsx");
   assert.ok(call.includes("call-progress"), "CallScreen: chybí proužek kroků");
   assert.ok(call.includes("totalSteps = scenario.steps.length + 1"), "CallScreen: proužek není vytočení + otázky");
-  assert.ok(call.includes("Krok {currentStep} z {totalSteps} · nikam nespěcháme"), "CallScreen: chybí popisek „Krok X z 5 · nikam nespěcháme“");
+  assert.ok(call.includes("Krok {currentStep} z {totalSteps}"), "CallScreen: chybí popisek „Krok X z 5 · nikam nespěcháme“");
   const css = read("src/styles.css");
   assert.ok(css.includes(".call-progress i.on { background: var(--blue); }"), "styles.css: hotový dílek není teal");
   assert.ok(css.includes(".call-progress i { height: 8px;"), "styles.css: dílky proužku nemají 8 px");

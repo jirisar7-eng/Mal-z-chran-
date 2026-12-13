@@ -104,3 +104,45 @@ img, svg { max-width: 100%; }
   .call-head .avatar,
   .call-head .avatar-img { width: 44px; height: 44px; font-size: 22px; }
 }
+
+/* --- Hovor scénáře varianta B „Bublina" (1.18.24): všechny displeje ---
+   Základ (mobil na výšku) je v styles.css. Tady jen úpravy podle
+   šířky/výšky: dětská minima (cíle 56 px, text 17 px) se nikdy
+   nezmenšují, mění se avatar, mezery a velikost nadpisů. */
+@media (max-width: 599px) {
+  /* Karta hovoru využije šířku mobilu (menší boční okraj než
+     ostatní karty), aby se hovor vešel bez posouvání. */
+  .card.call-card { margin-left: -8px; margin-right: -8px; }
+}
+@media (max-width: 359px) {
+  .card.call-card { padding: 12px; }
+  .call-persona { gap: 10px; }
+  .call-persona .avatar-img { width: 72px; height: 72px; border-radius: 22px; }
+  .call-persona .name { font-size: 21px; }
+  .call-top .train-badge { font-size: 15px; padding: 8px 10px; }
+  .call-top .quit { padding: 8px 10px; }
+  .call-card .opt { font-size: 18px; padding: 10px 12px; }
+  .call-card .opt-pic { flex-basis: 44px; width: 44px; height: 44px; }
+}
+@media (min-width: 600px) {
+  .card.call-card { padding: 20px 22px; }
+  .call-persona .avatar-img { width: 96px; height: 96px; border-radius: 30px; }
+  .call-persona .name { font-size: 27px; }
+  .call-timer-label { display: inline; }
+  .call-timer { font-size: 17px; }
+  .call-bubble .q-title { font-size: 25px; }
+  .call-bubble .q-title.q-long { font-size: 22px; }
+  .call-card .opt { font-size: 20px; }
+}
+/* Telefon na šířku / nízký displej: kompaktnější hlavička hovoru,
+   odpovědi dál min. 56 px; posouvání je tady v pořádku, Ukončit
+   trénink drží sticky nahoře. */
+@media (orientation: landscape) and (max-width: 899px) {
+  .card.call-card { padding: 12px 16px; margin-bottom: 0; }
+  .call-top { margin-bottom: 6px; }
+  .call-persona { margin-bottom: 10px; }
+  .call-persona .avatar-img { width: 60px; height: 60px; border-radius: 20px; }
+  .call-persona .name { font-size: 21px; }
+  .bubble.disp.call-bubble { padding: 10px 14px; margin-bottom: 10px; }
+  .call-card .opt { min-height: 56px; }
+}

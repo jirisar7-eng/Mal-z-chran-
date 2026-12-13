@@ -27,73 +27,51 @@ const root = candidates.find((c) => existsSync(join(c, "src", "data", "changelog
 assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 
-/** Původní otázky kroků 1–4 (pořadí se rozšířením nesmí změnit). */
-const ORIGINAL_QUESTIONS: Record<string, string[]> = {
-  pozar: ["Dobrý den, tísňová linka 150, hasiči. Co se stalo?", "Kde to hoří? Řekni mi adresu.", "Je v domě ještě někdo?", "Jsi v bezpečí? Jdi ven a zůstaň venku. Zvládneš to?"],
-  uraz: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde jste? Řekni mi adresu nebo místo.", "Krvácí hodně?", "Je ten člověk při vědomí? Mluví s tebou?"],
-  bezvedomi: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde jste? Řekni mi adresu.", "Dýchá? Polož ucho k ústům a poslouchej.", "Jsi u ní sám/sama?"],
-  ztraceny: ["Dobrý den, tísňová linka 158, policie. Co se stalo?", "Kde jsi? Co vidíš kolem sebe?", "Máš u sebe telefon?", "Zůstaň na místě, nikam nechoď. Rozumíš?"],
-  nehoda: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde se to stalo? Řekni mi ulici nebo místo.", "Je cyklista při vědomí? Mluví?", "Jsi v bezpečí? Nestůj na silnici, jdi na chodník."],
-  cizinec: ["Dobrý den, tísňová linka 158, policie. Co se stalo?", "Kde bydlíš? Řekni mi adresu.", "Zamkl/a jsi dveře?", "Je u tebe ještě někdo doma?"],
-  popalenina: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde jste? Řekni mi adresu.", "Kde ho to pálí? Je to na ruce, nebo jinde?", "Chlaď mu to studenou vodou a zůstaň u něj. Zvládneš to?"],
-  krvaceni: ["Dobrý den, tísňová linka 155, záchranka. Co se stalo?", "Kde jste? Řekni mi adresu nebo místo.", "Přitlač mu na ránu kapesník a drž ho tam. Teče krev pořád hodně?", "Je ten člověk při vědomí? Mluví s tebou?"],
-  plyn: ["Dobrý den, tísňová linka 150, hasiči. Co se stalo?", "Kde to je? Řekni mi adresu.", "Jsi venku? Nezůstávej uvnitř.", "Je v domě ještě někdo?"],
-  "rodic-nedoma": ["Dobrý den, tísňová linka 112. Co se stalo?", "Kde bydlíš? Řekni mi adresu.", "Nesahej na to. Jsi v bezpečí?", "Máš telefon na někoho dospělého?"],
-};
-
+/**
+ * Větvený model 1.18.24 nahradil lineární kroky 1.18.6: hlavní
+ * cesta má 7 fází (co se stalo → vlastní bezpečí → kde → stav →
+ * pokyn podle větve → změna stavu → uklidnění) a odbočky se na
+ * ni vracejí. Graf jako celek testuje scenarios1824.test.ts.
+ */
+const STAGE_IDS = ["co", "bezpeci", "kde", "stav", "pokyn-a", "zmena", "uklidneni"];
 const ALLOWED_SKILLS = new Set(["popsal-situaci", "uvedl-adresu", "overil-dech-vedomi", "sel-do-bezpeci"]);
 
-/** Scénáře, jejichž nové kroky čekají na odborné schválení (3 kroky v každém). */
-const REVIEW_SCENARIOS = ["pozar", "uraz", "bezvedomi", "nehoda", "popalenina", "krvaceni", "plyn"];
-
-test("1.18.6 scénáře: každý má 7 kroků, původní 4 kroky ve stejném pořadí", () => {
+test("1.18.24 scénáře: hlavní cesta 7 fází, uzly grafu, max. 3 odpovědi", () => {
   assert.equal(SCENARIOS.length, 23);
-  for (const s of SCENARIOS.filter((x) => ORIGINAL_QUESTIONS[x.id])) {
-    assert.equal(s.steps.length, 7, `${s.id}: nemá 7 kroků (má ${s.steps.length})`);
-    const original = ORIGINAL_QUESTIONS[s.id];
-    assert.ok(original, `neznámý scénář ${s.id}`);
-    // Původní kroky jsou teď na indexech 0, 2, 4, 6.
-    for (let i = 0; i < 4; i += 1) {
-      assert.equal(s.steps[i * 2].question, original[i], `${s.id}: původní krok ${i + 1} se posunul nebo změnil`);
-    }
-    for (const step of s.steps) {
-      assert.ok(step.options.length >= 2 && step.options.length <= 3, `${s.id}: krok „${step.question}" nemá 2–3 odpovědi`);
-      if (step.skill) {
-        assert.ok(ALLOWED_SKILLS.has(step.skill), `${s.id}: nový tag dovednosti ${step.skill}`);
+  for (const s of SCENARIOS) {
+    assert.equal(s.steps.length, 7, `${s.id}: hlavní cesta nemá 7 fází`);
+    assert.deepEqual(s.steps.map((step) => step.id), STAGE_IDS, `${s.id}: fáze hlavní cesty`);
+    assert.ok(s.nodes && s.startNode === "co", `${s.id}: chybí graf`);
+    for (const node of Object.values(s.nodes ?? {})) {
+      assert.ok(node.options.length >= 2 && node.options.length <= 3, `${s.id}/${node.id}: nemá 2–3 odpovědi`);
+      if (node.skill) {
+        assert.ok(ALLOWED_SKILLS.has(node.skill) || node.skill === "nezavesil-prvni", `${s.id}: nový tag dovednosti ${node.skill}`);
       }
     }
   }
-  assert.deepEqual(validateScenarios(SCENARIOS), [], "scénáře po rozšíření neprojdou validací");
+  assert.deepEqual(validateScenarios(SCENARIOS), [], "větvené scénáře neprojdou validací");
 });
 
-test("1.18.6 scénáře: krok 3 „Ztratil jsem se“ se nemění (pořád 2 odpovědi)", () => {
+test("1.18.24 scénáře: „Ztratil jsem se“ — stav i pokyn mají poctivé Nevím", () => {
   const ztraceny = SCENARIOS.find((s) => s.id === "ztraceny");
-  assert.ok(ztraceny);
-  // Původní krok 3 je po rozšíření na indexu 4.
-  assert.equal(ztraceny.steps[4].question, "Máš u sebe telefon?");
-  assert.equal(ztraceny.steps[4].options.length, 2);
-  assert.equal(ztraceny.steps[4].pendingReview, undefined);
+  assert.ok(ztraceny?.nodes);
+  assert.ok(ztraceny.nodes.stav.options.some((o) => o.text === "Nevím." && o.ok));
+  assert.equal(ztraceny.nodes.zmena.question, "Máš u sebe telefon a je zapnutý?");
+  assert.equal(ztraceny.nodes.zmena.options.length, 3);
 });
 
-test("1.18.6 odznaky: 21 nových kroků čeká na odborné schválení, zbytek ne", () => {
-  const NEW_MEDICAL = ["dusi-se", "topi-se", "alergie", "zlomenina", "zachvat", "otrava", "kousnuti", "porezani"];
+test("1.18.24 odznaky: stav a pokyn podle větve čekají na odborné schválení", () => {
   let pending = 0;
   for (const s of SCENARIOS) {
-    const pendingInScenario = s.steps.filter((step) => step.pendingReview === true);
-    if (REVIEW_SCENARIOS.includes(s.id)) {
-      assert.equal(pendingInScenario.length, 3, `${s.id}: nemá 3 kroky čekající na schválení`);
-      // Označené jsou právě nové kroky (indexy 1, 3, 5).
-      for (const idx of [1, 3, 5]) {
-        assert.equal(s.steps[idx].pendingReview, true, `${s.id}: nový krok na indexu ${idx} není označený`);
-      }
-    } else if (NEW_MEDICAL.includes(s.id)) {
-      assert.ok(pendingInScenario.length > 0, `${s.id}: nový zdravotnický scénář nemá označené kroky`);
-    } else {
-      assert.equal(pendingInScenario.length, 0, `${s.id}: nemá mít žádný krok čekající na schválení`);
+    const nodes = Object.values(s.nodes ?? {});
+    for (const id of ["stav", "pokyn-a", "pokyn-b", "pokyn-nevim"]) {
+      assert.equal(s.nodes?.[id].pendingReview, true, `${s.id}/${id}: chybí pendingReview`);
     }
-    pending += pendingInScenario.length;
+    pending += nodes.filter((node) => node.pendingReview === true).length;
   }
-  assert.equal(pending, 52, `celkem nemá být 52 označených kroků (21 z 1.18.6 + 31 nových, je ${pending})`);
+  // 23 scénářů × (stav + 3 pokyny) = 92, plus vlastní bezpečí a
+  // změna stavu u zdravotnických/požárních scénářů.
+  assert.ok(pending >= 92, `označených uzlů je jen ${pending}`);
 });
 
 test("1.18.6/1.18.8 odznaky: dítěti se štítek revize nezobrazuje", () => {
@@ -104,11 +82,11 @@ test("1.18.6/1.18.8 odznaky: dítěti se štítek revize nezobrazuje", () => {
   assert.ok(call.includes("totalSteps = scenario.steps.length + 1"), "CallScreen: proužek není vytočení + otázky");
 });
 
-test("1.18.6 nápověda: volný hovor jako hlavní režim a 7 kroků ve scénářích", () => {
+test("1.18.6/1.18.24 nápověda: volný hovor jako hlavní režim a větvené scénáře", () => {
   const help = read("src/components/help/HelpTraining.tsx");
   assert.ok(help.includes("Volný hovor s AI dispečerem"), "HelpTraining: chybí volný hovor");
   assert.ok(help.includes("Hlavní režim tréninku"), "HelpTraining: volný hovor není hlavní režim");
-  assert.ok(help.includes("7 kroků"), "HelpTraining: chybí 7 kroků ve scénářích");
+  assert.ok(help.includes("větví podle odpovědí dítěte"), "HelpTraining: chybí větvení scénářů");
   assert.ok(help.includes("nehodnotí"), "HelpTraining: chybí, že se volný hovor nehodnotí");
   assert.ok(help.includes("bez AI"), "HelpTraining: chybí, že volný hovor bez AI nejde");
   const freeCall = read("src/components/FreeCallScreen.tsx");
@@ -118,7 +96,7 @@ test("1.18.6 nápověda: volný hovor jako hlavní režim a 7 kroků ve scéná�
 test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „už jede/jedou“", () => {
   const forbiddenPerson = /brášk|babičk|mamk|taťk|kamarád|sourozenec/i;
   const goes = /už jede|už jedou/i;
-  // Nový obsah = databáze dispečera + nové kroky scénářů (indexy 1, 3, 5).
+  // Nový obsah = databáze dispečera + všechny uzly větvených scénářů.
   const texts: string[] = [];
   const collect = (v: unknown): void => {
     if (typeof v === "string") texts.push(v);
@@ -128,9 +106,7 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
     }
   };
   collect(DISPATCHER_TOPICS);
-  for (const s of SCENARIOS) {
-    for (const idx of [1, 3, 5]) collect(s.steps[idx]);
-  }
+  for (const s of SCENARIOS) collect(s.nodes);
   assert.ok(texts.length > 0, "nový obsah je prázdný");
   for (const t of texts) {
     assert.ok(!forbiddenPerson.test(t), `nový obsah: zakázaná osoba: „${t}"`);
@@ -152,16 +128,16 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
 });
 
 test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)", () => {
-  assert.equal(APP_VERSION, "1.18.23");
-  assert.equal(APP_VERSION_LABEL, "1.18.23 beta");
+  assert.equal(APP_VERSION, "1.18.24");
+  assert.equal(APP_VERSION_LABEL, "1.18.24 beta");
   assert.ok(CHANGELOG.some((e) => e.version === "1.18.6 beta"), "changelog.ts: chybí záznam 1.18.6 beta");
   const entry = CHANGELOG.find((e) => e.version === "1.18.6 beta");
   assert.equal(entry?.date, "2026-12-11");
   assert.ok(entry && entry.changes.length >= 5, "changelog.ts: záznam 1.18.6 má málo položek");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.23");
+  assert.equal(pkg.version, "1.18.24");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.18.23");
+  assert.equal(versionJson.version, "1.18.24");
   assert.equal(versionJson.versionCode, 23);
   assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");

@@ -134,9 +134,11 @@ body.calm * { transition: none !important; animation: none !important; }
 .wrap:focus { outline: none; }
 /* Spodní mezera, aby obsah nikdy nezajel pod pevnou spodní navigaci (1.12.0). */
 .wrap { max-width: 560px; margin: 0 auto; padding-bottom: calc(var(--ui-nav, 60px) + 16px); }
-/* Číselník/hovor/hodnocení (1.18.9, P2): spodní menu ani jeho
-   hamburger nesmí překrývat obsah — větší spodní mezera. */
-.wrap-training { padding-bottom: 150px; }
+/* Číselník/hovor/hodnocení (1.18.9, P2): spodní lišta menu
+   (56 px) nesmí překrývat obsah. Mezera 64 px ji přesně kryje;
+   dřívějších 150 px samo způsobovalo posouvání hovoru na mobilu
+   (varianta B 1.18.24 má být bez scrollu). */
+.wrap-training { padding-bottom: 64px; }
 /* Potvrzení uložení nastavení (1.18.9, P3). */
 .saved-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 30; background: var(--blue-dark); color: var(--on-blue-dark); font-weight: 800; font-size: 17px; padding: 12px 22px; border-radius: 999px; box-shadow: var(--shadow); }
 .card {
@@ -566,23 +568,79 @@ p a, li a { padding: 6px 2px; margin: -6px -2px; }
 .rescue-card h3 { margin-bottom: 8px; }
 .rescue-card p { margin-bottom: 10px; }
 
-/* --- Trénink podle návrhu 1.18.0, mockup 2 (1.18.2) --- */
-/* Horní řádek hovoru: odznak TRÉNINK vlevo, „Ukončit trénink" vpravo.
-   Sticky (1.18.18, P1 VIEW-036/108): ukončení zůstává vidět při
-   startu hovoru i při scrollu odpovědí. */
-.call-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; position: sticky; top: 8px; z-index: 15; padding: 4px 0; background: var(--surface); }
-/* Proužek kroků: vytočení + otázky dialogu (u vestavěných 5 dílků). */
-.call-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+/* --- Obrazovka hovoru scénáře: varianta B „Bublina" (1.18.24) ---
+   Jiří 13. 12. 2026 vybral světlou klidnou variantu: avatar vlevo,
+   jméno jednou, odznak linky, otázka v řečové bublině s tlačítkem
+   Přečíst otázku, odpovědi s piktogramem a předčítáním, brzdy,
+   tečky pokroku dole. Dětská pravidla: cíle min. 56 px, text
+   dítěte min. 17 px, vedlejší popisky min. 15 px — posuvník
+   velikosti prvků (85–125 %) dětský trénink nemění. Na mobilu
+   390×844 se hovor vejde bez posouvání (retest-hovor-b). */
+.card.call-card { padding: 14px; margin-bottom: 0; }
+/* Horní řádek hovoru: odznak Jen trénink vlevo, „Ukončit trénink"
+   vpravo. Sticky (1.18.18, P1 VIEW-036/108): ukončení zůstává
+   vidět při startu hovoru i při posouvání na malých displejích. */
+.call-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; position: sticky; top: 8px; z-index: 15; padding: 0; background: var(--surface); flex-wrap: wrap; }
+.call-top .train-badge { font-size: 15px; padding: 8px 12px; }
+.call-top .quit { padding: 8px 12px; white-space: nowrap; }
+.call-persona { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.call-persona .avatar-img { width: 76px; height: 76px; border-radius: 24px; flex-shrink: 0; background: var(--sky-soft); border: 3px solid var(--surface); box-shadow: var(--shadow-sm); }
+.call-persona-main { flex: 1; min-width: 0; }
+.call-persona .name { font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-weight: 900; font-size: 22px; line-height: 1.12; color: var(--ink); }
+.call-persona-meta { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-top: 6px; }
+/* Odznak linky v její stálé barvě (LINE_COLORS, bílý text má
+   ověřený kontrast přes 5:1 ve světlém i tmavém režimu). */
+.call-line-badge { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-weight: 900; font-size: 18px; line-height: 1; padding: 7px 13px; border-radius: 999px; }
+.call-timer { font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+/* Na mobilu je v řádku s odznakem jen doba hovoru, popisek
+   „Hovor běží" se ukáže od 600 px (responsive.css) — jinak by
+   řádek přetekl a obrazovka se nevešla bez posouvání. */
+.call-timer-label { display: none; }
+.call-persona .voice-toggle { width: 56px; min-width: 56px; margin: 0; padding: 8px; gap: 0; justify-content: center; }
+/* Řečová bublina dispečera: ocásek míří nahoru k avataru vlevo.
+   Uvnitř reakce na předchozí odpověď (menší) a aktuální otázka
+   velkým textem vlevo — jedna bublina, otázka jen jednou. */
+.bubble.disp.call-bubble { position: relative; max-width: 100%; background: var(--surface-soft); border: 2px solid var(--border); border-radius: 24px; padding: 12px 14px; margin-bottom: 10px; }
+.bubble.disp.call-bubble::before { content: ""; position: absolute; top: -13px; left: 44px; border: 13px solid transparent; border-bottom-color: var(--border); border-top: 0; }
+.bubble.disp.call-bubble::after { content: ""; position: absolute; top: -9px; left: 46px; border: 11px solid transparent; border-bottom-color: var(--surface-soft); border-top: 0; }
+.call-reply { font-size: var(--font-base); line-height: 1.35; color: var(--ink); margin-bottom: 6px; }
+.call-bubble .q-title { text-align: left; margin: 0; padding: 0; font-size: 21px; line-height: 1.28; }
+.call-bubble .q-title.q-long { font-size: 19px; }
+.call-bubble.has-reply .q-title { font-size: 20px; }
+.call-read-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 56px; padding: 0 20px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); font-family: inherit; font-size: 17px; font-weight: 800; color: var(--blue-dark); cursor: pointer; }
+.call-read-btn:active { background: var(--blue-soft); }
+/* Odpovědi v hovoru: piktogram v barevné dlaždici vlevo, text,
+   předčítání jako samostatné tlačítko vpravo (min. 56 px). */
+.call-card .opt { display: flex; align-items: center; gap: 10px; min-height: 60px; border-radius: 20px; padding: 8px 12px; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.call-card .opt-row { margin-bottom: 8px; }
+.call-card .opt-row:last-child { margin-bottom: 0; }
+.call-card .opt-pic { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; }
+.call-card .opt-pic .pictogram { width: 30px; height: 30px; margin: 0; }
+.call-card .opt-pic-0 { background: var(--coral-soft); }
+.call-card .opt-pic-1 { background: var(--sky-soft); }
+.call-card .opt-pic-2 { background: var(--sun-soft); }
+.call-card .opt-text { flex: 1; min-width: 0; }
+.call-card .opt-speaker { border-radius: 20px; }
+/* Karta brzdy v hovoru kompaktněji, ať jsou tlačítka vidět. */
+.call-card .rescue-card { padding: 14px; }
+.call-card .rescue-card p { margin-bottom: 8px; line-height: 1.4; }
+.call-card .rescue-card .btn { margin-bottom: 8px; }
+/* Tečky pokroku a krok dole pod brzdami. */
+.call-dots-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.call-step-label { font-size: 15px; line-height: 1.2; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.call-progress { display: flex; align-items: center; gap: 6px; flex: 1; }
 .call-progress i { height: 8px; flex: 1; border-radius: 99px; background: var(--border); }
 .call-progress i.on { background: var(--blue); }
 .call-progress-label { font-size: var(--font-base); font-weight: 700; color: var(--muted); text-align: center; margin-bottom: 12px; }
-/* Aktuální otázka jako velký centrovaný nadpis (Nunito 900). */
+/* Aktuální otázka jako velký nadpis (Nunito 900); v bublině hovoru
+   vlevo (výše), jinde centrovaná. */
 .q-title { font-family: "Nunito", "Nunito Sans", system-ui, sans-serif; font-weight: 900; font-size: 22px; line-height: 1.25; text-align: center; padding: 4px 6px; margin-bottom: 12px; }
-/* Poznámky pod hovorem: žádný spěch, nezavěšovat první. */
-.call-note { font-size: var(--font-base); color: var(--muted); text-align: center; margin-top: 10px; }
-/* Brzdy „Nevím, co říct" a „Bojím se" — teplé barvy z mockupu. */
-.brake-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.brake-btn { background: var(--brake-bg); border: 2px solid var(--brake-border); color: var(--brake-ink); border-radius: 14px; padding: 12px 6px; font-weight: 800; font-size: var(--font-base); font-family: inherit; min-height: 56px; cursor: pointer; }
+/* Poznámka pod hovorem: žádný spěch, nezavěšovat první. */
+.call-note { font-size: 15px; line-height: 1.35; color: var(--muted); text-align: center; margin-top: 8px; }
+/* Brzdy „Nevím, co říct" a „Bojím se" — teplé barvy; třetí je tahák. */
+.brake-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+.brake-btn.tahak-btn { background: var(--surface); border-color: var(--border); color: var(--blue-dark); }
+.brake-btn { background: var(--brake-bg); border: 2px solid var(--brake-border); color: var(--brake-ink); border-radius: 16px; padding: 8px 6px; font-weight: 800; font-size: var(--font-base); font-family: inherit; min-height: 58px; cursor: pointer; }
 /* Přepínač hlasu dispečera přímo v hovoru (1.18.2). */
 .voice-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 12px 16px; font-size: var(--font-base); font-weight: 800; font-family: inherit; color: var(--ink); cursor: pointer; margin-bottom: 12px; text-align: left; }
 .voice-toggle.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
@@ -1201,7 +1259,8 @@ input[type="number"] {
 /* 1.18.7: reproduktor u odpovědi, dlaždice „Kdy volat které číslo".
    Text pro dítě min. 17 px, vedlejší/rodičovské popisky min. 15 px
    (pravidlo zapsané i v DESIGN.md). Tlačítka min. 56 px. */
-.opt-row { display: flex; gap: 8px; align-items: stretch; }
+.opt-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.opt-row .opt { margin-bottom: 0; }
 .opt-row .opt { flex: 1; }
 .opt-speaker {
   min-width: 56px; min-height: 56px; border-radius: 14px;
@@ -1308,7 +1367,7 @@ body.christmas .card { border-color: #1F7A68; border-width: 2px; }
   background-attachment: fixed;
 }
 :root[data-theme="dark"] body.christmas .card { border-color: var(--blue); }
-body.christmas { padding-top: 24px; }
+body.christmas { padding-top: 44px; }
 
 body.christmas::before {
   content: ""; position: fixed; top: 0; left: 0; right: 0; height: 30px;

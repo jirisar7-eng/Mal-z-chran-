@@ -58,19 +58,20 @@ test("1.18.5 A: 30 scén N01–N30, každá přesně 4 nebezpečná místa", () 
   }
 });
 
-test("1.18.5 B: 30 příběhů R01–R30, 2–4 body, na bod 2–4 možnosti", () => {
+test("1.18.5 B: 30 příběhů R01–R30, větvený model 1.18.24", () => {
   assert.equal(DECISION_STORIES.length, 30);
   assert.deepEqual(DECISION_STORIES.map((s) => s.id), Array.from({ length: 30 }, (_, i) => `R${String(i + 1).padStart(2, "0")}`));
   for (const s of DECISION_STORIES) {
-    assert.ok(s.points.length >= 2 && s.points.length <= 4, `${s.id}: ${s.points.length} bodů`);
     assert.ok(s.situation.trim(), `${s.id}: prázdná situace`);
-    for (const p of s.points) {
-      assert.ok(p.question.trim(), `${s.id}: bod bez otázky`);
-      assert.ok(p.options.length >= 2 && p.options.length <= 4, `${s.id}: bod má ${p.options.length} možností`);
-      for (const o of p.options) {
-        assert.ok(o.label.trim(), `${s.id}: možnost bez textu`);
-        assert.ok(o.result.trim(), `${s.id}: možnost „${o.label}" bez výsledku`);
-        assert.ok(o.lesson.trim(), `${s.id}: možnost „${o.label}" bez poučení`);
+    assert.ok(s.nodes[s.start], `${s.id}: start neexistuje`);
+    assert.equal(s.card.length, 3, `${s.id}: výuková karta nemá 3 body`);
+    for (const node of Object.values(s.nodes)) {
+      assert.ok(node.question.trim(), `${s.id}: uzel bez otázky`);
+      assert.ok(node.options.length >= 1 && node.options.length <= 3, `${s.id}: uzel má ${node.options.length} voleb`);
+      for (const o of node.options) {
+        assert.ok(o.label.trim(), `${s.id}: volba bez textu`);
+        assert.ok(o.result.trim(), `${s.id}: volba „${o.label}" bez následku`);
+        assert.ok(o.next === "end" || s.nodes[o.next], `${s.id}: next ${o.next} neexistuje`);
       }
     }
   }
@@ -143,14 +144,10 @@ test("1.18.5 nový obsah: nikde se netvrdí, že pomoc je na cestě", () => {
       assert.ok(!ARRIVING.test(text), `${item.id}: „už jede/jedou" v textu „${text}"`);
     }
   }
-  // Text R22 bod 4 zůstává doslova ze zdroje (vyprávění následku
-  // v příběhu, ne tvrzení během hovoru) — ověřeno, že tam je.
+  // Větvený model 1.18.24: žádný příběh netvrdí příjezd pomoci.
   const r22 = DECISION_STORIES.find((s) => s.id === "R22");
   assert.ok(r22, "R22 chybí");
-  assert.ok(
-    r22.points.some((p) => p.question === "Hasiči přijeli, protože jsi zavolal 112. Co uděláš?"),
-    "R22 bod 4 není doslova ze zdroje",
-  );
+  assert.ok(r22.nodes[r22.start], "R22 start neexistuje");
   for (const f of [
     "src/components/learning/SpotDangerDetail.tsx",
     "src/components/learning/DecisionStoryDetail.tsx",
@@ -228,15 +225,15 @@ test("1.18.5 napojení: karty v Tréninku, obrazovky v App, témata v nastavení
 
 test("1.18.6 verze: 1.18.6 všude, 1.18.5 zůstává v historii, žádná zmínka o VPS v src/", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.23");
+  assert.equal(pkg.version, "1.18.24");
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('export const APP_VERSION = "1.18.23"'), "changelog.ts: APP_VERSION není 1.18.6");
+  assert.ok(changelog.includes('export const APP_VERSION = "1.18.24"'), "changelog.ts: APP_VERSION není 1.18.6");
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "changelog.ts: chybí záznam 1.18.5 beta v historii");
   assert.ok(changelog.includes('version: "1.18.6 beta"'), "changelog.ts: chybí záznam 1.18.6 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta — 2026-12-11"), "CHANGELOG.md: chybí sekce 1.18.6");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta — 2026-12-10"), "CHANGELOG.md: chybí sekce 1.18.5 v historii");
   const versionJson = JSON.parse(read("version.json")) as { apkUrl?: string; version: string; versionCode: number };
-  assert.equal(versionJson.version, "1.18.23");
+  assert.equal(versionJson.version, "1.18.24");
   assert.equal(versionJson.versionCode, 23);
   assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");

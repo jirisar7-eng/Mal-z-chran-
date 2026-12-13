@@ -4,8 +4,8 @@ import { IconTarget } from "../MenuIcons";
  * Situace, tahák, odznaky, záchranná brzda, bezpečnostní kroky,
  * kvíz na adresu, ukončení tréninku a cvičné osobnosti.
  * Od 1.18.22 (audit UX 13. 12. 2026) jsou témata rozbalovací sekce.
- * Od 1.18.6 je hlavním režimem volný hovor s AI dispečerem
- * a každý scénář má 7 kroků místo 4.
+ * Od 1.18.6 je hlavním režimem volný hovor s AI dispečerem.
+ * Od 1.18.24 se scénáře větví podle odpovědí dítěte.
  *
  * `hasCustomScenarios` rozlišuje PWA (vlastní situace ano) a plain
  * web (vlastní situace nejsou, jsou jen v PWA verzi).
@@ -39,7 +39,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Situace</summary>
 
-      <p>Na výběr je 23 situací, každá má 7 kroků. Pět nejčastějších je nahoře, zbytek je za tlačítkem „Více témat scénářů (18)".</p>
+      <p>Na výběr je 23 situací. Hovor se větví podle odpovědí dítěte: co se stalo, vlastní bezpečí, kde, stav podle toho, co dítě vidí (vždycky jde říct i „Nevím"), pokyn dispečera podle situace a uklidnění. Špatná volba není prohra — dispečer dítě jemně vrátí na bezpečnou cestu. Pět nejčastějších situací je nahoře, zbytek je za tlačítkem „Více témat scénářů (18)".</p>
       <ul>
         <li>Požár — 150 hasiči</li>
         <li>Někdo se zranil — 155 záchranka</li>
@@ -86,7 +86,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         <li>
           <b>Rozhodovací příběhy</b> — dítě rozhoduje, co udělá. Každá
           volba ukáže, co by se stalo, a co si z toho vzít. Příběh jde
-          bodem po bodu, volba cestu nevětví.
+          ve třech krocích a větví se podle voleb dítěte; riziková volba ukáže následek a jemně vrátí na bezpečnou cestu, na konci je výuková karta Pamatuj si.
         </li>
         <li>
           <b>Sociální příběhy</b> — klidné příběhy krok za krokem, jeden

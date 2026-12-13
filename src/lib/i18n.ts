@@ -34,6 +34,18 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Větvené scénáře (1.18.24): stav, pokyn podle větve, uklidnění.
+  "Zůstaň u něj": "Zostaň pri ňom",
+  "zůstaň u něj": "zostaň pri ňom",
+  "mluv na něj": "hovor na neho",
+  "u toho člověka": "pri tom človeku",
+  "Lince bezpečí": "Linke detskej istoty",
+  "říkej to tak dlouho, dokud ti někdo nepomůže": "hovor to tak dlho, kým ti niekto nepomôže",
+  "co mám dělat": "čo mám robiť",
+  "na mě": "na mňa",
+  "Nevím je v pořádku": "Neviem je v poriadku",
+  "Jsem tu s tebou a nikam nespěcháme": "Som tu s tebou a nikam sa neponáhľame",
+  "špatná volba nekončí prohrou": "zlá voľba nekončí prehrou",
   "Rodičovské stránky jsou na mobilu kratší a přehlednější": "Rodičovské stránky sú na mobile kratšie a prehľadnejšie",
   "Témata výuky jsou tři rozbalovací skupiny s počtem zapnutých témat": "Témy výučby sú tri rozbaľovacie skupiny s počtom zapnutých tém",
   "místo 90 přepínačů pod sebou": "namiesto 90 prepínačov pod sebou",
@@ -52,7 +64,12 @@ export const PHRASES_SK: Record<string, string> = {
   "Vybarvi Sama a záchranáře": "Vyfarbi Sama a záchranárov",
   "E-mail, passkey nebo Google — trénink jde i bez účtu": "E-mail, passkey alebo Google — tréning ide aj bez účtu",
   "Nastavení a nápověda — za PINem": "Nastavenia a pomoc — za PINom",
-  "Odpověz, až budeš připravený — čas neběží. Nezavěšuj první.": "Odpovedz, až budeš pripravený — čas nebeží. Nezavesuj prvý.",
+  "Odpověz v klidu. Nezavěšuj první.": "Odpovedz v pokoji. Nezavesuj prvý.",
+  // Hovor varianta B „Bublina" (1.18.24).
+  "Hovor běží": "Hovor beží",
+  "Dispečer píše…": "Dispečer píše…",
+  "Obrazovka hovoru scénáře je nová podle varianty Bublina: dispečer s avatarem a odznakem linky nahoře, otázka v řečové bublině s tlačítkem Přečíst otázku, odpovědi s piktogramem a předčítáním, tlačítka Nevím, co říct, Bojím se a Můj tahák i tečky pokroku jsou vidět bez posouvání. Jméno dispečera je jen jednou a Ukončit trénink zůstává nahoře":
+    "Obrazovka hovoru scenára je nová podľa variantu Bublina: dispečer s avatarom a odznakom linky hore, otázka v rečovej bubline s tlačidlom Prečítať otázku, odpovede s piktogramom a predčítaním, tlačidlá Neviem, čo povedať, Bojím sa a Môj ťahák aj bodky pokroku sú vidieť bez posúvania. Meno dispečera je len raz a Ukončiť tréning zostáva hore",
   "Více o Lince bezpečí": "Viac o Linke detskej istoty",
   "zdarma, nonstop, anonymní. Když jsi v nebezpečí právě teď, volej 158.": "zadarmo, nonstop, anonymná. Keď si v nebezpečenstve práve teraz, volaj 158.",
   "Najdi na obrázku nebezpečná místa.": "Nájdi na obrázku nebezpečné miesta.",
@@ -705,6 +722,15 @@ export const PHRASES_SK: Record<string, string> = {
   "Nauč se svou adresu": "Nauč sa svoju adresu",
   "Najdi nebezpečí": "Nájdi nebezpečenstvo",
   "Rozhodovací příběhy": "Rozhodovacie príbehy",
+  // Rozhodovací příběhy — větvený model (1.18.24).
+  "Rozhodni sám, co uděláš. Každá volba příběh posune dál — žádná není trest.": "Rozhodni sám, čo urobíš. Každá voľba príbeh posunie ďalej — žiadna nie je trest.",
+  "Pamatuj si": "Pamätaj si",
+  "ve třech krocích a větví se podle voleb dítěte; riziková volba ukáže následek a jemně vrátí na bezpečnou cestu, na konci je výuková karta Pamatuj si": "v troch krokoch a vetví sa podľa volieb dieťaťa; riziková voľba ukáže následok a jemne vráti na bezpečnú cestu, na konci je výuková karta Pamätaj si",
+  "Projít příběh znovu": "Prejsť príbeh znova",
+  "Výuková karta": "Výuková karta",
+  "Pokračovat": "Pokračovať",
+  "Prošel jsi celý příběh. Když se něco takového stane doopravdy, zavolej dospělého, nebo 112 a zůstaň na lince.": "Prešiel si celý príbeh. Keď sa niečo také stane naozaj, zavolaj dospelého, alebo 112 a zostaň na linke.",
+  "Rozhodovací příběhy jsou přepracované: příběh se větví podle tvých voleb, riziková volba ukáže následek a jemně tě vrátí na bezpečnou cestu, žádná volba není prohra. Každý příběh má ikonu situace, pokrok ve třech krocích a na konci výukovou kartu Pamatuj si": "Rozhodovacie príbehy sú prepracované: príbeh sa vetví podľa tvojich volieb, riziková voľba ukáže následok a jemne ťa vráti na bezpečnú cestu, žiadna voľba nie je prehra. Každý príbeh má ikonu situácie, pokrok v troch krokoch a na konci výukovú kartu Pamätaj si",
   "Sociální příběhy": "Sociálne príbehy",
   "Podmínky užití": "Podmienky používania",
   "Nápověda": "Pomoc",
@@ -859,6 +885,8 @@ export const PHRASES_SK: Record<string, string> = {
   "Kategorie": "Kategória",
   // 1.18.22 UX opravy.
   "Jen trénink": "Len tréning",
+  "Hlas": "Hlas",
+  "Přečíst otázku": "Prečítať otázku",
   "Další trénink": "Ďalší tréning",
   "O písničce": "O pesničke",
   "Text písně a o písničce": "Text piesne a o pesničke",
@@ -876,6 +904,8 @@ export const PHRASES_SK: Record<string, string> = {
 
 /** Slovník slov cs → sk (malá písmena; velká se odvodí). */
 export const WORDS_SK: Record<string, string> = {
+  "nevím": "neviem", "slyším": "počujem", "dělat": "robiť",
+  "pomůže": "pomôže", "dokud": "kým", "říkej": "hovor",
   a: "a", aby: "aby", adresa: "adresa",
   adresu: "adresu", adresy: "adresy", ai: "AI",
   ale: "ale", alergická: "alergická", alergie: "alergia",
@@ -972,7 +1002,7 @@ export const WORDS_SK: Record<string, string> = {
   píše: "píše", po: "po", pod: "pod",
   podle: "podľa", pokud: "ak", policie: "polícia",
   policista: "policajt", policistka: "policajtka", pomoci: "pomoci",
-  pomoc: "pomoc", pomocí: "pomocou", pomůže: "pomôže",
+  pomoc: "pomoc", pomocí: "pomocou",
   popálenina: "popálenina", popsat: "opísať", popiš: "opíš",
   poslechnout: "vypočuť", poslouchej: "počúvaj", poslouchat: "počúvať",
   potom: "potom", povodeň: "povodeň", požár: "požiar",
@@ -1158,7 +1188,7 @@ export const WORDS_SK: Record<string, string> = {
   ztratil: "stratil", nemůžu: "nemôžem", známého: "známeho",
   srazilo: "zrazilo", hodnocení: "hodnotenie",
   dovnitř: "dovnútra", nahoru: "hore", výtahem: "výťahom",
-  nejezdi: "nejazdi", zvenku: "zvonku", dokud: "kým",
+  nejezdi: "nejazdi", zvenku: "zvonku",
   nezavěšuj: "nezavesuj", neřekne: "nepovie",
   uslyšíš: "počuješ", pípnutí: "pípnutie", doopravdy: "naozaj",
   chci: "chcem", hrát: "hrať", vypnutý: "vypnutý",

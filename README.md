@@ -20,7 +20,10 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
   150/155/158/112, ťuknutí dlaždici přečte nahlas.
 - **Jak mluvit s Linkou bezpečí:** simulovaný rozhovor (116 111).
 - **Vytáčení na číselníku** s kontrolou správného čísla.
-- **Simulovaný hovor s dispečerem** — skriptované větvení otázek a odpovědí,
+- **Simulovaný hovor s dispečerem** — otázky a odpovědi se větví podle
+  toho, co dítě vidí (vždycky jde říct i „Nevím"); špatná volba není
+  prohra, dispečer dítě jemně vrátí na bezpečnou cestu. Obsah čeká na
+  odbornou revizi.
   cvičné osobnosti podle linky: Hasič Tom (150), Zdravotnice Lucka (155),
   Policistka Ema (158), Operátor Sam (112).
 - **AI dispečer (BYOAI i serverová cesta):** rodič může v nastavení

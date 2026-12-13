@@ -23,11 +23,11 @@ const root = candidates.find((c) => existsSync(join(c, "package.json"))) ?? cand
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 test("1.18.9 verze a changelog", () => {
-  assert.equal(APP_VERSION, "1.18.23");
-  assert.equal(APP_VERSION_LABEL, "1.18.23 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.23"));
+  assert.equal(APP_VERSION, "1.18.24");
+  assert.equal(APP_VERSION_LABEL, "1.18.24 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.24"));
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "1.18.23");
+  assert.equal(pkg.version, "1.18.24");
 });
 
 test("P1-1 uložení adresy nevytvoří druhý profil, tahák = aktivní profil", () => {
@@ -131,22 +131,26 @@ test("P1-4 odpovědi promíchané, správná ne vždy první, žádné ✓/✗ p
       firstDataPos[order.indexOf(0)] += 1;
     });
   }
-  // Mnoho kroků má 2 správné odpovědi ze 3, takže první zobrazená
-  // bývá správná často; podstatné je, že původně první odpověď
-  // není skoro vždy nahoře a pozice jsou rozložené.
-  assert.ok(firstOk < total * 0.75, `správná první ${firstOk}/${total}`);
+  // Od 1.18.24 je většina odpovědí poctivých (pozorování stavu
+  // včetně „Nevím"), takže první zobrazená bývá správná často;
+  // podstatné je, že původně první odpověď není skoro vždy
+  // nahoře a pozice jsou rozložené.
+  assert.ok(firstOk > total * 0.5, `správná první ${firstOk}/${total}`);
   assert.ok(firstDataPos[0] < total * 0.5, `původně první nahoře ${firstDataPos[0]}/${total}`);
   assert.ok(firstDataPos.every((n) => n > total * 0.15), `pozice ${firstDataPos}`);
   const picto = read("src/components/Pictograms.tsx");
   assert.ok(!picto.includes('return "ano"') && !picto.includes('return "ne"'));
   const call = read("src/components/CallScreen.tsx");
   assert.ok(call.includes("optionOrder(scenario.id, stepIndex"));
-  // S01: dítě je doma samo, pravdivá odpověď je správná
+  // Žádná past pravdy (1.18.24): pozorování stavu je vždy
+  // správná odpověď, ať dítě vidí cokoli — i „Nevím".
   const pozar = SCENARIOS.find((s) => s.id === "pozar")!;
   assert.ok(pozar.description.includes("sám/sama"));
-  const adult = pozar.steps.find((s) => s.question.includes("dospělý"))!;
+  assert.ok(pozar.nodes!.stav.options.every((o) => o.ok), "pozar stav: past pravdy");
+  const bezvedomi = SCENARIOS.find((s) => s.id === "bezvedomi")!;
+  const adult = bezvedomi.nodes!.zmena;
+  assert.equal(adult.options.find((o) => o.text.startsWith("Ano,"))!.ok, true);
   assert.equal(adult.options.find((o) => o.text.startsWith("Ne,"))!.ok, true);
-  assert.equal(adult.options.find((o) => o.text.startsWith("Ano,"))!.ok, false);
 });
 
 test("P1-5 závěry a tipy podle scénáře, ne generické 155", () => {

@@ -1,4 +1,132 @@
-import type { Scenario } from "../../types";
+/** Scénář „Ztratil jsem se" (číslo 4 z 23) — větvený model 1.18.24: co se stalo → vlastní bezpečí → kde → stav s větvemi podle pozorování dítěte včetně poctivého „Nevím" → pokyn dispečera podle větve → změna stavu → uklidnění. Žádná past pravdy, špatná volba nekončí prohrou. Obsah čeká na odbornou revizi (pendingReview). */
+import type { DialogueStep, Scenario } from "../../types";
+
+const NODES: Record<string, DialogueStep> = {
+  "co": {
+    id: "co", stage: 1,
+    skill: "popsal-situaci",
+    question: "Dobrý den, tísňová linka 158, policie. Co se stalo?",
+    options: [
+      { text: "Ztratil/a jsem se a nemůžu najít nikoho známého.", ok: true, reply: "Dobře, rozumím. Děkuji, že jsi zavolal/a.", next: "bezpeci" },
+      { text: "Nemůžu najít nikoho známého.", ok: true, reply: "Dobře. Řekni mi ještě přesněji, co vidíš.", next: "co-vidis", tip: "Řekni rovnou, co se stalo a co vidíš." },
+      { text: "Nevím, co se stalo.", ok: true, reply: "To nevadí. Nevím je v pořádku. Podívej se kolem a řekni mi, co vidíš.", next: "co-vidis", tip: "Když nevíš, popiš, co vidíš kolem sebe." },
+    ],
+  },
+  "co-vidis": {
+    id: "co-vidis", stage: 1,
+    skill: "popsal-situaci",
+    question: "Co vidíš kolem sebe?",
+    options: [
+      { text: "Jsem u obchodu.", ok: true, reply: "Dobře, to mi pomáhá. Děkuji.", next: "bezpeci" },
+      { text: "Jsem v parku.", ok: true, reply: "Dobře, to mi pomáhá. Děkuji.", next: "bezpeci" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Zůstaň v klidu a poslouchej mě.", next: "bezpeci", tip: "Když nevíš, řekni to. Dispečer se tě zeptá dál." },
+    ],
+  },
+  "bezpeci": {
+    id: "bezpeci", stage: 2,
+    skill: "sel-do-bezpeci",
+    question: "Jsi na místě, kde jsou lidé?",
+    options: [
+      { text: "Ano, jsou tu lidé.", ok: true, reply: "Dobře. Zůstaň u lidí.", next: "kde" },
+      { text: "Ne, jsem tu sám/sama.", ok: true, reply: "Dobře, že to říkáš. Zůstaň na místě.", next: "bezpeci-pokyn" },
+      { text: "Půjdu hledat cestu sám/sama.", ok: false, reply: "Cestu sám/sama nehledej. Zůstaň na místě.", next: "bezpeci-pokyn", tip: "Když se ztratíš, zůstává se na místě." },
+    ],
+  },
+  "bezpeci-pokyn": {
+    id: "bezpeci-pokyn", stage: 2,
+    skill: "sel-do-bezpeci",
+    question: "Zůstaň na místě a nikam nechoď. Zvládneš to?",
+    options: [
+      { text: "Ano, zvládnu to.", ok: true, reply: "Výborně. Přesně tak.", next: "kde" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "kde" },
+      { text: "Nejde mi to.", ok: true, reply: "Dobře, že to říkáš. Zůstaň, kde jsi, a řekni mi přesně, kde jsi.", next: "kde", tip: "Když to nejde, řekni to dispečerovi. Poradí ti dál." },
+    ],
+  },
+  "kde": {
+    id: "kde", stage: 3,
+    skill: "uvedl-adresu",
+    question: "Kde jsi? Co vidíš kolem sebe?",
+    options: [
+      { text: "U obchodu.", ok: true, reply: "Děkuji, místo mám zapsané.", next: "stav" },
+      { text: "V parku u hřiště.", ok: true, reply: "Děkuji, místo mám zapsané.", next: "stav" },
+      { text: "Nevím, kde jsem.", ok: true, reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe.", next: "kde-popis", tip: "Když neznáš adresu, popiš místo kolem sebe — ulici, obchod, hřiště." },
+    ],
+  },
+  "kde-popis": {
+    id: "kde-popis", stage: 3,
+    skill: "uvedl-adresu",
+    question: "Co vidíš kolem sebe?",
+    options: [
+      { text: "Vidím pokladnu a regály.", ok: true, reply: "Děkuji, to mi pomáhá místo najít.", next: "stav" },
+      { text: "Vidím hřiště a lavičky.", ok: true, reply: "Děkuji, to mi pomáhá místo najít.", next: "stav" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Zůstaň na místě a nech telefon zapnutý.", next: "stav", tip: "Když nevíš, zůstaň na místě. Telefon nech zapnutý." },
+    ],
+  },
+  "stav": {
+    id: "stav", stage: 4,
+    pendingReview: true,
+    skill: "popsal-situaci",
+    question: "Vidíš někoho dospělého, komu můžeš říct, že ses ztratil/a?",
+    options: [
+      { text: "Ano, vidím zaměstnance obchodu.", ok: true, reply: "Dobře. Tomu to můžeš říct.", next: "pokyn-a" },
+      { text: "Ne, nikoho nevidím.", ok: true, reply: "Dobře, že to říkáš. Zůstaň na místě.", next: "pokyn-b" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Rozhlédni se pomalu kolem.", next: "pokyn-nevim", tip: "Když nevíš, řekni to. Dispečer ti pomůže se podívat." },
+    ],
+  },
+  "pokyn-a": {
+    id: "pokyn-a", stage: 5,
+    pendingReview: true,
+    skill: "sel-do-bezpeci",
+    question: "Řekni tomu dospělému, že ses ztratil/a, a zůstaň u něj. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Dobře. Přesně tak.", next: "zmena" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "zmena" },
+      { text: "Nejde mi to.", ok: true, reply: "To nevadí. Řekni mi, co se děje, a poradím ti jinak.", next: "zmena", tip: "Když něco nejde, řekni to dispečerovi." },
+    ],
+  },
+  "pokyn-b": {
+    id: "pokyn-b", stage: 5,
+    pendingReview: true,
+    skill: "sel-do-bezpeci",
+    question: "Zůstaň na místě. Když někoho uvidíš, zamávej a řekni, že ses ztratil/a. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Dobře. Přesně tak.", next: "zmena" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "zmena" },
+      { text: "Nejde mi to.", ok: true, reply: "To nevadí. Řekni mi, co se děje, a poradím ti jinak.", next: "zmena", tip: "Když něco nejde, řekni to dispečerovi." },
+    ],
+  },
+  "pokyn-nevim": {
+    id: "pokyn-nevim", stage: 5,
+    pendingReview: true,
+    skill: "sel-do-bezpeci",
+    question: "Rozhlédni se pomalu kolem. Hledej obchod, pokladnu nebo někoho v uniformě. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Dobře. Přesně tak.", next: "zmena" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "zmena" },
+      { text: "Nejde mi to.", ok: true, reply: "To nevadí. Řekni mi, co se děje, a poradím ti jinak.", next: "zmena", tip: "Když něco nejde, řekni to dispečerovi." },
+    ],
+  },
+  "zmena": {
+    id: "zmena", stage: 6,
+    skill: "popsal-situaci",
+    question: "Máš u sebe telefon a je zapnutý?",
+    options: [
+      { text: "Ano, je zapnutý.", ok: true, reply: "Výborně. Nech ho zapnutý.", next: "uklidneni" },
+      { text: "Ne, nemám telefon.", ok: true, reply: "To nevadí. Zůstaň na místě a řekni to někomu dospělému.", next: "uklidneni" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Podívej se, jestli telefon svítí.", next: "uklidneni", tip: "Když nevíš, řekni to. Dispečer se tě zeptá dál." },
+    ],
+  },
+  "uklidneni": {
+    id: "uklidneni", stage: 7,
+    skill: "nezavesil-prvni",
+    question: "Zůstaň na místě, nech telefon zapnutý a nezavěšuj první. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Výborně. Jsi statečný/á, že jsi zavolal/a.", next: "konec" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "konec" },
+      { text: "Chci zavěsit.", ok: false, reply: "Ještě nezavěšuj. Zůstaň se mnou na telefonu, dokud ti neřeknu.", next: "konec", tip: "Nezavěšuj první. Dispečer ti řekne, kdy můžeš hovor ukončit." },
+    ],
+  },
+};
 
 export const ZTRACENY: Scenario = {
   id: "ztraceny",
@@ -12,69 +140,8 @@ export const ZTRACENY: Scenario = {
   description: "Ztratil jsem se a nemůžu najít nikoho známého.",
   number: "158",
   numberName: "policie",
-  steps: [
-    {
-      question: "Dobrý den, tísňová linka 158, policie. Co se stalo?",
-      skill: "popsal-situaci",
-      options: [
-        { text: "Ztratil jsem se a nemůžu najít nikoho známého.", ok: true, reply: "Dobře, rozumím. Pomůžeme ti najít někoho známého." },
-        { text: "Nemůžu najít nikoho známého.", ok: false, reply: "Dobře. A kde jsi? Co vidíš kolem sebe?", tip: "Řekni rovnou i to, že ses ztratil/a — dispečer hned ví, co se děje." },
-        { text: "Nevím.", ok: false, reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe.", tip: "Zkus popsat, co vidíš kolem sebe — hřiště, obchod, ulici." },
-      ],
-    },
-    {
-      question: "Vidíš nějaký obchod, zastávku, nebo ceduli s názvem ulice?",
-      skill: "uvedl-adresu",
-      options: [
-        { text: "Vidím obchod.", ok: true, reply: "Dobře. A jak se ten obchod jmenuje?" },
-        { text: "Vidím zastávku.", ok: true, reply: "Dobře. A co je na té zastávce napsané?" },
-        { text: "Nevidím nic.", ok: false, reply: "To nevadí. Rozhlédni se ještě jednou.", tip: "Rozhlédni se — obchod, zastávka, nebo cedule s názvem ulice." },
-      ],
-    },
-    {
-      question: "Kde jsi? Co vidíš kolem sebe?",
-      skill: "uvedl-adresu",
-      options: [
-        { text: "U velkého hřiště v parku.", ok: true, reply: "Děkuji, místo mám zapsané." },
-        { text: "V lese u cesty.", ok: true, reply: "Děkuji. Zůstaň u cesty, ať tě policisté najdou." },
-        { text: "Nevím, kde jsem.", ok: false, reply: "Rozhlédni se. Vidíš domy, stromy, nebo nějaký obchod?", tip: "Popiš, co vidíš — stromy, domy, hřiště, obchod. Cokoli pomůže." },
-      ],
-    },
-    {
-      question: "Víš, kam jsi šel/šla? Odkud jsi přišel/přišla?",
-      skill: "popsal-situaci",
-      options: [
-        { text: "Šel/šla jsem ze školy.", ok: true, reply: "Dobře. A kam jsi šel/šla?" },
-        { text: "Šel/šla jsem z hřiště.", ok: true, reply: "Dobře. A kam jsi šel/šla?" },
-        { text: "Nevím.", ok: false, reply: "To nevadí. Zůstaň, kde jsi.", tip: "Když nevíš, zůstaň na místě." },
-      ],
-    },
-    {
-      question: "Máš u sebe telefon?",
-      options: [
-        { text: "Ano.", ok: true, reply: "Výborně. Nech ho zapnutý, ať ti můžeme zavolat." },
-        { text: "Ne.", ok: false, reply: "To nevadí. Zůstaň na místě a počkej. Kdybys volal doopravdy, policisté by tě hledali.", tip: "Když nemáš telefon, zůstaň na místě a počkej na pomoc." },
-      ],
-    },
-    {
-      question: "Je ti zima? Jsi v pořádku?",
-      skill: "popsal-situaci",
-      options: [
-        { text: "Ano, jsem v pořádku.", ok: true, reply: "Výborně. Zůstaň, kde jsi." },
-        { text: "Je mi zima.", ok: true, reply: "Dobře, že jsi to řekl/a. Zůstaň, kde jsi, a počkej." },
-        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a. Zůstaň, kde jsi." },
-      ],
-    },
-    {
-      question: "Zůstaň na místě, nikam nechoď. Rozumíš?",
-      skill: "sel-do-bezpeci",
-      options: [
-        { text: "Ano, zůstanu.", ok: true, reply: "Výborně. Přesně tak." },
-        { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že jsi zavolal/a. Zůstaň, kde jsi." },
-        { text: "Nevím, kde jsem.", ok: true, reply: "To nevadí. Rozhlédni se — vidíš nějaký obchod, zastávku, nebo ceduli s názvem ulice?" },
-      ],
-    },
-  ],
-  closing:
-    "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi, a když někoho uvidíš, zamávej. Tohle byl trénink.",
+  nodes: NODES,
+  startNode: "co",
+  steps: [NODES["co"], NODES["bezpeci"], NODES["kde"], NODES["stav"], NODES["pokyn-a"], NODES["zmena"], NODES["uklidneni"]],
+  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi, a když někoho uvidíš, zamávej. Tohle byl trénink.",
 };

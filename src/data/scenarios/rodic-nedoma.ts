@@ -1,171 +1,147 @@
-/** Scénář „Rodič není doma“ — přepis varianta (b), obecná podoba (1.18.7, číslo 10 z 23). */
-import type { Scenario } from "../../types";
+/** Scénář „Rodič není doma" (číslo 10 z 23) — větvený model 1.18.24: co se stalo → vlastní bezpečí → kde → stav s větvemi podle pozorování dítěte včetně poctivého „Nevím" → pokyn dispečera podle větve → změna stavu → uklidnění. Žádná past pravdy, špatná volba nekončí prohrou. Obsah čeká na odbornou revizi (pendingReview). */
+import type { DialogueStep, Scenario } from "../../types";
+
+const NODES: Record<string, DialogueStep> = {
+  "co": {
+    id: "co", stage: 1,
+    skill: "popsal-situaci",
+    question: "Dobrý den, tísňová linka 112. Co se stalo?",
+    options: [
+      { text: "Jsem doma sám/sama a něco se rozbilo.", ok: true, reply: "Dobře, rozumím. Děkuji, že jsi zavolal/a.", next: "bezpeci" },
+      { text: "Teče voda a nevím, co mám dělat.", ok: true, reply: "Dobře. Řekni mi ještě přesněji, co vidíš.", next: "co-vidis", tip: "Řekni rovnou, co se stalo a co vidíš." },
+      { text: "Nevím, co se stalo.", ok: true, reply: "To nevadí. Nevím je v pořádku. Podívej se kolem a řekni mi, co vidíš.", next: "co-vidis", tip: "Když nevíš, popiš, co vidíš kolem sebe." },
+    ],
+  },
+  "co-vidis": {
+    id: "co-vidis", stage: 1,
+    skill: "popsal-situaci",
+    question: "Co vidíš? Co se rozbilo?",
+    options: [
+      { text: "Rozbilo se něco na zemi.", ok: true, reply: "Dobře, to mi pomáhá. Děkuji.", next: "bezpeci" },
+      { text: "Teče voda po podlaze.", ok: true, reply: "Dobře, to mi pomáhá. Děkuji.", next: "bezpeci" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Zůstaň v klidu a poslouchej mě.", next: "bezpeci", tip: "Když nevíš, řekni to. Dispečer se tě zeptá dál." },
+    ],
+  },
+  "bezpeci": {
+    id: "bezpeci", stage: 2,
+    skill: "sel-do-bezpeci",
+    question: "Jsi dál od rozbitých věcí a vody?",
+    options: [
+      { text: "Ano, jsem kousek dál.", ok: true, reply: "Dobře. Zůstaň dál.", next: "kde" },
+      { text: "Ne, jsem blízko.", ok: true, reply: "Dobře, že to říkáš. Jdi kousek dál.", next: "bezpeci-pokyn" },
+      { text: "Uklidím střepy rukama.", ok: false, reply: "Střepy rukama neuklízej. Mohl by ses říznout.", next: "bezpeci-pokyn", tip: "Na střepy se rukama nesahá." },
+    ],
+  },
+  "bezpeci-pokyn": {
+    id: "bezpeci-pokyn", stage: 2,
+    skill: "sel-do-bezpeci",
+    question: "Nesahej na střepy ani na vodu. Jdi kousek dál. Zvládneš to?",
+    options: [
+      { text: "Ano, zvládnu to.", ok: true, reply: "Výborně. Přesně tak.", next: "kde" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "kde" },
+      { text: "Nejde mi to.", ok: true, reply: "Dobře, že to říkáš. Zůstaň, kde jsi, a řekni mi přesně, kde jsi.", next: "kde", tip: "Když to nejde, řekni to dispečerovi. Poradí ti dál." },
+    ],
+  },
+  "kde": {
+    id: "kde", stage: 3,
+    skill: "uvedl-adresu",
+    question: "Kde bydlíš? Řekni mi adresu.",
+    options: [
+      { text: "{ADDR}", ok: true, reply: "Děkuji, místo mám zapsané.", next: "stav" },
+      { text: "Doma v bytě.", ok: true, reply: "Děkuji, místo mám zapsané.", next: "stav" },
+      { text: "Nevím, kde jsem.", ok: true, reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe.", next: "kde-popis", tip: "Když neznáš adresu, popiš místo kolem sebe — ulici, obchod, hřiště." },
+    ],
+  },
+  "kde-popis": {
+    id: "kde-popis", stage: 3,
+    skill: "uvedl-adresu",
+    question: "Co vidíš kolem sebe?",
+    options: [
+      { text: "Z okna vidím ulici.", ok: true, reply: "Děkuji, to mi pomáhá místo najít.", next: "stav" },
+      { text: "Vidím kuchyň a stůl.", ok: true, reply: "Děkuji, to mi pomáhá místo najít.", next: "stav" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Zůstaň na místě a nech telefon zapnutý.", next: "stav", tip: "Když nevíš, zůstaň na místě. Telefon nech zapnutý." },
+    ],
+  },
+  "stav": {
+    id: "stav", stage: 4,
+    pendingReview: true,
+    skill: "popsal-situaci",
+    question: "Teče voda, nebo je jen něco rozbitého?",
+    options: [
+      { text: "Teče voda.", ok: true, reply: "Dobře, že jsi to řekl/a. Na vodu ani zásuvky nesahej.", next: "pokyn-a" },
+      { text: "Jen je něco rozbitého.", ok: true, reply: "Dobře. Na střepy nesahej.", next: "pokyn-b" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Podívej se z dálky.", next: "pokyn-nevim", tip: "Když nevíš, řekni to. Dispečer ti pomůže se podívat." },
+    ],
+  },
+  "pokyn-a": {
+    id: "pokyn-a", stage: 5,
+    pendingReview: true,
+    skill: "sel-do-bezpeci",
+    question: "Nesahej na vodu ani na zásuvky. Zůstaň dál a řekni to někomu dospělému. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Dobře. Přesně tak.", next: "zmena" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "zmena" },
+      { text: "Nejde mi to.", ok: true, reply: "To nevadí. Řekni mi, co se děje, a poradím ti jinak.", next: "zmena", tip: "Když něco nejde, řekni to dispečerovi." },
+    ],
+  },
+  "pokyn-b": {
+    id: "pokyn-b", stage: 5,
+    pendingReview: true,
+    skill: "sel-do-bezpeci",
+    question: "Nesahej na střepy. Zůstaň, kde jsi, a řekni to někomu dospělému. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Dobře. Přesně tak.", next: "zmena" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "zmena" },
+      { text: "Nejde mi to.", ok: true, reply: "To nevadí. Řekni mi, co se děje, a poradím ti jinak.", next: "zmena", tip: "Když něco nejde, řekni to dispečerovi." },
+    ],
+  },
+  "pokyn-nevim": {
+    id: "pokyn-nevim", stage: 5,
+    pendingReview: true,
+    skill: "sel-do-bezpeci",
+    question: "Podívej se z dálky, jestli teče voda. Pak mi to řekni. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Dobře. Přesně tak.", next: "zmena" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "zmena" },
+      { text: "Nejde mi to.", ok: true, reply: "To nevadí. Řekni mi, co se děje, a poradím ti jinak.", next: "zmena", tip: "Když něco nejde, řekni to dispečerovi." },
+    ],
+  },
+  "zmena": {
+    id: "zmena", stage: 6,
+    skill: "popsal-situaci",
+    question: "Máš číslo na někoho dospělého, koho znáš?",
+    options: [
+      { text: "Ano, mám.", ok: true, reply: "Výborně. Tomu dospělému to řekni.", next: "uklidneni" },
+      { text: "Ne, nemám číslo.", ok: true, reply: "To nevadí. Zůstaň, kde jsi, a poslouchej mě.", next: "uklidneni" },
+      { text: "Nevím.", ok: true, reply: "To nevadí. Zůstaň v klidu a poslouchej mě.", next: "uklidneni", tip: "Když nevíš, řekni to. Dispečer se tě zeptá dál." },
+    ],
+  },
+  "uklidneni": {
+    id: "uklidneni", stage: 7,
+    skill: "nezavesil-prvni",
+    question: "Zůstaň, kde jsi, nech telefon zapnutý a nezavěšuj první. Rozumíš?",
+    options: [
+      { text: "Ano, rozumím.", ok: true, reply: "Výborně. Jsi statečný/á, že jsi zavolal/a.", next: "konec" },
+      { text: "Bojím se.", ok: true, reply: "To je v pořádku, bát se můžeš. Jsem tu s tebou a nikam nespěcháme.", next: "konec" },
+      { text: "Chci zavěsit.", ok: false, reply: "Ještě nezavěšuj. Zůstaň se mnou na telefonu, dokud ti neřeknu.", next: "konec", tip: "Nezavěšuj první. Dispečer ti řekne, kdy můžeš hovor ukončit." },
+    ],
+  },
+};
 
 export const RODIC_NEDOMA: Scenario = {
   id: "rodic-nedoma",
   seq: 10,
   icon: "🏠",
+  illustration: "illustrations/alone.svg",
+  safetyBefore: "Zůstaň, kde jsi. Nesahej na rozbité věci — ani na vodu, když teče.",
+  safetyAfter: "Nech telefon u sebe. Když nejde o nebezpečí, řekni to nejdřív někomu dospělému, koho znáš.",
+  category: "jine",
   title: "Rodič není doma",
   description: "Jsem doma sám/sama a něco se rozbilo.",
   number: "112",
   numberName: "tísňová linka",
-  illustration: "illustrations/alone.svg",
-  safetyBefore: "Zůstaň, kde jsi. Nesahej na rozbité věci — ani na vodu, když teče.",
-  safetyAfter: "Nech telefon u sebe. Když ti dispečer řekne, zavolej někomu dospělému.",
-  category: "jine",
-  steps: [
-    {
-      question: "Dobrý den, tísňová linka 112. Co se stalo?",
-      options: [
-        {
-          text: "Jsem doma sám/sama a praskla trubka, teče voda.",
-          ok: true,
-          reply: "Dobře, rozumím."
-        },
-        {
-          text: "Něco se rozbilo.",
-          ok: false,
-          reply: "Dobře. A co se rozbilo?",
-          tip: "Řekni rovnou, co se stalo — třeba: „Praskla trubka a teče voda."
-        },
-        {
-          text: "Nevím.",
-          ok: false,
-          reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš.",
-          tip: "Zkus popsat, co vidíš — co se rozbilo."
-        }
-      ],
-      skill: "popsal-situaci"
-    },
-    {
-      question: "Co se rozbilo? Řekni mi to.",
-      options: [
-        {
-          text: "Teče voda — praskla trubka.",
-          ok: true,
-          reply: "Dobře, rozumím. Do vody nechoď."
-        },
-        {
-          text: "Rozbilo se sklo nebo nádobí.",
-          ok: true,
-          reply: "Dobře, rozumím. Na střepy nesahej."
-        },
-        {
-          text: "Nevím, co se rozbilo.",
-          ok: true,
-          reply: "To nevadí. Nesahej na to a zůstaň, kde jsi."
-        }
-      ],
-      skill: "popsal-situaci"
-    },
-    {
-      question: "Kde bydlíš? Řekni mi adresu.",
-      options: [
-        {
-          text: "{ADDR}",
-          ok: true,
-          reply: "Děkuji, adresu mám zapsanou."
-        },
-        {
-          text: "Doma.",
-          ok: false,
-          reply: "Dobře. A jak se jmenuje tvoje ulice?",
-          tip: "„Doma\" nestačí — dispečer potřebuje celou adresu: ulici, číslo a město."
-        },
-        {
-          text: "Nevím, kde bydlím.",
-          ok: false,
-          reply: "Zkus si vzpomenout. Jak se jmenuje ulice, kde bydlíš?",
-          tip: "Adresa je to nejdůležitější. Nauč se ji nazpaměť: ulice, číslo domu a město."
-        }
-      ],
-      skill: "uvedl-adresu"
-    },
-    {
-      question: "Je u toho něco nebezpečného? Třeba voda u elektřiny, nebo střepy na zemi?",
-      options: [
-        {
-          text: "Ano, voda je u zásuvky.",
-          ok: true,
-          reply: "Dobře, že jsi to řekl/a. Do vody nechoď a zásuvky se nedotýkej."
-        },
-        {
-          text: "Ano, jsou tu střepy na zemi.",
-          ok: true,
-          reply: "Dobře, že jsi to řekl/a. Na střepy nesahej a nechoď tam."
-        },
-        {
-          text: "Ne, nic nebezpečného nevidím.",
-          ok: true,
-          reply: "Dobře. I tak na to nesahej."
-        }
-      ],
-      skill: "sel-do-bezpeci"
-    },
-    {
-      question: "Nesahej na to. Jsi v bezpečí?",
-      options: [
-        {
-          text: "Ano, jsem v bezpečí.",
-          ok: true,
-          reply: "Výborně. Zůstaň, kde jsi."
-        },
-        {
-          text: "Ne, bojím se.",
-          ok: true,
-          reply: "To je v pořádku, bát se můžeš. Zůstaň, kde jsi — jsi statečný/á, že jsi zavolal/a."
-        },
-        {
-          text: "Nevím.",
-          ok: false,
-          reply: "To nevadí. Zůstaň, kde jsi, a na nic nesahej.",
-          tip: "Když nevíš, zůstaň, kde jsi, a na nic nesahej."
-        }
-      ],
-      skill: "sel-do-bezpeci"
-    },
-    {
-      question: "Je u tebe ještě někdo doma?",
-      options: [
-        {
-          text: "Ne, jsem tu sám/sama.",
-          ok: true,
-          reply: "Dobře. Zůstaň, kde jsi, a nech telefon zapnutý."
-        },
-        {
-          text: "Ano, je tu někdo.",
-          ok: true,
-          reply: "Dobře. Zůstaňte spolu a na rozbité věci nesahejte."
-        },
-        {
-          text: "Nevím, jestli je někdo doma.",
-          ok: false,
-          reply: "To nevadí. Zůstaň, kde jsi, a počkej na někoho dospělého.",
-          tip: "Když nevíš, zůstaň, kde jsi, a počkej na někoho dospělého."
-        }
-      ],
-      skill: "popsal-situaci"
-    },
-    {
-      question: "Máš telefon na někoho dospělého?",
-      options: [
-        {
-          text: "Ano.",
-          ok: true,
-          reply: "Výborně. Po tréninku to řekni někomu dospělému sám/sama — ukaž jim, co ses naučil/a."
-        },
-        {
-          text: "Ne, nevím číslo.",
-          ok: true,
-          reply: "To nevadí. Po tréninku to řekni někomu dospělému sám/sama."
-        },
-        {
-          text: "Mám číslo jen na někoho dospělého.",
-          ok: true,
-          reply: "To stačí. Po tréninku to řekni někomu dospělému sám/sama — ukaž jim, co ses naučil/a."
-        }
-      ]
-    }
-  ],
-  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi, a nesahej na rozbité věci. Tohle byl trénink."
+  nodes: NODES,
+  startNode: "co",
+  steps: [NODES["co"], NODES["bezpeci"], NODES["kde"], NODES["stav"], NODES["pokyn-a"], NODES["zmena"], NODES["uklidneni"]],
+  closing: "Zvládl/a jsi to, pomoc bys úspěšně přivolal/a. Zůstaň, kde jsi, a nesahej na rozbité věci. Tohle byl trénink.",
 };

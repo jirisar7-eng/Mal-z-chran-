@@ -3,8 +3,8 @@
  *
  * Tři funkce, každá 30 položek (celkem 90):
  * - Najdi nebezpečí (N01–N30): scéna + přesně 4 nebezpečná místa.
- * - Rozhodovací příběhy (R01–R30): 2–4 rozhodovací body, na bod
- *   2–4 možnosti; průběh je LINEÁRNÍ — volba cestu nevětví.
+ * - Rozhodovací příběhy (R01–R30): větvený graf, 3 hlavní kroky,
+ *   riziková volba vede na odbočku s jemným návratem (1.18.24).
  * - Sociální příběhy (S01–S30): 5–8 kroků, jeden krok = jedna
  *   obrazovka, žádný test ani hodnocení.
  *
@@ -47,31 +47,55 @@ export interface SpotDangerScene {
   review: ReviewKind[];
 }
 
-/** Jedna možnost v rozhodovacím bodě. */
+/**
+ * Rozhodovací příběhy — větvený model (1.18.24).
+ * Příběh je graf uzlů: 3 hlavní kroky (stage 1–3), bezpečná volba
+ * vede na další hlavní uzel, riziková volba na odbočkový uzel
+ * s následkem a jemným návratem. Žádná volba není prohra ani trest.
+ * Konec příběhu je uzel "end" a výuková karta.
+ */
+export type DecisionIconKey =
+  | "health" | "shield" | "home" | "leaf" | "person" | "lock"
+  | "phone" | "calm" | "target" | "book" | "star" | "family"
+  | "key" | "pin" | "mobile" | "robot" | "sound" | "help"
+  | "print" | "card" | "rocket" | "gear" | "palette" | "music"
+  | "mic" | "speak";
+
+/** Jedna volba v uzlu příběhu. */
 export interface DecisionOption {
-  /** Text možnosti, kterou dítě vybere. */
+  /** Text volby, kterou dítě vybere (max ~8 slov). */
   label: string;
-  /** Co se stane, když ji vybere. */
+  /** Co se stane a poučení — klidně, bez strachu, max 2 věty. */
   result: string;
-  /** Poučení z volby. */
-  lesson: string;
+  /** Další uzel, nebo "end" na konci příběhu. */
+  next: string;
+  /** Bezpečná volba vedoucí dál hlavní cestou. */
+  safe?: boolean;
 }
 
-/** Jeden rozhodovací bod příběhu. */
-export interface DecisionPoint {
-  /** Otázka bodu (např. „Co uděláš první?"). */
+/** Jeden uzel příběhu — posun situace + jedna otázka. */
+export interface DecisionNode {
+  /** Hlavní krok 1–3 (odbočka má krok uzlu, ze kterého vede). */
+  stage: 1 | 2 | 3;
+  /** Posun situace nebo následek předchozí volby. */
+  text?: string;
   question: string;
   options: DecisionOption[];
 }
 
-/** Rozhodovací příběh — 2–4 body, na bod 2–4 možnosti. */
+/** Rozhodovací příběh — větvený graf, 3 hlavní kroky. */
 export interface DecisionStory {
   id: string;
   title: string;
   topic: string;
-  /** Výchozí situace příběhu. */
+  icon: DecisionIconKey;
+  /** Výchozí situace příběhu, max 2 věty. */
   situation: string;
-  points: DecisionPoint[];
+  /** Id prvního uzlu. */
+  start: string;
+  nodes: Record<string, DecisionNode>;
+  /** Výuková karta na konci — 3 krátké body. */
+  card: string[];
   defaultVisible: boolean;
   review: ReviewKind[];
 }

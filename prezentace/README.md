@@ -30,7 +30,7 @@ cestu `/app/`.
 - `styles.css`, `script.js` (mobilní menu + kontaktní formulář),
   `images/` (screenshoty instalace APK)
 
-Aktuální webová verze aplikace: **1.18.23 beta** (ověřovat proti
+Aktuální webová verze aplikace: **1.18.24 beta** (ověřovat proti
 `version.json` aplikace, ne proti tomuto README).
 Zdravotnický obsah čeká na odbornou revizi a není prezentován
 jako schválený. Žádné klíče ani secrets web neobsahuje.

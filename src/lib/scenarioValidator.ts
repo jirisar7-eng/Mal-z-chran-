@@ -1,4 +1,5 @@
 import type { Scenario } from "../types";
+import { validateScenarioGraph } from "./scenarioGraph";
 
 /**
  * Validace scénářů (1.10.1, nálezy 3, 4, 5, 6, 8 z auditu).
@@ -59,6 +60,26 @@ function scenarioTexts(s: Scenario): { where: string; text: string }[] {
       }
     });
   }
+  if (s.nodes && typeof s.nodes === "object") {
+    for (const [nodeId, node] of Object.entries(s.nodes)) {
+      if (node && typeof node.question === "string") {
+        out.push({ where: `uzel ${nodeId} (otázka)`, text: node.question });
+      }
+      if (node && Array.isArray(node.options)) {
+        node.options.forEach((opt, j) => {
+          if (opt && typeof opt.text === "string") {
+            out.push({ where: `uzel ${nodeId}, odpověď ${j + 1}`, text: opt.text });
+          }
+          if (opt && typeof opt.reply === "string") {
+            out.push({ where: `uzel ${nodeId}, replika ${j + 1}`, text: opt.reply });
+          }
+          if (opt && typeof opt.tip === "string") {
+            out.push({ where: `uzel ${nodeId}, tip ${j + 1}`, text: opt.tip });
+          }
+        });
+      }
+    }
+  }
   return out;
 }
 
@@ -114,6 +135,12 @@ export function validateScenario(scenario: unknown): string[] {
         });
       }
     });
+  }
+
+  // Větvený graf (1.18.24): dosažitelnost, slepé uzly, cykly,
+  // fáze a hlavní cesta. Vlastní situace rodičů graf nemají.
+  if (s.nodes !== undefined || s.startNode !== undefined) {
+    errors.push(...validateScenarioGraph(s as Scenario));
   }
 
   for (const { where, text } of scenarioTexts(s as Scenario)) {

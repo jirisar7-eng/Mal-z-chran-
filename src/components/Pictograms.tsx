@@ -19,7 +19,11 @@ export function pictogramForOption(option: DialogueOption, filledText: string): 
   if (t.includes("nebezpeč")) return "nebezpeci";
   if (t.includes("bezpeč")) return "bezpecí";
   if (t.includes("telefon") || t.includes("zavol")) return "telefon";
-  return null;
+  /* Varianta B „Bublina" (1.18.24): každá odpověď má dlaždici
+     s piktogramem. Kde text žádný konkrétní nedává, je neutrální
+     řečová bublina („tohle řeknu") — neprozrazuje správnou volbu
+     jako fajfka/křížek a řádky odpovědí začínají stejně. */
+  return "rec";
 }
 
 const SIZE = 24;
@@ -76,6 +80,18 @@ export function PictogramIcon({ kind }: { kind: PictogramKind }) {
             fill="#2B6CB0"
             transform="scale(0.92) translate(1,1)"
           />
+        </svg>
+      );
+    case "rec":
+      return (
+        <svg {...common}>
+          <path
+            d="M4 4.5 C4 3.7 4.7 3 5.5 3 H18.5 C19.3 3 20 3.7 20 4.5 V14.5 C20 15.3 19.3 16 18.5 16 H12 L6.5 20.5 V16 H5.5 C4.7 16 4 15.3 4 14.5 Z"
+            fill="#2B6CB0"
+          />
+          <circle cx="8" cy="9.5" r="1.4" fill="#FFFFFF" />
+          <circle cx="12" cy="9.5" r="1.4" fill="#FFFFFF" />
+          <circle cx="16" cy="9.5" r="1.4" fill="#FFFFFF" />
         </svg>
       );
   }

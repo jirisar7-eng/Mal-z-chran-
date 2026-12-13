@@ -1,5 +1,11 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.18.24 beta — 2026-12-13
+
+- Otázky a odpovědi všech 23 situací jsou přepracované do větveného hovoru: co se stalo, vlastní bezpečí, kde, stav podle toho, co dítě vidí — vždycky jde poctivě říct i Nevím — pokyn dispečera podle situace a uklidnění. Žádná odpověď o stavu není past a špatná volba není prohra, dispečer dítě jemně vrátí na bezpečnou cestu. U šikany se nejdřív říká dospělému, 158 je pro nebezpečí právě teď a Linka bezpečí 116 111 je informace pro radu. Obsah dál čeká na odbornou revizi
+- Rozhodovací příběhy jsou přepracované: příběh se větví podle tvých voleb, riziková volba ukáže následek a jemně tě vrátí na bezpečnou cestu, žádná volba není prohra. Každý příběh má ikonu situace, pokrok ve třech krocích a na konci výukovou kartu Pamatuj si
+- Obrazovka hovoru scénáře je nová podle varianty Bublina: dispečer s avatarem a odznakem linky nahoře, otázka v řečové bublině s tlačítkem Přečíst otázku, odpovědi s piktogramem a předčítáním, tlačítka Nevím, co říct, Bojím se a Můj tahák i tečky pokroku jsou vidět bez posouvání. Jméno dispečera je jen jednou a Ukončit trénink zůstává nahoře
+
 ## 1.18.23 beta — 2026-12-13
 
 - Editor omalovánek je na mobilu kompaktní: obrázek nahoře, jedna řada barev a jedna řada nástrojů dole bez posouvání, vlastní barva, uložení a tisk jsou pod tlačítkem Další. Ťuknutí přesně na linku najde nejbližší plochu a koruna stromu u Sama na procházce se vybarví celá jedním ťuknutím

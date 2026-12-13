@@ -72,32 +72,25 @@ test("1.18.6 validátor: všech 70 modelových reakcí z části A projde jako o
   assert.equal(checked, 70);
 });
 
-test("1.18.6 validátor: všech 90 odpovědí dispečera v nových krocích (část B) projde jako ok:true", () => {
-  // Nové kroky jsou vložené za původní krok 1, 2 a 3 — v každém
-  // scénáři na indexech 1, 3 a 5. Poznat je podle otázky nejde:
-  // některé nové otázky zní stejně jako původní v jiném scénáři
-  // („Máš telefon na někoho dospělého?", „Je u tebe ještě někdo
-  // doma?", „Kolik lidí je zraněných?"). Původní kroky se nevalidují —
-  // jejich schválené odpovědi patří scénářovému režimu.
-  let steps = 0;
-  let checked = 0;
-  for (const s of SCENARIOS.filter((x) => NEW_STEP_QUESTIONS_BY_SCENARIO[x.id])) {
-    const expected = NEW_STEP_QUESTIONS_BY_SCENARIO[s.id];
-    assert.ok(expected, `neznámý scénář ${s.id}`);
-    for (const idx of [1, 3, 5]) {
-      const step = s.steps[idx];
-      assert.equal(step.question, expected[(idx - 1) / 2], `${s.id}: nový krok na indexu ${idx} má jinou otázku`);
-      steps += 1;
-      assert.equal(step.options.length, 3, `${s.id}: nový krok „${step.question}" nemá 3 odpovědi`);
-      for (const o of step.options) {
-        const check = validateFreeCallReply(o.reply);
-        assert.ok(check.ok, `${s.id} („${step.question}"): odpověď neprošla validátorem (${check.reason}): „${o.reply}"`);
-        checked += 1;
+test("1.18.24 repliky větvených scénářů: žádné zakázané sliby pomoci na cestě", () => {
+  // Původní část B (90 odpovědí nových kroků 1.18.6) nahradil
+  // větvený model 1.18.24. Repliky scénářového dispečera nejsou
+  // volný hovor, ale nesmí slibovat pomoc na cestě ani volat
+  // někomu doopravdy — hlídá scenarioValidator nad všemi uzly.
+  let nodes = 0;
+  let replies = 0;
+  for (const s of SCENARIOS) {
+    for (const node of Object.values(s.nodes ?? {})) {
+      nodes += 1;
+      for (const o of node.options) {
+        replies += 1;
+        assert.ok(!/už\s+jed(e|ou)/i.test(o.reply), `${s.id}/${node.id}: „už jede/jedou"`);
+        assert.ok(!/zavolá(m|me)\b/i.test(o.reply), `${s.id}/${node.id}: „zavolám/zavoláme"`);
       }
     }
   }
-  assert.equal(steps, 30, `nenalezeno 30 nových kroků (nalezeno ${steps})`);
-  assert.equal(checked, 90, `neověřeno 90 odpovědí (ověřeno ${checked})`);
+  assert.equal(nodes, 23 * 12, `uzlů grafů je ${nodes}`);
+  assert.equal(replies, 23 * 12 * 3, `replik je ${replies}`);
 });
 
 test("1.18.6 prompt: systémový prompt volného hovoru nese databázi a pořadí protokolu", () => {
@@ -148,27 +141,3 @@ test("1.18.6 domov: volný hovor je hlavní karta, scénáře až pod ní", () =
 });
 
 /** Otázky 30 nových kroků z části B, po scénářích (pořadí: za krok 1, 2, 3). */
-const NEW_STEP_QUESTIONS_BY_SCENARIO: Record<string, string[]> = {
-  pozar: ["Kde to hoří? V jaké místnosti?", "Vidíš kouř? Je v bytě hodně kouře?", "Je u tebe někdo dospělý?"],
-  uraz: ["Co se mu stalo? Spadl, nebo se udeřil?", "Kolik lidí je zraněných?", "Bolí ho něco? Co ho bolí?"],
-  bezvedomi: [
-    "Co se stalo předtím? Spadl? Bylo mu špatně?",
-    "Mluví s tebou? Reaguje, když na něj promluvíš?",
-    "Hýbe se mu hrudník? Slyšíš, jak dýchá?",
-  ],
-  ztraceny: [
-    "Vidíš nějaký obchod, zastávku, nebo ceduli s názvem ulice?",
-    "Víš, kam jsi šel/šla? Odkud jsi přišel/přišla?",
-    "Je ti zima? Jsi v pořádku?",
-  ],
-  nehoda: ["Co se srazilo? Auto s kolem, nebo dvě auta?", "Kolik lidí je zraněných?", "Krvácí někdo?"],
-  cizinec: ["Zvoní pořád? Slyšíš ho?", "Víš, kdo to je? Znáš ho?", "Máš telefon na někoho dospělého?"],
-  popalenina: [
-    "Čím se opařil? Horkou vodou, nebo něčím jiným?",
-    "Jak velká je ta popálenina? Jako dlaň, nebo větší?",
-    "Je ten člověk při vědomí? Mluví s tebou?",
-  ],
-  krvaceni: ["Odkud teče krev? Z ruky, z nohy, nebo odjinud?", "Kolik lidí je zraněných?", "Dýchá? Hýbe se mu hrudník?"],
-  plyn: ["Kde je cítit plyn? V kuchyni, nebo jinde?", "Otevřel/a jsi okno?", "Máš u sebe telefon?"],
-  "rodic-nedoma": ["Co se rozbilo? Řekni mi to.", "Je u toho něco nebezpečného? Třeba voda u elektřiny, nebo střepy na zemi?", "Je u tebe ještě někdo doma?"],
-};

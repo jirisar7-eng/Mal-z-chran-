@@ -137,10 +137,11 @@ test("1.18.0: index.html načítá Nunito a má zelený theme-color", () => {
   assert.ok(html.includes('#1F7A68'), "index.html: theme-color není #1F7A68");
 });
 
-test("1.18.0: trénink má A/B/C, proužek kroků a pilulku Ukončit trénink", () => {
+test("1.18.0: trénink má piktogramy odpovědí, proužek kroků a pilulku Ukončit trénink", () => {
   const call = read("src/components/CallScreen.tsx");
-  assert.ok(call.includes("opt-key"), "CallScreen: chybí písmena A/B/C");
-  assert.ok(call.includes("String.fromCharCode(65 + i)"), "CallScreen: písmena nejsou A/B/C");
+  // Varianta B „Bublina" (1.18.24): místo písmen A/B/C piktogram v dlaždici.
+  assert.ok(call.includes("opt-pic"), "CallScreen: chybí piktogram odpovědi");
+  assert.ok(!call.includes("opt-key"), "CallScreen: písmena A/B/C ve variantě B nejsou");
   const css = read("src/styles.css");
   assert.ok(css.includes(".step .step-dot"), "styles.css: chybí proužek kroků");
   assert.ok(css.includes(".quit {"), "styles.css: chybí styl Ukončit trénink");
@@ -175,6 +176,6 @@ test("1.18.0: v přepracovaných obrazovkách nejsou emoji jako ikony", () => {
 });
 
 test("1.18.6: verze 1.18.6 beta (design 1.18.0 beze změny)", () => {
-  assert.equal(APP_VERSION, "1.18.23");
-  assert.equal(APP_VERSION_LABEL, "1.18.23 beta");
+  assert.equal(APP_VERSION, "1.18.24");
+  assert.equal(APP_VERSION_LABEL, "1.18.24 beta");
 });

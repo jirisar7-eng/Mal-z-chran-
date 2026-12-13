@@ -1,5 +1,5 @@
 import type { DecisionStory } from "../../data/learning185";
-import { IconBook } from "../MenuIcons";
+import DecisionIcon from "./DecisionIcon";
 
 interface Props {
   /** Jen efektivně viditelné příběhy (rodičovský přepínač, jinak výchozí). */
@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * Seznam „Rozhodovací příběhy" (1.18.5) — jedna obrazovka, jedno téma.
+ * Seznam „Rozhodovací příběhy" (větvený model 1.18.24) — jedna obrazovka, jedno téma.
  * Ukazuje jen viditelné příběhy; další témata zapne rodič v nastavení.
  */
 export default function DecisionStoriesList({ stories, total, onSelect, onBack }: Props) {
@@ -19,18 +19,18 @@ export default function DecisionStoriesList({ stories, total, onSelect, onBack }
     <div>
       <h2>Rozhodovací příběhy</h2>
       <p className="sub" style={{ fontSize: 17 }}>
-        Rozhodni sám, co uděláš. Žádná volba není trest.
+        Rozhodni sám, co uděláš. Každá volba příběh posune dál — žádná není trest.
       </p>
       <div className="path">
         {stories.map((s) => (
           <button key={s.id} className="scen" onClick={() => onSelect(s)}>
             <span className="scen-cat-ico" aria-hidden="true">
-              <IconBook size={56} />
+              <DecisionIcon icon={s.icon} size={40} />
             </span>
             <span className="scen-text">
               <span className="scen-title">{s.title}</span>
               <small>
-                {s.topic} · {s.points.length} body
+                {s.topic} · 3 kroky
               </small>
             </span>
             <span className="chev" aria-hidden="true">›</span>

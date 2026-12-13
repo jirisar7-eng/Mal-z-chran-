@@ -1,8 +1,9 @@
 import { useState } from "react";
-import type { DecisionStory } from "../../data/learning185";
+import type { DecisionOption, DecisionStory } from "../../data/learning185";
 import { LEARNING_PRAISE } from "../../data/learning185";
+import DecisionIcon from "./DecisionIcon";
 
-/** Písmena možností (A–D) — stejně jako odpovědi v hovoru. */
+/** Písmena voleb (A–C) — stejně jako odpovědi v hovoru. */
 const LETTERS = ["A", "B", "C", "D"];
 
 interface Props {
@@ -11,38 +12,127 @@ interface Props {
 }
 
 /**
- * Detail rozhodovacího příběhu (1.18.5): LINEÁRNÍ sekvence bodů.
- * Volba cestu nevětví — každá možnost ukáže svůj výsledek + poučení
- * a pokračuje se na další bod. Na konci je shrnutí s pochvalou
- * v podmiňovacím způsobu. Žádné časové omezení, žádné hvězdičky.
+ * Detail rozhodovacího příběhu — větvený model (1.18.24).
+ * Tři hlavní kroky; bezpečná volba vede dál, riziková volba na
+ * odbočku s následkem a jemným návratem. Žádná volba není prohra.
+ * Na konci výuková karta. Bez časového omezení, bez hvězdiček.
+ * Obrazovka je kompaktní: hlavička s ikonou jednou, pokrok,
+ * situace, otázka a volby bez posouvání na mobilu.
  */
 export default function DecisionStoryDetail({ story, onBack }: Props) {
-  const [pointIdx, setPointIdx] = useState(0);
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [nodeId, setNodeId] = useState(story.start);
+  const [chosen, setChosen] = useState<DecisionOption | null>(null);
   const [finished, setFinished] = useState(false);
-  const point = story.points[pointIdx];
-  const lastPoint = pointIdx === story.points.length - 1;
+  const node = story.nodes[nodeId];
+
+  const restart = () => {
+    setNodeId(story.start);
+    setChosen(null);
+    setFinished(false);
+  };
 
   const next = () => {
+    if (!chosen) return;
+    if (chosen.next === "end") {
+      setFinished(true);
+    } else {
+      setNodeId(chosen.next);
+    }
     setChosen(null);
-    if (lastPoint) setFinished(true);
-    else setPointIdx(pointIdx + 1);
   };
+
+  const header = (stage: number) => (
+    <div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          marginBottom: 8,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 56,
+            height: 56,
+            borderRadius: "50%",
+            background: "var(--surface-soft)",
+            color: "var(--accent, var(--ink))",
+            flexShrink: 0,
+          }}
+        >
+          <DecisionIcon icon={story.icon} size={34} />
+        </span>
+        <span style={{ minWidth: 0 }}>
+          <h2 style={{ margin: 0 }}>{story.title}</h2>
+          <small style={{ fontSize: 17, color: "var(--muted)" }}>
+            {story.topic}
+          </small>
+        </span>
+      </div>
+      <div
+        role="img"
+        aria-label={`Krok ${stage} ze 3`}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          marginBottom: 10,
+        }}
+      >
+        {[1, 2, 3].map((s) => (
+          <span
+            key={s}
+            aria-hidden="true"
+            style={{
+              width: s === stage ? 34 : 14,
+              height: 14,
+              borderRadius: 999,
+              background:
+                s <= stage ? "var(--accent, var(--ink))" : "var(--border)",
+              transition: "width 0.15s",
+            }}
+          />
+        ))}
+        <span className="hint-text" style={{ margin: 0 }}>
+          Krok {stage} ze 3 · nikam nespěcháme
+        </span>
+      </div>
+    </div>
+  );
 
   if (finished) {
     return (
       <div>
-        <h2>{story.title}</h2>
-        <div className="card">
+        {header(3)}
+        <div className="card" style={{ marginTop: 0 }}>
           <p style={{ marginTop: 0 }}>
             <b>{LEARNING_PRAISE}</b>
           </p>
           <p style={{ marginBottom: 0 }}>
-            Prošel jsi celý příběh — {story.points.length} body. Když se
-            něco takového stane doopravdy, zavolej dospělého, nebo 112
-            a zůstaň na lince.
+            Prošel jsi celý příběh. Když se něco takového stane doopravdy,
+            zavolej dospělého, nebo 112 a zůstaň na lince.
           </p>
         </div>
+        <div className="card">
+          <h3 style={{ marginTop: 0, fontSize: "var(--font-base)" }}>
+            Pamatuj si
+          </h3>
+          <ul style={{ margin: 0, paddingLeft: 22 }}>
+            {story.card.map((point) => (
+              <li key={point} style={{ marginBottom: 6 }}>
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <button className="btn" onClick={restart}>
+          Projít příběh znovu
+        </button>
         <button className="btn ghost" onClick={onBack}>
           ← Zpět na seznam
         </button>
@@ -50,44 +140,52 @@ export default function DecisionStoryDetail({ story, onBack }: Props) {
     );
   }
 
+  const introText =
+    nodeId === story.start && !chosen ? story.situation : node.text;
+
   return (
     <div>
-      <h2>{story.title}</h2>
-      <div className="card" style={{ marginTop: 0 }}>
-        <p style={{ margin: 0 }}>{story.situation}</p>
-      </div>
-      <p className="hint-text">
-        Bod {pointIdx + 1} z {story.points.length} · nikam nespěcháme
-      </p>
-      <h3 style={{ fontSize: "var(--font-base)" }}>{point.question}</h3>
+      {header(node.stage)}
+      {introText && (
+        <div className="card" style={{ marginTop: 0, marginBottom: 12 }}>
+          <p style={{ margin: 0 }}>{introText}</p>
+        </div>
+      )}
       {chosen === null ? (
-        <div className="path">
-          {point.options.map((opt, i) => (
-            <button
-              key={i}
-              type="button"
-              className="scen"
-              onClick={() => setChosen(i)}
-            >
-              <span className="scen-text">
-                <span className="scen-title">
-                  {LETTERS[i]}) {opt.label}
+        <div>
+          <h3 style={{ fontSize: "var(--font-base)", margin: "0 0 10px" }}>
+            {node.question}
+          </h3>
+          <div className="path">
+            {node.options.map((opt, i) => (
+              <button
+                key={opt.label}
+                type="button"
+                className="scen"
+                onClick={() => setChosen(opt)}
+              >
+                <span className="scen-text">
+                  <span className="scen-title">
+                    {LETTERS[i]}) {opt.label}
+                  </span>
                 </span>
-              </span>
-              <span className="chev" aria-hidden="true">›</span>
-            </button>
-          ))}
+                <span className="chev" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         <div>
-          <div className="card">
-            <p style={{ marginTop: 0 }}>{point.options[chosen].result}</p>
-            <p style={{ marginBottom: 0 }}>
-              <b>Poučení:</b> {point.options[chosen].lesson}
+          <div className="card" style={{ marginTop: 0 }}>
+            <p style={{ marginTop: 0 }}>
+              <b>{chosen.label}</b>
             </p>
+            <p style={{ marginBottom: 0 }}>{chosen.result}</p>
           </div>
           <button className="btn" onClick={next}>
-            {lastPoint ? "Shrnutí" : "Další bod"}
+            {chosen.next === "end" ? "Výuková karta" : "Pokračovat"}
           </button>
         </div>
       )}

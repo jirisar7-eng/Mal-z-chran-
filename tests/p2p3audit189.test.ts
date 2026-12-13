@@ -41,7 +41,7 @@ test("spodní menu nepřekrývá číselník ani hodnocení", () => {
   const app = read("src/App.tsx");
   assert.ok(app.includes('screen.name !== "score"'));
   assert.ok(app.includes("wrap-training"));
-  assert.ok(read("src/styles.css").includes(".wrap-training { padding-bottom: 150px; }"));
+  assert.ok(read("src/styles.css").includes(".wrap-training { padding-bottom: 64px; }"));
 });
 
 test("tmavý motiv se nastaví před vykreslením z uloženého profilu", () => {

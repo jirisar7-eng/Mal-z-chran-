@@ -979,9 +979,12 @@ export default function App() {
           saveSettings(next);
         }}
       />
-      {/* Ukazatel kroků jen v průběhu tréninku (číselník, hovor,
-          hodnocení) — na ostatních obrazovkách nepatří (2e). */}
-      {(screen.name === "dial" || screen.name === "call" || screen.name === "freeCall" || screen.name === "score") && (
+      {/* Ukazatel kroků jen v průběhu tréninku (číselník, volný
+          hovor, hodnocení) — na ostatních obrazovkách nepatří (2e).
+          Hovor scénáře (varianta B „Bublina", 1.18.24) má vlastní
+          krok a tečky pokroku dole, StepsBar nad ním by duplikoval
+          a bránil zobrazení bez posouvání na mobilu. */}
+      {(screen.name === "dial" || screen.name === "freeCall" || screen.name === "score") && (
         <StepsBar active={activeStep} />
       )}
       {screen.name === "landing" && (
