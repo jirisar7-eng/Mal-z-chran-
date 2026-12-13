@@ -34,6 +34,15 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Anonymní součty všem, unikátní jen se souhlasem (1.18.21).
+  "Unikátní připojení (otisk IP)": "Unikátne pripojenia (odtlačok IP)",
+  "Souhrnné anonymní statistiky běží všem bez souhlasu": "Súhrnné anonymné štatistiky bežia všetkým bez súhlasu",
+  "Tyto souhrnné anonymní počty se počítají u všech bez souhlasu, bez cookies a bez ukládání IP adresy": "Tieto súhrnné anonymné počty sa počítajú u všetkých bez súhlasu, bez cookies a bez ukladania IP adresy",
+  "odmítnutí zastaví jen otisk IP, anonymní součty běží dál": "odmietnutie zastaví len odtlačok IP, anonymné súčty bežia ďalej",
+  "Odmítnutí zastaví jen otisk, anonymní součty běží dál": "Odmietnutie zastaví len odtlačok, anonymné súčty bežia ďalej",
+  "anonymní součty běží dál, ale otisk IP se nepočítá": "anonymné súčty bežia ďalej, ale odtlačok IP sa nepočíta",
+  "se počítají u všech bez souhlasu, bez cookies a bez ukládání IP adresy": "sa počítajú u všetkých bez súhlasu, bez cookies a bez ukladania IP adresy",
+  "Právní revize tohoto zpracování stále čeká": "Právna revízia tohto spracovania stále čaká",
   // P2 UX balík 1.18.21: nová sekce Více, Domov, omalovánky, OLED.
   "Dítě a trénink": "Dieťa a tréning",
   "Pomoc a informace": "Pomoc a informácie",

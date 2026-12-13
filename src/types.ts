@@ -224,11 +224,10 @@ export interface Settings {
   /** Piktogramy u odpovědí v hovoru (1.5.0, výchozí zapnuto). */
   pictograms: boolean;
   /**
-   * Anonymní statistiky — odesílání anonymních událostí
-   * (návštěva, trénink, stažení APK) na backend. Opt-in: výchozí
-   * vypnuto, zapíná jen rodič v nastavení. Vypnutí zastaví veškeré
-   * odesílání (fronta se neodesílá), lokální počítadlo na zařízení
-   * běží dál.
+   * Souhlas s unikátním připojením (denní otisk IP, 1.18.21).
+   * Opt-in: výchozí vypnuto, zapíná jen rodič v nastavení.
+   * Souhrnné anonymní statistiky běží všem bez ohledu na tento
+   * přepínač; vypnutí zastaví jen otisk IP.
    */
   statsEnabled: boolean;
   /** Motiv (1.6.0) — v Settings je to motiv aktivního profilu. */

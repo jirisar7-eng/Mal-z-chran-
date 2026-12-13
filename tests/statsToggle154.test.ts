@@ -11,11 +11,12 @@ import {
 import type { StatsEvent } from "../src/lib/stats";
 
 /**
- * Vypínač anonymních statistik (1.15.4): po vypnutí se neodešle nic —
- * ani dřív uložená fronta. Lokální počítadlo běží dál.
+ * Přepínač souhlasu s unikátním připojením (1.15.4, změna
+ * 1.18.21): souhrnné anonymní statistiky běží všem bez souhlasu;
+ * přepínač gateuje jen příznak uniqueConsent (otisk IP).
+ * Lokální počítadlo běží dál.
  */
 
-/** Minimální localStorage pro node (v prohlížeči je nativní). */
 function installFakeStorage() {
   const store = new Map<string, string>();
   (globalThis as Record<string, unknown>).localStorage = {
@@ -27,25 +28,26 @@ function installFakeStorage() {
       store.delete(k);
     },
   };
+  delete (globalThis as Record<string, unknown>).document;
   return store;
 }
 
-const visit: StatsEvent = { type: "visit", appVersion: "1.15.4" };
+const visit: StatsEvent = { type: "visit", appVersion: "1.18.21" };
 
 function setStatsEnabled(store: Map<string, string>, enabled: boolean) {
   store.set(SETTINGS_KEY, JSON.stringify({ statsEnabled: enabled }));
 }
 
-function okFetch() {
-  let calls = 0;
-  const fn = (async () => {
-    calls += 1;
+function capturingFetch() {
+  const bodies: StatsEvent[] = [];
+  const fn = (async (_url: string, init: { body: string }) => {
+    bodies.push(JSON.parse(init.body) as StatsEvent);
     return { status: 202, ok: true };
   }) as unknown as typeof fetch;
-  return { fn, calls: () => calls };
+  return { fn, bodies, calls: () => bodies.length };
 }
 
-test("statsEnabled: bez nastavení je vypnuto (opt-in)", () => {
+test("statsEnabled: bez nastavení je souhlas vypnutý (opt-in)", () => {
   installFakeStorage();
   assert.equal(statsEnabled(), false);
 });
@@ -66,47 +68,43 @@ test("statsEnabled: poškozené nastavení = vypnuto (opt-in)", () => {
   assert.equal(statsEnabled(), false);
 });
 
-test("po vypnutí sendStatsEvent nic neodešle a nic nezařadí do fronty", async () => {
+test("po vypnutí se anonymní událost odešle dál, jen bez příznaku otisku", async () => {
   const store = installFakeStorage();
   setStatsEnabled(store, false);
-  const { fn, calls } = okFetch();
-  const sent = await sendStatsEvent(visit, fn);
-  assert.equal(sent, false);
-  assert.equal(calls(), 0, "fetch se nesmí vůbec zavolat");
-  assert.deepEqual(loadStatsQueue(), [], "fronta zůstává prázdná");
-});
-
-test("po vypnutí flushStatsQueue nic neodešle a fronta zůstane nedotčená", async () => {
-  const store = installFakeStorage();
-  setStatsEnabled(store, true);
-  // Fronta se naplní, když jsou statistiky ještě zapnuté (backend nedostupný).
-  const failing = (async () => ({ status: 500, ok: false })) as unknown as typeof fetch;
-  await sendStatsEvent(visit, failing);
-  assert.equal(loadStatsQueue().length, 1);
-  // Rodič statistiky vypne.
-  setStatsEnabled(store, false);
-  const { fn, calls } = okFetch();
-  const sent = await flushStatsQueue(fn);
-  assert.equal(sent, 0);
-  assert.equal(calls(), 0, "fetch se nesmí vůbec zavolat");
-  assert.equal(loadStatsQueue().length, 1, "fronta zůstává — nic se neodešlo");
-  // Po znovu zapnutí se fronta normálně vyprázdní.
-  setStatsEnabled(store, true);
-  const sentAfter = await flushStatsQueue(fn);
-  assert.equal(sentAfter, 1);
+  const { fn, bodies, calls } = capturingFetch();
+  const sent = await sendStatsEvent({ ...visit, uniqueConsent: true }, fn);
+  assert.equal(sent, true, "anonymní součet běží všem");
+  assert.equal(calls(), 1);
+  assert.equal(bodies[0].uniqueConsent, undefined, "příznak bez souhlasu nikdy");
   assert.deepEqual(loadStatsQueue(), []);
 });
 
-test("po zapnutí se odesílá normálně", async () => {
+test("fronta se odešle i po vypnutí souhlasu a příznak z doby vzniku zachová", async () => {
   const store = installFakeStorage();
   setStatsEnabled(store, true);
-  const { fn, calls } = okFetch();
-  const sent = await sendStatsEvent(visit, fn);
-  assert.equal(sent, true);
-  assert.equal(calls(), 1);
+  const failing = (async () => ({ status: 500, ok: false })) as unknown as typeof fetch;
+  await sendStatsEvent({ ...visit, uniqueConsent: true }, failing);
+  assert.equal(loadStatsQueue().length, 1);
+  assert.equal(loadStatsQueue()[0].uniqueConsent, true);
+  setStatsEnabled(store, false);
+  const { fn, bodies } = capturingFetch();
+  const sent = await flushStatsQueue(fn);
+  assert.equal(sent, 1, "anonymní fronta se odesílá bez ohledu na souhlas");
+  assert.equal(bodies[0].uniqueConsent, true, "příznak zaznamenaný při vzniku zůstává");
+  assert.deepEqual(loadStatsQueue(), []);
 });
 
-test("queueStatsEvent plní frontu i když je odesílání vypnuté (fronta se nezahazuje)", () => {
+test("po zapnutí se návštěva odesílá s příznakem", async () => {
+  const store = installFakeStorage();
+  setStatsEnabled(store, true);
+  const { fn, bodies, calls } = capturingFetch();
+  const sent = await sendStatsEvent({ ...visit, uniqueConsent: true }, fn);
+  assert.equal(sent, true);
+  assert.equal(calls(), 1);
+  assert.equal(bodies[0].uniqueConsent, true);
+});
+
+test("queueStatsEvent plní frontu bez ohledu na souhlas", () => {
   const store = installFakeStorage();
   setStatsEnabled(store, false);
   const queue = queueStatsEvent(visit);

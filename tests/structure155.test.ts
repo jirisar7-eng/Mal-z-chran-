@@ -37,7 +37,7 @@ test("1.15.5: nastavení má rozcestník se šesti tématy", () => {
   assert.ok(read("src/components/settings/SettingsAddress.tsx").includes("CrisisCardSettings"), "Adresa podstránka: chybí krizová karta");
   assert.ok(read("src/components/settings/SettingsAppearance.tsx").includes("ThemeSettingsPanel"), "Vzhled podstránka: chybí motiv");
   assert.ok(read("src/components/settings/SettingsSound.tsx").includes("Předčítat otázky"), "Zvuk podstránka: chybí předčítání");
-  assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("Anonymní statistiky"), "Soukromí podstránka: chybí vypínač statistik");
+  assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("Unikátní připojení (otisk IP)"), "Soukromí podstránka: chybí přepínač unikátního připojení");
   assert.ok(read("src/components/settings/SettingsPrivacy.tsx").includes("DeleteAllData"), "Soukromí podstránka: chybí smazání dat");
   assert.ok(read("src/components/settings/ai/SettingsAiBehavior.tsx").includes("Adresa z krizové karty se AI předat může"), "AI podstránka: chybí pravdivý text o adrese");
 });

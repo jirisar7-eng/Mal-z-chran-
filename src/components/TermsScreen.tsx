@@ -289,28 +289,31 @@ function TermsPrivacy() {
         zatím žádnou synchronizaci nezapíná, viz bod 9.8.
       </p>
       <p>
-        9.3. <strong>Anonymní statistiky:</strong> Aplikace může
-        odesílat na server poskytovatele pouze anonymní souhrnné údaje
-        (například počet spuštěných a dokončených tréninků podle
+        9.3. <strong>Anonymní statistiky:</strong> Aplikace a Web
+        odesílají na server poskytovatele pouze anonymní souhrnné údaje
+        (počet návštěv, počet spuštěných a dokončených tréninků podle
         situace, počet stažení APK a u návštěvy anonymní zdroj — doménu
         odkazující stránky a UTM parametry odkazu, bez cesty a bez
         identifikace osoby; ve statistikách se ukazují jen souhrnné
-        počty podle zdroje). Pro denní počet unikátních připojení server
-        při návštěvě z IP adresy spočítá jen jednosměrný otisk (HMAC)
-        svázaný s datem; samotná IP adresa se neukládá do databáze ani do
-        logů. Otisk je pseudonymní údaj, drží se nejvýš 48 hodin a
-        pak se smaže — dlouhodobě zůstane jen souhrnné číslo unikátních
-        připojení za den. Stejná IP má každý den jiný otisk, takže dny
-        nejdou mezi sebou propojit. Tyto údaje neobsahují jména, adresy,
-        telefonní čísla, e-mailové adresy ani jiné údaje, podle kterých
-        by šlo uživatele nebo dítě identifikovat. Odesílání je výchozí
-        vypnuté a běží jen se souhlasem uživatele z cookies lišty nebo z
-        nastavení Aplikace (Soukromí a data); právním základem je
-        souhlas (čl. 6 odst. 1 písm. a) GDPR), který lze kdykoli odvolat
-        — po odvolání se neodešle nic, ani dříve uložené události. Bez
-        souhlasu se nepočítá ani otisk IP pro unikátní připojení.
-        Události se na serveru uchovávají nejvýš 2 roky. Bez dostupného
-        serveru statistiky zůstávají jen v zařízení.
+        počty podle zdroje). Tyto souhrnné počty se počítají u všech
+        návštěvníků bez souhlasu, bez cookies a bez ukládání IP adresy
+        a neobsahují jména, adresy, telefonní čísla, e-mailové adresy
+        ani jiné údaje, podle kterých by šlo uživatele nebo dítě
+        identifikovat. Jen se souhlasem uživatele z cookies lišty nebo
+        z nastavení Aplikace (Soukromí a data) server navíc při
+        návštěvě z IP adresy spočítá jednosměrný otisk (HMAC) svázaný
+        s datem pro denní počet unikátních připojení; samotná
+        IP adresa se neukládá do databáze ani do logů. Otisk je
+        pseudonymní údaj, drží se nejvýš 48 hodin a pak se smaže —
+        dlouhodobě zůstane jen souhrnné číslo unikátních připojení za
+        den. Stejná IP má každý den jiný otisk, takže dny nejdou mezi
+        sebou propojit. Právním základem otisku IP je souhlas (čl. 6
+        odst. 1 písm. a) GDPR), který lze kdykoli odvolat; odmítnutí
+        nebo odvolání souhlasu zastaví jen otisk IP pro unikátní
+        připojení, anonymní souhrnné počty běží dál. Události se na
+        serveru uchovávají nejvýš 2 roky. Bez dostupného serveru se
+        události dočasně uloží do fronty v zařízení a odešlou se při
+        příští návštěvě. Právní revize tohoto zpracování stále čeká.
       </p>
       <p>
         9.4. <strong>Podněty od rodičů:</strong> text podnětu a
@@ -329,17 +332,18 @@ function TermsPrivacy() {
         9.5. <strong>Cookies:</strong> Web ani Aplikace nepoužívají
         cookies třetích stran ani sledovací nástroje třetích stran
         (žádná reklama, žádná analytika třetích stran). Nezbytná cookie
-        mz_cookie_consent si pamatuje volbu souhlasu s analytikou (12
-        měsíců) a technické uložení nastavení v zařízení (localStorage,
-        SharedPreferences) je nutné pro fungování Aplikace; přihlášení
-        rodiče si Aplikace pamatuje technickým uložením přihlašovacího
-        tokenu v zařízení, ne sledovací cookie. Analytické statistiky
-        včetně anonymního zdroje návštěvy a otisku IP pro denní počet
-        unikátních připojení běží <strong>jen se souhlasem</strong> z
-        cookies lišty nebo z nastavení Soukromí a data; bez souhlasu se
-        nic analytického neodesílá a souhlas lze kdykoli odvolat (na
-        webu odkazem Nastavení cookies v patě stránky, v Aplikaci v
-        nastavení).
+        mz_cookie_consent si pamatuje volbu souhlasu s unikátním
+        připojením (12 měsíců) a technické uložení nastavení v zařízení
+        (localStorage, SharedPreferences) je nutné pro fungování
+        Aplikace; přihlášení rodiče si Aplikace pamatuje technickým
+        uložením přihlašovacího tokenu v zařízení, ne sledovací cookie.
+        Souhrnné anonymní statistiky včetně anonymního zdroje návštěvy
+        běží bez cookies u všech; otisk IP pro denní počet unikátních
+        připojení běží <strong>jen se souhlasem</strong> z cookies
+        lišty nebo z nastavení Soukromí a data a souhlas lze kdykoli
+        odvolat (na webu odkazem Nastavení cookies v patě stránky,
+        v Aplikaci v nastavení). Odmítnutí anonymní součty nezastaví,
+        zastaví jen otisk IP.
       </p>
       <p>
         9.6. <strong>Práva subjektu údajů:</strong> každý, jehož osobní údaje

@@ -336,8 +336,9 @@ export default function App() {
     syncBackgroundMusic(screen.name, settings);
   }, [screen.name, settings, introOpen, introRevisit, guideOpen, pinScreen, tokenAction, userInteracted]);
 
-  /* Anonymní statistiky (1.15.0): návštěva se započítá při startu
-     aplikace; odeslání na backend je best-effort a nikdy nehází. */
+  /* Anonymní statistiky (1.15.0, 1.18.21): každá návštěva se
+     započítá anonymně při startu aplikace; unikátní otisk IP jen
+     se souhlasem. Odeslání je best-effort a nikdy nehází. */
   useEffect(() => {
     void recordVisit();
   }, []);
@@ -880,7 +881,7 @@ export default function App() {
           pustil; na číselníku/hovoru/hodnocení se neukazuje. */}
       <MiniPlayer screenName={screen.name} />
       {/* Cookies lišta (1.18.11) — jen dokud rodič nerozhodne;
-          volba se promítne do nastavení statistik. */}
+          volba se promítne do nastavení unikátního připojení. */}
       <CookieBanner
         language={settings.language}
         onChoice={(accepted) => {

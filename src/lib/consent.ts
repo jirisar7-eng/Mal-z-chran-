@@ -1,5 +1,6 @@
 /**
- * Cookies a souhlas s analytikou (1.18.11) + anonymní zdroj návštěvy.
+ * Cookies a souhlas s unikátním připojením (1.18.11, změna
+ * 1.18.21) + anonymní zdroj návštěvy.
  *
  * Poctivě: žádné cookies třetích stran, žádná reklama, žádný
  * identifikátor osoby ani zařízení. Jediná cookie je nezbytná
@@ -8,11 +9,13 @@
  * i aplikace na stejné doméně. Záloha volby je v localStorage
  * (pro prostředí, kde cookie nejde uložit).
  *
- * Bez souhlasu se NIC analytického neodesílá. Se souhlasem se
- * u návštěvy pošle jen anonymní zdroj: doména odkazující stránky
- * (bez cesty a parametrů) a UTM parametry odkazu
- * (utm_source/medium/campaign), obojí očištěné na bezpečný tvar.
- * Ve statistikách se ukazují jen souhrnné počty podle zdroje.
+ * Souhrnné anonymní statistiky vč. zdroje návštěvy (doména
+ * odkazující stránky bez cesty a parametrů + UTM parametry
+ * utm_source/medium/campaign, obojí očištěné na bezpečný tvar)
+ * běží od 1.18.21 u všech bez souhlasu, bez cookies a bez
+ * ukládání IP. Souhlas z této lišty se týká jen denního otisku
+ * IP pro unikátní připojení. Ve statistikách se ukazují jen
+ * souhrnné počty podle zdroje.
  */
 
 export type CookieConsent = "accepted" | "rejected";

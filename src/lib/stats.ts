@@ -1,15 +1,22 @@
 /**
- * Anonymní statistiky (1.15.0) — lokální počítadlo + odesílání
- * anonymních událostí na backend.
+ * Anonymní statistiky (1.15.0, změna 1.18.21) — lokální počítadlo +
+ * odesílání anonymních událostí na backend.
  *
- * Co se posílá: jen typ události (návštěva, zahájení/dokončení
- * tréninku, stažení APK), id scénáře a verze aplikace. Žádná jména,
- * adresy ani nic o dítěti, žádné sledování jednotlivce.
+ * Rozhodnutí Jiřího 13. 12. 2026: každá návštěva se počítá.
+ * Souhrnné anonymní statistiky (návštěvy, zahájené/dokončené
+ * tréninky, stažení APK, anonymní zdroj návštěvy — jen doména
+ * referreru + UTM) se počítají u VŠECH bez souhlasu, bez cookies,
+ * bez ukládání IP a bez identifikace. Co se posílá: jen typ
+ * události, id scénáře, verze aplikace a u návštěvy zdroj. Žádná
+ * jména, adresy ani nic o dítěti, žádné sledování jednotlivce.
  *
- * Vypínač pro rodiče (1.15.4): `statsEnabled` v nastavení (mz_settings).
- * Když je vypnutý, NIC se neodesílá — ani fronta neodeslaných událostí
- * se nevyprázdní (zůstane uložená a odešle se až po případném znovu
- * zapnutí). Lokální počítadlo na zařízení běží dál, to nikam nejde.
+ * Souhlas rodiče (`statsEnabled` v nastavení / cookies lišta) se
+ * nově týká JEN denního počtu unikátních připojení: jen když platí
+ * v okamžiku návštěvy, klient do události přidá `uniqueConsent:
+ * true` a backend z IP spočítá jednosměrný denní otisk (IP se
+ * neukládá, otisk se do 48 hodin maže). Odmítnutí souhlasu ani
+ * vypnutý přepínač anonymní součet nezastaví — zastaví jen otisk.
+ * Lokální počítadlo na zařízení běží dál, to nikam nejde.
  * Události na serveru se uchovávají nejvýš 2 roky (retence backendu).
  *
  * Backend je volitelný: když není dostupný (nebo fetch selže), událost
@@ -36,8 +43,15 @@ export interface StatsEvent {
   type: StatsEventType;
   scenarioId?: string;
   appVersion: string;
-  /** Anonymní zdroj návštěvy (1.18.11), jen u typu visit a jen se souhlasem. */
+  /** Anonymní zdroj návštěvy (1.18.11), jen u typu visit; od 1.18.21 u všech. */
   source?: VisitSource;
+  /**
+   * Souhlas s unikátním připojením (1.18.21), jen u typu visit.
+   * true jen když souhlas rodiče platil v okamžiku události;
+   * backend pak smí z IP spočítat denní otisk. Bez příznaku
+   * backend IP pro statistiky vůbec nezpracuje.
+   */
+  uniqueConsent?: boolean;
 }
 
 export interface ScenarioLocalCount {
@@ -95,15 +109,18 @@ export const MAX_QUEUE_ITEMS = 50;
 export const STATS_TIMEOUT_MS = 5000;
 
 /**
- * Jsou anonymní statistiky zapnuté? Čte `statsEnabled` z uloženého
- * nastavení (mz_settings). Opt-in (1.18.8): zapnuto jen při
- * explicitním `statsEnabled: true` od rodiče; chybí/poškozeno =
- * vypnuto.
+ * Platí souhlas rodiče s unikátním připojením (denní otisk IP)?
+ * Čte `statsEnabled` z uloženého nastavení (mz_settings). Opt-in:
+ * zapnuto jen při explicitním `statsEnabled: true` od rodiče;
+ * chybí/poškozeno = vypnuto. Od 1.18.21 tento souhlas NEgateuje
+ * anonymní souhrnné statistiky — ty běží všem; gateuje jen
+ * příznak `uniqueConsent` u návštěvy.
  */
 export function statsEnabled(): boolean {
-  // Cookies souhlas (1.18.11) má přednost: odmítnuto = nic se
-  // neodesílá, přijato = anonymní statistiky včetně zdroje návštěvy.
-  // Bez volby platí dřívější souhlas rodiče v nastavení (opt-in).
+  // Cookies souhlas (1.18.11) má přednost: odmítnuto = žádný otisk
+  // IP, přijato = otisk IP pro unikátní připojení. Anonymní součty
+  // běží v obou případech. Bez volby platí dřívější souhlas rodiče
+  // v nastavení (opt-in).
   const consent = readConsent();
   if (consent === "rejected") return false;
   if (consent === "accepted") return true;
@@ -133,6 +150,10 @@ export function isValidStatsEvent(event: unknown): event is StatsEvent {
   if (typeof e.appVersion !== "string" || e.appVersion.length === 0) return false;
   if (e.scenarioId !== undefined && typeof e.scenarioId !== "string") return false;
   if (e.source !== undefined && !isValidVisitSource(e.source)) return false;
+  // Příznak souhlasu s unikátním připojením (1.18.21): jen boolean
+  // a true jen u návštěvy — cokoli jiného je neplatná událost.
+  if (e.uniqueConsent !== undefined && typeof e.uniqueConsent !== "boolean") return false;
+  if (e.uniqueConsent === true && e.type !== "visit") return false;
   return true;
 }
 
@@ -258,45 +279,54 @@ async function fetchWithTimeout(
   }
 }
 
-/**
- * Odešle jednu událost na backend. Při nedostupnosti backendu se událost
- * uloží do fronty. Když jsou statistiky vypnuté (1.15.4), neodešle se
- * nic a událost se ani nezařadí do fronty. Nikdy nehází a nikdy
- * neukazuje chybu uživateli.
- */
-export async function sendStatsEvent(
+/** Jedno odeslání události tak, jak je (vč. příznaku ve frontě). */
+async function postStatsEvent(
   event: StatsEvent,
-  fetchImpl: FetchFn | undefined = typeof fetch === "function" ? fetch : undefined,
+  fetchImpl: FetchFn | undefined,
 ): Promise<boolean> {
-  if (!statsEnabled()) return false;
   const res = await fetchWithTimeout(`${apiBase()}/api/stats/event`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(event),
   }, fetchImpl);
-  if (res && res.ok) return true;
-  queueStatsEvent(event);
+  return Boolean(res && res.ok);
+}
+
+/**
+ * Odešle jednu čerstvou událost na backend — anonymní součet běží
+ * všem bez souhlasu (1.18.21). Příznak `uniqueConsent` se zachová
+ * jen když souhlas platí právě teď a jde o návštěvu; jinak se
+ * z události odstraní, aby otisk IP nikdy nevznikl bez souhlasu.
+ * Při nedostupnosti backendu se událost (vč. příznaku) uloží do
+ * fronty. Nikdy nehází a nikdy neukazuje chybu uživateli.
+ */
+export async function sendStatsEvent(
+  event: StatsEvent,
+  fetchImpl: FetchFn | undefined = typeof fetch === "function" ? fetch : undefined,
+): Promise<boolean> {
+  const clean: StatsEvent =
+    event.type === "visit" && event.uniqueConsent === true && statsEnabled()
+      ? event
+      : { ...event, uniqueConsent: undefined };
+  if (await postStatsEvent(clean, fetchImpl)) return true;
+  queueStatsEvent(clean);
   return false;
 }
 
 /**
  * Odešle frontu neodeslaných událostí. Při první neodeslané události
- * přestane — zbytek zůstane ve frontě na příště. Když jsou statistiky
- * vypnuté (1.15.4), neodešle se nic a fronta zůstane nedotčená.
+ * přestane — zbytek zůstane ve frontě na příště. Anonymní součet
+ * běží všem (1.18.21), takže se fronta odesílá bez ohledu na
+ * souhlas; příznak `uniqueConsent` uložený u události v okamžiku
+ * jejího vzniku se zachová tak, jak byl zaznamenán.
  */
 export async function flushStatsQueue(
   fetchImpl: FetchFn | undefined = typeof fetch === "function" ? fetch : undefined,
 ): Promise<number> {
-  if (!statsEnabled()) return 0;
   const queue = loadStatsQueue();
   let sent = 0;
   for (const event of queue) {
-    const res = await fetchWithTimeout(`${apiBase()}/api/stats/event`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(event),
-    }, fetchImpl);
-    if (!res || !res.ok) break;
+    if (!(await postStatsEvent(event, fetchImpl))) break;
     sent += 1;
   }
   if (sent > 0) saveStatsQueue(queue.slice(sent));
@@ -307,10 +337,16 @@ export async function flushStatsQueue(
 export async function recordVisit(fetchImpl?: FetchFn): Promise<void> {
   recordLocal({ type: "visit", appVersion: APP_VERSION });
   await flushStatsQueue(fetchImpl);
-  // Zdroj návštěvy se přikládá jen se souhlasem (sendStatsEvent
-  // bez souhlasu nic neodešle ani nezařadí do fronty).
+  // Každá návštěva se započítá anonymně vč. zdroje (1.18.21).
+  // Příznak souhlasu s unikátním připojením se přidá jen když
+  // souhlas platí právě v tomto okamžiku.
   await sendStatsEvent(
-    { type: "visit", appVersion: APP_VERSION, source: currentSource() },
+    {
+      type: "visit",
+      appVersion: APP_VERSION,
+      source: currentSource(),
+      ...(statsEnabled() ? { uniqueConsent: true } : {}),
+    },
     fetchImpl,
   );
 }

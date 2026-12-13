@@ -31,28 +31,28 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
           className={`toggle${statsEnabled ? " on" : ""}`}
           role="switch"
           aria-checked={statsEnabled}
-          aria-label="Anonymní statistiky"
+          aria-label="Unikátní připojení (otisk IP)"
           onClick={() => setStatsEnabled((v) => !v)}
         />
-        <span>📊 Anonymní statistiky</span>
+        <span>📊 Unikátní připojení (otisk IP)</span>
       </div>
       <p className="hint-text" style={{ marginTop: 4 }}>
-        Výchozí je vypnuto — zapnutím dáváte souhlas s analytickými
-        cookies a anonymními statistikami (totéž jako cookies lišta;
-        volba se pamatuje v nezbytné cookie mz_cookie_consent na
-        12 měsíců). Když je zapnuto, aplikace pošle na náš server jen
-        anonymní počty — typ události (návštěva, zahájení a dokončení
-        tréninku, stažení APK), id situace, verzi aplikace a u návštěvy
-        anonymní zdroj (doménu odkazující stránky a UTM parametry
-        odkazu, bez cesty a bez identifikace osoby). Pro denní počet
-        unikátních připojení server z IP adresy návštěvy spočítá jen
+        Souhrnné anonymní statistiky běží všem bez souhlasu: aplikace
+        pošle na náš server jen anonymní počty — typ události
+        (návštěva, zahájení a dokončení tréninku, stažení APK), id
+        situace, verzi aplikace a u návštěvy anonymní zdroj (doménu
+        odkazující stránky a UTM parametry odkazu, bez cesty a bez
+        identifikace osoby). Bez cookies a bez ukládání IP adresy;
+        žádná jména, adresy ani údaje o dítěti. Tento přepínač je
+        souhlas navíc jen s denním počtem unikátních připojení: když
+        je zapnutý, server z IP adresy návštěvy spočítá jen
         jednosměrný otisk — IP se neukládá a otisk se do 48 hodin
-        smaže, zůstane jen číslo za den. Žádná jména, adresy ani údaje
-        o dítěti. Bez souhlasu se nic analytického
-        neodesílá, běží jen nezbytné uložení v zařízení.
-        Události se na serveru uchovávají nejvýš 2 roky. Když vypnete,
-        nic se neodesílá — ani dřív uložená fronta. Lokální počítadlo
-        na tomto zařízení běží dál, to nikam nejde.
+        smaže, zůstane jen číslo za den (totéž jako cookies lišta;
+        volba se pamatuje v nezbytné cookie mz_cookie_consent na
+        12 měsíců). Výchozí je vypnuto. Když vypnete nebo souhlas
+        odmítnete, anonymní součty běží dál, ale otisk IP se
+        nepočítá. Události se na serveru uchovávají nejvýš 2 roky.
+        Lokální počítadlo na tomto zařízení běží dál, to nikam nejde.
       </p>
 
       <DeleteAllData />

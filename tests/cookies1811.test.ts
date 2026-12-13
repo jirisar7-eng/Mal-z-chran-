@@ -58,11 +58,13 @@ test("1.18.12 cookies souhlas: čtení volby a validace zdroje", () => {
   assert.ok(!isValidStatsEvent({ type: "visit", appVersion: "1.18.12", source: { referrerDomain: "x/y" } }));
 });
 
-test("1.18.12 bez souhlasu se nic neodesílá, lišta a podmínky to říkají poctivě", () => {
+test("1.18.21 součty běží všem, souhlas gateuje jen otisk; lišta a podmínky to říkají poctivě", () => {
   const stats = readFileSync(join(root, "src/lib/stats.ts"), "utf8");
-  assert.ok(stats.includes('consent === "rejected"'), "odmítnuto vypíná odesílání");
+  assert.ok(stats.includes('consent === "rejected"'), "odmítnuto vypíná příznak otisku");
+  assert.ok(stats.includes("uniqueConsent"), "příznak souhlasu s unikátním připojením");
   const banner = readFileSync(join(root, "src/components/CookieBanner.tsx"), "utf8");
-  assert.ok(banner.includes("Bez souhlasu nic analytického neodesíláme"));
+  assert.ok(banner.includes("počítáme anonymně u všech"));
+  assert.ok(banner.includes("Odmítnutí anonymní součty nezastaví"));
   assert.ok(banner.includes("Nesouhlasím"), "odmítnutí stejně dostupné");
   const terms = readFileSync(join(root, "src/components/TermsScreen.tsx"), "utf8");
   assert.ok(terms.includes("mz_cookie_consent"));

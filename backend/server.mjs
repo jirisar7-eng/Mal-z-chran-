@@ -384,9 +384,11 @@ export function aggregateExpiredVisitorDays(database = db, now = new Date()) {
 
 /**
  * Započítá návštěvu do unikátních připojení dnešního dne.
- * Bez tajného klíče je měření vypnuté a nic se neukládá (návštěva
- * samotná se počítá dál v events). Opakovaná návštěva ze stejné IP
- * tentýž den počet nezvýší (INSERT OR IGNORE nad primárním klíčem).
+ * Volá se jen pro návštěvu s příznakem souhlasu uniqueConsent
+ * (1.18.21). Bez tajného klíče je měření vypnuté a nic se
+ * neukládá (návštěva samotná se počítá dál v events). Opakovaná
+ * návštěva ze stejné IP tentýž den počet nezvýší (INSERT OR
+ * IGNORE nad primárním klíčem).
  */
 export function recordUniqueVisit(database, ip, now = new Date(), secret = VISITOR_HASH_SECRET) {
   if (!secret || !ip) return false;
@@ -532,6 +534,15 @@ function isValidEvent(body) {
   if (typeof body.appVersion !== "string" || body.appVersion.length === 0 || body.appVersion.length > 32) {
     return "Neplatná verze aplikace.";
   }
+  // Souhlas s unikátním připojením (1.18.21): příznak smí být jen
+  // boolean a true jen u návštěvy. Bez něj se otisk IP nepočítá;
+  // anonymní součet běží všem bez ohledu na příznak.
+  if (body.uniqueConsent !== undefined && typeof body.uniqueConsent !== "boolean") {
+    return "Neplatný souhlas s unikátním připojením.";
+  }
+  if (body.uniqueConsent === true && body.type !== "visit") {
+    return "Souhlas s unikátním připojením patří jen k návštěvě.";
+  }
   // Anonymní zdroj návštěvy (1.18.11): jen doména + UTM v bezpečném
   // tvaru. Cokoli jiného (cesta, parametry, identifikátory) odmítneme.
   if (body.source !== undefined && body.source !== null) {
@@ -601,7 +612,12 @@ function isValidTicket(body) {
   return null;
 }
 
-/** Jednoduchý rate limit v paměti: max. N zápisů za minutu z jedné IP. */
+/**
+ * Jednoduchý rate limit v paměti: max. N zápisů za minutu z jedné IP.
+ * `hits` je Map jen v paměti procesu — IP se nikam neukládá,
+ * neloguje a po restartu je pryč. Je to jediné zpracování IP
+ * u návštěv bez souhlasu s unikátním připojením (1.18.21).
+ */
 const WRITE_LIMIT = 30;
 const WINDOW_MS = 60_000;
 const hits = new Map();
@@ -830,8 +846,12 @@ export function createApp() {
       src?.utmMedium ?? null,
       src?.utmCampaign ?? null,
     );
-    if (req.body.type === "visit") {
-      // Unikátní připojení (1.18.14): jen otisk IP, IP se nikam
+    if (req.body.type === "visit" && req.body.uniqueConsent === true) {
+      // Unikátní připojení (1.18.14, souhlas 1.18.21): otisk IP se
+      // počítá jen s explicitním příznakem souhlasu v události.
+      // Bez příznaku se IP pro statistiky vůbec nezpracuje (jediné
+      // použití IP bez souhlasu je rate limit v paměti, viz
+      // rateLimit — Map v procesu, nic se neukládá). IP se nikam
       // nezapisuje. Selhání měření nesmí shodit samotnou návštěvu.
       try {
         recordUniqueVisit(db, req.ip);

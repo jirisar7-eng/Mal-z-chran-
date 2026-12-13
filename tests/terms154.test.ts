@@ -103,6 +103,6 @@ test("nastavení AI říká pravdu o adrese a statistiky mají vypínač", () =>
     "text o soukromí v nastavení AI",
   );
   const privacy = read("src/components/settings/SettingsPrivacy.tsx");
-  assert.ok(privacy.includes('aria-label="Anonymní statistiky"'), "přepínač statistik");
+  assert.ok(privacy.includes('aria-label="Unikátní připojení (otisk IP)"'), "přepínač unikátního připojení");
   assert.ok(privacy.includes("statsEnabled"), "statsEnabled se ukládá");
 });

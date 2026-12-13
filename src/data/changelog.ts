@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Omalovánky: 39 nových vektorových obrázků (Sam, hasiči, zdravotníci, policie, bezpečí doma i venku, zvířata, Vánoce) s kategoriemi, náhledy, paletou s názvy barev, gumou, zpět/vpřed a uložením obrázku; rozdělaná omalovánka se ukládá do zařízení",
       "Profily dětí z nastavení i ze sekce Více otevírají správu profilů pro rodiče (přidat, upravit, smazat) a text o účtu poctivě říká, že synchronizace mezi zařízeními zatím neexistuje",
       "Čitelnější rodičovská část: základní text nejméně 15 px, větší odkazy a opravený kontrast tyrkysové předvolby i čísel 150 a 158 na webu",
+      "Každá návštěva se teď počítá do anonymních souhrnů: návštěvy, zahájené a dokončené tréninky i anonymní zdroj návštěvy (jen doména odkazu a UTM parametry) se počítají u všech bez souhlasu, bez cookies a bez ukládání IP adresy. Souhlas v cookies liště a přepínač v nastavení Soukromí a data se nově týká jen denního počtu unikátních připojení z jednosměrného otisku IP — odmítnutí anonymní součty nezastaví, zastaví jen otisk. Právní revize podmínek stále čeká",
     ],
   },
   {

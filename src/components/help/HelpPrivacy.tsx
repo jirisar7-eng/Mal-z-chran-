@@ -16,12 +16,16 @@ export default function HelpPrivacy() {
       <p>Jsou čtyři výjimky, o kterých máte vědět:</p>
       <ul>
         <li>
-          <b>Anonymní statistiky:</b> výchozí vypnuté, zapíná je jen rodič v nastavení. Když je zapne, aplikace počítá, kolikrát se
-          trénovalo, a když je dostupný server, pošle mu jen anonymní
-          souhrn (typ události, situace, verze aplikace) — žádná jména,
-          adresy ani údaje o dětech. Odesílání jde vypnout v nastavení
-          (Anonymní statistiky); události se na serveru uchovávají
-          nejvýš 2 roky.
+          <b>Anonymní statistiky:</b> souhrnné počty (návštěvy, zahájené
+          a dokončené tréninky, stažení APK a anonymní zdroj návštěvy —
+          jen doména odkazu a UTM parametry) se počítají u všech bez
+          souhlasu, bez cookies a bez ukládání IP adresy — žádná jména,
+          adresy ani údaje o dětech; události se na serveru uchovávají
+          nejvýš 2 roky. Jen se souhlasem rodiče v cookies liště nebo
+          v nastavení Soukromí a data se navíc z IP adresy spočítá
+          jednosměrný otisk pro denní počet unikátních připojení; IP
+          se neukládá a otisk se do 48 hodin smaže. Odmítnutí zastaví
+          jen otisk, anonymní součty běží dál.
         </li>
         <li>
           <b>Podněty:</b> když nám rodič napíše podnět a souhlasí se

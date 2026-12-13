@@ -241,7 +241,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
         <span className="menu-text">
           Soukromí a data
-          <small className="menu-sub">Anonymní statistiky a smazání dat</small>
+          <small className="menu-sub">Unikátní připojení a smazání dat</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

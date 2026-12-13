@@ -96,9 +96,9 @@ test("1.18.3 guide: texty odpovídají skutečnému chování aplikace", () => {
   assert.ok(all.includes("po 5 pokusech je pauza 30 sekund"));
   assert.ok(all.includes("přes přihlášení k rodičovskému účtu"));
   assert.ok(all.includes("Trénink ani tahák se nezamykají"));
-  // Soukromí: jen počty, max. 2 roky, vypnutí = nic se neodesílá.
+  // Soukromí: součty všem, max. 2 roky, vypnutí zastaví jen otisk (1.18.21).
   assert.ok(all.includes("nejvýš 2 roky"));
-  assert.ok(all.includes("když je vypnete, nic se neodesílá"));
+  assert.ok(all.includes("anonymní součty běží dál a zastaví se jen otisk"));
   // Nic si nevymýšlí o synchronizaci — ta neexistuje.
   assert.ok(!all.toLowerCase().includes("synchroniz"), "průvodce nesmí slibovat synchronizaci");
 });

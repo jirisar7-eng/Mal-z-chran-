@@ -127,23 +127,26 @@
   }
 })();
 
-// Cookies lišta + anonymní zdroj návštěvy (1.18.15).
-// Bez souhlasu žádné analytické sledování — jen nezbytná cookie
-// mz_cookie_consent s volbou (12 měsíců, path=/, sdílená s aplikací).
-// Se souhlasem se pošle jen anonymní návštěva: doména odkazující
-// stránky (bez cesty) + UTM parametry. Žádná identifikace osoby.
+// Cookies lišta + anonymní zdroj návštěvy (1.18.15, změna 1.18.21).
+// Každá návštěva webu se počítá anonymně u všech — doména
+// odkazující stránky (bez cesty) + UTM parametry, bez cookies,
+// bez identifikace osoby a bez ukládání IP. Souhlas v liště
+// (nezbytná cookie mz_cookie_consent, 12 měsíců, path=/, sdílená
+// s aplikací) se týká jen denního otisku IP pro unikátní
+// připojení: příznak uniqueConsent se přidá jen při přijatém
+// souhlasu v okamžiku návštěvy.
 (function () {
   var sk = document.documentElement.lang === "sk";
   var T = sk
     ? {
-        text: "Pre rodičov: používame len nevyhnutné uloženie v zariadení. S vaším súhlasom budeme anonymne počítať návštevy a odkiaľ návštevníci prišli (len doména odkazu a UTM parametre, bez identifikácie osoby). So súhlasom sa z IP adresy vypočíta len jednosmerný odtlačok pre denný počet unikátnych pripojení — IP sa neukladá a odtlačok sa do 48 hodín vymaže. Bez súhlasu nič analytické neodosielame.",
+        text: "Pre rodičov: používame len nevyhnutné uloženie v zariadení. Návštevy, začaté a dokončené tréningy a odkiaľ návštevníci prišli (len doména odkazu a UTM parametre) počítame anonymne u všetkých — bez cookies, bez identifikácie osoby a bez ukladania IP adresy. Len s vaším súhlasom sa navyše z IP adresy vypočíta jednosmerný odtlačok pre denný počet unikátnych pripojení — IP sa neukladá a odtlačok sa do 48 hodín vymaže. Odmietnutie anonymné súčty nezastaví, zastaví len unikátne pripojenia.",
         accept: "Súhlasím",
         reject: "Nesúhlasím",
         settings: "Nastavenie cookies",
         label: "Súhlas s cookies",
       }
     : {
-        text: "Pro rodiče: používáme jen nezbytné uložení v zařízení. S vaším souhlasem budeme anonymně počítat návštěvy a odkud návštěvníci přišli (jen doména odkazu a UTM parametry, bez identifikace osoby). Se souhlasem se z IP adresy spočítá jen jednosměrný otisk pro denní počet unikátních připojení — IP se neukládá a otisk se do 48 hodin smaže. Bez souhlasu nic analytického neodesíláme.",
+        text: "Pro rodiče: používáme jen nezbytné uložení v zařízení. Návštěvy, zahájené a dokončené tréninky a odkud návštěvníci přišli (jen doména odkazu a UTM parametry) počítáme anonymně u všech — bez cookies, bez identifikace osoby a bez ukládání IP adresy. Jen s vaším souhlasem se navíc z IP adresy spočítá jednosměrný otisk pro denní počet unikátních připojení — IP se neukládá a otisk se do 48 hodin smaže. Odmítnutí anonymní součty nezastaví, zastaví jen unikátní připojení.",
         accept: "Souhlasím",
         reject: "Nesouhlasím",
         settings: "Nastavení cookies",
@@ -203,12 +206,14 @@
     return source;
   }
 
-  function sendVisit() {
+  function sendVisit(uniqueConsent) {
     try {
+      var event = { type: "visit", appVersion: "web-1.18.21", source: captureSource() };
+      if (uniqueConsent === true) event.uniqueConsent = true;
       fetch("/api/stats/event", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ type: "visit", appVersion: "web-1.18.20", source: captureSource() }),
+        body: JSON.stringify(event),
         keepalive: true,
       }).catch(function () {});
     } catch (e) {}
@@ -247,7 +252,9 @@
     yes.addEventListener("click", function () {
       writeConsent("accepted");
       closeBanner(banner);
-      sendVisit();
+      // Návštěva už je započítaná anonymně při načtení stránky —
+      // znovu se nepočítá. Unikátní připojení se se souhlasem
+      // započítá od další návštěvy.
     });
     no.addEventListener("click", function () {
       writeConsent("rejected");
@@ -275,8 +282,9 @@
   }
 
   var consent = readConsent();
-  if (consent === "accepted") sendVisit();
-  else if (consent === null) showBanner();
+  // Každá návštěva se započítá anonymně; otisk IP jen se souhlasem.
+  sendVisit(consent === "accepted");
+  if (consent === null) showBanner();
 })();
 
 // Vánoční vzhled: v prosinci zapnutý sám, přepínač v patičce

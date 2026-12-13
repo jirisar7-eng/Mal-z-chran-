@@ -184,11 +184,11 @@ export const GUIDE_STEPS: GuideStep[] = [
     points: [
       {
         label: "Co to je",
-        text: "Anonymní statistiky a smazání všech dat. Když jsou statistiky zapnuté, odešlou se jen počty — typ události (návštěva, zahájení a dokončení tréninku, stažení APK), id situace a verze aplikace. Žádná jména, adresy ani údaje o dítěti; na serveru se uchovávají nejvýš 2 roky.",
+        text: "Anonymní statistiky a smazání všech dat. Souhrnné počty — návštěvy, zahájené a dokončené tréninky, stažení APK, id situace, verze aplikace a anonymní zdroj návštěvy (jen doména odkazu a UTM parametry) — se počítají u všech bez souhlasu, bez cookies a bez ukládání IP adresy. Žádná jména, adresy ani údaje o dítěti; na serveru se uchovávají nejvýš 2 roky.",
       },
       {
         label: "Co nastavit",
-        text: "Statistiky nechte zapnuté, nebo je vypněte — když je vypnete, nic se neodesílá, ani dřív uložená fronta. Ukládání dat na server (včetně účtu) je jen se souhlasem — ten se dává v nastavení AI a jde kdykoli odvolat.",
+        text: "Přepínač Unikátní připojení je souhlas navíc jen s denním otiskem IP pro počet unikátních připojení (IP se neukládá, otisk se do 48 hodin smaže). Když ho vypnete nebo souhlas v cookies liště odmítnete, anonymní součty běží dál a zastaví se jen otisk. Ukládání dat na server (včetně účtu) je jen se souhlasem — ten se dává v nastavení AI a jde kdykoli odvolat.",
       },
       {
         label: "Proč to tak je",

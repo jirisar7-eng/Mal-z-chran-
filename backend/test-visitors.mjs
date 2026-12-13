@@ -39,13 +39,16 @@ test.after(() => {
   rmSync(tmp, { recursive: true, force: true });
 });
 
-async function visitFrom(ip) {
+async function visitFrom(ip, uniqueConsent, source) {
   // Přímý protějšek je loopback (důvěryhodná proxy), takže req.ip
   // vezme X-Forwarded-For — stejně jako za produkční proxy.
+  const body = { type: "visit", appVersion: "1.18.21" };
+  if (uniqueConsent !== undefined) body.uniqueConsent = uniqueConsent;
+  if (source !== undefined) body.source = source;
   const res = await fetch(`${base}/api/stats/event`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-forwarded-for": ip },
-    body: JSON.stringify({ type: "visit", appVersion: "1.18.14" }),
+    body: JSON.stringify(body),
   });
   assert.equal(res.status, 202);
 }
@@ -56,14 +59,54 @@ async function summary() {
   return res.json();
 }
 
-test("1.18.14 stejná IP tentýž den = 1 unikátní připojení, jiná IP = 2", async () => {
-  await visitFrom("203.0.113.10");
-  await visitFrom("203.0.113.10");
+test("1.18.21 bez příznaku souhlasu: návštěva i zdroj započítány, otisk nevznikne", async () => {
+  await visitFrom("203.0.113.10", undefined, { referrerDomain: "facebook.com" });
+  await visitFrom("203.0.113.10", false);
+  const body = await summary();
+  assert.equal(body.visits, 2, "každá návštěva se počítá anonymně");
+  assert.equal(body.uniqueToday, 0, "bez příznaku žádný otisk IP");
+  assert.ok(
+    body.bySource.some((row) => row.source === "facebook.com" && row.visits === 1),
+    "anonymní zdroj se uloží i bez souhlasu",
+  );
+  const ro = new DatabaseSync(join(tmp, "maly-zachranar.db"), { readOnly: true });
+  try {
+    assert.equal(
+      ro.prepare("SELECT COUNT(*) AS n FROM visitor_day_hashes").get().n,
+      0,
+      "bez příznaku backend otisk vůbec nevytvoří",
+    );
+  } finally {
+    ro.close();
+  }
+});
+
+test("1.18.21 neplatný příznak souhlasu backend odmítne", async () => {
+  for (const bad of [
+    { type: "visit", appVersion: "1.18.21", uniqueConsent: "ano" },
+    { type: "visit", appVersion: "1.18.21", uniqueConsent: 1 },
+    { type: "training_started", scenarioId: "pozar", appVersion: "1.18.21", uniqueConsent: true },
+  ]) {
+    const res = await fetch(`${base}/api/stats/event`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" },
+      body: JSON.stringify(bad),
+    });
+    assert.equal(res.status, 400, JSON.stringify(bad));
+  }
+  const body = await summary();
+  assert.equal(body.visits, 2, "odmítnuté události se nezapočítají");
+  assert.equal(body.uniqueToday, 0);
+});
+
+test("1.18.14 se souhlasem: stejná IP tentýž den = 1 unikátní připojení, jiná IP = 2", async () => {
+  await visitFrom("203.0.113.10", true);
+  await visitFrom("203.0.113.10", true);
   let body = await summary();
-  assert.equal(body.visits, 2, "návštěvy se počítají všechny");
+  assert.equal(body.visits, 4, "návštěvy se počítají všechny");
   assert.equal(body.uniqueToday, 1, "stejná IP tentýž den je jedno unikátní připojení");
 
-  await visitFrom("203.0.113.11");
+  await visitFrom("203.0.113.11", true);
   body = await summary();
   assert.equal(body.uniqueToday, 2, "jiná IP je druhé unikátní připojení");
   assert.equal(body.uniqueLast7Days.length, 7);

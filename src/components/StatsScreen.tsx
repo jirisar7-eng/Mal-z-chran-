@@ -42,14 +42,18 @@ export default function StatsScreen({ onBack }: Props) {
       <p className="sub">Kolik se trénuje — anonymně, bez jmen a adres.</p>
       <p className="hint-text">
         Co se odesílá: jen typ události (návštěva, zahájení a dokončení
-        tréninku, stažení APK), id situace a verze aplikace. Žádná jména,
-        adresy, telefony, e-maily ani údaje, podle kterých by šlo někoho
-        poznat. Pro denní počet unikátních připojení server z IP adresy
-        návštěvy spočítá jen jednosměrný otisk — IP se neukládá a otisk
-        se do 48 hodin smaže, zůstane jen číslo za den. Události se na
-        serveru uchovávají nejvýš 2 roky. Odesílání
-        jde vypnout v nastavení (Anonymní statistiky) — pak se neodešle
-        nic, ani dřív uložená fronta. Lokální počítadlo na tomto zařízení
+        tréninku, stažení APK), id situace, verze aplikace a u návštěvy
+        anonymní zdroj (doména odkazující stránky a UTM parametry).
+        Tyto souhrnné anonymní počty se počítají u všech bez souhlasu,
+        bez cookies a bez ukládání IP adresy. Žádná jména, adresy,
+        telefony, e-maily ani údaje, podle kterých by šlo někoho
+        poznat. Jen se souhlasem rodiče se navíc pro denní počet
+        unikátních připojení z IP adresy návštěvy spočítá
+        jednosměrný otisk — IP se neukládá a otisk se do 48 hodin smaže, zůstane
+        jen číslo za den. Souhlas jde kdykoli změnit v nastavení
+        Soukromí a data (Unikátní připojení); odmítnutí zastaví jen
+        otisk IP, anonymní součty běží dál. Události se na serveru
+        uchovávají nejvýš 2 roky. Lokální počítadlo na tomto zařízení
         běží dál a nikam nejde.
       </p>
 
@@ -89,7 +93,7 @@ export default function StatsScreen({ onBack }: Props) {
                 jednou IP adresou se počítá jako jedno připojení a jeden
                 člověk může přijít z více připojení, například z mobilních
                 dat a z domácí wifi. Počítají se jen návštěvy se souhlasem
-                se statistikami, takže číslo je dolní odhad skutečné
+                s unikátním připojením, takže číslo je dolní odhad skutečné
                 návštěvnosti. Součet jednotlivých dnů není počet
                 unikátních připojení za týden.
               </p>
