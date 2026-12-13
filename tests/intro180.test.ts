@@ -110,7 +110,7 @@ test("1.18.0 intro: obsah — beta, rizika i oba seznamy, nic nevymyšleného", 
   assert.ok(src.includes("Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů"), "IntroScreen: chybí poctivý reset hesla");
   assert.ok(src.includes("Synchronizace mezi zařízeními je vypnutá"), "IntroScreen: chybí synchronizace");
   assert.ok(INTRO_WORKS.length >= 5, "seznam funguje je prázdný");
-  assert.ok(INTRO_WORKS.some((s) => s.includes("23 scénářů")), "funguje: chybí scénáře");
+  assert.ok(INTRO_WORKS.some((s) => s.includes("23 větvených scénářů")), "funguje: chybí scénáře");
   assert.ok(INTRO_WORKS.some((s) => s.includes("vlastním klíčem")), "funguje: chybí BYOAI");
   assert.ok(INTRO_WORKS.some((s) => s.includes("synchronizace mezi zařízeními je volitelná")), "nefunguje: chybí synchronizace");
   assert.ok(INTRO_NOT_WORKING.some((s) => s.includes("Reset hesla e-mailem")), "nefunguje: chybí reset hesla");

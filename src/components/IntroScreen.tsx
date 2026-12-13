@@ -23,13 +23,13 @@ interface Props {
   onDone: () => void;
 }
 
-/** Co je ověřené testy/buildem v 1.17.0 — smí do seznamu „funguje". */
+/** Co je ověřené testy/buildem aktuální verze — smí do seznamu „funguje". */
 export const INTRO_WORKS: string[] = [
-  "Trénink volání: 23 scénářů, číselník a simulovaný hovor s dispečerem",
-  "Výuka: Najdi nebezpečí, rozhodovací a sociální příběhy, Kdy volat které číslo, Linka bezpečí",
-  "Písničky se Samem, tahák (krizová karta), kvíz na adresu, hvězdičky a odznaky",
+  "Trénink volání: 23 větvených scénářů, číselník a hovor s dispečerem v řečové bublině",
+  "Výuka: Najdi nebezpečí, větvené rozhodovací a sociální příběhy, Kdy volat které číslo, Linka bezpečí",
+  "15 písniček se Samem, 39 omalovánek s editorem, tahák (krizová karta), kvíz na adresu, hvězdičky, odznaky a Cesta pokroku",
   "Profily dětí a nastavení — data zůstávají v zařízení, synchronizace mezi zařízeními je volitelná se souhlasem rodiče",
-  "AI dispečer a volný hovor jen s vlastním klíčem rodiče (výchozí Groq, netrénuje)",
+  "AI dispečer a volný hovor s vlastním klíčem rodiče (výchozí Groq a Cloudflare, netrénují) nebo serverovou cestou s účtem a souhlasem; záznamy hovorů pro rodiče jen v zařízení",
 ];
 
 /** Co nefunguje / není hotové / není ověřené — poctivě sem, ne do „funguje". */

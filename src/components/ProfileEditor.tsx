@@ -45,8 +45,8 @@ export default function ProfileEditor({ existing, onSave, onBack }: Props) {
     <div className="card">
       <h2>{existing ? `Upravit profil — ${existing.name}` : "Nový profil dítěte"}</h2>
       <p className="sub">
-        Jméno a adresa se použijí v tréninku a na krizové kartě. Všechno
-        zůstává jen v tomto zařízení.
+        Jméno a adresa se použijí v tréninku a na krizové kartě. Data
+        zůstávají v tomto zařízení, dokud rodič nezapne synchronizaci.
       </p>
 
       <div style={{ display: "flex", gap: 12 }}>

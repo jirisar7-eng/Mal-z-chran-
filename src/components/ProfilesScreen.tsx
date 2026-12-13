@@ -42,7 +42,7 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
       <h2>Profily dětí</h2>
       <p className="sub" style={{ fontSize: 17 }}>
         {parentMode
-          ? "Každé dítě má svůj profil a pokrok. Všechno zůstává jen v tomto zařízení."
+          ? "Každé dítě má svůj profil a pokrok. Data zůstávají v tomto zařízení, dokud rodič nezapne synchronizaci."
           : "Kdo právě hraje?"}
       </p>
 

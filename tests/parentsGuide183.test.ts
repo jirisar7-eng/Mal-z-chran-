@@ -88,8 +88,8 @@ test("1.18.3 guide: texty odpovídají skutečnému chování aplikace", () => {
   assert.ok(all.includes("Klidný režim vypne animace, na hlas nemá vliv"));
   assert.ok(all.includes("nepočítá se to jako chyba a neubírá hvězdičku"));
   assert.ok(all.includes("funguje jen v Chrome a Edge"));
-  // Vzhled: ukládá se pro aktivní profil, uloží se tlačítkem Uložit.
-  assert.ok(all.includes("Uloží se tlačítkem Uložit"));
+  // Vzhled: ukládá se pro aktivní profil, změna se ukládá hned (1.18.24).
+  assert.ok(all.includes("Změna se hned ukáže a hned se uloží"));
   assert.ok(all.includes("pro aktivní profil"));
   // PIN: 4 číslice, hash se solí, 5 pokusů / 30 s, reset jen přes účet.
   assert.ok(all.includes("hash") && all.includes("solí"));
@@ -99,8 +99,8 @@ test("1.18.3 guide: texty odpovídají skutečnému chování aplikace", () => {
   // Soukromí: součty všem, max. 2 roky, vypnutí zastaví jen otisk (1.18.21).
   assert.ok(all.includes("nejvýš 2 roky"));
   assert.ok(all.includes("anonymní součty běží dál a zastaví se jen otisk"));
-  // Nic si nevymýšlí o synchronizaci — ta neexistuje.
-  assert.ok(!all.toLowerCase().includes("synchroniz"), "průvodce nesmí slibovat synchronizaci");
+  // Synchronizace existuje od 1.18.22 — průvodce ji popisuje poctivě jako volitelnou se souhlasem (1.18.24).
+  assert.ok(all.includes("Synchronizace dat na server je jen se souhlasem rodiče"), "průvodce musí popsat synchronizaci se souhlasem");
 });
 
 test("1.18.3 guide: výchozí stav — krok 0, nenabídnuto, nedokončeno", () => {

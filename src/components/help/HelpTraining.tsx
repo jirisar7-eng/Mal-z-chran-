@@ -73,7 +73,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         <summary style={{ display: "list-item", padding: "14px 0" }}>Najdi nebezpečí, Rozhodovací příběhy a Sociální příběhy</summary>
 
       <p>
-        V Tréninku jsou tři nové druhy výuky — každá má 30 témat, ale
+        V Tréninku jsou tři druhy výuky — každá má 30 témat, ale
         ukazuje se jen 12 nejčastějších. Další témata zapne rodič
         v nastavení „Témata výuky".
       </p>

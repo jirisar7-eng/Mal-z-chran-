@@ -237,7 +237,7 @@ test("1.18.8 audit: štítek revize jen pro rodiče, Zapomenutý PIN maže data,
 test("1.18.8 úvodní upozornění pro rodiče při prvním vstupu a po změně verze", () => {
   const intro = read("src/components/IntroScreen.tsx");
   assert.ok(intro.includes("Rozumím, pokračovat"), "chybí tlačítko Rozumím, pokračovat");
-  assert.ok(intro.includes("23 scénářů"), "chybí poctivý seznam fungujícího");
+  assert.ok(intro.includes("23 větvených scénářů"), "chybí poctivý seznam fungujícího");
   assert.ok(intro.includes("Synchronizace mezi zařízeními je vypnutá"), "chybí synchronizace");
   assert.ok(intro.includes("APK 1.18.7"), "chybí pozastavené APK");
   assert.ok(intro.includes("čeká na odbornou revizi"), "chybí revize obsahu");

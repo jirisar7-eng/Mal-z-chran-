@@ -82,7 +82,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
       {
         label: "Proč to tak je",
-        text: "Dispečer se v tréninku ptá na skutečnou adresu, takže si ji dítě zapamatuje. Prázdné položky se na kartě vůbec neobjeví. Jméno, telefon a e-mail se nikam neposílají nikdy. Adresa z taháku se k AI dispečerovi může dostat jen když je AI zapnuté — jinak zůstává jen v tomto zařízení.",
+        text: "Dispečer se v tréninku ptá na skutečnou adresu, takže si ji dítě zapamatuje. Prázdné položky se na kartě vůbec neobjeví. Jméno, telefon a e-mail se nikam neposílají nikdy. Adresa z taháku se k AI dispečerovi může dostat jen když je AI zapnuté. Profily včetně krizové karty se synchronizují jen se souhlasem rodiče v nastavení účtu; bez něj zůstávají jen v tomto zařízení.",
       },
     ],
     where: "Více → Nastavení → Adresa a tahák",
@@ -144,7 +144,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
       {
         label: "Co nastavit",
-        text: "Vyberte, co dítěti vyhovuje. Změna se hned ukáže. Uloží se tlačítkem Uložit. Vzhled se ukládá pro aktivní profil — každé dítě může mít jiný.",
+        text: "Vyberte, co dítěti vyhovuje. Změna se hned ukáže a hned se uloží. Vzhled se ukládá pro aktivní profil — každé dítě může mít jiný.",
       },
       {
         label: "Proč to tak je",
@@ -180,7 +180,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     title: "Soukromí a data",
     icon: "shield",
     intro:
-      "Pokrok, nastavení a profily zůstávají jen v tomto zařízení. Na server jde jen to, co sami zapnete.",
+      "Pokrok, nastavení a profily zůstávají v tomto zařízení, dokud rodič nezapne synchronizaci. Na server jde jen to, co sami zapnete.",
     points: [
       {
         label: "Co to je",
@@ -188,7 +188,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
       {
         label: "Co nastavit",
-        text: "Přepínač Unikátní připojení je souhlas navíc jen s denním otiskem IP pro počet unikátních připojení (IP se neukládá, otisk se do 48 hodin smaže). Když ho vypnete nebo souhlas v cookies liště odmítnete, anonymní součty běží dál a zastaví se jen otisk. Ukládání dat na server (včetně účtu) je jen se souhlasem — ten se dává v nastavení AI a jde kdykoli odvolat.",
+        text: "Přepínač Unikátní připojení je souhlas navíc jen s denním otiskem IP pro počet unikátních připojení (IP se neukládá, otisk se do 48 hodin smaže). Když ho vypnete nebo souhlas v cookies liště odmítnete, anonymní součty běží dál a zastaví se jen otisk. Synchronizace dat na server je jen se souhlasem rodiče v nastavení Rodič a účet a jde kdykoli odvolat; po odvolání se data ze serveru vymažou.",
       },
       {
         label: "Proč to tak je",
