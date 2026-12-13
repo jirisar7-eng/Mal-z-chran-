@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.19.2";
+export const APP_VERSION = "1.19.3";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.19.2 beta";
+export const APP_VERSION_LABEL = "1.19.3 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.19.3 beta",
+    date: "2026-12-13",
+    changes: [
+      "Vypnuté funkce jsou teď vidět hned: když správce dočasně vypne volný hovor, podněty, registraci, serverovou AI nebo synchronizaci, příslušná karta, řádek nebo tlačítko zešedne a hned u něj stojí, že je funkce dočasně vypnutá kvůli údržbě. Dřív se to uživatel dozvěděl až po kliknutí. Výmaz účtu, odvolání souhlasu a export dat zůstávají dostupné i při vypnuté funkci",
+    ],
+  },
   {
     version: "1.19.2 beta",
     date: "2026-12-13",

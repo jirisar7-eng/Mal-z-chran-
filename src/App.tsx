@@ -106,7 +106,7 @@ import {
   shouldOpenIntroOnLoad,
 } from "./lib/deepLink";
 import { canStartFreeCall } from "./lib/freeCall";
-import { cachedFeatureFlags, fetchFeatureFlags, mergeFeatureFlags } from "./lib/featureFlags";
+import { FEATURE_DISABLED_MESSAGE, cachedFeatureFlags, fetchFeatureFlags, mergeFeatureFlags } from "./lib/featureFlags";
 import { activateOrHeartbeat, cachedControlFeatures, fetchControlFeatures } from "./lib/control";
 import { historyEntryFor, resolvePopState } from "./lib/navigationHistory";
 import { stopVoice } from "./lib/voice";
@@ -1163,7 +1163,8 @@ export default function App() {
           onTrain={() => setScreen({ name: "train" })}
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
           onBadges={() => setScreen({ name: "badges" })}
-          aiReady={canStartFreeCall(settings.ai) && featureFlags.freeCall}
+          aiReady={canStartFreeCall(settings.ai)}
+          freeCallEnabled={featureFlags.freeCall}
           aiHint={aiSetupHint(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
@@ -1250,6 +1251,7 @@ export default function App() {
           onTerms={() => goParent({ name: "terms" })}
           onChangelog={() => goParent({ name: "changelog" })}
           onFeedback={() => goParent({ name: "feedback" })}
+          feedbackEnabled={featureFlags.feedback}
           onStats={() => goParent({ name: "stats" })}
           onContact={() => goParent({ name: "contact" })}
           onLanding={() => setScreen({ name: "landing" })}
@@ -1309,7 +1311,7 @@ export default function App() {
       {screen.name === "feedback" && !featureFlags.feedback && (
         <div className="card">
           <h2>Podněty jsou dočasně vypnuté</h2>
-          <p className="sub">Správce aplikace odesílání podnětů dočasně vypnul pro všechny.</p>
+          <p className="sub">{FEATURE_DISABLED_MESSAGE}</p>
           <button className="btn ghost" onClick={() => setScreen({ name: "more" })}>← Zpět</button>
         </div>
       )}
@@ -1425,7 +1427,7 @@ export default function App() {
       {screen.name === "freeCall" && !featureFlags.freeCall && (
         <div className="card">
           <h2>Volný hovor je dočasně vypnutý</h2>
-          <p className="sub">Správce aplikace volný hovor dočasně vypnul pro všechny. Scénáře a trénink dál fungují.</p>
+          <p className="sub">{FEATURE_DISABLED_MESSAGE} Scénáře a trénink dál fungují.</p>
           <button className="btn" onClick={goHome}>Zpět domů</button>
         </div>
       )}

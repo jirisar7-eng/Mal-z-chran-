@@ -219,9 +219,9 @@ a sjednocení verze popisuje `REPRODUKOVATELNY-BUILD.md`.
    soubor než kořenové `version.json` (verze + changelog vydání);
    sloučení by rozbilo externí čtenáře kořenového souboru.
 
-## Stav platforem (1.18.21)
+## Stav platforem (1.19.3)
 
-- **Web, PWA a plain web** jsou aktuální cesta (1.18.21) — jedna
+- **Web, PWA a plain web** jsou aktuální cesta (1.19.3) — jedna
   platforma, stejný obsah a chování, liší se jen rozložení.
   Na Androidu se používá webová verze nebo instalovaná PWA.
 - **Android aplikace je zmrazená na 1.18.7 a APK se nenabízí ke

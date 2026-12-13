@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
+import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../lib/featureFlags";
 import {
   IconBook, IconFamily, IconGear, IconHelp, IconHome, IconLock, IconMusic,
   IconPalette, IconPerson, IconPhone, IconRobot, IconShield, IconSound, IconStar,
@@ -46,6 +47,9 @@ interface Props {
   onTerms: () => void;
   onChangelog: () => void;
   onFeedback: () => void;
+  /** Přepínač správce pro podněty (1.19.3): vypnutý = řádek
+      zešedne s údržbovou hláškou a nejde otevřít. */
+  feedbackEnabled: boolean;
   onStats: () => void;
   onContact: () => void;
   onLanding: () => void;
@@ -58,6 +62,10 @@ interface Row {
   id: string;
   title: string;
   value?: string;
+  /** Podtitulek řádku (údržbová hláška vypnuté funkce, 1.19.3). */
+  sub?: string;
+  /** Vypnutá funkce správcem: řádek zešedne a nejde otevřít. */
+  disabled?: boolean;
   keywords: string;
   icon: ReactNode;
   onClick: () => void;
@@ -109,7 +117,13 @@ export default function MoreScreen(props: Props) {
     {
       title: "Komunita",
       rows: [
-        { id: "feedback", title: "Podnět pro nás", keywords: "podnet napad zlepsit pripominka", icon: <IconStar size={22} />, onClick: props.onFeedback },
+        {
+          id: "feedback", title: "Podnět pro nás",
+          sub: props.feedbackEnabled ? undefined : FEATURE_DISABLED_MESSAGE,
+          disabled: !props.feedbackEnabled,
+          keywords: "podnet napad zlepsit pripominka udrzba vypnute",
+          icon: <IconStar size={22} />, onClick: props.onFeedback,
+        },
         { id: "stats", title: "Statistiky", keywords: "statistiky kolik trenink anonymne", icon: <IconGear size={22} />, onClick: props.onStats },
         { id: "contact", title: "Kontakt", keywords: "kontakt chyba dotaz email napsat", icon: <IconPerson size={22} />, onClick: props.onContact },
       ],
@@ -173,11 +187,26 @@ export default function MoreScreen(props: Props) {
         <section key={group.title} aria-label={group.title}>
           <h3 className="menu-title">{group.title}</h3>
           {group.rows.map((row) => (
-            <button key={row.id} type="button" className="menu-row" onClick={row.onClick}>
+            <button
+              key={row.id}
+              type="button"
+              className={`menu-row ${featureDisabledClassName(!row.disabled)}`.trim()}
+              disabled={row.disabled}
+              aria-disabled={row.disabled || undefined}
+              aria-describedby={row.disabled ? `more-row-${row.id}-disabled` : undefined}
+              onClick={row.onClick}
+            >
               <span className="menu-ico" aria-hidden="true">{row.icon}</span>
-              <span className="menu-text">{row.title}</span>
+              <span className="menu-text">
+                {row.title}
+                {row.sub && (
+                  <small className="menu-sub feature-disabled-note" id={`more-row-${row.id}-disabled`}>
+                    {row.sub}
+                  </small>
+                )}
+              </span>
               {row.value && <span className="more-value">{row.value}</span>}
-              <span className="chev" aria-hidden="true">›</span>
+              {!row.disabled && <span className="chev" aria-hidden="true">›</span>}
             </button>
           ))}
         </section>

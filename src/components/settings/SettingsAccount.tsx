@@ -19,7 +19,9 @@ import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
 import SettingsAccountLicense from "./account/SettingsAccountLicense";
 import { IconPerson, IconShield } from "../MenuIcons";
 import {
+  FEATURE_DISABLED_MESSAGE,
   cachedFeatureFlags,
+  featureDisabledClassName,
   fetchFeatureFlags,
   mergeFeatureFlags,
   type FeatureFlagKey,
@@ -201,8 +203,10 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
   };
 
   if (subpage === "login") return <SettingsAccountLogin form={form} onBack={backToHub} initialMode={loginMode} />;
-  if (subpage === "consent") return <SettingsAccountConsent form={form} onBack={backToHub} />;
-  if (subpage === "sync") return <SettingsAccountSync form={form} onBack={backToHub} />;
+  if (subpage === "consent")
+    return <SettingsAccountConsent form={form} onBack={backToHub} serverAiEnabled={featureFlags.serverAi} />;
+  if (subpage === "sync")
+    return <SettingsAccountSync form={form} onBack={backToHub} syncEnabled={featureFlags.sync} />;
   if (subpage === "chatgpt") return <SettingsAccountChatgpt form={form} onBack={backToHub} />;
   if (subpage === "license") return <SettingsAccountLicense base={base} onBack={backToHub} />;
   if (subpage === "admin" && role === "admin")
@@ -272,9 +276,11 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
           </button>
           <button
             type="button"
-            className="btn ghost"
+            className={`btn ghost ${featureDisabledClassName(featureFlags.registration)}`.trim()}
             style={{ flex: 1, marginTop: 0 }}
             disabled={!featureFlags.registration}
+            aria-disabled={!featureFlags.registration || undefined}
+            aria-describedby={!featureFlags.registration ? "registration-disabled-note" : undefined}
             onClick={() => openLogin("register")}
           >
             Založit účet
@@ -282,9 +288,8 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
         </div>
       )}
       {!sessionPresent && !featureFlags.registration && (
-        <p className="sub" role="status">
-          Registrace nových účtů je dočasně vypnutá. Přihlášení existujících
-          účtů funguje dál a aplikace běží i bez účtu.
+        <p className="sub feature-disabled-note" role="status" id="registration-disabled-note">
+          {FEATURE_DISABLED_MESSAGE} Přihlášení existujících účtů funguje dál a aplikace běží i bez účtu.
         </p>
       )}
       {accountMsg && <p className="sub" role="status">{accountMsg}</p>}
@@ -300,24 +305,36 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
         </p>
       </details>
 
-      <button type="button" className="menu-row" style={{ marginTop: 12 }} onClick={() => setSubpage("consent")}>
+      {/* Vypnutá funkce zešedne, ale řádek zůstává klikací:
+          uvnitř je odvolání souhlasu a výmaz účtu (práva
+          uživatele nesmí zmizet, 1.19.3). */}
+      <button
+        type="button"
+        className={`menu-row ${featureDisabledClassName(featureFlags.serverAi)}`.trim()}
+        style={{ marginTop: 12 }}
+        onClick={() => setSubpage("consent")}
+      >
         <span className="menu-text">
           Souhlas se serverovou cestou AI
-          <small className="menu-sub">
+          <small className={`menu-sub${!featureFlags.serverAi ? " feature-disabled-note" : ""}`}>
             {featureFlags.serverAi
               ? "Souhlas zákonného zástupce a výmaz účtu ze serveru"
-              : "Serverová cesta AI je dočasně vypnutá — souhlas a výmaz účtu zůstávají dostupné"}
+              : `${FEATURE_DISABLED_MESSAGE} Souhlas a výmaz účtu zůstávají dostupné.`}
           </small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" className="menu-row" onClick={() => setSubpage("sync")}>
+      <button
+        type="button"
+        className={`menu-row ${featureDisabledClassName(featureFlags.sync)}`.trim()}
+        onClick={() => setSubpage("sync")}
+      >
         <span className="menu-text">
           Synchronizace mezi zařízeními
-          <small className="menu-sub">
+          <small className={`menu-sub${!featureFlags.sync ? " feature-disabled-note" : ""}`}>
             {featureFlags.sync
               ? "Profily, pokrok a nastavení na všech zařízeních — jen se souhlasem"
-              : "Synchronizace je dočasně vypnutá — export dat zůstává dostupný"}
+              : `${FEATURE_DISABLED_MESSAGE} Export dat a odvolání souhlasu zůstávají dostupné.`}
           </small>
         </span>
         <span className="chev" aria-hidden="true">›</span>

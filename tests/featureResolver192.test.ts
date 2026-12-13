@@ -91,9 +91,9 @@ test("Control mezipaměť po TTL zavře citlivé funkce", () => {
 test("UI: hub nenabízí vypnutou registraci, admin ukazuje potvrzený a účinný stav", () => {
   const account = read("src/components/settings/SettingsAccount.tsx");
   assert.ok(account.includes("disabled={!featureFlags.registration}"));
-  assert.ok(account.includes("Registrace nových účtů je dočasně vypnutá"));
-  assert.ok(account.includes("Synchronizace je dočasně vypnutá"));
-  assert.ok(account.includes("Serverová cesta AI je dočasně vypnutá"));
+  assert.ok(account.includes("FEATURE_DISABLED_MESSAGE"));
+  assert.ok(account.includes("Export dat a odvolání souhlasu zůstávají dostupné."));
+  assert.ok(account.includes("Souhlas a výmaz účtu zůstávají dostupné."));
   const admin = read("src/components/settings/account/AdminFeatureFlags.tsx");
   assert.ok(admin.includes("potvrzený místní stav"));
   assert.ok(admin.includes("účinný stav"));

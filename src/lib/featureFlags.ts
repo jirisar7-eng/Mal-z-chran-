@@ -32,6 +32,20 @@ export interface FeatureFlagAuditEntry {
 }
 
 export const SENSITIVE_FEATURE_KEYS: FeatureFlagKey[] = ["safetyExit", "serverAi", "registration"];
+
+/**
+ * Jednotná hláška vypnuté funkce (1.19.3, Jiří 13. 12. 2026):
+ * když správce funkci vypne, její vstupní pole zešedne a hned
+ * u něj stojí tahle věta — uživatel se to nedozví až po kliknutí.
+ * Slovenský překlad je ve slovníku frází (lib/i18n.ts).
+ */
+export const FEATURE_DISABLED_MESSAGE = "Dočasně vypnuté — probíhá údržba. Zkuste to prosím později.";
+/** CSS třída zešednutí vypnuté funkce (styles.css). */
+export const FEATURE_DISABLED_CLASS = "feature-disabled";
+/** Třída zešednutí, nebo prázdný řetězec pro zapnutou funkci. */
+export function featureDisabledClassName(enabled: boolean): string {
+  return enabled ? "" : FEATURE_DISABLED_CLASS;
+}
 /** Jak dlouho smí klient věřit uložené konfiguraci pro citlivé funkce. */
 export const FEATURE_FLAGS_STALE_TTL_MS = 5 * 60 * 1000;
 

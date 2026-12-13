@@ -1,5 +1,9 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.19.3 beta — 2026-12-13
+
+- Vypnuté funkce jsou teď vidět hned: když správce dočasně vypne volný hovor, podněty, registraci, serverovou AI nebo synchronizaci, příslušná karta, řádek nebo tlačítko zešedne a hned u něj stojí, že je funkce dočasně vypnutá kvůli údržbě. Dřív se to uživatel dozvěděl až po kliknutí. Výmaz účtu, odvolání souhlasu a export dat zůstávají dostupné i při vypnuté funkci
+
 ## 1.19.2 beta — 2026-12-13
 
 - Další trénink je teď vlastní sekce přímo na Domově a záložka v Situacích je zrušená: jen tréninkové aktivity ve skupinách Volání a pomoc, Poznej a pamatuj si a Příběhy, každá s vlastní tematickou ikonou a barevnou kartou; na tabletu a počítači jsou karty ve dvou sloupcích. Moje odznaky se přesunuly do Profilů a Písničky se Samem i Vybarvování se Samem do sekce Více (na Domově zůstávají). Vánoční girlanda už nepřekrývá nadpis ani obsah

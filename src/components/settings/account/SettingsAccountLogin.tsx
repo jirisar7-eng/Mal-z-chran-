@@ -29,7 +29,13 @@ import {
   type PasskeyInfo,
 } from "../../../lib/passkey";
 import type { AccountForm } from "./accountForm";
-import { cachedFeatureFlags, fetchFeatureFlags, mergeFeatureFlags } from "../../../lib/featureFlags";
+import {
+  FEATURE_DISABLED_MESSAGE,
+  cachedFeatureFlags,
+  featureDisabledClassName,
+  fetchFeatureFlags,
+  mergeFeatureFlags,
+} from "../../../lib/featureFlags";
 import { cachedControlFeatures, fetchControlFeatures } from "../../../lib/control";
 import { IconPerson, IconKey } from "../../MenuIcons";
 
@@ -454,19 +460,20 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
             </button>
             <button
               type="button"
-              className={mode === "register" ? "btn small" : "btn ghost small"}
+              className={`${mode === "register" ? "btn small" : "btn ghost small"} ${featureDisabledClassName(registrationEnabled)}`.trim()}
               style={{ flex: 1, marginTop: 0 }}
               aria-pressed={mode === "register"}
               disabled={!registrationEnabled}
+              aria-disabled={!registrationEnabled || undefined}
+              aria-describedby={!registrationEnabled ? "registration-disabled-note" : undefined}
               onClick={() => setMode("register")}
             >
               Registrace
             </button>
           </div>
           {!registrationEnabled && (
-            <p className="hint-text" role="status">
-              Registrace nových účtů je dočasně vypnutá. Přihlášení
-              existujících účtů funguje dál a aplikace běží i bez účtu.
+            <p className="hint-text feature-disabled-note" role="status" id="registration-disabled-note">
+              {FEATURE_DISABLED_MESSAGE} Přihlášení existujících účtů funguje dál a aplikace běží i bez účtu.
             </p>
           )}
           <h3>{mode === "register" ? "Založení účtu" : "Přihlášení k účtu"}</h3>
@@ -493,14 +500,16 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
             <div className="row">
               <button
                 type="button"
-                className="btn small"
+                className={`btn small ${featureDisabledClassName(registrationEnabled)}`.trim()}
                 style={{ flex: 1, marginTop: 0 }}
                 disabled={
                   accountBusy ||
+                  !registrationEnabled ||
                   !accountEmail.trim() ||
                   accountPassword.length < 8 ||
                   !termsAccepted
                 }
+                aria-describedby={!registrationEnabled ? "registration-disabled-note" : undefined}
                 onClick={() =>
                   withAccountBusy(async () => {
                     const registered = await registerParent(
@@ -608,9 +617,17 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
             <div className="row">
               <button
                 type="button"
-                className="btn ghost small"
+                className={`btn ghost small ${mode === "register" ? featureDisabledClassName(registrationEnabled) : ""}`.trim()}
                 style={{ flex: 1, marginTop: 0 }}
-                disabled={accountBusy || (mode === "register" && !termsAccepted)}
+                disabled={
+                  accountBusy ||
+                  (mode === "register" && (!termsAccepted || !registrationEnabled))
+                }
+                aria-describedby={
+                  mode === "register" && !registrationEnabled
+                    ? "registration-disabled-note"
+                    : undefined
+                }
                 onClick={() => startGoogleLogin(base, mode === "register" && termsAccepted)}
               >
                 {mode === "register" ? "Založit účet přes Google" : "Přihlásit přes Google"}

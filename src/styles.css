@@ -283,6 +283,25 @@ h3 { font-size: 18px; margin-bottom: 8px; }
 .btn.ghost:active { background: var(--surface-soft); }
 .btn.small { font-size: 16px; padding: 12px; min-height: 56px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
+/* Vypnutá funkce správcem (1.19.3, Jiří): vstupní pole zešedne
+   a nese jednotnou údržbovou hlášku. Zešednutí je mírné
+   (grayscale + opacity 0.78), aby hláška zůstala čitelná i
+   v tmavém/OLED vzhledu; .btn:disabled by jinak přidal
+   vlastní 0.45 a text by zmizel. Řádky serverové AI a
+   synchronizace zešednou taky, ale zůstávají klikací (výmaz
+   účtu a export dat jsou práva uživatele) — proto třída sama
+   o sobě nic nezakazuje, disabled atribut řeší komponenta. */
+.feature-disabled { filter: grayscale(0.9); opacity: 0.78; cursor: not-allowed; }
+button.feature-disabled:disabled { opacity: 0.78; cursor: not-allowed; }
+.path-card.feature-disabled:active, .menu-row.feature-disabled:active { background: var(--surface); }
+.feature-disabled .feature-disabled-note, .feature-disabled-note {
+  color: var(--ink); font-weight: 700;
+}
+.feature-disabled-banner {
+  background: var(--surface-soft); border: 1px dashed var(--border);
+  border-radius: 12px; padding: 10px 12px; color: var(--ink);
+  font-size: max(15px, var(--ui-font, 15px)); line-height: 1.45;
+}
 
 /* Tiché tlačítko "Ukončit trénink" (1.18.0) — viditelný pilulkový
    knoflík vpravo nahoře, ne jen text. Jeden klik = konec bez

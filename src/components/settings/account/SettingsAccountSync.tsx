@@ -12,10 +12,16 @@ import {
   type SyncState,
 } from "../../../lib/sync";
 import type { AccountForm } from "./accountForm";
+import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../../../lib/featureFlags";
 
 interface Props {
   form: AccountForm;
   onBack: () => void;
+  /** Přepínač správce pro synchronizaci (1.19.3): vypnutý =
+      banner, synchronizaci nejde nově zapnout ani spustit;
+      export dat a odvolání souhlasu zůstávají dostupné.
+      Server synchronizaci odmítne tak jako tak (export ne). */
+  syncEnabled?: boolean;
 }
 
 /**
@@ -25,7 +31,7 @@ interface Props {
  * synchronizace a export dat. Lokální data jsou primární,
  * aplikace funguje i bez synchronizace a offline.
  */
-export default function SettingsAccountSync({ form, onBack }: Props) {
+export default function SettingsAccountSync({ form, onBack, syncEnabled = true }: Props) {
   const { base, accountBusy, accountMsg, withAccountBusy } = form;
   const [state, setState] = useState<SyncState>(() => loadSyncState());
   const [choice, setChoice] = useState<InitialSyncMode | null>(null);
@@ -118,13 +124,20 @@ export default function SettingsAccountSync({ form, onBack }: Props) {
           jen pro přihlášeného rodiče s ověřeným e-mailem.
         </p>
       )}
+      {!syncEnabled && (
+        <p className="feature-disabled-banner" role="status" id="sync-disabled-note">
+          <span className="feature-disabled-note">{FEATURE_DISABLED_MESSAGE}</span>{" "}
+          Synchronizaci nejde nově zapnout, export dat a odvolání souhlasu zůstávají dostupné.
+        </p>
+      )}
       <div className="row" style={{ marginTop: 12 }}>
         <button
-          className={`toggle${state.enabled ? " on" : ""}`}
+          className={`toggle${state.enabled ? " on" : ""} ${!state.enabled ? featureDisabledClassName(syncEnabled) : ""}`.trim()}
           role="switch"
           aria-checked={state.enabled}
           aria-label="Synchronizace mezi zařízeními"
-          disabled={!loggedIn || accountBusy}
+          aria-describedby={!syncEnabled ? "sync-disabled-note" : undefined}
+          disabled={!loggedIn || accountBusy || (!syncEnabled && !state.enabled)}
           onClick={() => void (state.enabled ? disable() : startEnable())}
         />
         <span>
@@ -157,8 +170,9 @@ export default function SettingsAccountSync({ form, onBack }: Props) {
           ))}
           <button
             type="button"
-            className="btn"
-            disabled={accountBusy}
+            className={`btn ${featureDisabledClassName(syncEnabled)}`.trim()}
+            disabled={accountBusy || !syncEnabled}
+            aria-describedby={!syncEnabled ? "sync-disabled-note" : undefined}
             onClick={() => void enable(choice)}
           >
             Zapnout synchronizaci
@@ -178,8 +192,9 @@ export default function SettingsAccountSync({ form, onBack }: Props) {
         <div className="row">
           <button
             type="button"
-            className="btn ghost small"
-            disabled={accountBusy}
+            className={`btn ghost small ${featureDisabledClassName(syncEnabled)}`.trim()}
+            disabled={accountBusy || !syncEnabled}
+            aria-describedby={!syncEnabled ? "sync-disabled-note" : undefined}
             onClick={() =>
               void withAccountBusy(async () => {
                 const done = await syncNow(base);

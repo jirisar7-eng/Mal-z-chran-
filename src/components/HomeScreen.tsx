@@ -2,6 +2,7 @@ import SamMascot from "./SamMascot";
 import { assetUrl } from "../lib/assetUrl";
 import { IconCard, IconMusic, IconPalette, IconPerson, IconPhone, IconStar, IconTarget } from "./MenuIcons";
 import MoreTrainingSection from "./MoreTrainingSection";
+import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../lib/featureFlags";
 
 /**
  * Domov (P2 1.18.21, přejmenováno podle Jiřího): úvodní stránka
@@ -19,6 +20,10 @@ interface Props {
   onBadges: () => void;
   aiReady: boolean;
   aiHint: string;
+  /** Přepínač správce pro volný hovor (1.19.3): vypnutý = karta
+      zešedne s údržbovou hláškou; nenastavená AI rodičem dál
+      vede do nastavení (aiReady/aiHint beze změny). */
+  freeCallEnabled: boolean;
   onFreeCall: () => void;
   onAiSettings: () => void;
   onSongs: () => void;
@@ -36,7 +41,7 @@ interface Props {
   onLinkaBezpeci: () => void;
 }
 
-export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, onFreeCall, onAiSettings, onSongs, onColoring, onAccount, onMore, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
+export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, aiHint, freeCallEnabled, onFreeCall, onAiSettings, onSongs, onColoring, onAccount, onMore, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
   return (
     <div>
       <div className="home-top">
@@ -81,13 +86,29 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
 
       <h3 className="home-section-title" style={{ margin: "10px 0 8px" }}>Pro dítě</h3>
       <div className="path-cards home-kid-cards">
-        <button type="button" className="path-card" onClick={aiReady ? onFreeCall : onAiSettings}>
+        <button
+          type="button"
+          className={`path-card ${featureDisabledClassName(freeCallEnabled)}`.trim()}
+          disabled={!freeCallEnabled}
+          aria-disabled={!freeCallEnabled || undefined}
+          aria-describedby={!freeCallEnabled ? "home-freecall-disabled" : undefined}
+          onClick={aiReady ? onFreeCall : onAiSettings}
+        >
           <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
             <IconPhone size={30} />
           </span>
           <span className="path-text">
             Zavolat dispečerovi
-            <small className="path-sub">{aiReady ? "Volný hovor s AI dispečerem — jen cvičně" : aiHint.replace("Volný hovor s AI — ", "")}</small>
+            <small
+              className={`path-sub${!freeCallEnabled ? " feature-disabled-note" : ""}`}
+              id={!freeCallEnabled ? "home-freecall-disabled" : undefined}
+            >
+              {!freeCallEnabled
+                ? FEATURE_DISABLED_MESSAGE
+                : aiReady
+                  ? "Volný hovor s AI dispečerem — jen cvičně"
+                  : aiHint.replace("Volný hovor s AI — ", "")}
+            </small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -145,6 +166,7 @@ export default function HomeScreen({ onTrain, onCrisisCard, onBadges, aiReady, a
 
       <MoreTrainingSection
         aiReady={aiReady}
+        freeCallEnabled={freeCallEnabled}
         aiHint={aiHint}
         onFreeCall={onFreeCall}
         onAiSettings={onAiSettings}

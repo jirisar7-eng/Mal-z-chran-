@@ -1,4 +1,5 @@
 import { IconBranch, IconFamily, IconMic, IconPhone, IconPin, IconSearch, IconSpeak } from "./MenuIcons";
+import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../lib/featureFlags";
 
 /**
  * Další trénink (1.19.2, Jiří 13. 12. 2026): vlastní sekce
@@ -9,6 +10,8 @@ import { IconBranch, IconFamily, IconMic, IconPhone, IconPin, IconSearch, IconSp
  */
 interface Props {
   aiReady: boolean;
+  /** Přepínač správce (1.19.3): vypnutý volný hovor zešedne. */
+  freeCallEnabled: boolean;
   aiHint: string;
   onFreeCall: () => void;
   onAiSettings: () => void;
@@ -20,7 +23,7 @@ interface Props {
   onLinkaBezpeci: () => void;
 }
 
-export default function MoreTrainingSection({ aiReady, aiHint, onFreeCall, onAiSettings, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
+export default function MoreTrainingSection({ aiReady, freeCallEnabled, aiHint, onFreeCall, onAiSettings, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
   return (
     <section aria-label="Další trénink">
       <h3 className="home-section-title">Další trénink</h3>
@@ -104,18 +107,33 @@ export default function MoreTrainingSection({ aiReady, aiHint, onFreeCall, onAiS
     ))}
     <div className="train-group">
       <h2 className="train-group-title">Nebo si povídej volně:</h2>
-      <div className="train-freecall">
+      <div className={`train-freecall ${featureDisabledClassName(freeCallEnabled)}`.trim()}>
         <span className="train-card-ico" aria-hidden="true">
           <IconMic size={30} />
         </span>
         <div className="train-freecall-text">
           <p className="train-card-title">Volný hovor s AI dispečerem</p>
-          <p className="train-card-sub">
-            {aiReady
-              ? "Povídej si s dispečerem volně, bez scénáře — píšeš nebo mluvíš a dispečer se ptá podle toho, co řekneš. Jen trénink — nikomu se doopravdy nevolá. AI může chybovat."
-              : `Povídej si s dispečerem volně, bez scénáře. ${aiHint.replace("Volný hovor s AI — ", "")}.`}
+          <p
+            className={`train-card-sub${!freeCallEnabled ? " feature-disabled-note" : ""}`}
+            id={!freeCallEnabled ? "train-freecall-disabled" : undefined}
+          >
+            {!freeCallEnabled
+              ? FEATURE_DISABLED_MESSAGE
+              : aiReady
+                ? "Povídej si s dispečerem volně, bez scénáře — píšeš nebo mluvíš a dispečer se ptá podle toho, co řekneš. Jen trénink — nikomu se doopravdy nevolá. AI může chybovat."
+                : `Povídej si s dispečerem volně, bez scénáře. ${aiHint.replace("Volný hovor s AI — ", "")}.`}
           </p>
-          {aiReady ? (
+          {!freeCallEnabled ? (
+            <button
+              type="button"
+              className="btn ghost feature-disabled"
+              disabled
+              aria-disabled="true"
+              aria-describedby="train-freecall-disabled"
+            >
+              Volný hovor s AI dispečerem
+            </button>
+          ) : aiReady ? (
             <button className="btn blue" onClick={onFreeCall}>
               Volný hovor s AI dispečerem
             </button>

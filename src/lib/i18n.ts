@@ -34,6 +34,15 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Vypnuté funkce zešednou s údržbovou hláškou (1.19.3).
+  "Dočasně vypnuté — probíhá údržba. Zkuste to prosím později.": "Dočasne vypnuté — prebieha údržba. Skúste to prosím neskôr.",
+  "Přihlášení existujících účtů funguje dál a aplikace běží i bez účtu.": "Prihlásenie existujúcich účtov funguje ďalej a aplikácia beží aj bez účtu.",
+  "Scénáře a trénink dál fungují.": "Scenáre a tréning ďalej fungujú.",
+  "Souhlas a výmaz účtu zůstávají dostupné.": "Súhlas a výmaz účtu zostávajú dostupné.",
+  "Export dat a odvolání souhlasu zůstávají dostupné.": "Export údajov a odvolanie súhlasu zostávajú dostupné.",
+  "Souhlas nejde nově udělit, odvolání souhlasu a výmaz účtu zůstávají dostupné.": "Súhlas sa nedá novo udeliť, odvolanie súhlasu a výmaz účtu zostávajú dostupné.",
+  "Synchronizaci nejde nově zapnout, export dat a odvolání souhlasu zůstávají dostupné.": "Synchronizáciu sa nedá novo zapnúť, export údajov a odvolanie súhlasu zostávajú dostupné.",
+  "Vypnuté funkce jsou teď vidět hned: když správce dočasně vypne volný hovor, podněty, registraci, serverovou AI nebo synchronizaci, příslušná karta, řádek nebo tlačítko zešedne a hned u něj stojí, že je funkce dočasně vypnutá kvůli údržbě. Dřív se to uživatel dozvěděl až po kliknutí. Výmaz účtu, odvolání souhlasu a export dat zůstávají dostupné i při vypnuté funkci": "Vypnuté funkcie sú teraz vidieť hneď: keď správca dočasne vypne voľný hovor, podnety, registráciu, serverovú AI alebo synchronizáciu, príslušná karta, riadok alebo tlačidlo zošedne a hneď pri ňom stojí, že je funkcia dočasne vypnutá pre údržbu. Predtým sa to používateľ dozvedel až po kliknutí. Výmaz účtu, odvolanie súhlasu a export údajov zostávajú dostupné aj pri vypnutej funkcii",
   // QA-003/004/005 (1.19.2): jazyk z webu, deep link, cache.
   "Slovenský web teď otevírá aplikaci rovnou slovensky: odkazy ze slovenských stránek nesou jazyk a aplikace si ho zapamatuje i po obnovení a bez internetu. Český web stejně tak otevírá češtinu a ruční změna jazyka v nastavení dál platí": "Slovenský web teraz otvára aplikáciu rovno po slovensky: odkazy zo slovenských stránok nesú jazyk a aplikácia si ho zapamätá aj po obnovení a bez internetu. Český web rovnako otvára češtinu a ručná zmena jazyka v nastaveniach platí ďalej",
   "Přímý odkaz do Účtu rodiče je spolehlivější: účet otevře jen platný odkaz, PIN brána zůstane i po obnovení stránky a po přechodu na novou verzi a neplatný parametr v adrese účet neotevře ani PIN neobejde": "Priamy odkaz do Účtu rodiča je spoľahlivejší: účet otvorí len platný odkaz, PIN brána zostane aj po obnovení stránky a po prechode na novú verziu a neplatný parameter v adrese účet neotvorí ani PIN neobíde",

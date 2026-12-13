@@ -1,4 +1,4 @@
-# Bezpečně se Samem — backend (1.18.21)
+# Bezpečně se Samem — backend (1.19.3)
 
 Malý backend aplikace Bezpečně se Samem: anonymní statistiky, podněty
 rodičů, kontaktní tickety, účty rodičů (e-mail + heslo, passkey,
