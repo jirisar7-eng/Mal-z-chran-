@@ -128,7 +128,7 @@ test("1.18.17: version.json v kořeni repa je vydání 1.18.17 bez apkUrl (APK s
   // apkUrl chybí (Android pak nabídne jen web) a versionCode zůstává
   // 23 = poslední APK, aby nainstalovaná 1.18.7 nehlásila aktualizaci.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.18.21", "version.json: verze není 1.18.17");
+  assert.equal(v.version, "1.18.22", "version.json: verze není 1.18.17");
   assert.equal(v.versionCode, 23, "version.json: versionCode není 23");
   assert.equal(v.apkUrl, undefined, "version.json: apkUrl musí chybět");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");

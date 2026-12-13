@@ -1,6 +1,7 @@
 import { assetUrl } from "../lib/assetUrl";
 import { useState } from "react";
 import { AVATARS } from "../types";
+import { JOURNEY_DAY, JOURNEY_NIGHT, journeyPoint } from "../lib/journey";
 import type { ChildProfile, ProfilesState, Progress, Scenario } from "../types";
 
 interface Props {
@@ -94,19 +95,47 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
       {scenarios.length > 0 && (
         <div className="card" style={{ marginBottom: 16 }}>
           <b>Cesta pokroku — {activeProfileName(profiles)}</b>
-          <div className="profile-journey" aria-label="Cesta pokroku">
-            {scenarios.map((s, i) => {
-              const done = (progress[s.id]?.count ?? 0) > 0;
-              const isNext = !done && scenarios.slice(0, i).every((x) => (progress[x.id]?.count ?? 0) > 0);
-              return (
-                <span key={s.id} style={{ display: "contents" }}>
-                  {i > 0 && <span className={`journey-line${done ? " done" : ""}`} />}
-                  <span className={`journey-dot${done ? " done" : isNext ? " next" : ""}`} aria-label={s.title}>
-                    {done ? "✓" : isNext ? "→" : "·"}
+          <div
+            className="journey-map"
+            role="img"
+            aria-label={`Cesta pokroku: zvládnuto ${scenarios.filter((s) => (progress[s.id]?.count ?? 0) > 0).length} z ${scenarios.length} situací`}
+          >
+            <div className="journey-canvas">
+              <img className="journey-bg journey-bg-day" src={assetUrl("images/cesta-pokroku-den.webp")} alt="" aria-hidden="true" />
+              <img className="journey-bg journey-bg-night" src={assetUrl("images/cesta-pokroku-noc.webp")} alt="" aria-hidden="true" />
+              {scenarios.map((s, i) => {
+                const done = (progress[s.id]?.count ?? 0) > 0;
+                const isNext = !done && scenarios.slice(0, i).every((x) => (progress[x.id]?.count ?? 0) > 0);
+                const [x, y] = journeyPoint(JOURNEY_DAY, i, scenarios.length);
+                const [xd, yd] = journeyPoint(JOURNEY_NIGHT, i, scenarios.length);
+                return (
+                  <span
+                    key={s.id}
+                    className={`journey-stop${done ? " done" : isNext ? " next" : ""}`}
+                    style={{ "--x": `${x}%`, "--y": `${y}%`, "--xd": `${xd}%`, "--yd": `${yd}%` } as React.CSSProperties}
+                    title={s.title}
+                    aria-hidden="true"
+                  >
+                    {done ? "★" : isNext ? "→" : ""}
                   </span>
-                </span>
-              );
-            })}
+                );
+              })}
+              {(() => {
+                const doneCount = scenarios.filter((s) => (progress[s.id]?.count ?? 0) > 0).length;
+                const idx = Math.min(doneCount, scenarios.length - 1);
+                const [x, y] = journeyPoint(JOURNEY_DAY, idx, scenarios.length);
+                const [xd, yd] = journeyPoint(JOURNEY_NIGHT, idx, scenarios.length);
+                return (
+                  <img
+                    className="journey-sam"
+                    src={assetUrl("mascot.svg")}
+                    alt=""
+                    aria-hidden="true"
+                    style={{ "--x": `${x}%`, "--y": `${y}%`, "--xd": `${xd}%`, "--yd": `${yd}%` } as React.CSSProperties}
+                  />
+                );
+              })()}
+            </div>
           </div>
           <p className="small-note" style={{ textAlign: "left", marginTop: 10 }}>
             Zvládnuto {scenarios.filter((s) => (progress[s.id]?.count ?? 0) > 0).length} z {scenarios.length} situací.

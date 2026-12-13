@@ -546,7 +546,7 @@ p a, li a { padding: 6px 2px; margin: -6px -2px; }
 
 /* --- 1.4.0: maskot, ilustrace, cesta pokroku --- */
 .home-head .mascot { width: 72px; height: 72px; flex-shrink: 0; border-radius: 16px; background: var(--blue-soft); }
-.scen-illustration { width: 64px; height: 48px; flex-shrink: 0; border-radius: 10px; object-fit: cover; background: var(--blue-soft); }
+.scen-illustration { width: 64px; height: 48px; flex-shrink: 0; border-radius: 10px; object-fit: contain; background: var(--blue-soft); }
 .scen-illustration.small { width: 48px; height: 36px; vertical-align: middle; margin-right: 6px; }
 /* Seznam situací na domově (1.15.2: karty samy, bez číslovaných uzlů). */
 .path { position: relative; }
@@ -1050,20 +1050,40 @@ input[type="number"] {
 .crisis-ico { display: inline-flex; align-items: center; justify-content: center; color: var(--blue-dark); flex-shrink: 0; margin-top: 2px; }
 .crisis-ico svg { display: block; }
 
-/* Cesta pokroku profilu (1.18.0): zastávky na cestě, ne tabulka s pořadím.
-   Zalomení do více řad (1.18.21, nález Jiřího 13. 12. 2026): 23 koleček
-   po 28 px se do jedné řady nevešlo a přetékala vpravo ven z karty. */
-.profile-journey { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; margin-top: 12px; max-width: 100%; }
-.profile-journey .journey-dot {
-  width: 28px; height: 28px; border-radius: 50%; flex: 0 0 28px;
-  display: grid; place-items: center; font-size: 15px; font-weight: 800;
-  background: var(--surface-soft); color: var(--muted); border: 2px solid var(--border);
+/* Cesta pokroku profilu (1.18.22): ilustrovaná cesta schválená Jiřím
+   13. 12. 2026 — denní obrázek pro světlý vzhled, noční pro tmavý/OLED.
+   Zastávky jsou absolutně nad obrázkem v procentech, takže nic
+   nepřetéká na mobilu, tabletu ani desktopu. Klidný režim animace
+   vypíná globálně (body.calm), tady žádná animace není. */
+.journey-map { margin-top: 12px; border-radius: 16px; overflow: hidden; max-width: 100%; }
+.journey-canvas { position: relative; width: 100%; aspect-ratio: 3 / 2; }
+.journey-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.journey-bg-night { display: none; }
+:root[data-theme="dark"] .journey-map { background: #101c2c; }
+:root[data-theme="dark"] .journey-canvas { aspect-ratio: 1 / 2; width: min(78%, 360px); margin: 0 auto; }
+:root[data-theme="dark"] .journey-bg-day { display: none; }
+:root[data-theme="dark"] .journey-bg-night { display: block; object-fit: cover; }
+.journey-stop {
+  position: absolute; left: var(--x); top: var(--y);
+  transform: translate(-50%, -50%);
+  width: clamp(18px, 5.5%, 30px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: clamp(11px, 3vw, 16px); font-weight: 800; line-height: 1;
+  background: rgba(255, 255, 255, 0.55); color: #6b7280;
+  border: 2px solid rgba(107, 114, 128, 0.55);
 }
-.profile-journey .journey-dot.done { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
-.profile-journey .journey-dot.next { background: var(--sun-soft); border-color: var(--accent); color: var(--warn-ink); }
-.profile-journey .journey-line { flex: 0 1 18px; min-width: 6px; height: 4px; background: var(--border); }
-.profile-journey .journey-line.done { background: var(--blue); }
-
+.journey-stop.done { background: #f5b921; border-color: #b97f06; color: #5c3d00; }
+.journey-stop.next { background: #fff; border-color: var(--accent, #1f7a68); color: var(--accent, #1f7a68); box-shadow: 0 0 0 3px rgba(31, 122, 104, 0.35); }
+:root[data-theme="dark"] .journey-stop { left: var(--xd); top: var(--yd); background: rgba(16, 28, 44, 0.45); border-color: rgba(255, 255, 255, 0.5); color: #dbe7f5; }
+:root[data-theme="dark"] .journey-stop.done { background: #f5b921; border-color: #ffe08a; color: #5c3d00; }
+:root[data-theme="dark"] .journey-stop.next { background: #fff; color: #14532d; }
+.journey-sam {
+  position: absolute; left: var(--x); top: var(--y);
+  transform: translate(-50%, -115%);
+  width: clamp(30px, 9%, 48px); height: auto; pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+:root[data-theme="dark"] .journey-sam { left: var(--xd); top: var(--yd); }
 /* --- Úvodní obrazovka při prvním spuštění (1.18.0) --- */
 .intro-card h3 { margin-top: 20px; }
 .intro-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
@@ -1199,7 +1219,7 @@ input[type="number"] {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   font: inherit; color: var(--ink);
 }
-.number-tile-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.number-tile-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .number-tile-btn span { font-size: 17px; font-weight: 700; text-align: center; }
 .tile-open { min-height: 56px; font-size: 15px; }
 .scen-illustration { aspect-ratio: 4 / 3; object-fit: contain; }

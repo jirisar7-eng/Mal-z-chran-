@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.21";
+export const APP_VERSION = "1.18.22";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.21 beta";
+export const APP_VERSION_LABEL = "1.18.22 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.18.22 beta",
+    date: "2026-12-13",
+    changes: [
+      "Nová Cesta pokroku v Profilech dětí: místo šedých koleček ilustrovaná pěšinka se Samem, hasičskou stanicí, nemocnicí a policejní stanicí. Zastávky se rozsvěcují hvězdičkou podle zvládnutých situací, další zastávka je zvýrazněná a Sam se posouvá po cestě. Světlý vzhled má denní obrázek, tmavý a OLED noční s majákem",
+    ],
+  },
   {
     version: "1.18.21 beta",
     date: "2026-12-13",

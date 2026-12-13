@@ -1,6 +1,6 @@
-# Binární soubory mimo repozitář — Bezpečně se Samem 1.18.21
+# Binární soubory mimo repozitář — Bezpečně se Samem 1.18.22
 # Snapshot push do GitHubu binární soubory neumí, proto v repu nejsou.
-# Počet: 108 (audit 1.18.20 uváděl 111 chybějících souborů celkem;
+# Počet: 110 (audit 1.18.20 uváděl 111 chybějících souborů celkem;
 # z toho 108 binárních + workflow + test + tsbuildinfo — viz
 # REPRODUKOVATELNY-BUILD.md). Cesty jsou relativní ke kořeni stromu
 # maly-zachranar-pwa (kořen repozitáře). Jak je získat: z Release /
@@ -116,3 +116,5 @@ public/images/spot/scenar-zahrada.webp
 public/images/spot/scenar-zlomenina.webp
 public/images/spot/scenar-ztraceny.webp
 public/qr-platba.png
+public/images/cesta-pokroku-den.webp
+public/images/cesta-pokroku-noc.webp

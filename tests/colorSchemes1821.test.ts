@@ -211,16 +211,15 @@ test("1.18.21 UI: mřížka vzorků v nastavení Vzhled, aria-pressed, CZ/SK ná
   assert.ok(css.includes(".wrap-compact .scheme-tile { min-height: max(56px"), "kompaktní dlaždice může klesnout pod 44px");
   // Nové texty mají slovenský překlad.
   assert.equal(translateSk("Barevné provedení"), "Farebné prevedenie");
-  assert.ok(translateSk(CHANGELOG[0].changes[0]).includes("farebné prevedenie"));
+  assert.ok(translateSk(CHANGELOG[1].changes[0]).includes("farebné prevedenie"));
 });
 
 test("1.18.21 regrese: Cesta pokroku na Profilech se zalomí uvnitř karty", () => {
   const css = read("src/styles.css");
-  const journey = css.match(/\.profile-journey \{([^}]*)\}/)?.[1] ?? "";
-  assert.ok(journey.includes("flex-wrap: wrap"), "kolečka pokroku se nezalomí");
-  assert.ok(journey.includes("max-width: 100%"), "řada pokroku není omezená na kartu");
-  const line = css.match(/\.profile-journey \.journey-line \{([^}]*)\}/)?.[1] ?? "";
-  assert.ok(!line.includes("flex: 1;"), "spojnice dál roztahuje řadu přes kartu");
+  // 1.18.22: ilustrovaná cesta místo koleček, omezená na kartu.
+  const journey = css.match(/\.journey-map \{([^}]*)\}/)?.[1] ?? "";
+  assert.ok(journey.includes("max-width: 100%"), "cesta pokroku není omezená na kartu");
+  assert.ok(journey.includes("overflow: hidden"), "cesta pokroku může přetékat");
   // Podobné řady: odznaky se zalomí, kroky postupu se smršťují, dlaždice jsou mřížky.
   assert.ok(/\.badges-row \{[^}]*flex-wrap: wrap/.test(css), "řada odznaků se nezalomí");
   assert.ok(/\.badge-item \{[^}]*flex-wrap: wrap/.test(css), "položka odznaku se nezalomí");
@@ -230,9 +229,9 @@ test("1.18.21 regrese: Cesta pokroku na Profilech se zalomí uvnitř karty", () 
 });
 
 test("1.18.21: verze konzistentní", () => {
-  assert.equal(APP_VERSION, "1.18.21");
-  assert.equal(APP_VERSION_LABEL, "1.18.21 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.18.21"));
+  assert.equal(APP_VERSION, "1.18.22");
+  assert.equal(APP_VERSION_LABEL, "1.18.22 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.18.22"));
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "1.18.21");
+  assert.equal(pkg.version, "1.18.22");
 });

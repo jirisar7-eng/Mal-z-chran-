@@ -243,6 +243,9 @@ export const PHRASES_SK: Record<string, string> = {
   "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
   "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
     "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
+  // Cesta pokroku 1.18.22 changelog.
+  "Nová Cesta pokroku v Profilech dětí: místo šedých koleček ilustrovaná pěšinka se Samem, hasičskou stanicí, nemocnicí a policejní stanicí. Zastávky se rozsvěcují hvězdičkou podle zvládnutých situací, další zastávka je zvýrazněná a Sam se posouvá po cestě. Světlý vzhled má denní obrázek, tmavý a OLED noční s majákem":
+    "Nová Cesta pokroku v Profiloch detí: namiesto sivých koliesok ilustrovaná cestička so Samom, hasičskou stanicou, nemocnicou a policajnou stanicou. Zastávky sa rozsvecujú hviezdičkou podľa zvládnutých situácií, ďalšia zastávka je zvýraznená a Sam sa posúva po ceste. Svetlý vzhľad má denný obrázok, tmavý a OLED nočný s majákom",
   // Barevná provedení 1.18.21 + changelog.
   "Barevné provedení": "Farebné prevedenie",
   "Každé provedení má světlou i tmavou variantu — přepínač motivu i velikost prvků fungují s každým z nich. Změna se hned ukáže i uloží do zařízení.":

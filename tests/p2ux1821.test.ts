@@ -81,7 +81,7 @@ test("ROD-289/290: profily z nastavení i Více = správa pro rodiče", () => {
   }
   // Kolečka Cesty pokroku se zalomí uvnitř karty (ověření opravy).
   const css = read("src/styles.css");
-  assert.match(css, /\.profile-journey \{ display: flex; flex-wrap: wrap;/);
+  assert.match(css, /\.journey-map \{[^}]*max-width: 100%/);
 });
 
 test("KOD-005/ROD-310: UI netvrdí synchronizaci, která neexistuje", () => {
