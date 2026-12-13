@@ -128,16 +128,16 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
 });
 
 test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)", () => {
-  assert.equal(APP_VERSION, "1.18.24");
-  assert.equal(APP_VERSION_LABEL, "1.18.24 beta");
+  assert.equal(APP_VERSION, "1.19.0");
+  assert.equal(APP_VERSION_LABEL, "1.19.0 beta");
   assert.ok(CHANGELOG.some((e) => e.version === "1.18.6 beta"), "changelog.ts: chybí záznam 1.18.6 beta");
   const entry = CHANGELOG.find((e) => e.version === "1.18.6 beta");
   assert.equal(entry?.date, "2026-12-11");
   assert.ok(entry && entry.changes.length >= 5, "changelog.ts: záznam 1.18.6 má málo položek");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.18.24");
+  assert.equal(pkg.version, "1.19.0");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.18.24");
+  assert.equal(versionJson.version, "1.19.0");
   assert.equal(versionJson.versionCode, 23);
   assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");

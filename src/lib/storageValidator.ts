@@ -1,3 +1,4 @@
+import { normalizeSafetyExit } from "./safetyExit";
 import type {
   AccessInfo,
   Audience,
@@ -409,6 +410,7 @@ export function validateSettings(value: unknown, defaults: Settings): Settings {
     sttEnabled: asBoolean(v.sttEnabled, defaults.sttEnabled),
     pictograms: asBoolean(v.pictograms, defaults.pictograms),
     statsEnabled: asBoolean(v.statsEnabled, defaults.statsEnabled),
+    safetyExit: normalizeSafetyExit(v.safetyExit),
     theme: validateTheme(v.theme),
     topics: validateTopics(v.topics),
     // Jazyk a hlas předčítání (1.18.7) — jen známé hodnoty.

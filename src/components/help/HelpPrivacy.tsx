@@ -64,6 +64,18 @@ export default function HelpPrivacy() {
         </p>
       </details>
       <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Klíč instalace (Synthesis Control)</summary>
+        <p>
+          Při prvním spojení se serverem si aplikace sama zdarma aktivuje
+          pseudonymní klíč instalace edice COMMUNITY. Server dostane jen
+          náhodné číslo instalace, název produktu, verzi aplikace a
+          platformu — žádné údaje dítěte ani polohu. Země se posílá jen
+          tehdy, když ji rodič výslovně zvolí v nastavení Licence, kde
+          jde klíč i vypnout a smazat v zařízení i na serveru. Základní
+          funkce klíč nikdy neblokuje.
+        </p>
+      </details>
+      <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Hlasový vstup</summary>
         <p>
           Používá Web Speech API prohlížeče, které

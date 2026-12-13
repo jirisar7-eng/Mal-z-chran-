@@ -98,6 +98,8 @@ import {
   shouldOpenIntroOnLoad,
 } from "./lib/deepLink";
 import { canStartFreeCall } from "./lib/freeCall";
+import { cachedFeatureFlags, fetchFeatureFlags } from "./lib/featureFlags";
+import { activateOrHeartbeat, cachedControlFeatures } from "./lib/control";
 import { historyEntryFor, resolvePopState } from "./lib/navigationHistory";
 import { stopVoice } from "./lib/voice";
 import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
@@ -293,6 +295,54 @@ export default function App() {
   });
   const [profiles, setProfiles] = useState<ProfilesState>(initialProfiles.profiles);
   const [settings, setSettings] = useState<Settings>(initialProfiles.settings);
+  /* Vzdálené přepínače funkcí (1.19.0): server je autorita,
+     admin funkce zapíná/vypíná všem. Start z cache (offline =
+     poslední známý stav, bez cache bezpečné výchozí hodnoty),
+     obnova při startu, návratu do popředí, připojení k síti a
+     každých 15 minut jako automatické aktualizace. */
+  const [featureFlags, setFeatureFlags] = useState(() => cachedFeatureFlags());
+  useEffect(() => {
+    let alive = true;
+    const apiBase = settings.ai?.apiBase ?? "";
+    const refresh = () => {
+      void fetchFeatureFlags(apiBase).then((flags) => {
+        // Přepínače z posledního spojení s Controlem mají
+        // přednost i mezi heartbeaty (lib/control).
+        if (alive) setFeatureFlags(cachedControlFeatures() ?? flags);
+      });
+    };
+    /* Synthesis Control (1.19.0): automatický bezplatný klíč
+       instalace při startu a návratu online (služba na
+       control.tatovacesta.cz), vedle /api/features
+       a neblokující. Přepínače z Controlu mají přednost, jen když
+       Control odpoví (nebo drží stav z posledního spojení mezi
+       heartbeaty); když není nasazený (404/síť) nebo je vypnutý
+       rodičem, chování je jako dosud. Země se sama neposílá —
+       jen výslovná volba rodiče ze stránky Licence (lib/control). */
+    const syncControl = () => {
+      void activateOrHeartbeat().then((result) => {
+        if (alive && result?.features) setFeatureFlags(result.features);
+      });
+    };
+    refresh();
+    syncControl();
+    const timer = window.setInterval(refresh, UPDATE_CHECK_INTERVAL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const onOnline = () => {
+      refresh();
+      syncControl();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [settings.ai?.apiBase]);
   /* Automatické aktualizace (1.18.22): výchozí zapnuté, rodič je
      může vypnout v Nastavení → Aktualizace. Přechod proběhne sám
      jen na bezpečné obrazovce; uprostřed hovoru, tréninku nebo
@@ -1016,7 +1066,7 @@ export default function App() {
           onTrain={() => setScreen({ name: "train" })}
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
           onBadges={() => setScreen({ name: "badges" })}
-          aiReady={canStartFreeCall(settings.ai)}
+          aiReady={canStartFreeCall(settings.ai) && featureFlags.freeCall}
           aiHint={aiSetupHint(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
@@ -1038,7 +1088,7 @@ export default function App() {
               scenario: SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)],
             })
           }
-          aiReady={canStartFreeCall(settings.ai)}
+          aiReady={canStartFreeCall(settings.ai) && featureFlags.freeCall}
           aiHint={aiSetupHint(settings.ai)}
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
@@ -1162,7 +1212,14 @@ export default function App() {
       {screen.name === "support" && <SupportScreen onBack={goHome} />}
       {screen.name === "stats" && <StatsScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "callLogs" && <CallLogsScreen onBack={() => setScreen({ name: "more" })} />}
-      {screen.name === "feedback" && <FeedbackScreen onBack={() => setScreen({ name: "more" })} />}
+      {screen.name === "feedback" && featureFlags.feedback && <FeedbackScreen onBack={() => setScreen({ name: "more" })} />}
+      {screen.name === "feedback" && !featureFlags.feedback && (
+        <div className="card">
+          <h2>Podněty jsou dočasně vypnuté</h2>
+          <p className="sub">Správce aplikace odesílání podnětů dočasně vypnul pro všechny.</p>
+          <button className="btn ghost" onClick={() => setScreen({ name: "more" })}>← Zpět</button>
+        </div>
+      )}
       {screen.name === "contact" && <ContactScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
@@ -1269,8 +1326,15 @@ export default function App() {
           onSettingsChange={handleSettingsChange}
         />
       )}
-      {screen.name === "freeCall" && (
+      {screen.name === "freeCall" && featureFlags.freeCall && (
         <FreeCallScreen settings={settings} profile={profile} onEnd={goHome} onSettingsChange={handleSettingsChange} />
+      )}
+      {screen.name === "freeCall" && !featureFlags.freeCall && (
+        <div className="card">
+          <h2>Volný hovor je dočasně vypnutý</h2>
+          <p className="sub">Správce aplikace volný hovor dočasně vypnul pro všechny. Scénáře a trénink dál fungují.</p>
+          <button className="btn" onClick={goHome}>Zpět domů</button>
+        </div>
       )}
       {screen.name === "score" && (
         <ScoreScreen

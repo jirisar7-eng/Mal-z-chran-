@@ -57,6 +57,13 @@
  *               vypnuté a návštěvy se počítají dál jako dřív. Klíč
  *               nikdy do databáze ani do repozitáře, jen do .env
  *               (např. openssl rand -hex 32)
+ *   LICENSE_PRIVATE_KEY privátní Ed25519 klíč (PEM) pro podpis
+ *               bezplatných licencí (1.19.0); bez něj se vygeneruje
+ *               a uloží do tabulky license_keys v databázi — záloha
+ *               databáze pak obsahuje i podpisový klíč a musí se
+ *               chránit jako .env. Veřejný klíč vydává
+ *               GET /api/licenses/public-key, privátní žádný
+ *               endpoint nikdy nevrací
  *   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
  *               přihlášení přes Google; bez nich je vypnuté a
  *               tlačítko se v aplikaci neukáže. Volitelně
@@ -162,6 +169,23 @@ import {
   setConsent,
   validateSyncPayload,
 } from "./server/sync.mjs";
+import {
+  createFeatureFlagTables,
+  getFeatureFlags,
+  isFeatureEnabled,
+  listFeatureFlags,
+  setFeatureFlag,
+} from "./server/featureFlags.mjs";
+import {
+  LICENSE_PRODUCT_ID,
+  createLicenseTables,
+  getLicensePublicKeyJwk,
+  issueLicense,
+  listLicenses,
+  revokeLicense,
+  validateLicenseInput,
+  verifyLicenseToken,
+} from "./server/licenses.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), ".");
 
@@ -273,6 +297,10 @@ createGoogleTables(db);
 // sync_documents, consents.sync_storage, migrace server_storage
 // souhlasu na server_ai. Idempotentní, viz server/sync.mjs.
 createSyncTables(db);
+createFeatureFlagTables(db);
+// Bezplatné licence (1.19.0): licenses + license_keys, viz
+// server/licenses.mjs.
+createLicenseTables(db);
 
 /**
  * Unikátní připojení za den (1.18.14) — denní HMAC otisk IP.
@@ -302,11 +330,13 @@ createVisitorTables(db);
  * 1 = admin_audit_log (BE-072).
  * 2 = synchronizace 1.18.22 (consent_records, sync_documents,
  * consents.sync_storage; migrace v createSyncTables).
+ * 3 = vzdálené přepínače funkcí 1.19.0 (feature_flags).
+ * 4 = bezplatné licence 1.19.0 (licenses, license_keys).
  * Další migrace: zvýšit
  * SCHEMA_VERSION a přidat krok podmíněný aktuální verzí;
  * nikdy nemazat data bez zálohy a schválení.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 4;
 db.exec(`
   CREATE TABLE IF NOT EXISTS admin_audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -852,6 +882,42 @@ export function createApp() {
     }),
   );
 
+  /**
+   * Vzdálené přepínače funkcí (1.19.0): veřejné čtení pro
+   * aplikaci (žádná osobní data), změna jen admin + audit log.
+   */
+  app.get("/api/features", (_req, res) => {
+    res.json({ ok: true, flags: getFeatureFlags(db) });
+  });
+
+  /**
+   * Bezplatné licence (1.19.0): veřejný klíč pro offline ověření
+   * tokenu v aplikaci a serverové ověření platnosti (zneplatnění,
+   * expirace, grace). Ověření posílá jen token a volitelně
+   * instanceId/verzi — žádná data dětí; instanceId ani verze se
+   * neukládají. Odpověď nikdy nenese osobní údaje držitele.
+   * Vydávání a zneplatnění je jen pro admina níže.
+   */
+  app.get("/api/licenses/public-key", (_req, res) => {
+    try {
+      res.json({ ok: true, publicKeyJwk: getLicensePublicKeyJwk(db), productId: LICENSE_PRODUCT_ID });
+    } catch {
+      res.status(500).json({ ok: false, error: "Licence nejsou na serveru správně nastavené." });
+    }
+  });
+
+  app.post("/api/licenses/verify", makeRateLimit(30, "license-verify"), (req, res) => {
+    if (typeof req.body?.token !== "string" || req.body.token.trim() === "") {
+      return res.status(400).json({ ok: false, error: "Chybí licenční token." });
+    }
+    try {
+      const result = verifyLicenseToken(db, req.body.token.trim());
+      res.json({ ok: true, ...result });
+    } catch {
+      res.status(500).json({ ok: false, error: "Licence nejsou na serveru správně nastavené." });
+    }
+  });
+
   app.post("/api/stats/event", rateLimit, (req, res) => {
     const error = isValidEvent(req.body);
     if (error) return res.status(400).json({ ok: false, error });
@@ -927,6 +993,9 @@ export function createApp() {
   });
 
   app.post("/api/feedback", rateLimit, (req, res) => {
+    if (!isFeatureEnabled(db, "feedback")) {
+      return res.status(403).json({ ok: false, code: "feature_disabled", error: "Podněty jsou dočasně vypnuté." });
+    }
     const error = isValidFeedback(req.body);
     if (error) return res.status(400).json({ ok: false, error });
     const contact = typeof req.body.contact === "string" && req.body.contact.trim() !== ""
@@ -1044,6 +1113,67 @@ export function createApp() {
       ok: true,
       user: { id: target.id, email: target.email, role, emailVerified: targetVerified },
     });
+  });
+
+  /** Přepínače funkcí pro administraci — jen admin (1.19.0). */
+  app.get("/api/admin/features", requireAdmin, (_req, res) => {
+    const audit = db.prepare(
+      "SELECT id, actor, action, target, detail, created_at AS createdAt FROM admin_audit_log WHERE action = 'feature.set' ORDER BY id DESC LIMIT 50",
+    ).all();
+    res.json({ ok: true, features: listFeatureFlags(db), audit });
+  });
+
+  app.post("/api/admin/features/:key", requireAdmin, (req, res) => {
+    if (typeof req.body?.enabled !== "boolean") {
+      return res.status(400).json({ ok: false, error: "enabled musí být true nebo false." });
+    }
+    const updated = setFeatureFlag(db, req.params.key, req.body.enabled, adminActor(req), req.body.confirm === true);
+    if (!updated) return res.status(404).json({ ok: false, error: "Neznámá funkce." });
+    if (updated.confirmationRequired) {
+      return res.status(409).json({ ok: false, code: "confirmation_required", error: "Citlivá funkce vyžaduje výslovné potvrzení změny." });
+    }
+    logAdminAction(db, adminActor(req), "feature.set", `feature:${updated.key}`, updated.enabled ? "on" : "off");
+    res.json({ ok: true, feature: updated, flags: getFeatureFlags(db) });
+  });
+
+  /**
+   * Bezplatné licence pro administraci — jen admin (1.19.0).
+   * Vydání i zneplatnění se zapisuje do audit logu (bez jména a
+   * e-mailu držitele v auditu). Token se vrací jen při vydání;
+   * seznam tokeny neobsahuje, ztracený token znamená vydat nový.
+   */
+  app.get("/api/admin/licenses", requireAdmin, (_req, res) => {
+    const audit = db.prepare(
+      "SELECT id, actor, action, target, detail, created_at AS createdAt FROM admin_audit_log WHERE action LIKE 'license.%' ORDER BY id DESC LIMIT 50",
+    ).all();
+    res.json({ ok: true, licenses: listLicenses(db), audit });
+  });
+
+  app.post("/api/admin/licenses", requireAdmin, (req, res) => {
+    const input = validateLicenseInput(req.body);
+    if (input.error) return res.status(400).json({ ok: false, error: input.error });
+    try {
+      const { license, token } = issueLicense(db, input, adminActor(req));
+      logAdminAction(
+        db,
+        adminActor(req),
+        "license.issue",
+        `license:${license.licenseId}`,
+        license.kind ? `${license.edition}/${license.kind}` : license.edition,
+      );
+      res.status(201).json({ ok: true, license, token });
+    } catch {
+      res.status(500).json({ ok: false, error: "Licence nejsou na serveru správně nastavené." });
+    }
+  });
+
+  app.post("/api/admin/licenses/:id/revoke", requireAdmin, (req, res) => {
+    const result = revokeLicense(db, req.params.id);
+    if (!result) return res.status(404).json({ ok: false, error: "Licence nenalezena." });
+    if (!result.alreadyRevoked) {
+      logAdminAction(db, adminActor(req), "license.revoke", `license:${result.license.licenseId}`);
+    }
+    res.json({ ok: true, license: result.license });
   });
 
   app.post("/api/feedback/:id/approve", requireAdmin, (req, res) => {
@@ -1191,6 +1321,9 @@ export function createApp() {
    * nevznikne ani tehdy.
    */
   app.post("/api/auth/register", makeRateLimit(10, "auth"), (req, res) => {
+    if (!isFeatureEnabled(db, "registration")) {
+      return res.status(403).json({ ok: false, code: "feature_disabled", error: "Registrace nových účtů je dočasně vypnutá." });
+    }
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     if (!isValidEmail(email)) return res.status(400).json({ ok: false, error: "Neplatná e-mailová adresa." });
@@ -1863,6 +1996,9 @@ export function createApp() {
    * nad jedním procesem, takže čtení a zápis se neproloží.
    */
   app.put("/api/sync/:docKey", ...syncGuards, (req, res) => {
+    if (!isFeatureEnabled(db, "sync")) {
+      return res.status(403).json({ ok: false, code: "feature_disabled", error: "Synchronizace je dočasně vypnutá." });
+    }
     const docKey = req.params.docKey;
     if (!SYNC_DOC_KEYS.includes(docKey)) return invalidDocKey(res);
     const { payload, baseVersion, deviceId } = req.body ?? {};
@@ -1925,6 +2061,9 @@ export function createApp() {
    * Obsah hovorů ani klíče se nelogují.
    */
   app.post("/api/ai/chat", requireAuth, requireVerifiedEmail, async (req, res) => {
+    if (!isFeatureEnabled(db, "serverAi")) {
+      return res.status(403).json({ ok: false, code: "feature_disabled", error: "Serverová cesta AI je dočasně vypnutá." });
+    }
     if (!hasServerConsent(req.user.id)) {
       return res.status(403).json({ ok: false, error: "Serverová cesta vyžaduje souhlas zákonného zástupce." });
     }
@@ -2114,7 +2253,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.18.24 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.19.0 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);

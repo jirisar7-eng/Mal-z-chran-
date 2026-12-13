@@ -275,6 +275,8 @@ export interface Settings {
    * přepínač; vypnutí zastaví jen otisk IP.
    */
   statsEnabled: boolean;
+  /** SAFETY_EXIT (1.19.0) — připraveno, zatím neaktivní; povolení rodiče vždy false. */
+  safetyExit?: { parentEnabled: boolean; country: "cz" | "sk" };
   /** Motiv (1.6.0) — v Settings je to motiv aktivního profilu. */
   theme: ThemeSettings;
   /**

@@ -16,6 +16,7 @@ import SettingsAccountConsent from "./account/SettingsAccountConsent";
 import SettingsAccountSync from "./account/SettingsAccountSync";
 import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
 import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
+import SettingsAccountLicense from "./account/SettingsAccountLicense";
 import { IconPerson, IconShield } from "../MenuIcons";
 
 interface Props {
@@ -28,7 +29,7 @@ interface Props {
   onTerms?: () => void;
 }
 
-type AccountSubpage = "login" | "consent" | "sync" | "chatgpt" | "admin";
+type AccountSubpage = "login" | "consent" | "sync" | "chatgpt" | "license" | "admin";
 
 /**
  * Nastavení pro rodiče — Rodič a účet (1.18.6, dřív sekce
@@ -178,6 +179,7 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
   if (subpage === "consent") return <SettingsAccountConsent form={form} onBack={backToHub} />;
   if (subpage === "sync") return <SettingsAccountSync form={form} onBack={backToHub} />;
   if (subpage === "chatgpt") return <SettingsAccountChatgpt form={form} onBack={backToHub} />;
+  if (subpage === "license") return <SettingsAccountLicense base={base} onBack={backToHub} />;
   if (subpage === "admin" && role === "admin")
     return <SettingsAccountAdmin base={base} onBack={backToHub} />;
 
@@ -283,12 +285,20 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
+      <button type="button" className="menu-row" onClick={() => setSubpage("license")}>
+        <span className="menu-text">
+          Licence
+          <small className="menu-sub">Bezplatná licence pro školy a partnery — základní funkce jsou zdarma i bez ní</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+
       {role === "admin" && sessionPresent && (
         <button type="button" className="menu-row" onClick={() => setSubpage("admin")}>
           <span className="menu-ico" aria-hidden="true"><IconShield size={20} /></span>
           <span className="menu-text">
             Administrace
-            <small className="menu-sub">Podněty, tickety, statistiky a role účtů — jen pro administrátory</small>
+            <small className="menu-sub">Přepínače funkcí, licence, podněty, tickety, statistiky a role účtů — jen pro administrátory</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>

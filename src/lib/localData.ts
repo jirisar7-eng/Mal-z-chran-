@@ -18,13 +18,19 @@
  *   viz lib/voice.ts) — best-effort, smazání na ní nečeká déle
  *   než 1,5 s a její chyba smazání nezastaví.
  *
- * Serverový účet ani data na serveru tohle NEMAŽE — ty se mažou
- * zvlášť v nastavení Rodič a účet. Po smazání volající stránku
+ * Výjimka: záznam instalace v Synthesis Control (automatický
+ * bezplatný klíč, 1.19.0) se před smazáním klíčů mz_control_*
+ * zkusí smazat i na serveru (best-effort, nejvýš 3 s) — jinak by
+ * po smazání všech dat zůstal na serveru osiřelý záznam, ke
+ * kterému už zařízení nemá klíč. Serverový účet ani jiná data
+ * na serveru tohle NEMAŽE — ty se mažou zvlášť v nastavení
+ * Rodič a účet. Po smazání volající stránku
  * znovu načte, takže aplikace naběhne jako po první instalaci
  * (intro, nový PIN, přihlášení znovu).
  */
 
 import { clearPendingResetToken, clearPendingVerifyToken } from "./serverAi";
+import { deleteControlInstallation, loadControlLicenseKey } from "./control";
 
 /** Jméno IndexedDB mezipaměti AI hlasu (musí sedět s lib/voice.ts). */
 export const TTS_CACHE_DB_NAME = "maly-zachranar-voice";
@@ -115,6 +121,18 @@ function deleteTtsCache(): Promise<void> {
  * (např. IndexedDB) nezastavilo smazání PINu a session.
  */
 export async function clearAllData(): Promise<void> {
+  // Synthesis Control (1.19.0): záznam instalace zkusit smazat
+  // i na serveru, dokud je klíč ještě v zařízení. Best-effort
+  // s krátkým limitem — offline smazání dat nezastaví. Lokální
+  // klíče mz_control_* pak smaže clearStorage níže jako ostatní
+  // mz_* klíče (včetně opt-out příznaku: stav jako po instalaci).
+  try {
+    if (loadControlLicenseKey()) {
+      await deleteControlInstallation(undefined, { timeoutMs: 3000 });
+    }
+  } catch {
+    /* serverový výmaz je best-effort, lokální smazání běží dál */
+  }
   // Čekající tokeny drží i paměť stránky (serverAi), nejen
   // sessionStorage — vyčistit obojí.
   try {

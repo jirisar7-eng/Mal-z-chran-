@@ -103,6 +103,29 @@ function TermsAbout() {
         používat ke komerčním účelům nad rámec toho, co dovoluje zákon nebo
         licence zdrojového kódu.
       </p>
+      <p>
+        12.3. <strong>Licence zdarma:</strong> Aplikaci a Web smí rodiče
+        a veřejnost používat zdarma bez registrace v edici COMMUNITY
+        (0 Kč, bez expirace). Školy, školky, kroužky, obce, neziskové
+        organizace a sponzoři můžou od poskytovatele dostat bezplatnou
+        partnerskou licenci GRANTED_PARTNER (0 Kč) pro použití ve výuce,
+        případně pro uvedení loga a poděkování podle dohody; partnerská
+        licence nedává žádné právo na data dětí ani vliv na obsah. Žádná
+        edice se neplatí a žádný poplatek se nevybírá. Zdrojový kód
+        Aplikace zůstává pod licencí MIT (viz bod 2.3); licence v tomto
+        bodě jsou licence k používání služby a obsahu, ne náhrada MIT.
+        Partnerská licence školní režim jen připravuje a opravňuje —
+        školní režim zatím neexistuje a funkce se zapne, až bude hotová
+        a globálně povolená přepínačem funkcí; globální přepínače funkcí
+        jsou nadřazené licenci a skutečné volání navíc vždy vyžaduje
+        povolení rodiče a zatím není aktivní. Při zneužití může
+        poskytovatel partnerskou licenci zneplatnit; po jejím skončení
+        nebo zneplatnění se používání vrací na edici COMMUNITY, data ani
+        pokrok dětí se přitom nemažou. Bezpečnostní obsah, ukončení
+        tréninku, přístupnost a informace o tísňových číslech licence
+        nikdy neomezuje. Znění licencí čeká na právní revizi spolu
+        s těmito Podmínkami.
+      </p>
     <h3 id="bod-13">13. Změny Podmínek</h3>
       <p>
         13.1. Poskytovatel může Podmínky měnit. Aktuální znění je vždy
@@ -425,6 +448,30 @@ function TermsPrivacy() {
         poskytovatele a jejich kopie zůstávají ve schránce poskytovatele
         jen po dobu vyřízení podle bodu 9.7. Žádné reklamní ani jiné
         nevyžádané e-maily Aplikace neposílá.
+      </p>
+      <p>
+        9.11. <strong>Licenční klíč instalace (Synthesis Control):</strong> při
+        prvním připojení Aplikace k serveru poskytovatele se pro
+        každou instalaci automaticky a zdarma vytvoří licenční klíč
+        edice COMMUNITY. Aplikace si v zařízení uloží náhodné
+        pseudonymní ID instalace (není to jméno ani účet) a serveru
+        při aktivaci a nejvýš jednou denně při kontrole spojení pošle
+        jen toto ID, název produktu, verzi Aplikace, druh platformy
+        (web/Android apod.) a zemi pouze tehdy, když ji rodič
+        v nastavení výslovně zvolí. Neposílá se jméno, adresa, poloha,
+        profily dětí, pokrok ani obsah tréninku a IP adresa se do
+        databáze ani logů této služby neukládá. ID instalace je
+        pseudonymní osobní údaj, protože opakovaně označuje totéž
+        zařízení; slouží k vydání a správě bezplatné licence,
+        zapínání a vypínání funkcí všem uživatelům, ochraně před
+        zneužitím a přehledu aktivních instalací. Právním základem je
+        oprávněný zájem poskytovatele na správě licencí a bezpečném
+        provozu služby (čl. 6 odst. 1 písm. f) GDPR); rodič může
+        v nastavení Licence klíč kdykoli vypnout a smazat — záznam se
+        pak smaže i ze serveru a základní funkce Aplikace běží dál bez
+        klíče. Záznam instalace se maže také po 180 dnech bez spojení.
+        Zneplatnění klíče při zneužití neblokuje základní bezpečnostní
+        obsah. Právní revize tohoto zpracování stále čeká.
       </p>
     </>
   );

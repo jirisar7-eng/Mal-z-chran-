@@ -47,7 +47,7 @@ test("version vrátí aktuální vydání pro automatické aktualizace (APK sta�
   assert.equal(status, 200);
   // package.json backendu nese verzi poslední APK pro kontrolu
   // aktualizací v Androidu, ne verzi webového vydání.
-  assert.equal(body.version, "1.18.24");
+  assert.equal(body.version, "1.19.0");
   assert.equal(body.versionCode, 23);
   // Vadná APK 1.18.7 se nenabízí: bez APK_URL v prostředí prázdná.
   assert.equal(body.apkUrl, "");

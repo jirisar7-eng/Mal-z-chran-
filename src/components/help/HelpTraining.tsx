@@ -39,7 +39,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
       <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Situace</summary>
 
-      <p>Na výběr je 23 situací. Hovor se větví podle odpovědí dítěte: co se stalo, vlastní bezpečí, kde, stav podle toho, co dítě vidí (vždycky jde říct i „Nevím"), pokyn dispečera podle situace a uklidnění. Špatná volba není prohra — dispečer dítě jemně vrátí na bezpečnou cestu. Pět nejčastějších situací je nahoře, zbytek je za tlačítkem „Více témat scénářů (18)".</p>
+      <p>Na výběr je 23 situací. Hovor se větví podle odpovědí dítěte: co se stalo, vlastní bezpečí, kde, stav podle toho, co dítě vidí (vždycky jde říct i „Nevím"), pokyn dispečera podle situace a uklidnění. Špatná volba není prohra — dispečer dítě jemně vrátí na bezpečnou cestu. Pět nejčastějších situací je nahoře, zbytek je za tlačítkem „Více témat scénářů (18)". Například:</p>
       <ul>
         <li>Požár — 150 hasiči</li>
         <li>Někdo se zranil — 155 záchranka</li>

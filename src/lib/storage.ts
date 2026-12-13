@@ -88,6 +88,8 @@ export const DEFAULT_SETTINGS: Settings = {
   pictograms: true,
   /** Souhlas s unikátním připojením (otisk IP) — opt-in, výchozí vypnuto. */
   statsEnabled: false,
+  /** SAFETY_EXIT (1.19.0) — neaktivní, výchozí vypnuté. */
+  safetyExit: { parentEnabled: false, country: "cz" },
   /** Motiv (1.6.0) — výchozí světlý modrý. */
   theme: { ...DEFAULT_THEME },
   /** Preference témat výuky (1.18.5) — prázdné = výchozí viditelnost. */

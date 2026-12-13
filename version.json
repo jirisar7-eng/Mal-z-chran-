@@ -1,5 +1,5 @@
 {
-  "version": "1.18.24",
+  "version": "1.19.0",
   "versionCode": 23,
-  "changelog": "Otázky a odpovědi všech 23 situací jsou přepracované do větveného hovoru podle toho, co dítě vidí, vždycky jde říct i Nevím. Rozhodovací příběhy se větví podle voleb a končí výukovou kartou. Obrazovka hovoru je nová podle varianty Bublina: avatar a odznak linky, otázka v řečové bublině, odpovědi s piktogramem, vše bez posouvání"
+  "changelog": "Hovor s dispečerem je nový v řečové bublině, všech 23 scénářů i 30 rozhodovacích příběhů se větví podle odpovědí. Přibyly bezplatné licence a přepínače funkcí. Východ Je to skutečné je připravený, ale zatím vůbec neaktivní."
 }

@@ -62,6 +62,24 @@ export default function SettingsPrivacy({ settings, onSave, onBack }: Props) {
         </p>
       </details>
 
+      <div className="row">
+        <button
+          className="toggle"
+          role="switch"
+          aria-checked={false}
+          aria-label="Volání skutečné pomoci z aplikace"
+          disabled
+        />
+        <span>Volání skutečné pomoci z aplikace</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Připraveno, zatím neaktivní. Dítě východ z tréninku neuvidí,
+        zapnout ho zatím nejde a aplikace žádné skutečné číslo
+        nevytočí ani neotevře dialer. Až po právní a odborné revizi
+        půjde volat jen s povolením rodiče za PINem, výchozí
+        vypnuté a vždy s potvrzením před vytočením.
+      </p>
+
       <DeleteAllData />
 
       <div

@@ -13,6 +13,9 @@ import {
   type PendingFeedback,
   type PendingTicket,
 } from "../../../lib/admin";
+import AdminFeatureFlags from "./AdminFeatureFlags";
+import AdminLicenses from "./AdminLicenses";
+import { CONTROL_BASE_URL } from "../../../lib/control";
 
 interface Props {
   base: string;
@@ -72,8 +75,28 @@ export default function SettingsAccountAdmin({ base, onBack }: Props) {
   return (
     <div className="card">
       <h2><IconShield size={24} /> Administrace</h2>
-      <p className="sub">Jen pro administrátory. Podněty, tickety, statistiky a role účtů.</p>
+      <p className="sub">Jen pro administrátory. Přepínače funkcí, licence, podněty, tickety, statistiky a role účtů.</p>
       {msg && <p className="sub" role="status">{msg}</p>}
+
+      <h3>Synthesis Control</h3>
+      <p className="sub">
+        Aktivní klíče instalací a přepínače funkcí všech aplikací Synthesis
+        jsou v univerzální administraci Synthesis Control. Přepínače a
+        licence Sama níže zůstávají a platí dál pro tuto aplikaci.
+      </p>
+      <p className="sub">
+        <a
+          href={`${CONTROL_BASE_URL}/admin`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Otevřít administraci Synthesis Control
+        </a>
+      </p>
+
+      <AdminFeatureFlags base={base} />
+
+      <AdminLicenses base={base} />
 
       <h3>Statistiky</h3>
       {stats ? (

@@ -36,6 +36,8 @@ export const INTRO_WORKS: string[] = [
 export const INTRO_NOT_WORKING: string[] = [
   "Android aplikace (APK 1.18.7) jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA",
   "Obsah (zdraví, požární bezpečnost, výuková karta) čeká na odbornou revizi — není odborně schválený",
+  "Skutečné volání z aplikace (Je to skutečné) je připravené, ale zatím vůbec neaktivní — dítě ho neuvidí a aplikace žádné skutečné číslo nevytočí",
+  "Školní režim zatím neexistuje — bezplatná partnerská licence ho jen připravuje a opravňuje",
   "Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů — aplikace po požadavku řekne, jestli odkaz odešel",
 ];
 

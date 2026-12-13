@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.18.24";
+export const APP_VERSION = "1.19.0";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.18.24 beta";
+export const APP_VERSION_LABEL = "1.19.0 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,9 +11,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.18.24 beta",
+    version: "1.19.0 beta",
     date: "2026-12-13",
     changes: [
+      "Administrace přepínačů funkcí: administrátor může v nastavení Rodič a účet zapínat a vypínat funkce pro všechny uživatele, citlivé funkce jen po výslovném potvrzení a každá změna se zapisuje do audit logu. Východ Je to skutečné je připravený, ale zatím vůbec neaktivní a výchozí vypnutý",
+      "Automatický bezplatný klíč instalace: při prvním spojení se serverem si aplikace sama zdarma aktivuje pseudonymní klíč edice COMMUNITY pro službu Synthesis Control, která spravuje přepínače funkcí všech aplikací Synthesis. Server dostane jen náhodné číslo instalace a verzi aplikace — žádné údaje dítěte ani polohu; země se posílá jen tehdy, když ji rodič výslovně zvolí na stránce Licence, kde jde klíč i vypnout a smazat v zařízení i na serveru. Bez spojení aplikace funguje dál jako dosud a základní funkce klíč nikdy neblokuje",
+      "Licence zdarma: Bezpečně se Samem je pro rodiče a veřejnost zdarma bez registrace (edice COMMUNITY, 0 Kč) a školy, školky, kroužky i sponzoři můžou dostat bezplatnou partnerskou licenci (GRANTED_PARTNER, 0 Kč). Zdrojový kód zůstává pod licencí MIT. Partnerská licence školní režim jen připravuje a opravňuje — školní režim zatím neexistuje a zapne se, až bude funkce hotová a globálně povolená přepínačem funkcí; skutečné volání navíc vždy jen s povolením rodiče a zatím není aktivní. Znění licencí čeká na právní revizi",
       "Otázky a odpovědi všech 23 situací jsou přepracované do větveného hovoru: co se stalo, vlastní bezpečí, kde, stav podle toho, co dítě vidí — vždycky jde poctivě říct i Nevím — pokyn dispečera podle situace a uklidnění. Žádná odpověď o stavu není past a špatná volba není prohra, dispečer dítě jemně vrátí na bezpečnou cestu. U šikany se nejdřív říká dospělému, 158 je pro nebezpečí právě teď a Linka bezpečí 116 111 je informace pro radu. Obsah dál čeká na odbornou revizi",
       "Rozhodovací příběhy jsou přepracované: příběh se větví podle tvých voleb, riziková volba ukáže následek a jemně tě vrátí na bezpečnou cestu, žádná volba není prohra. Každý příběh má ikonu situace, pokrok ve třech krocích a na konci výukovou kartu Pamatuj si",
       "Obrazovka hovoru scénáře je nová podle varianty Bublina: dispečer s avatarem a odznakem linky nahoře, otázka v řečové bublině s tlačítkem Přečíst otázku, odpovědi s piktogramem a předčítáním, tlačítka Nevím, co říct, Bojím se a Můj tahák i tečky pokroku jsou vidět bez posouvání. Jméno dispečera je jen jednou a Ukončit trénink zůstává nahoře",
