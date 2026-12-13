@@ -73,9 +73,12 @@ import { markGuideDone, markGuideOffered, shouldOfferGuide } from "./lib/parents
 import { clearSessionUnlocked, isPinSet, isSessionUnlocked } from "./lib/parentPin";
 import { recordTrainingCompleted, recordTrainingStarted, recordVisit } from "./lib/stats";
 import {
-  checkVersionJson,
+  checkVersionJsonInfo,
   decideAutoUpdate,
+  parseUpdateApplied,
   resolveUpdateAvailable,
+  shouldApplyUpdateNow,
+  UPDATE_APPLIED_KEY,
   UPDATE_CHECK_INTERVAL_MS,
 } from "./lib/updateManager";
 import { APP_VERSION } from "./data/changelog";
@@ -91,9 +94,14 @@ import {
   savePendingVerifyToken,
 } from "./lib/serverAi";
 import {
+  clearPendingAccountDeepLink,
   parseAccountDeepLink,
+  parseLanguageDeepLink,
+  peekPendingAccountDeepLink,
   requiresPinForDeepLink,
   resolveGuideNavigation,
+  resolveInitialLanguage,
+  savePendingAccountDeepLink,
   shouldOfferGuideOnLoad,
   shouldOpenIntroOnLoad,
 } from "./lib/deepLink";
@@ -127,9 +135,20 @@ export default function App() {
      návštěvě bez uložené volby. Jakmile je volba uložená, domovem je
      vždycky landing z návrhu (HomeScreen) — volba platforem se už
      nikdy neplete do domovské obrazovky. */
-  const [screen, setScreenRaw] = useState<Screen>(() =>
-    loadEntryChoice() === null ? { name: "landing" } : { name: "home" },
-  );
+  const [screen, setScreenRaw] = useState<Screen>(() => {
+    // QA-003/004 (1.19.2): příchod z webu (?lang=sk, ?ucet=1)
+    // míří rovnou do aplikace, ne na volbu platforem.
+    try {
+      if (
+        parseAccountDeepLink(window.location.search, window.location.hash) ||
+        parseLanguageDeepLink(window.location.search) ||
+        peekPendingAccountDeepLink()
+      ) {
+        return { name: "home" };
+      }
+    } catch { /* adresa nedostupná — platí uložená volba */ }
+    return loadEntryChoice() === null ? { name: "landing" } : { name: "home" };
+  });
   /* Systémové zpět (1.18.18, P2 z auditu 1.18.17): každá změna
      obrazovky se zapíše do historie prohlížeče (stejné URL,
      obrazovka v history.state — lib/navigationHistory), aby zpět
@@ -167,7 +186,31 @@ export default function App() {
      a Účet rodiče (přes PIN) byl první, co rodič uvidí. */
   const [accountDeepLink] = useState(() => {
     try {
-      return parseAccountDeepLink(window.location.search, window.location.hash);
+      const link = parseAccountDeepLink(window.location.search, window.location.hash);
+      if (link && requiresPinForDeepLink(link)) {
+        // QA-004: záměr přežije refresh i přechod na novou verzi.
+        savePendingAccountDeepLink();
+        return link;
+      }
+      if (link) {
+        clearPendingAccountDeepLink();
+        return link;
+      }
+      // Obnovení stránky po úklidu adresy: čekající záměr účtu
+      // znovu postaví PIN bránu (PIN ani roli to neodemyká).
+      return peekPendingAccountDeepLink()
+        ? { resetToken: null, verifyToken: null }
+        : null;
+    } catch {
+      return null;
+    }
+  });
+  /* Jazyk z adresy (QA-003, 1.19.2): ?lang=sk ze slovenského
+     webu. Explicitní volba přepíše uložené nastavení a uloží
+     se níže při načtení nastavení; parametr se pak uklidí. */
+  const [urlLanguage] = useState(() => {
+    try {
+      return parseLanguageDeepLink(window.location.search);
     } catch {
       return null;
     }
@@ -224,6 +267,7 @@ export default function App() {
      (sessionStorage). Nová verze se pozná ze service workeru
      (needRefresh) NEBO z dist/version.json (generuje se při buildu);
      když se zjistí během tréninku, jen se odloží do návratu domů. */
+  const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
@@ -233,6 +277,7 @@ export default function App() {
        běží na pozadí, aktivace až rozhodnutím níže. */
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;
+      swRegistrationRef.current = registration;
       const check = () => { void registration.update().catch(() => {}); };
       window.setInterval(check, UPDATE_CHECK_INTERVAL_MS);
       document.addEventListener("visibilitychange", () => {
@@ -241,7 +286,8 @@ export default function App() {
       window.addEventListener("online", check);
     },
   });
-  const [versionUpdate, setVersionUpdate] = useState(false);
+  const [remoteVersion, setRemoteVersion] = useState<string | null>(null);
+  const versionUpdate = remoteVersion !== null;
   /* Kontrola nové verze (1.18.22): při startu, při návratu do
      popředí, po připojení k síti a průběžně každých 15 minut —
      bez zavírání karet a bez ruční kontroly. */
@@ -249,8 +295,8 @@ export default function App() {
     if (typeof fetch !== "function") return;
     let alive = true;
     const check = () => {
-      void checkVersionJson(fetch, APP_VERSION).then((v) => {
-        if (alive && v) setVersionUpdate(true);
+      void checkVersionJsonInfo(fetch, APP_VERSION).then((info) => {
+        if (alive && info) setRemoteVersion(info.version);
       });
     };
     check();
@@ -269,6 +315,15 @@ export default function App() {
       window.removeEventListener("focus", check);
     };
   }, []);
+  /* QA-005: version.json hlásí novou verzi, ale SW ještě
+     nečeká — stáhnout ho na pozadí (precache), ne reloadovat
+     starou cache. Aktivace až s needRefresh na bezpečné
+     obrazovce; při selhání stažení běží dál funkční verze. */
+  useEffect(() => {
+    if (remoteVersion && !needRefresh) {
+      void swRegistrationRef.current?.update().catch(() => {});
+    }
+  }, [remoteVersion, needRefresh]);
   const updateAvailable = resolveUpdateAvailable(needRefresh, versionUpdate);
   const [updateDismissed, setUpdateDismissed] = useState(() => {
     try {
@@ -277,6 +332,9 @@ export default function App() {
       return false;
     }
   });
+  /* Automatický přechod zastavila pojistka (QA-005): rodič
+     dostane banner a může aktualizovat ručně. */
+  const [updateApplyBlocked, setUpdateApplyBlocked] = useState(false);
   /* Rozhodnutí o aktualizaci je níže, až po načtení nastavení. */
   const dismissUpdateBanner = () => {
     try {
@@ -289,9 +347,17 @@ export default function App() {
   /* Profily dětí (1.5.0): při prvním spuštění se dosavadní nastavení
      převede na výchozí profil — nic se neztratí. */
   const [initialProfiles] = useState(() => {
-    // Migrace ID na SYN-SAM-… (1.18.22) před načtením dat.
     migrateLocalIds();
-    return loadProfilesAndSettings();
+    const loaded = loadProfilesAndSettings();
+    // QA-003: explicitní ?lang= má přednost před uloženým
+    // jazykem a hned se uloží (drží po refreshi i offline).
+    const language = resolveInitialLanguage(loaded.settings.language, urlLanguage);
+    if (language !== loaded.settings.language) {
+      const settings = { ...loaded.settings, language };
+      try { saveSettings(settings); } catch { /* úložiště nedostupné */ }
+      return { profiles: loaded.profiles, settings };
+    }
+    return loaded;
   });
   const [profiles, setProfiles] = useState<ProfilesState>(initialProfiles.profiles);
   const [settings, setSettings] = useState<Settings>(initialProfiles.settings);
@@ -349,22 +415,41 @@ export default function App() {
      může vypnout v Nastavení → Aktualizace. Přechod proběhne sám
      jen na bezpečné obrazovce; uprostřed hovoru, tréninku nebo
      omalovánky se odloží. Data v localStorage reload nemaže. */
+  const updateOverlayOpen = Boolean(introOpen || introRevisit || guideOpen || pinScreen || tokenAction);
   const updateDecision = decideAutoUpdate({
     available: updateAvailable,
     autoEnabled: settings.autoUpdate ?? true,
     screenName: screen.name,
     dismissed: updateDismissed,
+    // QA-005: nikdy nepřepínat pod PIN bránou/intrem/průvodcem/
+    // resetem, i když je pod nimi domovská obrazovka.
+    blocked: updateOverlayOpen,
+    // QA-005 PWA: přechod jen s čekajícím SW (stažený precache),
+    // samotné version.json reload staré cache nespouští.
+    readyToApply: needRefresh,
   });
-  const showUpdateBanner = updateDecision === "banner";
+  const showUpdateBanner =
+    updateDecision === "banner" ||
+    (updateApplyBlocked && updateAvailable && !updateOverlayOpen && screen.name === "home");
   const updateApplyingRef = useRef(false);
   useEffect(() => {
     if (updateDecision !== "apply" || updateApplyingRef.current) return;
-    // Pojistka proti smyčce: automatický přechod nejvýš jednou za
-    // 10 minut v jedné relaci, kdyby se nová verze nenačetla.
+    // Pojistka proti smyčce a souběhu záložek (QA-005):
+    // sdílený záznam v localStorage vázaný na cílovou verzi.
+    // Když přechod na tutéž verzi právě proběhl (jiná záložka
+    // nebo se nová verze nenačetla), automaticky se neopakuje
+    // a rodič dostane banner pro ruční aktualizaci.
+    const targetVersion = remoteVersion ?? "sw";
     try {
-      const last = Number(sessionStorage.getItem("mz-update-applied-at") ?? 0);
-      if (Date.now() - last < 10 * 60 * 1000) return;
-      sessionStorage.setItem("mz-update-applied-at", String(Date.now()));
+      const last = parseUpdateApplied(localStorage.getItem(UPDATE_APPLIED_KEY));
+      if (!shouldApplyUpdateNow(last, targetVersion, Date.now())) {
+        setUpdateApplyBlocked(true);
+        return;
+      }
+      localStorage.setItem(
+        UPDATE_APPLIED_KEY,
+        JSON.stringify({ version: targetVersion, at: Date.now() }),
+      );
     } catch { /* úložiště nedostupné — přechod i tak proběhne */ }
     updateApplyingRef.current = true;
     const t = window.setTimeout(() => {
@@ -413,7 +498,10 @@ export default function App() {
       return;
     }
     prevLanguageRef.current = settings.language;
-    if (settings.language !== "sk") return;
+    if (settings.language !== "sk") {
+      document.documentElement.lang = "cs";
+      return;
+    }
     document.documentElement.lang = "sk";
     return applySlovakToDom(document.body);
   }, [settings.language, screen.name]);
@@ -641,18 +729,24 @@ export default function App() {
   useEffect(() => {
     if (accountDeepLinkDone.current) return;
     accountDeepLinkDone.current = true;
-    if (!accountDeepLink) return;
     try {
       const params = new URLSearchParams(window.location.search);
+      // Uklidit i neplatné ?ucet=0 / ?lang=xx a platné ?lang=sk
+      // (QA-003/004), ostatní parametry (UTM) zůstávají.
+      const hasDeepParams =
+        params.has("ucet") || params.has("reset") || params.has("lang") ||
+        window.location.hash === "#ucet" || window.location.hash.startsWith("#overeni=");
+      if (!accountDeepLink && !urlLanguage && !hasDeepParams) return;
       params.delete("ucet");
       params.delete("reset");
+      params.delete("lang");
       const query = params.toString();
       // replaceState bez hashe uklidí i fragment #overeni=<token>,
       // aby token nezůstal v adrese ani v historii prohlížeče.
       window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
-      if (accountDeepLink.resetToken) savePendingResetToken(accountDeepLink.resetToken);
-      if (accountDeepLink.verifyToken) savePendingVerifyToken(accountDeepLink.verifyToken);
-      saveEntryChoice("web");
+      if (accountDeepLink?.resetToken) savePendingResetToken(accountDeepLink.resetToken);
+      if (accountDeepLink?.verifyToken) savePendingVerifyToken(accountDeepLink.verifyToken);
+      if (accountDeepLink || urlLanguage) saveEntryChoice("web");
     } catch {
       /* neplatná adresa — aplikace běží dál jako obvykle */
     }
@@ -697,7 +791,7 @@ export default function App() {
           setTokenAction(null);
         } else if (overlay === "intro") setIntroRevisit(false);
         else if (overlay === "guide") setGuideOpen(false);
-        else if (overlay === "pin") setPinScreen(null);
+        else if (overlay === "pin") { clearPendingAccountDeepLink(); setPinScreen(null); }
         /* introOpen (první spuštění) se zpět nepřeskakuje. */
         pushHistory(screenRef.current);
         return;
@@ -937,10 +1031,11 @@ export default function App() {
           apiBase={settings.ai?.apiBase ?? ""}
           onSuccess={() => {
             const target = pinScreen.pending;
+            clearPendingAccountDeepLink();
             setPinScreen(null);
             setScreen(target);
           }}
-          onBack={() => setPinScreen(null)}
+          onBack={() => { clearPendingAccountDeepLink(); setPinScreen(null); }}
         />
       </div>
     );
@@ -1095,14 +1190,11 @@ export default function App() {
           onFreeCall={() => setScreen({ name: "freeCall" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onAddress={() => setScreen({ name: "address" })}
-          onBadges={() => setScreen({ name: "badges" })}
           onSpotDanger={() => setScreen({ name: "spotDanger" })}
           onDecisionStories={() => setScreen({ name: "decisionStories" })}
           onSocialStories={() => setScreen({ name: "socialStories" })}
           onWhichNumber={() => setScreen({ name: "whichNumber" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
-          onSongs={() => setScreen({ name: "songs" })}
-          onColoring={() => setScreen({ name: "coloring" })}
         />
       )}
       {screen.name === "coloring" && (
@@ -1110,7 +1202,7 @@ export default function App() {
       )}
       {screen.name === "songs" && (
         <SongsScreen
-          onBack={goHome}
+          onBack={() => setScreen({ name: screen.returnTo ?? "home" })}
           volume={settings.musicVolume}
           onVolumeChange={(musicVolume) => handleSettingsChange({ ...settings, musicVolume })}
         />
@@ -1165,6 +1257,8 @@ export default function App() {
           onStats={() => goParent({ name: "stats" })}
           onContact={() => goParent({ name: "contact" })}
           onLanding={() => setScreen({ name: "landing" })}
+          onSongs={() => setScreen({ name: "songs", returnTo: "more" })}
+          onColoring={() => setScreen({ name: "coloring", returnTo: "more" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -1178,6 +1272,7 @@ export default function App() {
           parentMode={screen.mode !== "child"}
           progress={progress}
           scenarios={allScenarios}
+          onBadges={() => setScreen({ name: "badges" })}
         />
       )}
       {screen.name === "profileEditor" && (

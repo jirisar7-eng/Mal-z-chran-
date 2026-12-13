@@ -1,5 +1,5 @@
 {
-  "version": "1.19.1",
+  "version": "1.19.2",
   "versionCode": 23,
-  "changelog": "Uvítání dispečerů se už neopakuje: jméno a linka jsou v hovoru jen jednou. Hovor je v řečové bublině, scénáře i příběhy se větví, licence jsou zdarma a východ Je to skutečné je zatím neaktivní."
+  "changelog": "Slovenský web teď otevírá aplikaci rovnou slovensky: odkazy ze slovenských stránek nesou jazyk a aplikace si ho zapamatuje i po obnovení a bez internetu. Český web stejně tak otevírá češtinu a ruční změna jazyka v nastavení dál platí Přímý odkaz do Účtu rodiče je spolehlivější: účet otevře jen platný odkaz, PIN brána zůstane i po obnovení stránky a po přechodu na novou verzi a neplatný parametr v adrese účet neotevře ani PIN neobejde Aktualizace aplikace je bezpečnější: nová verze se stáhne na pozadí a přepne se až kompletní, nikdy uprostřed hovoru, tréninku ani na PIN bráně účtu. Když se přechod nepovede, běží dál funkční verze a aktualizaci nabídne tlačítko místo opakovaného obnovování Oprava přepínačů funkcí: vypnutí funkce v administraci Synthesis Control se spolehlivě projeví v aplikaci i na serveru, který vypnutou funkci odmítne i přímým požadavkem. Server se Controlu ptá nejdřív vnitřní adresou a veřejnou má jako zálohu; při výpadku Controlu platí poslední ověřený stav a citlivé funkce (registrace a serverová AI) se po jeho vypršení raději zavřou. Administrace ukazuje potvrzený stav, čas synchronizace a rozpor místo neuložené změny."
 }

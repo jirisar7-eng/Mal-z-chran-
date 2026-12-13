@@ -118,10 +118,10 @@ test("1.18.15 nastavení Soukromí a data popisuje otisk", () => {
 });
 
 test("1.18.15 verze a changelog", () => {
-  assert.equal(APP_VERSION, "1.19.1");
-  assert.equal(APP_VERSION_LABEL, "1.19.1 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.19.1"));
+  assert.equal(APP_VERSION, "1.19.2");
+  assert.equal(APP_VERSION_LABEL, "1.19.2 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.19.2"));
   assert.ok(CHANGELOG.some((e) => e.changes.join(" ").includes("unikátní připojení")));
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.19.1");
+  assert.equal(pkg.version, "1.19.2");
 });

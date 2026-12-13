@@ -5,7 +5,7 @@ import { HIDDEN_SCENARIO_COUNT, TOP_SCENARIO_IDS } from "../data/scenarios";
 import type { ChildProfile, Progress, Scenario } from "../types";
 import CategoryIcon, { CATEGORY_LABELS, categoryKey } from "./CategoryIcon";
 import ScenarioIcon from "./ScenarioIcon";
-import { IconBook, IconFamily, IconHome, IconMusic, IconPalette, IconStar, IconTarget } from "./MenuIcons";
+import { IconBranch, IconFamily, IconMic, IconPhone, IconPin, IconSearch, IconSpeak } from "./MenuIcons";
 import { DiceIcon, WarningIcon } from "./UiIcons";
 
 /**
@@ -38,7 +38,6 @@ interface Props {
   onAiSettings: () => void;
   /** Kvíz na adresu a odznaky — v Tréninku, bez rodičovského PINu (1.18.4). */
   onAddress: () => void;
-  onBadges: () => void;
   /** Nová výuka 1.18.5 — v Tréninku, bez rodičovského PINu. */
   onSpotDanger: () => void;
   onDecisionStories: () => void;
@@ -47,12 +46,9 @@ interface Props {
   onWhichNumber: () => void;
   /** „Jak mluvit s Linkou bezpečí" — simulovaný rozhovor 116 111 (1.18.7). */
   onLinkaBezpeci: () => void;
-  /** „Písničky se Samem" — poslech písniček (1.18.8). */
-  onSongs: () => void;
-  onColoring: () => void;
 }
 
-export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, aiHint, onFreeCall, onAiSettings, onAddress, onBadges, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci, onSongs, onColoring }: Props) {
+export default function ScenarioList({ scenarios, progress, profile, onSelect, onRandom, aiReady, aiHint, onFreeCall, onAiSettings, onAddress, onSpotDanger, onDecisionStories, onSocialStories, onWhichNumber, onLinkaBezpeci }: Props) {
   const adult = profile.audience === "adult";
   /* 1.18.7: nahoře 5 nejčastějších, zbytek (18 vestavěných) za
      tlačítkem „Více témat scénářů (18)", seskupený podle 4 kategorií.
@@ -189,119 +185,110 @@ export default function ScenarioList({ scenarios, progress, profile, onSelect, o
         </>
       )}
       {tab === "dalsi" && (
-        <>
-      <button type="button" className="menu-row" onClick={onWhichNumber}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconTarget size={22} />
-        </span>
-        <span className="menu-text">
-          Kdy volat které číslo
-          <small className="menu-sub" style={{ fontSize: 17 }}>Obrázky situací podle čísel 150, 155, 158 a 112</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onLinkaBezpeci}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconFamily size={22} />
-        </span>
-        <span className="menu-text">
-          Jak mluvit s Linkou bezpečí
-          <small className="menu-sub" style={{ fontSize: 17 }}>Trénink rozhovoru na 116 111 — zdarma, nonstop, anonymní</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onAddress}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconHome size={22} />
-        </span>
-        <span className="menu-text">
-          Nauč se svou adresu
-          <small className="menu-sub" style={{ fontSize: 17 }}>Kvíz na adresu a nácvik „Najdi a řekni“</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onBadges}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconStar size={22} />
-        </span>
-        <span className="menu-text">
-          Moje odznaky
-          <small className="menu-sub" style={{ fontSize: 17 }}>Co už umíš, a co ještě čeká</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onSpotDanger}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconTarget size={22} />
-        </span>
-        <span className="menu-text">
-          Najdi nebezpečí
-          <small className="menu-sub" style={{ fontSize: 17 }}>Najdi na obrázku nebezpečná místa</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onDecisionStories}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconBook size={22} />
-        </span>
-        <span className="menu-text">
-          Rozhodovací příběhy
-          <small className="menu-sub" style={{ fontSize: 17 }}>Rozhodni sám, co uděláš</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onSocialStories}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconFamily size={22} />
-        </span>
-        <span className="menu-text">
-          Sociální příběhy
-          <small className="menu-sub" style={{ fontSize: 17 }}>Klidné příběhy krok za krokem</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onSongs}>
-        <span className="menu-ico" aria-hidden="true">
-          <IconMusic size={22} />
-        </span>
-        <span className="menu-text">
-          Písničky se Samem
-          <small className="menu-sub" style={{ fontSize: 17 }}>Hymna s čísly 150, 155, 158 a 112 a klidná písnička</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <button type="button" className="menu-row" onClick={onColoring}>
-        <span className="menu-ico" aria-hidden="true"><IconPalette size={22} /></span>
-        <span className="menu-text">
-          Vybarvování se Samem
-          <small className="menu-sub" style={{ fontSize: 17 }}>Vybarvi obrázek a vytiskni si ho</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <h2 className="section-title">Nebo si povídej volně:</h2>
-      {aiReady ? (
-        <>
-          <button className="btn blue" onClick={onFreeCall}>
-            Volný hovor s AI dispečerem
-          </button>
-          <p className="hint-text">
-            Povídej si s dispečerem volně, bez scénáře — píšeš nebo mluvíš a
-            dispečer se ptá podle toho, co řekneš. Jen trénink — nikomu se
-            doopravdy nevolá. AI může chybovat.
-          </p>
-        </>
-      ) : (
-        <div className="card" style={{ marginTop: 0 }}>
-          <p style={{ marginTop: 0 }}>
-            <b>Volný hovor s AI dispečerem</b> — povídej si s dispečerem
-            volně, bez scénáře. {aiHint.replace("Volný hovor s AI — ", "")}.
-          </p>
-          <button className="btn ghost" onClick={onAiSettings}>
-            Nastavit AI dispečera
-          </button>
-        </div>
-      )}
-        </>
+        <section className="train-more" aria-label="Další trénink">
+          {/* Jen tréninkové aktivity (Jiří 13. 12. 2026): odznaky
+              patří do Profilů, písničky a vybarvování do Více
+              (a na Domov). Tady zůstává jen cvičení. */}
+          {[
+            {
+              title: "Volání a pomoc",
+              cards: [
+                {
+                  id: "which-number", accent: "sky", icon: <IconPhone size={30} />,
+                  title: "Kdy volat které číslo",
+                  sub: "Obrázky situací podle čísel 150, 155, 158 a 112",
+                  onClick: onWhichNumber,
+                },
+                {
+                  id: "linka", accent: "lilac", icon: <IconSpeak size={30} />,
+                  title: "Jak mluvit s Linkou bezpečí",
+                  sub: "Trénink rozhovoru na 116 111 — zdarma, nonstop, anonymní",
+                  onClick: onLinkaBezpeci,
+                },
+              ],
+            },
+            {
+              title: "Poznej a pamatuj si",
+              cards: [
+                {
+                  id: "address", accent: "coral", icon: <IconPin size={30} />,
+                  title: "Nauč se svou adresu",
+                  sub: "Kvíz na adresu a nácvik „Najdi a řekni“",
+                  onClick: onAddress,
+                },
+                {
+                  id: "spot-danger", accent: "sun", icon: <IconSearch size={30} />,
+                  title: "Najdi nebezpečí",
+                  sub: "Najdi na obrázku nebezpečná místa",
+                  onClick: onSpotDanger,
+                },
+              ],
+            },
+            {
+              title: "Příběhy",
+              cards: [
+                {
+                  id: "decision", accent: "blue", icon: <IconBranch size={30} />,
+                  title: "Rozhodovací příběhy",
+                  sub: "Rozhodni sám, co uděláš",
+                  onClick: onDecisionStories,
+                },
+                {
+                  id: "social", accent: "sky", icon: <IconFamily size={30} />,
+                  title: "Sociální příběhy",
+                  sub: "Klidné příběhy krok za krokem",
+                  onClick: onSocialStories,
+                },
+              ],
+            },
+          ].map((group) => (
+            <div key={group.title} className="train-group">
+              <h2 className="train-group-title">{group.title}</h2>
+              <div className="train-grid">
+                {group.cards.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    className={`train-card accent-${card.accent}`}
+                    onClick={card.onClick}
+                  >
+                    <span className="train-card-ico" aria-hidden="true">{card.icon}</span>
+                    <span className="train-card-text">
+                      <span className="train-card-title">{card.title}</span>
+                      <small className="train-card-sub">{card.sub}</small>
+                    </span>
+                    <span className="chev" aria-hidden="true">›</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="train-group">
+            <h2 className="train-group-title">Nebo si povídej volně:</h2>
+            <div className="train-freecall">
+              <span className="train-card-ico" aria-hidden="true">
+                <IconMic size={30} />
+              </span>
+              <div className="train-freecall-text">
+                <p className="train-card-title">Volný hovor s AI dispečerem</p>
+                <p className="train-card-sub">
+                  {aiReady
+                    ? "Povídej si s dispečerem volně, bez scénáře — píšeš nebo mluvíš a dispečer se ptá podle toho, co řekneš. Jen trénink — nikomu se doopravdy nevolá. AI může chybovat."
+                    : `Povídej si s dispečerem volně, bez scénáře. ${aiHint.replace("Volný hovor s AI — ", "")}.`}
+                </p>
+                {aiReady ? (
+                  <button className="btn blue" onClick={onFreeCall}>
+                    Volný hovor s AI dispečerem
+                  </button>
+                ) : (
+                  <button className="btn ghost" onClick={onAiSettings}>
+                    Nastavit AI dispečera
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
       )}
     </>
   );

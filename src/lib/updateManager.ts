@@ -115,6 +115,27 @@ export async function checkVersionJson(
 }
 
 /**
+ * Jako checkVersionJson, ale vrací celou informaci o nové verzi
+ * (QA-005) — pojistka přechodu se váže na konkrétní cílovou
+ * verzi. null = žádná novější verze / chyba / neplatná odpověď;
+ * běžící verze se nikdy nenahradí podle neověřené odpovědi.
+ */
+export async function checkVersionJsonInfo(
+  fetchFn: typeof fetch,
+  currentVersion: string,
+): Promise<VersionInfo | null> {
+  try {
+    const res = await fetchFn(assetUrl("version.json"), { cache: "no-store" });
+    if (!res.ok) return null;
+    const info = parseVersionJson(await res.json());
+    if (info === null) return null;
+    return isNewerVersion(currentVersion, info.version) ? info : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Automatické aktualizace (1.18.22, rozhodnutí Jiřího 13. 12. 2026):
  * nová verze se stáhne na pozadí a přechod proběhne sám, ale jen
  * na bezpečné obrazovce — nikdy uprostřed hovoru, tréninku,
@@ -162,14 +183,64 @@ export function decideAutoUpdate(input: {
   autoEnabled: boolean;
   screenName: string;
   dismissed: boolean;
+  /**
+   * QA-005 (1.19.2): vrstva nad obrazovkou (PIN brána účtu,
+   * intro, průvodce, reset/ověření z odkazu). Obrazovka pod ní
+   * může být „bezpečná" (domov), ale přechod by vrstvu shodil —
+   * třeba PIN z ?ucet=1. Blokované = počkat, nikdy apply/banner.
+   */
+  blocked?: boolean;
+  /**
+   * QA-005: nová verze je opravdu stažená a připravená
+   * k aktivaci (PWA: čekající service worker s kompletním
+   * precache). Samotná zpráva z version.json připravenost
+   * neznamená — reload by mohl servírovat starou cache
+   * a míchat verze. Nepřipravené = počkat na stažení.
+   */
+  readyToApply?: boolean;
 }): AutoUpdateDecision {
   if (!input.available) return "none";
+  if (input.blocked) return input.autoEnabled ? "wait" : "none";
   if (input.autoEnabled) {
+    if (input.readyToApply === false) return "wait";
     return isSafeScreenForUpdate(input.screenName) ? "apply" : "wait";
   }
   return shouldShowUpdateBanner(true, input.screenName, input.dismissed)
     ? "banner"
     : "none";
+}
+
+/**
+ * Pojistka proti smyčce a souběhu záložek (QA-005, 1.19.2):
+ * automatický přechod na konkrétní cílovou verzi nejvýš jednou
+ * za cooldown; záznam je sdílený (localStorage), takže druhá
+ * záložka tutéž verzi znovu neaplikuje a stará záložka se
+ * nepřepne uprostřed práce — přejde až po cooldownu na
+ * bezpečné obrazovce, nebo ručně z banneru. Jiná (novější)
+ * cílová verze pojistkou projde hned.
+ */
+export const UPDATE_APPLY_COOLDOWN_MS = 10 * 60 * 1000;
+export const UPDATE_APPLIED_KEY = "mz-update-applied";
+
+export function shouldApplyUpdateNow(
+  last: { version: string; at: number } | null,
+  targetVersion: string,
+  now: number,
+): boolean {
+  if (!last) return true;
+  if (last.version !== targetVersion) return true;
+  return now - last.at >= UPDATE_APPLY_COOLDOWN_MS;
+}
+
+export function parseUpdateApplied(raw: string | null): { version: string; at: number } | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as { version?: unknown; at?: unknown };
+    if (typeof data.version !== "string" || typeof data.at !== "number") return null;
+    return { version: data.version, at: data.at };
+  } catch {
+    return null;
+  }
 }
 
 /** Jak často se průběžně kontroluje nová verze (15 minut). */

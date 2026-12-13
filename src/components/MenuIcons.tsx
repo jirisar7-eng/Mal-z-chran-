@@ -313,3 +313,27 @@ export function IconMusic({ size = 22 }: Props) {
     </>,
   );
 }
+
+/** Lupa (1.19.2) — Najdi nebezpečí v Dalším tréninku. */
+export function IconSearch({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L21 21" />
+    </>,
+  );
+}
+
+/** Rozcestí (1.19.2) — Rozhodovací příběhy v Dalším tréninku. */
+export function IconBranch({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <circle cx="6" cy="19" r="2.4" />
+      <circle cx="6" cy="5" r="2.4" />
+      <circle cx="18" cy="7" r="2.4" />
+      <path d="M6 16.6V7.4M6 12c5 0 6.5-1.2 9.6-2.8" />
+    </>,
+  );
+}

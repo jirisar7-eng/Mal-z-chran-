@@ -1,10 +1,10 @@
 /**
  * Testy SMTP TLS s připnutou CA (1.18.19) — interní poštovní
- * server (poštovní server) se self-signed certifikátem jen s CN, bez SAN.
+ * server (Mailcow) se self-signed certifikátem jen s CN, bez SAN.
  *
  * Mock STARTTLS server běží lokálně se self-signed certifikátem
  * vygenerovaným openssl (CN=localhost, bez SAN — stejně jako
- * živý poštovní server). Ověřuje:
+ * živý Mailcow). Ověřuje:
  *  - bez SMTP_TLS_CA_FILE se self-signed odmítne (kód v chybě),
  *  - se správnou CA odeslání projde včetně AUTH a zprávy,
  *  - se špatnou CA se odmítne,

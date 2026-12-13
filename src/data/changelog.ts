@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.19.1";
+export const APP_VERSION = "1.19.2";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.19.1 beta";
+export const APP_VERSION_LABEL = "1.19.2 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.19.2 beta",
+    date: "2026-12-13",
+    changes: [
+      "Sekce Další trénink je přepracovaná: zůstaly v ní jen tréninkové aktivity ve skupinách Volání a pomoc, Poznej a pamatuj si a Příběhy, každá s vlastní tematickou ikonou a barevnou kartou; na tabletu a počítači jsou karty ve dvou sloupcích. Moje odznaky se přesunuly do Profilů a Písničky se Samem i Vybarvování se Samem do sekce Více (na Domově zůstávají). Vánoční girlanda už nepřekrývá nadpis ani obsah",
+      "Slovenský web teď otevírá aplikaci rovnou slovensky: odkazy ze slovenských stránek nesou jazyk a aplikace si ho zapamatuje i po obnovení a bez internetu. Český web stejně tak otevírá češtinu a ruční změna jazyka v nastavení dál platí",
+      "Přímý odkaz do Účtu rodiče je spolehlivější: účet otevře jen platný odkaz, PIN brána zůstane i po obnovení stránky a po přechodu na novou verzi a neplatný parametr v adrese účet neotevře ani PIN neobejde",
+      "Aktualizace aplikace je bezpečnější: nová verze se stáhne na pozadí a přepne se až kompletní, nikdy uprostřed hovoru, tréninku ani na PIN bráně účtu. Když se přechod nepovede, běží dál funkční verze a aktualizaci nabídne tlačítko místo opakovaného obnovování",
+      "Oprava přepínačů funkcí: vypnutí funkce v administraci Synthesis Control se spolehlivě projeví v aplikaci i na serveru, který vypnutou funkci odmítne i přímým požadavkem. Server se Controlu ptá nejdřív vnitřní adresou a veřejnou má jako zálohu; při výpadku Controlu platí poslední ověřený stav a citlivé funkce (registrace a serverová AI) se po jeho vypršení raději zavřou. Administrace ukazuje potvrzený stav, čas synchronizace a rozpor místo neuložené změny",
+    ],
+  },
   {
     version: "1.19.1 beta",
     date: "2026-12-13",

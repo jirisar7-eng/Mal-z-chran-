@@ -11,7 +11,7 @@
  * - Scope: "openid profile email offline_access resource.invoke
  *   chatgpt.tokens.use.direct", resource=https://api.openai.com/v1
  * - První registrace: client_id=dynamic_agent_client +
- *   agent_name_hint="Bezpečně se Samem" + ext_agent_host_id (trvalý
+ *   agent_name_hint="Malý záchranář" + ext_agent_host_id (trvalý
  *   identifikátor hosta, urn:uuid:…, uložený v DB). Callback vrátí
  *   vydané client_id (oaiapp_…) — to se uloží a příště použije.
  * - Inference: POST https://api.openai.com/v1/responses, povinně

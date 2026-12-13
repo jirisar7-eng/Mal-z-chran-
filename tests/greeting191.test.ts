@@ -43,7 +43,16 @@ test("uvítání dispečerů bez opakování (1.19.1)", () => {
   const merged = mergeFeatureFlags({ ...DEFAULT_FEATURE_FLAGS }, { ...DEFAULT_FEATURE_FLAGS, freeCall: false, registration: false });
   assert.equal(merged.freeCall, false);
   assert.equal(merged.registration, false);
-  assert.equal(merged.serverAi, true);
+  // QA-001: citlivé funkce jsou výchozí fail-closed; zapnuté jsou
+  // jen po ověření z obou zdrojů.
+  assert.equal(merged.serverAi, false);
+  assert.equal(
+    mergeFeatureFlags(
+      { ...DEFAULT_FEATURE_FLAGS, serverAi: true, registration: true },
+      { ...DEFAULT_FEATURE_FLAGS, serverAi: true, registration: true },
+    ).serverAi,
+    true,
+  );
   assert.equal(merged.safetyExit, false);
   const app = readFileSync("src/App.tsx", "utf8");
   assert.ok(app.includes("fetchControlFeatures()"), "Control přepínače při obnově");

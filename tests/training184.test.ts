@@ -5,9 +5,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Přesun tréninku z „Více" (1.18.4): kvíz „Nauč se svou adresu"
- * a „Moje odznaky" jsou v Tréninku a jdou otevřít bez rodičovského
- * PINu. Ve Více zůstanou jen věci pro rodiče.
+ * Přesun tréninku z „Více" (1.18.4) a úklid Dalšího tréninku
+ * (1.19.2, Jiří): kvíz „Nauč se svou adresu" je v Tréninku,
+ * „Moje odznaky" patří do Profilů; obojí bez rodičovského PINu.
  */
 
 const candidates = [
@@ -38,17 +38,17 @@ test("1.18.4 trénink: kvíz ani odznaky nejsou ve Více", () => {
   }
 });
 
-test("1.18.4 trénink: karty kvízu a odznaků jsou v Tréninku (ScenarioList)", () => {
+test("trénink: kvíz v Tréninku, odznaky v Profilech (1.19.2)", () => {
   const list = read("src/components/ScenarioList.tsx");
   assert.ok(list.includes("Nauč se svou adresu"), "Trénink: chybí karta kvízu");
-  assert.ok(list.includes("Moje odznaky"), "Trénink: chybí karta odznaků");
+  assert.ok(!list.includes("Moje odznaky"), "Trénink: odznaky sem nepatří");
   assert.ok(list.includes("onAddress: () => void"), "Trénink: ScenarioList nemá onAddress");
-  assert.ok(list.includes("onBadges: () => void"), "Trénink: ScenarioList nemá onBadges");
-  assert.ok(list.includes("onAddress"), "Trénink: karta kvízu není napojená");
-  assert.ok(list.includes("onBadges"), "Trénink: karta odznaků není napojená");
-  // SVG ikony místo emoji (design 1.18.0).
-  assert.ok(list.includes("IconHome"), "Trénink: karta kvízu nemá SVG ikonu");
-  assert.ok(list.includes("IconStar"), "Trénink: karta odznaků nemá SVG ikonu");
+  assert.ok(!list.includes("onBadges"), "Trénink: ScenarioList nemá mít onBadges");
+  assert.ok(list.includes("IconPin"), "Trénink: karta kvízu nemá tematickou SVG ikonu");
+  const profiles = read("src/components/ProfilesScreen.tsx");
+  assert.ok(profiles.includes("Moje odznaky"), "Profily: chybí odznaky");
+  assert.ok(profiles.includes("onBadges"), "Profily: odznaky nejsou napojené");
+  assert.ok(profiles.includes("IconStar"), "Profily: odznaky nemají SVG ikonu");
 });
 
 test("1.18.4 trénink: otevření kvízu a odznaků nevyžaduje PIN", () => {
@@ -59,7 +59,7 @@ test("1.18.4 trénink: otevření kvízu a odznaků nevyžaduje PIN", () => {
   );
   assert.ok(
     app.includes('onBadges={() => setScreen({ name: "badges" })}'),
-    "App: odznaky z Tréninku nejdou přímo (bez goParent/PINu)",
+    "App: odznaky z Profilů/Domova nejdou přímo (bez goParent/PINu)",
   );
   assert.ok(app.includes('onAddress={() => goParent({ name: "settings", section: "address" })}'), "App: adresa z Více přes PIN (P2)");
   assert.ok(!app.includes('onBadges={() => goParent'), "App: odznaky pořád vedou přes PIN");

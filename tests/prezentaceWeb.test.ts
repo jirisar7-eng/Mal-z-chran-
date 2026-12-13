@@ -59,8 +59,9 @@ test("prezentace: kompaktní měřítko webu (12. 12. 2026)", () => {
   assert.ok(css.includes("body.christmas::before"));
   assert.ok(css.includes("sam-mascot-christmas.svg"));
   // Registrace z hlavičky na všech 38 stránkách CZ+SK.
-  for (const rel of ["index.html", "sk/index.html", "podpora.html", "sk/podpora.html"]) {
-    assert.ok(read(rel).includes('href="/app/?ucet=1"'), `${rel}: chybí /app/?ucet=1`);
+  // QA-003 (1.19.2): odkaz na účet nese i jazyk webu.
+  for (const [rel, lang] of [["index.html", "cs"], ["sk/index.html", "sk"], ["podpora.html", "cs"], ["sk/podpora.html", "sk"]] as const) {
+    assert.ok(read(rel).includes(`href="/app/?ucet=1&lang=${lang}"`), `${rel}: chybí /app/?ucet=1&lang=${lang}`);
   }
 });
 

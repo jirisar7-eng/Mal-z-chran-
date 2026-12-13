@@ -48,7 +48,7 @@ test("editor 1.18.22: celostránkový, flood fill, guma, zpět/vpřed, tisk, PNG
     assert.ok(screen.includes(needle), `editor: chybí ${needle}`);
   }
   assert.match(readFileSync("src/App.tsx", "utf8"), /ColoringScreen/);
-  assert.match(readFileSync("src/components/ScenarioList.tsx", "utf8"), /Vybarvování se Samem/);
+  assert.match(readFileSync("src/components/MoreScreen.tsx", "utf8"), /Vybarvování se Samem/);
   assert.match(readFileSync("src/components/HomeScreen.tsx", "utf8"), /Omalovánky/);
   const css = readFileSync("src/styles.css", "utf8");
   assert.match(css, /\.coloring-editor \{[^}]*position: fixed/);

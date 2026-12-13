@@ -1,7 +1,11 @@
 /**
- * Vzdálené přepínače funkcí (1.19.0) — klientská vrstva.
- * Server je autorita stavu; bez spojení platí bezpečné výchozí
- * hodnoty (SAFETY_EXIT vypnuté) a poslední známý stav z mezipaměti.
+ * Vzdálené přepínače funkcí (1.19.0, QA-001 v 1.19.2) —
+ * klientská vrstva. Backend Feature Resolver je autorita
+ * účinného stavu (místní přepínače AND Synthesis Control).
+ * Bez čerstvého ověření platí fail-closed pro citlivé funkce:
+ * SAFETY_EXIT, serverová AI a registrace jsou výchozí vypnuté
+ * a z mezipaměti platí jen po dobu TTL; necitlivé funkce drží
+ * poslední známý stav (vypnutí se offline nezruší).
  */
 import { fetchOrNetworkError, getSessionToken } from "./serverAi";
 
@@ -27,14 +31,46 @@ export interface FeatureFlagAuditEntry {
   createdAt: string;
 }
 
+export const SENSITIVE_FEATURE_KEYS: FeatureFlagKey[] = ["safetyExit", "serverAi", "registration"];
+/** Jak dlouho smí klient věřit uložené konfiguraci pro citlivé funkce. */
+export const FEATURE_FLAGS_STALE_TTL_MS = 5 * 60 * 1000;
+
 export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   safetyExit: false,
   freeCall: true,
-  serverAi: true,
+  // Citlivé funkce fail-closed: bez ověření ze serveru vypnuté.
+  serverAi: false,
   sync: true,
   feedback: true,
-  registration: true,
+  registration: false,
 };
+
+export interface FeatureResolverMeta {
+  mode: "control" | "last-verified" | "fail-closed" | "local-only" | string;
+  source: string | null;
+  verifiedAt: string | null;
+  ageSeconds: number | null;
+  stale: boolean;
+  cacheSeconds?: number;
+  ttlSeconds?: number;
+  bases?: string[];
+  lastError?: string | null;
+  lastAttemptAt?: string | null;
+}
+
+/** Po expiraci TTL citlivé funkce zavřít, necitlivé ponechat. */
+export function expireSensitiveFlags(
+  flags: Record<FeatureFlagKey, boolean>,
+  fetchedAtMs: number | null,
+  nowMs: number = Date.now(),
+): Record<FeatureFlagKey, boolean> {
+  if (fetchedAtMs !== null && nowMs - fetchedAtMs <= FEATURE_FLAGS_STALE_TTL_MS) {
+    return { ...flags, safetyExit: false };
+  }
+  const out = { ...flags, safetyExit: false };
+  for (const key of SENSITIVE_FEATURE_KEYS) out[key] = false;
+  return out;
+}
 
 const CACHE_KEY = "mz_feature_flags";
 
@@ -75,10 +111,19 @@ export function mergeFeatureFlags(
   return out;
 }
 
-export function cachedFeatureFlags(): Record<FeatureFlagKey, boolean> {
+export function cachedFeatureFlags(nowMs: number = Date.now()): Record<FeatureFlagKey, boolean> {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? normalizeFeatureFlags(JSON.parse(raw)) : { ...DEFAULT_FEATURE_FLAGS };
+    if (!raw) return { ...DEFAULT_FEATURE_FLAGS };
+    const parsed = JSON.parse(raw) as { fetchedAt?: unknown } | null;
+    const fetchedAtMs =
+      typeof parsed?.fetchedAt === "string" ? Date.parse(parsed.fetchedAt) : null;
+    // Stará mezipaměť bez času = neověřená: citlivé funkce zavřít.
+    return expireSensitiveFlags(
+      normalizeFeatureFlags(parsed),
+      fetchedAtMs !== null && Number.isNaN(fetchedAtMs) ? null : fetchedAtMs,
+      nowMs,
+    );
   } catch {
     return { ...DEFAULT_FEATURE_FLAGS };
   }
@@ -90,8 +135,14 @@ export async function fetchFeatureFlags(apiBase: string): Promise<Record<Feature
     const data = (await res.json().catch(() => null)) as unknown;
     if (!res.ok || !data) return cachedFeatureFlags();
     const flags = normalizeFeatureFlags(data);
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ flags })); } catch { /* mezipaměť není povinná */ }
-    return flags;
+    const resolver = (data as { resolver?: unknown }).resolver ?? null;
+    try {
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({ flags, fetchedAt: new Date().toISOString(), resolver }),
+      );
+    } catch { /* mezipaměť není povinná */ }
+    return { ...flags, safetyExit: false };
   } catch {
     return cachedFeatureFlags();
   }
@@ -108,14 +159,45 @@ async function adminFlagsFetch<T>(apiBase: string, path: string, options: { meth
     },
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
-  const data = (await res.json().catch(() => ({ ok: false, error: "Neplatná odpověď serveru." }))) as T & { ok?: boolean; error?: string };
-  if (!res.ok || data.ok === false) throw new Error(data.error ?? "Požadavek se nezdařil.");
+  const data = (await res.json().catch(() => ({ ok: false, error: "Neplatná odpověď serveru." }))) as T & {
+    ok?: boolean; error?: string; code?: string; feature?: FeatureFlag;
+  };
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.error ?? "Požadavek se nezdařil.") as Error & {
+      code?: string; feature?: FeatureFlag; status?: number;
+    };
+    err.code = data.code;
+    err.feature = data.feature;
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
-export async function fetchAdminFeatureFlags(apiBase: string): Promise<{ flags: FeatureFlag[]; audit: FeatureFlagAuditEntry[] }> {
-  const data = await adminFlagsFetch<{ features: FeatureFlag[]; audit?: FeatureFlagAuditEntry[] }>(apiBase, "/api/admin/features");
-  return { flags: data.features, audit: data.audit ?? [] };
+export interface AdminFeatureFlagsState {
+  flags: FeatureFlag[];
+  audit: FeatureFlagAuditEntry[];
+  /** Účinný stav z backend resolveru (místní AND Control). */
+  effective: Record<FeatureFlagKey, boolean> | null;
+  resolver: FeatureResolverMeta | null;
+  serverTime: string | null;
+}
+
+export async function fetchAdminFeatureFlags(apiBase: string): Promise<AdminFeatureFlagsState> {
+  const data = await adminFlagsFetch<{
+    features: FeatureFlag[];
+    audit?: FeatureFlagAuditEntry[];
+    effective?: Record<FeatureFlagKey, boolean>;
+    resolver?: FeatureResolverMeta;
+    serverTime?: string;
+  }>(apiBase, "/api/admin/features");
+  return {
+    flags: data.features,
+    audit: data.audit ?? [],
+    effective: data.effective ?? null,
+    resolver: data.resolver ?? null,
+    serverTime: data.serverTime ?? null,
+  };
 }
 
 export async function setAdminFeatureFlag(
@@ -123,10 +205,11 @@ export async function setAdminFeatureFlag(
   key: FeatureFlagKey,
   enabled: boolean,
   confirm = false,
+  expectedEnabled?: boolean,
 ): Promise<FeatureFlag> {
   const data = await adminFlagsFetch<{ feature: FeatureFlag }>(apiBase, `/api/admin/features/${key}`, {
     method: "POST",
-    body: { enabled, confirm },
+    body: { enabled, confirm, expectedEnabled },
   });
   return data.feature;
 }

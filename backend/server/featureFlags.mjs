@@ -45,10 +45,16 @@ export const featureFlagEnabled = isFeatureEnabled;
  * Změna stavu. Citlivá funkce vyžaduje confirm=true; bez něj
  * vrátí { confirmationRequired: true } a nic nezmění.
  */
-export function setFeatureFlag(db, key, enabled, actor, confirm = false) {
+export function setFeatureFlag(db, key, enabled, actor, confirm = false, expectedEnabled = undefined) {
   const f = byKey.get(key);
   if (!f) return null;
-  if (f.sensitive && confirm !== true) return { confirmationRequired: true, key, enabled: isFeatureEnabled(db, key) };
+  const current = isFeatureEnabled(db, key);
+  // Souběžný admin (QA-001/002): kdo vycházel ze zastaralého
+  // stavu, dostane konflikt s potvrzeným stavem, ne tichý přepis.
+  if (typeof expectedEnabled === "boolean" && expectedEnabled !== current) {
+    return { conflict: true, key, enabled: current };
+  }
+  if (f.sensitive && confirm !== true) return { confirmationRequired: true, key, enabled: current };
   db.prepare(`INSERT INTO feature_flags (key, enabled, updated_at, updated_by)
     VALUES (?, ?, datetime('now'), ?)
     ON CONFLICT(key) DO UPDATE SET enabled=excluded.enabled,
@@ -58,49 +64,214 @@ export function setFeatureFlag(db, key, enabled, actor, confirm = false) {
 }
 
 /**
- * Přepínače ze Synthesis Controlu (1.19.1): backend se ptá
- * veřejného endpointu Controlu (cache 30 s) a funkce platí,
- * jen když ji povolují backend I Control. Vypnutí v Controlu
- * tak vynutí i server (registrace, serverová AI, sync,
- * podněty), ne jen klient. Když Control neodpovídá, platí
- * místní přepínače jako dosud (fail-open na místní stav).
- * Adresa: env CONTROL_BASE_URL, výchozí control.tatovacesta.cz;
- * prázdná hodnota konzultaci vypne (testy).
+ * Feature Resolver (1.19.1, oprava QA-001 v 1.19.2): backend je
+ * autorita účinného stavu. Funkce platí, jen když ji povolují
+ * místní přepínače I Synthesis Control (AND). Vypnutí v Controlu
+ * tak vynutí i přímé API (403 feature_disabled), ne jen klient.
+ *
+ * Adresy: výchozí je nejdřív INTERNÍ adresa kontejneru
+ * http://synthesis-control:8787 (stejná Docker síť jako backend)
+ * a teprve jako záloha veřejná https://control.tatovacesta.cz.
+ * Dřív backend volal jen veřejnou adresu z vlastní sítě (hairpin
+ * přes reverzní proxy); když to selhalo, tiše platily místní
+ * přepínače a vypnutí v Controlu se na serveru neprojevilo.
+ * Env CONTROL_BASE_URL adresy přepíše (jedna, nebo více
+ * oddělených čárkou v pořadí zkoušení); prázdná hodnota
+ * konzultaci výslovně vypne (lokální vývoj/testy bez Controlu,
+ * režim "local-only" — v produkci se nenastavuje).
+ *
+ * Výpadek Controlu (fail-closed pro citlivé, QA-001):
+ * - odpověď se přijme, jen když je úplná (všechny známé klíče
+ *   boolean, ok=true, shodný productId); částečná/neplatná
+ *   odpověď je chyba a zkouší se další adresa,
+ * - poslední OVĚŘENÁ konfigurace platí po dobu TTL
+ *   (CONTROL_STALE_TTL_MS, výchozí 5 minut) a její stáří je
+ *   viditelné v /api/features (resolver.verifiedAt/ageSeconds),
+ * - po expiraci TTL, nebo když se Control nikdy nepodařilo
+ *   ověřit, jsou CITLIVÉ funkce (safetyExit, serverAi,
+ *   registration) vypnuté bez ohledu na místní stav,
+ * - necitlivé funkce po expiraci drží vypnutí z poslední
+ *   ověřené konfigurace (kill switch se výpadkem nezruší),
+ *   jinak platí místní přepínače,
+ * - SAFETY_EXIT je účinně vypnutý vždy (v kódu neaktivní).
+ * Čerstvá odpověď se drží v cache CONTROL_CACHE_MS (30 s);
+ * po neúspěšném pokusu se další zkouší nejdřív za stejnou dobu,
+ * aby výpadek Controlu nezatěžoval každý požadavek.
  */
-let controlCache = { at: 0, flags: null };
-export async function fetchControlFlags(fetchImpl = fetch) {
-  const base = (process.env.CONTROL_BASE_URL ?? "https://control.tatovacesta.cz").replace(/\/+$/, "");
-  if (!base) return null;
-  if (Date.now() - controlCache.at < 30000) return controlCache.flags;
-  try {
-    const res = await fetchImpl(`${base}/v1/products/BEZPECNE_SE_SAMEM/features`, {
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
-    const flags = {};
-    for (const f of FEATURE_FLAGS) {
-      if (typeof data?.features?.[f.key] === "boolean") flags[f.key] = data.features[f.key];
+export const CONTROL_DEFAULT_BASE_URLS = [
+  "http://synthesis-control:8787",
+  "https://control.tatovacesta.cz",
+];
+export const CONTROL_PRODUCT_ID = "BEZPECNE_SE_SAMEM";
+function envMs(env, name, fallback) {
+  const raw = env?.[name];
+  if (raw === undefined || raw === "") return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : fallback;
+}
+export function controlCacheMs(env = process.env) {
+  return envMs(env, "CONTROL_CACHE_MS", 30_000);
+}
+export function controlStaleTtlMs(env = process.env) {
+  return envMs(env, "CONTROL_STALE_TTL_MS", 300_000);
+}
+export function controlBaseUrls(env = process.env) {
+  const raw = env.CONTROL_BASE_URL;
+  if (raw === undefined) return [...CONTROL_DEFAULT_BASE_URLS];
+  return raw.split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
+}
+function sourceKind(base) {
+  if (base === CONTROL_DEFAULT_BASE_URLS[0]) return "internal";
+  if (base === CONTROL_DEFAULT_BASE_URLS[1]) return "public";
+  return "custom";
+}
+let resolverState = { verified: null, lastAttemptAt: 0, lastError: null, inflight: null };
+export function resetControlFlagsCache() {
+  resolverState = { verified: null, lastAttemptAt: 0, lastError: null, inflight: null };
+}
+function parseControlFlags(data) {
+  if (!data || typeof data !== "object" || data.ok !== true) return null;
+  if (data.productId !== undefined && data.productId !== CONTROL_PRODUCT_ID) return null;
+  const features = data.features;
+  if (!features || typeof features !== "object" || Array.isArray(features)) return null;
+  const flags = {};
+  for (const f of FEATURE_FLAGS) {
+    if (typeof features[f.key] !== "boolean") return null;
+    flags[f.key] = features[f.key];
+  }
+  return flags;
+}
+async function refreshControl(fetchImpl, nowMs) {
+  const bases = controlBaseUrls();
+  resolverState.lastAttemptAt = nowMs;
+  let lastError = null;
+  for (const base of bases) {
+    try {
+      const res = await fetchImpl(`${base}/v1/products/${CONTROL_PRODUCT_ID}/features`, {
+        signal: AbortSignal.timeout(3000),
+        headers: { accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const flags = parseControlFlags(await res.json());
+      if (!flags) throw new Error("neplatná nebo neúplná odpověď");
+      resolverState.verified = { flags, at: nowMs, source: sourceKind(base) };
+      resolverState.lastError = null;
+      return true;
+    } catch (err) {
+      lastError = `${sourceKind(base)}: ${err?.cause?.code ?? err?.name ?? "chyba"}: ${err?.message ?? err}`;
+      console.warn(`[control] přepínače z ${base} nedostupné (${lastError})`);
     }
-    controlCache = { at: Date.now(), flags: Object.keys(flags).length ? flags : null };
-  } catch {
-    controlCache = { at: Date.now(), flags: null };
   }
-  return controlCache.flags;
+  resolverState.lastError = lastError;
+  const v = resolverState.verified;
+  console.warn(
+    v
+      ? `[control] Synthesis Control neodpovídá; platí poslední ověřená konfigurace z ${new Date(v.at).toISOString()} (TTL ${Math.round(controlStaleTtlMs() / 1000)} s, pak fail-closed pro citlivé funkce)`
+      : "[control] Synthesis Control neodpovídá a žádná ověřená konfigurace není; citlivé funkce jsou vypnuté (fail-closed)",
+  );
+  return false;
 }
-export async function getEffectiveFeatureFlags(db, fetchImpl) {
+function normalizeOptions(options) {
+  if (typeof options === "function") return { fetchImpl: options, nowMs: Date.now() };
+  const now = options?.now;
+  return {
+    fetchImpl: options?.fetchImpl ?? fetch,
+    nowMs: now instanceof Date ? now.getTime() : typeof now === "number" ? now : Date.now(),
+  };
+}
+/**
+ * Účinné přepínače + metadata resolveru. Veřejná metadata
+ * neobsahují adresy ani text chyby; detail pro admina přidá
+ * volající z resolverAdminMeta().
+ */
+export async function resolveFeatureFlags(db, options) {
+  const { fetchImpl, nowMs } = normalizeOptions(options);
   const local = getFeatureFlags(db);
-  const control = await fetchControlFlags(fetchImpl);
-  if (!control) return local;
-  const out = { ...local };
-  for (const key of Object.keys(out)) {
-    if (typeof control[key] === "boolean") out[key] = local[key] && control[key];
+  const bases = controlBaseUrls();
+  const cacheMs = controlCacheMs();
+  const ttlMs = controlStaleTtlMs();
+  if (!bases.length) {
+    return {
+      flags: { ...local, safetyExit: false },
+      resolver: {
+        mode: "local-only", source: null, verifiedAt: null,
+        ageSeconds: null, stale: false,
+        cacheSeconds: Math.round(cacheMs / 1000), ttlSeconds: Math.round(ttlMs / 1000),
+      },
+    };
   }
-  out.safetyExit = false;
-  return out;
+  const freshEnough =
+    resolverState.verified && nowMs - resolverState.verified.at < cacheMs;
+  const attemptedRecently =
+    resolverState.lastAttemptAt > 0 && nowMs - resolverState.lastAttemptAt < cacheMs;
+  let refreshedOk = false;
+  if (resolverState.inflight) {
+    // Souběžný dotaz během refresh musí počkat na jeho výsledek,
+    // jinak by viděl prázdnou/zastaralou konfiguraci.
+    refreshedOk = await resolverState.inflight;
+  } else if (!freshEnough && !attemptedRecently) {
+    resolverState.inflight = refreshControl(fetchImpl, nowMs)
+      .catch(() => false /* refreshControl chyby loguje sám */)
+      .finally(() => { resolverState.inflight = null; });
+    refreshedOk = await resolverState.inflight;
+  }
+  const v = resolverState.verified;
+  const ageMs = v ? Math.max(0, nowMs - v.at) : null;
+  const withinTtl = v !== null && ageMs <= ttlMs;
+  const flags = {};
+  for (const f of FEATURE_FLAGS) {
+    if (withinTtl) flags[f.key] = local[f.key] && v.flags[f.key];
+    else if (f.sensitive) flags[f.key] = false;
+    else flags[f.key] = local[f.key] && (v ? v.flags[f.key] : true);
+  }
+  flags.safetyExit = false;
+  const mode = !withinTtl
+    ? "fail-closed"
+    : refreshedOk || (ageMs < cacheMs && !resolverState.lastError)
+      ? "control"
+      : "last-verified";
+  return {
+    flags,
+    resolver: {
+      mode,
+      source: v?.source ?? null,
+      verifiedAt: v ? new Date(v.at).toISOString() : null,
+      ageSeconds: ageMs === null ? null : Math.floor(ageMs / 1000),
+      stale: v !== null && !refreshedOk && ageMs >= cacheMs,
+      cacheSeconds: Math.round(cacheMs / 1000),
+      ttlSeconds: Math.round(ttlMs / 1000),
+    },
+  };
 }
-export async function isFeatureEnabledEffective(db, key, fetchImpl) {
-  if (!isFeatureEnabled(db, key)) return false;
-  const control = await fetchControlFlags(fetchImpl);
-  return control && typeof control[key] === "boolean" ? control[key] : true;
+/** Detail resolveru jen pro administrátora (adresy, chyba). */
+export function resolverAdminMeta() {
+  return {
+    bases: controlBaseUrls(),
+    lastError: resolverState.lastError,
+    lastAttemptAt: resolverState.lastAttemptAt
+      ? new Date(resolverState.lastAttemptAt).toISOString()
+      : null,
+  };
+}
+export async function fetchControlFlags(fetchImpl = fetch) {
+  const bases = controlBaseUrls();
+  if (!bases.length) return null;
+  const nowMs = Date.now();
+  const cacheMs = controlCacheMs();
+  if (
+    !(resolverState.verified && nowMs - resolverState.verified.at < cacheMs) &&
+    !(resolverState.lastAttemptAt > 0 && nowMs - resolverState.lastAttemptAt < cacheMs)
+  ) {
+    await refreshControl(fetchImpl, nowMs);
+  }
+  const v = resolverState.verified;
+  return v && nowMs - v.at <= controlStaleTtlMs() ? v.flags : null;
+}
+export async function getEffectiveFeatureFlags(db, options) {
+  return (await resolveFeatureFlags(db, options)).flags;
+}
+export async function isFeatureEnabledEffective(db, key, options) {
+  if (!byKey.has(key)) return false;
+  const { flags } = await resolveFeatureFlags(db, options);
+  return flags[key] === true;
 }

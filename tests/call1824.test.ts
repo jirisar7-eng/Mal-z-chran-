@@ -55,7 +55,8 @@ test("hovor B: dětská minima, responzivita a slovenské fráze", () => {
   assert.ok(css.includes(".call-card .opt { display: flex;"), "odpovědi nejsou řádek s piktogramem");
   assert.ok(css.includes(".brake-row { display: grid; grid-template-columns: 1fr 1fr 1fr;"), "brzdy nejsou v jedné řadě");
   assert.ok(css.includes(".wrap-training { padding-bottom: 64px; }"), "mezera pod tréninkem způsobuje scroll");
-  assert.ok(css.includes("body.christmas { padding-top: 44px; }"), "vánoční tečky můžou překrýt text");
+  assert.ok(css.includes("padding-top: calc(48px + env(safe-area-inset-top"), "vánoční girlanda můžou překrýt text");
+  assert.ok(!css.includes("body.christmas::before {\n  content: \"\"; position: fixed"), "girlanda nesmí být fixed přes obsah");
   const responsive = read("src/styles/responsive.css");
   assert.ok(responsive.includes("@media (max-width: 359px)"), "chybí malé telefony");
   assert.ok(responsive.includes(".call-persona .avatar-img { width: 96px;"), "chybí tablet/desktop avatar");

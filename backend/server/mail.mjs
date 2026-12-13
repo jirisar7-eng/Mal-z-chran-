@@ -8,13 +8,13 @@
  * ticket / podnět. Nic jiného se e-mailem neposílá.
  *
  * Konfigurace z prostředí (.env, nikdy do Gitu):
- *   SMTP_HOST     server, např. mail.tatovacesta.cz (poštovní server)
+ *   SMTP_HOST     server, např. mail.tatovacesta.cz (Mailcow)
  *   SMTP_PORT     port (výchozí 587)
  *   SMTP_SECURE   none | starttls | tls; výchozí podle portu
  *                 (465 = tls, 587 = starttls, jinak none).
  *                 "none" je jen pro lokální mock/test — heslo by
  *                 šlo po síti otevřeně, v produkci se nepoužívá.
- *   SMTP_USER     uživatel (u poštovní server celá adresa schránky)
+ *   SMTP_USER     uživatel (u Mailcow celá adresa schránky)
  *   SMTP_PASS     heslo schránky — nikdy do logu ani do Gitu
  *   SMTP_FROM     odesílatel, např. sam@tatovacesta.cz nebo
  *                 "Bezpečně se Samem <sam@tatovacesta.cz>"
@@ -22,7 +22,7 @@
  *                 ADMIN_EMAILS, jinak SMTP_FROM
  *   SMTP_TLS_CA_FILE cesta k PEM souboru s CA/certifikátem
  *                 interního poštovního serveru (1.18.19) — pro
- *                 self-signed certifikát poštovní server v interní síti.
+ *                 self-signed certifikát Mailcow v interní síti.
  *                 Ověřování TLS zůstává zapnuté
  *                 (rejectUnauthorized: true), jen se důvěřuje
  *                 tomuto konkrétnímu certifikátu. Bez nastavení

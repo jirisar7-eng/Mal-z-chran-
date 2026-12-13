@@ -1354,6 +1354,7 @@ body.christmas {
   border-image: repeating-linear-gradient(90deg, #1F7A68 0 44px, #C23B4E 44px 88px) 1;
 }
 body.christmas .sam-hat { display: block; }
+body.christmas .wrap { position: relative; z-index: 1; }
 body.christmas .card { border-color: #1F7A68; border-width: 2px; }
 /* Vánoční vzhled v tmavém režimu (1.18.20): světlý gradient nahoře
    by světlý text spolkl (kontrast ~1:1) — v tmavém režimu zůstává
@@ -1367,11 +1368,15 @@ body.christmas .card { border-color: #1F7A68; border-width: 2px; }
   background-attachment: fixed;
 }
 :root[data-theme="dark"] body.christmas .card { border-color: var(--blue); }
-body.christmas { padding-top: 44px; }
+/* Girlanda nesmí překrývat nadpis ani obsah (Jiřího screenshot
+   13. 12. 2026): není fixed, odjede se stránkou a obsah začíná
+   až pod ní včetně bezpečné zóny zařízení. */
+body.christmas { padding-top: calc(48px + env(safe-area-inset-top, 0px)); }
+html:has(body.christmas) { scroll-padding-top: 56px; }
 
 body.christmas::before {
-  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 30px;
-  pointer-events: none; z-index: 60;
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 30px;
+  pointer-events: none; z-index: 0;
   background:
     radial-gradient(circle at 14px 20px, #C23B4E 7px, #fff 8px, transparent 9px) 0 0 / 84px 30px repeat-x,
     radial-gradient(circle at 42px 24px, #F6C945 7px, #fff 8px, transparent 9px) 0 0 / 84px 30px repeat-x,
@@ -1382,7 +1387,7 @@ body.christmas::before {
 /* Padající sníh jen 15 vteřin po vstupu, pak sám zmizí.
    Klidný režim a prefers-reduced-motion ho vypínají. */
 body.christmas::after {
-  content: ""; position: fixed; inset: -60px 0 0 0; pointer-events: none; z-index: 59;
+  content: ""; position: fixed; inset: -60px 0 0 0; pointer-events: none; z-index: 0;
   background:
     radial-gradient(circle, #fff 3px, transparent 4px) 20px 0 / 130px 170px,
     radial-gradient(circle, rgba(255,255,255,.85) 2.4px, transparent 3.4px) 80px 60px / 170px 210px,
@@ -1687,4 +1692,86 @@ h2 > svg, h3 > svg { vertical-align: -3px; margin-right: 2px; }
 @media (max-width: 480px) {
   .scen-illustration.photo { width: 80px; height: 56px; }
   .home-head .mascot { width: 96px; height: 64px; }
+}
+
+/* --- Další trénink (1.19.2, Jiřího screenshot 13. 12. 2026) ---
+   Jen tréninkové aktivity ve třech skupinách; každá karta má
+   vlastní tematickou ikonu v barevné dlaždici a akcent skupiny,
+   ne jednotné řádky menu. Mobil 1 sloupec, tablet/desktop
+   2 sloupce; dotykový cíl i text dítěte drží minima. */
+.train-more { display: block; }
+.train-group { margin-bottom: 20px; }
+.train-group-title {
+  font-size: 20px;
+  margin: 6px 0 10px;
+  /* Nadpis nikdy pod vánoční girlandou ani jinou dekorací. */
+  position: relative;
+  z-index: 1;
+}
+.train-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.train-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 96px;
+  padding: 16px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-left: 8px solid var(--train-accent, var(--blue));
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.train-card:active { background: var(--surface-soft); }
+.train-card:focus-visible {
+  outline: 3px solid var(--train-accent, var(--blue));
+  outline-offset: 2px;
+}
+.train-card-ico {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--train-soft, var(--blue-soft));
+  color: var(--train-accent, var(--blue-dark));
+}
+.train-card-text { flex: 1; min-width: 0; }
+.train-card-title { display: block; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.train-card-sub { display: block; font-size: 17px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.train-card .chev { font-size: 28px; color: var(--muted); line-height: 1; flex-shrink: 0; }
+.train-card.accent-sky { --train-accent: var(--sky); --train-soft: var(--sky-soft); }
+.train-card.accent-lilac { --train-accent: var(--lilac); --train-soft: var(--lilac-soft); }
+.train-card.accent-coral { --train-accent: var(--coral); --train-soft: var(--coral-soft); }
+.train-card.accent-sun { --train-accent: var(--warn-ink); --train-soft: var(--sun-soft); }
+.train-card.accent-blue { --train-accent: var(--blue); --train-soft: var(--blue-soft); }
+.train-freecall {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--blue-soft);
+  border: 2px solid var(--blue);
+  border-radius: 20px;
+  --train-accent: var(--blue-dark);
+  --train-soft: var(--surface);
+}
+.train-freecall-text { flex: 1; min-width: 0; }
+.train-freecall .btn { margin-top: 12px; width: 100%; min-height: 56px; }
+@media (min-width: 600px) {
+  /* Tablet a desktop: karty vedle sebe, text se neroztahuje. */
+  .train-grid { grid-template-columns: 1fr 1fr; }
+  .train-card { min-height: 112px; }
+  .train-freecall .btn { width: auto; min-width: 280px; }
+}
+@media (max-width: 359px) {
+  .train-card { padding: 14px; gap: 12px; }
+  .train-card-ico { flex-basis: 52px; width: 52px; height: 52px; }
+  .train-card-title { font-size: 19px; }
 }

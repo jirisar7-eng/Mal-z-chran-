@@ -34,6 +34,15 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // QA-003/004/005 (1.19.2): jazyk z webu, deep link, cache.
+  "Slovenský web teď otevírá aplikaci rovnou slovensky: odkazy ze slovenských stránek nesou jazyk a aplikace si ho zapamatuje i po obnovení a bez internetu. Český web stejně tak otevírá češtinu a ruční změna jazyka v nastavení dál platí": "Slovenský web teraz otvára aplikáciu rovno po slovensky: odkazy zo slovenských stránok nesú jazyk a aplikácia si ho zapamätá aj po obnovení a bez internetu. Český web rovnako otvára češtinu a ručná zmena jazyka v nastaveniach platí ďalej",
+  "Přímý odkaz do Účtu rodiče je spolehlivější: účet otevře jen platný odkaz, PIN brána zůstane i po obnovení stránky a po přechodu na novou verzi a neplatný parametr v adrese účet neotevře ani PIN neobejde": "Priamy odkaz do Účtu rodiča je spoľahlivejší: účet otvorí len platný odkaz, PIN brána zostane aj po obnovení stránky a po prechode na novú verziu a neplatný parameter v adrese účet neotvorí ani PIN neobíde",
+  "Aktualizace aplikace je bezpečnější: nová verze se stáhne na pozadí a přepne se až kompletní, nikdy uprostřed hovoru, tréninku ani na PIN bráně účtu. Když se přechod nepovede, běží dál funkční verze a aktualizaci nabídne tlačítko místo opakovaného obnovování": "Aktualizácia aplikácie je bezpečnejšia: nová verzia sa stiahne na pozadí a prepne sa až kompletná, nikdy uprostred hovoru, tréningu ani na PIN bráne účtu. Keď sa prechod nepodarí, beží ďalej funkčná verzia a aktualizáciu ponúkne tlačidlo namiesto opakovaného obnovovania",
+  "Nová verze je připravená. Aktualizovat?": "Nová verzia je pripravená. Aktualizovať?",
+  "Aktualizovat teď": "Aktualizovať teraz",
+  "Než začnete trénovat": "Skôr než začnete trénovať",
+  "Tohle je zkušební verze, ne hotový produkt. Přečtěte si prosím, co aplikace umí — a co zatím neumí.": "Toto je skúšobná verzia, nie hotový produkt. Prečítajte si prosím, čo aplikácia vie — a čo zatiaľ nevie.",
+  "Bezpečně se Samem je pořád ve vývoji a testuje se s prvními rodinami. Některé věci už fungují spolehlivě, jiné se teprve dokončují a ověřují.": "Bezpečne so Samom je stále vo vývoji a testuje sa s prvými rodinami. Niektoré veci už fungujú spoľahlivo, iné sa ešte dokončujú a overujú.",
   "Ikony jsou přepracované do jednotného duotónového stylu: všech 23 scénářů má vlastní tematickou ikonu místo emoji, navigace má domeček a mřížku, kategorie a piktogramy odpovědí jsou sjednocené": "Ikony sú prepracované do jednotného duotónového štýlu: všetkých 23 scenárov má vlastnú tematickú ikonu namiesto emoji, navigácia má domček a mriežku, kategórie a piktogramy odpovedí sú zjednotené",
   "Administrace Synthesis Control je přepracovaná: přehledové karty, přepínače funkcí jako vypínače a tabulka licenčních klíčů, která se na mobilu skládá do karet bez lámání textu": "Administrácia Synthesis Control je prepracovaná: prehľadové karty, prepínače funkcií ako vypínače a tabuľka licenčných kľúčov, ktorá sa na mobile skladá do kariet bez lámania textu",
   "Přepínače funkcí ze Synthesis Controlu platí hned: aplikace je načítá při startu, návratu do popředí, připojení k síti i každých 15 minut a funkce je zapnutá, jen když ji povolují server i Control. Vypnutý volný hovor se nenabízí a vypnutá registrace se v účtu rodiče nenabízí, server ji odmítne taky": "Prepínače funkcií zo Synthesis Controlu platia hneď: aplikácia ich načítava pri štarte, návrate do popredia, pripojení k sieti aj každých 15 minút a funkcia je zapnutá, len keď ju povoľujú server aj Control. Vypnutý voľný hovor sa neponúka a vypnutá registrácia sa v účte rodiča neponúka, server ju odmietne tiež",
@@ -47,6 +56,8 @@ export const PHRASES_SK: Record<string, string> = {
   "Dispečer reaguje hned jako skutečný: po tvé větě se okamžitě ukáže potvrzení, odpovídá krátkými větami a přímou otázkou bez dlouhého vysvětlování a větu mimo nouzi krátce odmítne a vrátí tě k tréninku": "Dispečer reaguje hneď ako skutočný: po tvojej vete sa okamžite ukáže potvrdenie, odpovedá krátkymi vetami a priamou otázkou bez dlhého vysvetľovania a vetu mimo núdze krátko odmietne a vráti ťa k tréningu",
   "Rozumím. Poslouchám tě.": "Rozumiem. Počúvam ťa.",
   "To sem nepatří. Trénujeme volání o pomoc. Co se stalo?": "To sem nepatrí. Trénujeme volanie o pomoc. Čo sa stalo?",
+  // Oprava přepínačů funkcí — hairpin (1.19.2).
+  "Oprava přepínačů funkcí: vypnutí podnětů nebo registrace v administraci Synthesis Control se teď spolehlivě projeví i na serveru aplikace. Server se Controlu ptá nejdřív vnitřní adresou a veřejnou má jako zálohu; když Control neodpovídá, zapíše to do logu místo tichého přehlédnutí": "Oprava prepínačov funkcií: vypnutie podnetov alebo registrácie v administrácii Synthesis Control sa teraz spoľahlivo prejaví aj na serveri aplikácie. Server sa Controlu pýta najprv vnútornou adresou a verejnú má ako zálohu; keď Control neodpovedá, zapíše to do logu namiesto tichého prehliadnutia",
   // Uvítání dispečerů bez opakování (1.19.1).
   "Dobrý den, hasiči 150, tady Tom. Co se stalo?": "Dobrý deň, hasiči 150, tu Tom. Čo sa stalo?",
   "Dobrý den, záchranka 155, tady Lucka. Co se stalo?": "Dobrý deň, záchranka 155, tu Lucka. Čo sa stalo?",
@@ -731,6 +742,10 @@ export const PHRASES_SK: Record<string, string> = {
   "Méně témat": "Menej tém",
   "Náhodná situace": "Náhodná situácia",
   "Další trénink:": "Ďalší tréning:",
+  "Sekce Další trénink je přepracovaná: zůstaly v ní jen tréninkové aktivity ve skupinách Volání a pomoc, Poznej a pamatuj si a Příběhy, každá s vlastní tematickou ikonou a barevnou kartou; na tabletu a počítači jsou karty ve dvou sloupcích. Moje odznaky se přesunuly do Profilů a Písničky se Samem i Vybarvování se Samem do sekce Více (na Domově zůstávají). Vánoční girlanda už nepřekrývá nadpis ani obsah": "Sekcia Ďalší tréning je prepracovaná: zostali v nej len tréningové aktivity v skupinách Volanie a pomoc, Poznaj a pamätaj si a Príbehy, každá s vlastnou tematickou ikonou a farebnou kartou; na tablete a počítači sú karty v dvoch stĺpcoch. Moje odznaky sa presunuli do Profilov a Pesničky so Samom aj Vyfarbovanie so Samom do sekcie Viac (na Domove zostávajú). Vianočná girlanda už neprekrýva nadpis ani obsah",
+  "Volání a pomoc": "Volanie a pomoc",
+  "Poznej a pamatuj si": "Poznaj a pamätaj si",
+  "Příběhy": "Príbehy",
   "Nebo si povídej volně:": "Alebo sa rozprávaj voľne:",
   "Volný hovor s AI dispečerem": "Voľný hovor s AI dispečerom",
   "Zapnout AI dispečera": "Zapnúť AI dispečera",

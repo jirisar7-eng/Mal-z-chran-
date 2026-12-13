@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
 import {
-  IconBook, IconFamily, IconGear, IconHelp, IconHome, IconLock,
+  IconBook, IconFamily, IconGear, IconHelp, IconHome, IconLock, IconMusic,
   IconPalette, IconPerson, IconPhone, IconRobot, IconShield, IconSound, IconStar,
 } from "./MenuIcons";
 
@@ -49,6 +49,9 @@ interface Props {
   onStats: () => void;
   onContact: () => void;
   onLanding: () => void;
+  /** Zábava mimo trénink (1.19.2: přesunuto z Dalšího tréninku). */
+  onSongs: () => void;
+  onColoring: () => void;
 }
 
 interface Row {
@@ -75,6 +78,8 @@ export default function MoreScreen(props: Props) {
         { id: "parents", title: "Přehled pokroku", keywords: "pokrok hvezdicky dovednosti rodice prehled", icon: <IconStar size={22} />, onClick: props.onParents },
         { id: "custom", title: "Vlastní situace", keywords: "vlastni situace vytvorit upravit smazat scenar", icon: <IconBook size={22} />, onClick: props.onCustom },
         { id: "topics", title: "Témata výuky", keywords: "temata vyuky najdi nebezpecí rozhodovaci socialni pribehy zapnout vypnout", icon: <IconBook size={22} />, onClick: props.onTopics },
+        { id: "songs", title: "Písničky se Samem", keywords: "pisnicky pisnicka hudba hymna cisla sam poslech", icon: <IconMusic size={22} />, onClick: props.onSongs },
+        { id: "coloring", title: "Vybarvování se Samem", keywords: "vybarvovani omalovanky obrazek tisk kresleni", icon: <IconPalette size={22} />, onClick: props.onColoring },
       ],
     },
     {

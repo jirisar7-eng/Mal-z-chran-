@@ -44,7 +44,7 @@ test("citlivá funkce bez potvrzení 409 a nic se nezmění, s potvrzením projd
   assert.equal(yes.status, 200);
   assert.equal(yes.body.feature.enabled, true);
   const list = await req("/api/admin/features", { headers: admin });
-  assert.ok(list.body.audit.some((a) => a.target === "feature:safetyExit" && a.detail === "on"));
+  assert.ok(list.body.audit.some((a) => a.target === "feature:safetyExit" && a.detail === "off->on"));
   // Vrátit do bezpečného stavu.
   await req("/api/admin/features/safetyExit", { method: "POST", headers: admin, body: JSON.stringify({ enabled: false, confirm: true }) });
 });

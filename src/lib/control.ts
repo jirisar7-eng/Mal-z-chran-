@@ -28,7 +28,7 @@
  * (settings.ai.apiBase) nesouvisí.
  */
 import { APP_VERSION } from "../data/changelog";
-import { DEFAULT_FEATURE_FLAGS, type FeatureFlagKey } from "./featureFlags";
+import { DEFAULT_FEATURE_FLAGS, expireSensitiveFlags, type FeatureFlagKey } from "./featureFlags";
 import { fetchOrNetworkError } from "./serverAi";
 
 export const CONTROL_PRODUCT_ID = "BEZPECNE_SE_SAMEM";
@@ -65,6 +65,8 @@ export interface ControlLicenseMeta {
    * mz_feature_flags — přednost Controlu platí i mezi heartbeaty.
    */
   features: Record<FeatureFlagKey, boolean> | null;
+  /** Kdy byly přepínače naposledy ověřeny u Controlu (QA-001 TTL). */
+  featuresUpdatedAt: string | null;
 }
 
 export interface ControlSyncResult {
@@ -159,6 +161,7 @@ function emptyMeta(): ControlLicenseMeta {
     countryChosen: false,
     publicKeyJwk: null,
     features: null,
+    featuresUpdatedAt: null,
   };
 }
 
@@ -174,6 +177,8 @@ export function loadControlLicense(): ControlLicenseMeta | null {
     meta.countryChosen = meta.countryChosen === true && meta.country !== null;
     if (!meta.countryChosen) meta.country = null;
     meta.features = normalizeControlFeatures(meta.features);
+    meta.featuresUpdatedAt =
+      typeof meta.featuresUpdatedAt === "string" ? meta.featuresUpdatedAt : null;
     meta.entitlements = Array.isArray(meta.entitlements)
       ? meta.entitlements.filter((e): e is string => typeof e === "string")
       : [];
@@ -247,8 +252,14 @@ export function normalizeControlFeatures(
   return seen ? out : null;
 }
 
-function storeFeatureFlagsCache(flags: Record<FeatureFlagKey, boolean>): void {
-  storageSet(FEATURE_FLAGS_CACHE_KEY, JSON.stringify({ flags }));
+function storeFeatureFlagsCache(
+  flags: Record<FeatureFlagKey, boolean>,
+  fetchedAt: Date = new Date(),
+): void {
+  storageSet(
+    FEATURE_FLAGS_CACHE_KEY,
+    JSON.stringify({ flags, fetchedAt: fetchedAt.toISOString() }),
+  );
 }
 
 interface ControlResponse {
@@ -333,7 +344,8 @@ function applyResponse(
   const features = normalizeControlFeatures(data.features);
   if (features) {
     meta.features = features;
-    storeFeatureFlagsCache(features);
+    meta.featuresUpdatedAt = now.toISOString();
+    storeFeatureFlagsCache(features, now);
   }
   saveControlLicense(meta);
   return { status: meta.status, license: meta, features, throttled: false };
@@ -359,11 +371,21 @@ function markRevoked(previous: ControlLicenseMeta, appVersion: string, now: Date
  * null, když Control nerozhoduje (opt-out, zatím nespojený,
  * zneplatněný klíč) — pak platí /api/features jako dosud.
  */
-export function cachedControlFeatures(): Record<FeatureFlagKey, boolean> | null {
+export function cachedControlFeatures(
+  nowMs: number = Date.now(),
+): Record<FeatureFlagKey, boolean> | null {
   if (isControlOptOut()) return null;
   const meta = loadControlLicense();
-  if (!meta?.lastSyncAt || meta.status === "revoked") return null;
-  return meta.features;
+  if (!meta?.lastSyncAt || meta.status === "revoked" || !meta.features) return null;
+  // QA-001: po expiraci TTL citlivé funkce zavřít; necitlivé
+  // vypnutí z Controlu drží dál (kill switch se nezruší stářím).
+  const verifiedAt = meta.featuresUpdatedAt ?? meta.lastSyncAt;
+  const verifiedMs = Date.parse(verifiedAt);
+  return expireSensitiveFlags(
+    meta.features,
+    Number.isNaN(verifiedMs) ? null : verifiedMs,
+    nowMs,
+  );
 }
 
 /**
@@ -385,9 +407,14 @@ export async function fetchControlFeatures(
     if (status < 200 || status >= 300 || !data || data.ok === false) return null;
     const features = normalizeControlFeatures(data.features);
     if (features) {
-      storeFeatureFlagsCache(features);
+      const now = new Date();
+      storeFeatureFlagsCache(features, now);
       const meta = loadControlLicense();
-      if (meta) { meta.features = features; saveControlLicense(meta); }
+      if (meta) {
+        meta.features = features;
+        meta.featuresUpdatedAt = now.toISOString();
+        saveControlLicense(meta);
+      }
     }
     return features;
   } catch {
@@ -437,7 +464,17 @@ export async function activateOrHeartbeat(
           // Přepínače z posledního spojení s Controlem drží
           // přednost před /api/features i mezi heartbeaty;
           // zneplatněný klíč ale nic nerozhoduje.
-          features: meta.status === "revoked" ? null : meta.features,
+          features:
+            meta.status === "revoked" || !meta.features
+              ? null
+              : expireSensitiveFlags(
+                  meta.features,
+                  (() => {
+                    const t = Date.parse(meta.featuresUpdatedAt ?? meta.lastSyncAt ?? "");
+                    return Number.isNaN(t) ? null : t;
+                  })(),
+                  now.getTime(),
+                ),
           throttled: true,
         };
       }

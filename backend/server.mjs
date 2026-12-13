@@ -77,7 +77,7 @@
  *               session, nikdy admin) a API to poctivě řekne.
  *               Dál SMTP_PORT (výchozí 587), SMTP_SECURE
  *               (none|starttls|tls, výchozí podle portu),
- *               SMTP_USER + SMTP_PASS (u poštovní server uživatel =
+ *               SMTP_USER + SMTP_PASS (u Mailcow uživatel =
  *               celá adresa schránky), SMTP_ADMIN_TO (kam chodí
  *               upozornění; výchozí ADMIN_EMAILS, jinak
  *               SMTP_FROM). Heslo nikdy do logu ani do Gitu.
@@ -174,7 +174,8 @@ import {
   getFeatureFlags,
   isFeatureEnabled,
   isFeatureEnabledEffective,
-  getEffectiveFeatureFlags,
+  resolveFeatureFlags,
+  resolverAdminMeta,
   listFeatureFlags,
   setFeatureFlag,
 } from "./server/featureFlags.mjs";
@@ -906,7 +907,11 @@ export function createApp() {
    * aplikaci (žádná osobní data), změna jen admin + audit log.
    */
   app.get("/api/features", async (_req, res) => {
-    res.json({ ok: true, flags: await getEffectiveFeatureFlags(db) });
+    // QA-001: backend Feature Resolver je autorita; odpověď nese
+    // i režim a stáří poslední ověřené konfigurace Controlu.
+    const { flags, resolver } = await resolveFeatureFlags(db);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ ok: true, flags, resolver, serverTime: new Date().toISOString() });
   });
 
   /**
@@ -1214,25 +1219,59 @@ export function createApp() {
     });
   });
 
-  /** Přepínače funkcí pro administraci — jen admin (1.19.0). */
-  app.get("/api/admin/features", requireAdmin, (_req, res) => {
+  /** Přepínače funkcí pro administraci — jen admin (1.19.0).
+   * QA-001/002: vedle místního stavu i účinný stav z resolveru
+   * (vč. Controlu) a detail resolveru, aby administrace nikdy
+   * neukazovala zapnuto proti účinnému API. */
+  app.get("/api/admin/features", requireAdmin, async (_req, res) => {
     const audit = db.prepare(
       "SELECT id, actor, action, target, detail, created_at AS createdAt FROM admin_audit_log WHERE action = 'feature.set' ORDER BY id DESC LIMIT 50",
     ).all();
-    res.json({ ok: true, features: listFeatureFlags(db), audit });
+    const { flags, resolver } = await resolveFeatureFlags(db);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      ok: true,
+      features: listFeatureFlags(db),
+      effective: flags,
+      resolver: { ...resolver, ...resolverAdminMeta() },
+      audit,
+      serverTime: new Date().toISOString(),
+    });
   });
 
-  app.post("/api/admin/features/:key", requireAdmin, (req, res) => {
+  app.post("/api/admin/features/:key", requireAdmin, async (req, res) => {
     if (typeof req.body?.enabled !== "boolean") {
       return res.status(400).json({ ok: false, error: "enabled musí být true nebo false." });
     }
-    const updated = setFeatureFlag(db, req.params.key, req.body.enabled, adminActor(req), req.body.confirm === true);
+    if (req.body.expectedEnabled !== undefined && typeof req.body.expectedEnabled !== "boolean") {
+      return res.status(400).json({ ok: false, error: "expectedEnabled musí být true nebo false." });
+    }
+    const before = isFeatureEnabled(db, req.params.key);
+    const updated = setFeatureFlag(
+      db, req.params.key, req.body.enabled, adminActor(req),
+      req.body.confirm === true, req.body.expectedEnabled,
+    );
     if (!updated) return res.status(404).json({ ok: false, error: "Neznámá funkce." });
+    if (updated.conflict) {
+      // Souběžný admin: vracíme potvrzený stav, klient se srovná.
+      return res.status(409).json({
+        ok: false, code: "feature_conflict",
+        error: "Stav mezitím změnil jiný administrátor. Zobrazen je potvrzený stav ze serveru.",
+        feature: listFeatureFlags(db).find((f) => f.key === updated.key),
+      });
+    }
     if (updated.confirmationRequired) {
       return res.status(409).json({ ok: false, code: "confirmation_required", error: "Citlivá funkce vyžaduje výslovné potvrzení změny." });
     }
-    logAdminAction(db, adminActor(req), "feature.set", `feature:${updated.key}`, updated.enabled ? "on" : "off");
-    res.json({ ok: true, feature: updated, flags: getFeatureFlags(db) });
+    logAdminAction(
+      db, adminActor(req), "feature.set", `feature:${updated.key}`,
+      `${before ? "on" : "off"}->${updated.enabled ? "on" : "off"}`,
+    );
+    const { flags, resolver } = await resolveFeatureFlags(db);
+    res.json({
+      ok: true, feature: updated, flags: getFeatureFlags(db),
+      effective: flags, resolver, serverTime: new Date().toISOString(),
+    });
   });
 
   /**
@@ -1873,6 +1912,11 @@ export function createApp() {
               "Účet s tímto Google e-mailem zatím neexistuje. Nejdřív ho založte v registraci a potvrďte podmínky užití — pak se přes Google přihlásíte.",
             );
           }
+          // QA-001: vypnutá registrace nesmí jít obejít založením
+          // účtu přes Google; přihlášení existujícího účtu běží dál.
+          if (!(await isFeatureEnabledEffective(db, "registration"))) {
+            return fail("Registrace nových účtů je dočasně vypnutá.");
+          }
           const result = db
             .prepare(
               "INSERT INTO users (email, password_hash, role, email_verified_at, terms_accepted_at, terms_version) VALUES (?, ?, ?, datetime('now'), datetime('now'), ?)",
@@ -2045,8 +2089,13 @@ export function createApp() {
     });
   }
 
-  /** Manifest: metadata dokumentů uživatele, bez payloadů. */
-  app.get("/api/sync", ...syncGuards, (req, res) => {
+  /** Manifest: metadata dokumentů uživatele, bez payloadů.
+   * QA-001: vypnutá synchronizace odmítne i čtení přímým API;
+   * export níže zůstává (přenositelnost dat rodiče). */
+  app.get("/api/sync", ...syncGuards, async (req, res) => {
+    if (!(await isFeatureEnabledEffective(db, "sync"))) {
+      return res.status(403).json({ ok: false, code: "feature_disabled", error: "Synchronizace je dočasně vypnutá." });
+    }
     const rows = db
       .prepare(
         `SELECT doc_key AS docKey, doc_id AS docId, version,
@@ -2073,7 +2122,10 @@ export function createApp() {
     });
   });
 
-  app.get("/api/sync/:docKey", ...syncGuards, (req, res) => {
+  app.get("/api/sync/:docKey", ...syncGuards, async (req, res) => {
+    if (!(await isFeatureEnabledEffective(db, "sync"))) {
+      return res.status(403).json({ ok: false, code: "feature_disabled", error: "Synchronizace je dočasně vypnutá." });
+    }
     if (!SYNC_DOC_KEYS.includes(req.params.docKey)) return invalidDocKey(res);
     const row = syncDocumentRow(req.user.id, req.params.docKey);
     if (!row) {
@@ -2352,7 +2404,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.19.1 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend 1.19.2 běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);

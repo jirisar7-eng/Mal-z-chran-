@@ -212,7 +212,7 @@
 
   function sendVisit(uniqueConsent) {
     try {
-      var event = { type: "visit", appVersion: "web-1.19.1", source: captureSource() };
+      var event = { type: "visit", appVersion: "web-1.19.2", source: captureSource() };
       if (uniqueConsent === true) event.uniqueConsent = true;
       fetch("/api/stats/event", {
         method: "POST",
@@ -342,7 +342,7 @@
 // kill-switch starého SW a aplikace na /app/ má vlastní SW se
 // scope /app/; kořenový SW by s ní kolidoval.
 (function () {
-  var SITE_VERSION = "1.19.1";
+  var SITE_VERSION = "1.19.2";
   var CHECK_MS = 15 * 60 * 1000;
   var formDirty = false;
   var updateReady = false;
@@ -405,16 +405,30 @@
     document.body.appendChild(bar);
   }
 
+  var targetVersion = null;
   function apply() {
     if (reloading) return;
-    // Pojistka proti smyčce: když po reloadu verze pořád nesedí
-    // (částečné nasazení), podruhé už se samo neobnovuje.
+    // Pojistka proti smyčce a souběhu záložek (QA-005, 1.19.2):
+    // záznam v localStorage je vázaný na cílovou verzi. Když
+    // přechod na tutéž verzi právě proběhl (jiná záložka, nebo
+    // po reloadu verze pořád nesedí = částečné nasazení),
+    // automaticky se neopakuje a ukáže se lišta. Novější verze
+    // pojistkou projde; po úspěšném přechodu se záznam maže.
     try {
-      if (sessionStorage.getItem("mz-web-update-applied") === "1") { showBar(); return; }
+      var last = JSON.parse(localStorage.getItem("mz-web-update-applied") || "null");
+      if (last && last.version === SITE_VERSION) {
+        localStorage.removeItem("mz-web-update-applied");
+      } else if (last && targetVersion && last.version === targetVersion &&
+                 Date.now() - (last.at || 0) < 10 * 60 * 1000) {
+        showBar(); return;
+      }
     } catch (e) { /* úložiště nedostupné */ }
     if (formDirty) { showBar(); return; }
     reloading = true;
-    try { sessionStorage.setItem("mz-web-update-applied", "1"); } catch (e) {}
+    try {
+      localStorage.setItem("mz-web-update-applied",
+        JSON.stringify({ version: targetVersion, at: Date.now() }));
+    } catch (e) {}
     location.reload();
   }
 
@@ -425,6 +439,7 @@
       .then(function (info) {
         if (info && typeof info.version === "string" && newer(SITE_VERSION, info.version)) {
           updateReady = true;
+          targetVersion = info.version;
           apply();
         }
       })

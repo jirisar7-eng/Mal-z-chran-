@@ -47,7 +47,10 @@ export function parseAccountDeepLink(search: string, hash: string): AccountDeepL
       verifyToken = raw || null;
     }
   }
-  if (params.get("ucet") === null && !resetToken && !verifyToken && hash !== "#ucet") {
+  // QA-004 (1.19.2): platný je jen ?ucet=1 (a starší #ucet).
+  // ?ucet=0 / ?ucet= / ?ucet=cokoli účet neotevírá — neplatný
+  // parametr se chová jako žádný odkaz a App ho z adresy uklidí.
+  if (params.get("ucet") !== "1" && !resetToken && !verifyToken && hash !== "#ucet") {
     return null;
   }
   return { resetToken, verifyToken };
@@ -99,4 +102,53 @@ export function shouldOfferGuideOnLoad(deepLink: AccountDeepLink | null): boolea
  */
 export function resolveGuideNavigation<T>(hasPendingAccountToken: boolean, target: T, accountTarget: T): T {
   return hasPendingAccountToken ? accountTarget : target;
+}
+
+/**
+ * Jazyk z adresy (QA-003, 1.19.2): slovenský web odkazuje na
+ * /app/?lang=sk (účet /app/?ucet=1&lang=sk). Explicitní volba
+ * z adresy má přednost před uloženým nastavením a uloží se,
+ * takže slovenština drží i po obnovení a offline. Ruční změna
+ * v nastavení pak platí dál — parametr se z adresy hned uklidí,
+ * takže uloženou volbu znovu nepřepíše. Neplatný jazyk
+ * (?lang=xx) se ignoruje a platí uložené nastavení.
+ */
+export type UrlLanguage = "cs" | "sk";
+
+export function parseLanguageDeepLink(search: string): UrlLanguage | null {
+  const raw = new URLSearchParams(search).get("lang");
+  if (!raw) return null;
+  const norm = raw.trim().toLowerCase();
+  if (norm === "sk" || norm.startsWith("sk-") || norm.startsWith("sk_")) return "sk";
+  if (norm === "cs" || norm.startsWith("cs-") || norm.startsWith("cs_")) return "cs";
+  return null;
+}
+
+/** Explicitní jazyk z adresy > uložené nastavení > čeština. */
+export function resolveInitialLanguage(
+  stored: UrlLanguage | undefined,
+  fromUrl: UrlLanguage | null,
+): UrlLanguage {
+  return fromUrl ?? stored ?? "cs";
+}
+
+/**
+ * Čekající záměr ?ucet=1 (QA-004, 1.19.2): parametr se z adresy
+ * uklidí hned při startu, takže obnovení stránky (refresh,
+ * přechod na novou verzi PWA) by záměr ztratilo a rodič by
+ * skončil doma místo na PIN bráně účtu. Záměr proto drží
+ * sessionStorage — stejně jako čekající reset/ověření tokeny —
+ * dokud PIN neproběhne nebo ho rodič nezruší (Zpět / systémové
+ * zpět). Neodemyká PIN ani roli, jen obnoví PIN bránu.
+ */
+export const PENDING_ACCOUNT_KEY = "mz-pending-account-deep-link";
+
+export function savePendingAccountDeepLink(): void {
+  try { sessionStorage.setItem(PENDING_ACCOUNT_KEY, "1"); } catch { /* úložiště nedostupné */ }
+}
+export function peekPendingAccountDeepLink(): boolean {
+  try { return sessionStorage.getItem(PENDING_ACCOUNT_KEY) === "1"; } catch { return false; }
+}
+export function clearPendingAccountDeepLink(): void {
+  try { sessionStorage.removeItem(PENDING_ACCOUNT_KEY); } catch { /* úložiště nedostupné */ }
 }

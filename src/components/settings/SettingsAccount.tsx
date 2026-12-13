@@ -18,6 +18,13 @@ import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
 import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
 import SettingsAccountLicense from "./account/SettingsAccountLicense";
 import { IconPerson, IconShield } from "../MenuIcons";
+import {
+  cachedFeatureFlags,
+  fetchFeatureFlags,
+  mergeFeatureFlags,
+  type FeatureFlagKey,
+} from "../../lib/featureFlags";
+import { cachedControlFeatures, fetchControlFeatures } from "../../lib/control";
 
 interface Props {
   settings: Settings;
@@ -115,6 +122,24 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
   useEffect(() => {
     void refreshAccountState();
   }, [refreshAccountState]);
+
+  // QA-001: hub nenabízí vypnuté funkce (registrace/sync/serverová
+  // AI). Účinný stav z backend resolveru AND Control; citlivé
+  // funkce jsou bez čerstvého ověření zavřené (fail-closed).
+  const [featureFlags, setFeatureFlags] = useState<Record<FeatureFlagKey, boolean>>(
+    () => mergeFeatureFlags(cachedFeatureFlags(), cachedControlFeatures()),
+  );
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([fetchFeatureFlags(base), fetchControlFeatures()]).then(
+      ([flags, control]) => {
+        if (alive) {
+          setFeatureFlags(mergeFeatureFlags(flags, control ?? cachedControlFeatures()));
+        }
+      },
+    );
+    return () => { alive = false; };
+  }, [base]);
 
   const withAccountBusy = async (fn: () => Promise<string>) => {
     if (accountBusy) return;
@@ -245,10 +270,22 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
           <button type="button" className="btn" style={{ flex: 1, marginTop: 0 }} onClick={() => openLogin("login")}>
             Přihlásit se
           </button>
-          <button type="button" className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={() => openLogin("register")}>
+          <button
+            type="button"
+            className="btn ghost"
+            style={{ flex: 1, marginTop: 0 }}
+            disabled={!featureFlags.registration}
+            onClick={() => openLogin("register")}
+          >
             Založit účet
           </button>
         </div>
+      )}
+      {!sessionPresent && !featureFlags.registration && (
+        <p className="sub" role="status">
+          Registrace nových účtů je dočasně vypnutá. Přihlášení existujících
+          účtů funguje dál a aplikace běží i bez účtu.
+        </p>
       )}
       {accountMsg && <p className="sub" role="status">{accountMsg}</p>}
 
@@ -266,14 +303,22 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
       <button type="button" className="menu-row" style={{ marginTop: 12 }} onClick={() => setSubpage("consent")}>
         <span className="menu-text">
           Souhlas se serverovou cestou AI
-          <small className="menu-sub">Souhlas zákonného zástupce a výmaz účtu ze serveru</small>
+          <small className="menu-sub">
+            {featureFlags.serverAi
+              ? "Souhlas zákonného zástupce a výmaz účtu ze serveru"
+              : "Serverová cesta AI je dočasně vypnutá — souhlas a výmaz účtu zůstávají dostupné"}
+          </small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>
       <button type="button" className="menu-row" onClick={() => setSubpage("sync")}>
         <span className="menu-text">
           Synchronizace mezi zařízeními
-          <small className="menu-sub">Profily, pokrok a nastavení na všech zařízeních — jen se souhlasem</small>
+          <small className="menu-sub">
+            {featureFlags.sync
+              ? "Profily, pokrok a nastavení na všech zařízeních — jen se souhlasem"
+              : "Synchronizace je dočasně vypnutá — export dat zůstává dostupný"}
+          </small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

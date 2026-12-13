@@ -439,6 +439,24 @@ test("odvolání sync souhlasu okamžitě maže dokumenty, server_ai zůstává"
   assert.equal(gone.status, 404);
 });
 
+test("QA-001: vypnutá synchronizace odmítne čtení i zápis, export zůstává", async () => {
+  const adminHeaders = { "x-admin-token": "test-admin-token-sync1822" };
+  const off = await post("/api/admin/features/sync", { enabled: false }, adminHeaders);
+  assert.equal(off.status, 200);
+  try {
+    const manifest = await req("/api/sync", { headers: auth(tokenA) });
+    assert.equal(manifest.status, 403);
+    assert.equal(manifest.body.code, "feature_disabled");
+    const doc = await req("/api/sync/profiles", { headers: auth(tokenA) });
+    assert.equal(doc.status, 403);
+    assert.equal(doc.body.code, "feature_disabled");
+    const exp = await req("/api/sync/export", { headers: auth(tokenA) });
+    assert.equal(exp.status, 200, "export (přenositelnost) zůstává dostupný");
+  } finally {
+    await post("/api/admin/features/sync", { enabled: true }, adminHeaders);
+  }
+});
+
 test("výmaz účtu maže sync dokumenty i consent_records", async () => {
   const putDoc = await put(
     "/api/sync/settings",

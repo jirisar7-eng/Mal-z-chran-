@@ -101,11 +101,12 @@ test("offline: MP3 nejsou v precache, runtime cache mz-audio-v1 (jen PWA strom)"
   }
 });
 
-test("obrazovka písniček a vstupy z domova i Tréninku existují", () => {
+test("obrazovka písniček a vstupy z domova i Více existují", () => {
   assert.match(read("src/components/SongsScreen.tsx"), /Písničky se Samem/);
   assert.match(read("src/components/SongsScreen.tsx"), /Stáhnout písničky do aplikace/);
   assert.match(read("src/components/HomeScreen.tsx"), /onSongs/);
-  assert.match(read("src/components/ScenarioList.tsx"), /onSongs/);
+  assert.match(read("src/components/MoreScreen.tsx"), /onSongs/);
+  assert.doesNotMatch(read("src/components/ScenarioList.tsx"), /onSongs/);
   assert.match(read("src/App.tsx"), /SongsScreen/);
   assert.match(read("src/components/settings/SettingsSound.tsx"), /Hudba na pozadí/);
 });

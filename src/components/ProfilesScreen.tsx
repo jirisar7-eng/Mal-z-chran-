@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AVATARS } from "../types";
 import { JOURNEY_DAY, JOURNEY_NIGHT, journeyPoint } from "../lib/journey";
 import type { ChildProfile, ProfilesState, Progress, Scenario } from "../types";
+import { IconStar } from "./MenuIcons";
 
 interface Props {
   profiles: ProfilesState;
@@ -23,6 +24,8 @@ interface Props {
   progress?: Progress;
   /** Všechny situace (vestavěné + vlastní) pro cestu pokroku. */
   scenarios?: Scenario[];
+  /** Odznaky aktivního profilu (1.19.2: přesunuto z Dalšího tréninku sem). */
+  onBadges?: () => void;
 }
 
 /**
@@ -34,7 +37,7 @@ function activeProfileName(profiles: ProfilesState): string {
   return profiles.profiles.find((p) => p.id === profiles.activeId)?.name ?? "";
 }
 
-export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate, onDelete, onBack, parentMode = true, progress = {}, scenarios = [] }: Props) {
+export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate, onDelete, onBack, parentMode = true, progress = {}, scenarios = [], onBadges }: Props) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   return (
@@ -45,6 +48,19 @@ export default function ProfilesScreen({ profiles, onActivate, onEdit, onCreate,
           ? "Každé dítě má svůj profil a pokrok. Data zůstávají v tomto zařízení, dokud rodič nezapne synchronizaci."
           : "Kdo právě hraje?"}
       </p>
+
+      {onBadges && (
+        <button type="button" className="menu-row" onClick={onBadges}>
+          <span className="menu-ico" aria-hidden="true">
+            <IconStar size={24} />
+          </span>
+          <span className="menu-text">
+            Moje odznaky
+            <small className="menu-sub" style={{ fontSize: 17 }}>Co už umíš, a co ještě čeká</small>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
 
       {profiles.profiles.map((p) => {
         const isActive = p.id === profiles.activeId;

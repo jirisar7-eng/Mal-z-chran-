@@ -14,7 +14,7 @@
  *
  * Implicitní TLS (465) a skutečný STARTTLS handshake se tu
  * netestují — mock by potřeboval certifikát; ověří se až proti
- * živému poštovní server (NOT_VERIFIED do nasazení).
+ * živému Mailcow (NOT_VERIFIED do nasazení).
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -332,6 +332,7 @@ async function startBackend(env) {
       PORT: String(port),
       HOST: "127.0.0.1",
       ADMIN_TOKEN: "test-admin-token",
+      CONTROL_BASE_URL: "", // testy bez Controlu: local-only (QA-001 fail-closed jinak zavře registraci)
       ...env,
     },
     stdio: ["ignore", "pipe", "pipe"],

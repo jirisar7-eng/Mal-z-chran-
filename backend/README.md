@@ -130,6 +130,27 @@ npm test               # testy API (node:test, dočasná databáze)
 npm run backup         # záloha databáze (VACUUM INTO)
 ```
 
+## Přepínače funkcí a Synthesis Control (QA-001, 1.19.2)
+
+Backend Feature Resolver je autorita účinného stavu: funkce platí,
+jen když ji povolují místní přepínače i Synthesis Control.
+`GET /api/features` vrací účinné přepínače a metadata resolveru
+(režim, čas ověření, stáří, TTL); vypnutou funkci přímé API odmítne
+`403 feature_disabled` (podněty, registrace vč. založení účtu přes
+Google, synchronizace čtení/zápis, serverová AI). Export sync dat
+zůstává dostupný (přenositelnost).
+
+- `CONTROL_BASE_URL`: adresy Controlu oddělené čárkou. Výchozí
+  `http://synthesis-control:8787` (interní Docker síť), záloha
+  `https://control.tatovacesta.cz`. Prázdná hodnota konzultaci
+  výslovně vypne (jen lokální vývoj/testy, ne produkce).
+- `CONTROL_CACHE_MS` (výchozí 30000): cache čerstvé odpovědi.
+- `CONTROL_STALE_TTL_MS` (výchozí 300000): jak dlouho při výpadku
+  platí poslední ověřená konfigurace. Po expiraci jsou citlivé
+  funkce (registrace, serverová AI, SAFETY_EXIT) vypnuté
+  (fail-closed); necitlivé drží poslední ověřené vypnutí.
+  Neúplná/neplatná odpověď Controlu se nepřijímá.
+
 ## Záloha a obnova
 
 **Nikdy nekopírovat přímo .db soubor** — databáze běží ve WAL
