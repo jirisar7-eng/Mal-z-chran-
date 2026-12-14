@@ -1,4 +1,4 @@
-# Bezpečně se Samem — backend (1.19.4)
+# Bezpečně se Samem — backend (1.20.0)
 
 Malý backend aplikace Bezpečně se Samem: anonymní statistiky, podněty
 rodičů, kontaktní tickety, účty rodičů (e-mail + heslo, passkey,
@@ -11,7 +11,9 @@ SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
 - **Anonymní události:** typ (`visit`, `training_started`,
   `training_completed`, `apk_download`), volitelně id scénáře, verze
   aplikace. Žádná jména, adresy ani identifikátory zařízení.
-  Retence nejvýš 2 roky.
+  Řádky se drží 90 dnů, pak se agregují do denních souhrnů
+  a řádky se mažou; veřejný souhrn prahuje malé skupiny (k=5)
+  do „ostatní" (1.20.0).
 - **Unikátní připojení za den:** z IP klienta se v paměti spočítá
   jednosměrný otisk `HMAC-SHA256(VISITOR_HASH_SECRET, datum + "|" + IP)`
   a uloží se jen otisk s datem; IP se nikam nezapisuje. Otisky se
@@ -26,7 +28,18 @@ SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
   `pending` / `approved` / `rejected`, kontakt se ve veřejném
   výpisu nikdy nevrací a po vyřízení se maže.
 - **Tickety (kontakt):** zpráva rodiče administrátorovi; správa jen
-  pro administrátora.
+  pro administrátora. Vyřízený ticket se maže celý 12 měsíců
+  po vyřízení (1.20.0).
+- **E2E trezor (1.20.0, přepínač `vault` výchozí vypnutý):**
+  server drží jen ciphertext záznamů a zabalený master klíč;
+  frázi trezoru ani obsah server nikdy neuvidí. Vyžaduje
+  samostatný souhlas `vault_storage`; odvolání trezor maže.
+  Rozšířená synchronizace (`coloring`, `ui_state`) je za
+  přepínačem `extendedSync`, taky výchozí vypnutým.
+- **GDPR (1.20.0):** `POST /api/account/export` a
+  `POST /api/account/delete` s opětovným ověřením heslem
+  (u Google/passkey účtu session + opsání e-mailu); audit
+  práv bez obsahu s pseudonymním otiskem, retence 3 roky.
 - **Účty rodičů:** e-mail, hash hesla (scrypt), role `user` /
   `admin` (RBAC), stav ověření e-mailu, passkey přihlašovací údaje,
   souhlasy s časem a verzí podmínek. Děti účet nemají — jsou to
@@ -66,9 +79,14 @@ SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
   PIN, session) validace odmítá. Odvolání souhlasu dokumenty
   okamžitě maže, výmaz účtu maže i je, export je
   `GET /api/sync/export` (dostupný i při vypnutém přepínači sync).
-- **APK / Android:** backend žádnou APK nenabízí (`/api/version`
-  bez `apkUrl`); Android je zmrazený na vadné 1.18.7
-  (AND-004/005/006) a cesta pro Android je web/PWA.
+- **APK / Android:** aktuální APK se stahuje z vlastního serveru
+  na `/download/bezpecne-se-samem.apk` ze samostatného download
+  adresáře mimo dist (`APK_DOWNLOAD_DIR`, v produkci `/download`
+  jen pro čtení). `/download/metadata.json` i `/api/version`
+  nesou verzi, `versionCode`, velikost a SHA-256 generované
+  z nasazeného souboru; bez souboru se APK nenabízí (`apkUrl`
+  null, stažení 404). Stažení se počítá jen jako anonymní součet
+  bez IP/User-Agentu/ID zařízení. Stará vadná APK 1.18.7 je stažená.
 
 ## API (výběr)
 

@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 const tmp = mkdtempSync(join(tmpdir(), "mz-backend-test-"));
 process.env.DATA_DIR = tmp;
+process.env.APK_DOWNLOAD_DIR = join(tmp, "download-empty");
 process.env.ADMIN_TOKEN = "test-token-123";
 
 // Dynamický import až po nastavení env — server.mjs čte DATA_DIR při načtení.
@@ -42,15 +43,18 @@ test("health odpoví ok", async () => {
   assert.equal(body.ok, true);
 });
 
-test("version vrátí aktuální vydání pro automatické aktualizace (APK stažená, 1.18.17)", async () => {
+test("version vrátí aktuální vydání pro automatické aktualizace APK 1.20.1 beta", async () => {
   const { status, body } = await req("/api/version");
   assert.equal(status, 200);
   // package.json backendu nese verzi poslední APK pro kontrolu
   // aktualizací v Androidu, ne verzi webového vydání.
-  assert.equal(body.version, "1.19.4");
-  assert.equal(body.versionCode, 23);
-  // Vadná APK 1.18.7 se nenabízí: bez APK_URL v prostředí prázdná.
-  assert.equal(body.apkUrl, "");
+  assert.equal(body.version, "1.20.1");
+  assert.equal(body.versionCode, 12005);
+  // Bez nasazeného souboru v download adresáři se APK nenabízí;
+  // s ním apkUrl míří na /download/bezpecne-se-samem.apk a nese
+  // SHA-256 ze souboru (test-apk-download.mjs).
+  assert.equal(body.apkUrl, null);
+  assert.equal(body.apk, null);
   assert.equal(typeof body.changelog, "string");
 });
 
@@ -77,7 +81,8 @@ test("event → summary: počítadla rostou, souhrn podle scénáře", async () 
   assert.equal(body.trainingsStarted, 1);
   assert.equal(body.trainingsCompleted, 1);
   assert.equal(body.apkDownloads, 1);
-  assert.deepEqual(body.byScenario, [{ scenarioId: "pozar", started: 1, completed: 1 }]);
+  // 1.20.0: malá buňka (<5) se prahuje do „ostatní".
+  assert.deepEqual(body.byScenario, [{ scenarioId: "ostatní", started: 1, completed: 1 }]);
   // 1.18.14: bez VISITOR_HASH_SECRET je měření unikátních připojení
   // vypnuté (null, ne nula) a návštěva se počítá dál.
   assert.equal(body.uniqueToday, null);
@@ -242,6 +247,7 @@ test("1.18.11 zdroj návštěvy: doména + UTM, souhrn bySource, neplatný tvar 
   }
   const { body } = await req("/api/stats/summary");
   assert.ok(Array.isArray(body.bySource));
-  assert.ok(body.bySource.some((r) => r.source === "facebook" && r.visits >= 1));
-  assert.ok(body.bySource.some((r) => r.source === "direct" && r.visits >= 1));
+  // 1.20.0: zdroje s <5 návštěvami se prahují do „ostatní".
+  assert.ok(body.bySource.some((r) => r.source === "ostatní" && r.visits >= 2));
+  assert.ok(!body.bySource.some((r) => r.source === "facebook"));
 });

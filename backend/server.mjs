@@ -34,8 +34,14 @@
  *               účet s tímto e-mailem se povýší na admina až po ověření
  *               e-mailu (1.18.17) — registrace sama admina nikdy nedá.
  *               Odebrání z env roli neruší — roli mění jen admin
- *   APK_URL     adresa aktuální APK pro kontrolu aktualizací v Androidu
- *               (výchozí https://zachranar.tatovacesta.cz/maly-zachranar-<verze>.apk)
+ *   APK_DOWNLOAD_DIR adresář s nasazeným souborem
+ *               bezpecne-se-samem.apk mimo webový dist (výchozí
+ *               ./download; v produkci /download, jen pro čtení).
+ *               Veřejně se servíruje na
+ *               https://zachranar.tatovacesta.cz/download/bezpecne-se-samem.apk
+ *               a metadata generovaná ze souboru na
+ *               /download/metadata.json. Bez souboru se APK
+ *               nenabízí (apkUrl null, stažení 404).
  *   APP_CHANGELOG krátké shrnutí aktuální verze pro kontrolu aktualizací
  *   GROQ_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY
  *               serverové klíče pro serverovou cestu AI (1.16.0); bez
@@ -164,6 +170,7 @@ import {
 } from "./server/google.mjs";
 import {
   CONSENT_KINDS,
+  EXTENDED_SYNC_DOC_KEYS,
   SYNC_DOC_KEYS,
   createSyncTables,
   getConsentState,
@@ -172,7 +179,25 @@ import {
   setConsent,
   validateSyncPayload,
 } from "./server/sync.mjs";
+import {
+  VAULT_LIMITS,
+  base64DecodedBytes,
+  createVaultTables,
+  deleteVaultData,
+  logGdprAudit,
+  newPairingId,
+  validateVaultMeta,
+  validateVaultPairing,
+  validateVaultRecord,
+} from "./server/vault.mjs";
 import { rateLimitHit } from "./server/rateLimit.mjs";
+import {
+  APK_DOWNLOAD_PATH,
+  APK_METADATA_PATH,
+  APK_PUBLIC_URL,
+  getApkMetadata,
+  sendApkFile,
+} from "./server/apkDownload.mjs";
 import {
   createFeatureFlagTables,
   getFeatureFlags,
@@ -217,11 +242,29 @@ loadEnv();
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const APP_VERSION = pkg.version;
 const APP_VERSION_CODE = Number(pkg.versionCode ?? 0);
-// APK 1.18.7 má kritické vady a ke stažení se nenabízí (P0
-// auditu 1.18.16, oprava 1.18.17): výchozí apkUrl je prázdná,
-// dokud nebude opravená APK; pak ji nastaví APK_URL v prostředí.
-const APK_URL = process.env.APK_URL ?? "";
-const APP_CHANGELOG = process.env.APP_CHANGELOG ?? "";
+// APK 1.20.1 beta je tenký obal nad stejnou aplikací; stará vadná
+// 1.18.7 je stažená. Aktuální APK se servíruje z vlastního serveru
+// na /download/bezpecne-se-samem.apk ze samostatného download
+// adresáře mimo dist (APK_DOWNLOAD_DIR). Verze, versionCode,
+// velikost i SHA-256 v /api/version a /download/metadata.json se
+// generují z nasazeného souboru (server/apkDownload.mjs); bez
+// souboru se APK poctivě nenabízí. Dřívější APK_URL se už nečte.
+const APK_DOWNLOAD_DIR = process.env.APK_DOWNLOAD_DIR ?? join(root, "download");
+// Changelog bez env: z version.json vedle backendu / o úroveň výš
+// (kořenové version.json vydání), jinak z package.json. Env má přednost.
+function loadChangelog() {
+  if (process.env.APP_CHANGELOG) return process.env.APP_CHANGELOG;
+  for (const cand of [join(root, "version.json"), join(root, "..", "version.json")]) {
+    try {
+      const v = JSON.parse(readFileSync(cand, "utf8"));
+      if (v && v.version === pkg.version && typeof v.changelog === "string" && v.changelog) {
+        return v.changelog;
+      }
+    } catch { /* další kandidát */ }
+  }
+  return typeof pkg.changelog === "string" ? pkg.changelog : "";
+}
+const APP_CHANGELOG = loadChangelog();
 
 const PORT = Number(process.env.PORT ?? "3001");
 const HOST = process.env.HOST ?? "127.0.0.1";
@@ -305,6 +348,10 @@ createGoogleTables(db);
 // sync_documents, consents.sync_storage, migrace server_storage
 // souhlasu na server_ai. Idempotentní, viz server/sync.mjs.
 createSyncTables(db);
+// Plná synchronizace 1.20.0 (schéma 6): E2E trezor, GDPR audit,
+// denní souhrny událostí, tickets.resolved_at. Idempotentní,
+// viz server/vault.mjs.
+createVaultTables(db);
 createFeatureFlagTables(db);
 // Bezplatné licence (1.19.0): licenses + license_keys, viz
 // server/licenses.mjs.
@@ -356,11 +403,17 @@ createVisitorTables(db);
  * 3 = vzdálené přepínače funkcí 1.19.0 (feature_flags).
  * 4 = bezplatné licence 1.19.0 (licenses, license_keys).
  * 5 = hlášení záznamů hovorů 1.19.1 (call_log_reports).
+ * 6 = plná synchronizace 1.20.0 (vault_meta/vault_records/
+ * vault_pairing, gdpr_audit, event_daily_summaries,
+ * consents.vault_storage, consent_records.kind o vault_storage,
+ * sync_documents o coloring/ui_state, tickets.resolved_at;
+ * migrace v createSyncTables + createVaultTables, idempotentní
+ * i opakovaně a na DB verze 5 s daty).
  * Další migrace: zvýšit
  * SCHEMA_VERSION a přidat krok podmíněný aktuální verzí;
  * nikdy nemazat data bez zálohy a schválení.
  */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 db.exec(`
   CREATE TABLE IF NOT EXISTS admin_audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -502,7 +555,9 @@ export function uniqueVisitorsSummary(database = db, now = new Date(), secret = 
  * Retence (1.15.4) — jak dlouho se co uchovává, pak se maže:
  * - schválený podnět: 365 dnů od odeslání,
  * - zamítnutý podnět: 30 dnů od odeslání,
- * - anonymní událost: 730 dnů (2 roky) od vzniku,
+ * - anonymní událost: řádek 90 dnů, pak denní souhrn (1.20.0),
+ * - vyřízený ticket: 12 měsíců po vyřízení, pak celý pryč,
+ * - GDPR audit práv: 3 roky,
  * - hlášení záznamů hovorů: 180 dnů od odeslání (P1-02).
  * Čekající podněty (pending) se automaticky nemažou — rozhoduje o nich
  * člověk. Kontakt se maže hned při vyřízení podnětu (viz approve/reject).
@@ -510,9 +565,18 @@ export function uniqueVisitorsSummary(database = db, now = new Date(), secret = 
 export const RETENTION_DAYS = {
   feedbackApproved: 365,
   feedbackRejected: 30,
-  events: 730,
+  // Řádky events se drží 90 dnů, pak se agregují do
+  // event_daily_summaries a řádky se mažou (1.20.0).
+  events: 90,
   callLogReports: 180,
+  adminAuditLog: 730,
+  // Audit práv subjektů (gdpr_audit): 3 roky (1.20.0).
+  gdprAudit: 3 * 365,
 };
+/** Vyřízený ticket se maže celý 12 měsíců po vyřízení (1.20.0). */
+export const TICKET_RESOLVED_RETENTION_MONTHS = 12;
+/** Práh malých skupin ve veřejných statistikách (1.20.0). */
+export const STATS_SMALL_CELL_K = 5;
 
 /** Smaže prošlé záznamy podle retence; vrátí počty smazaných. */
 export function purgeExpired(database = db, now = new Date()) {
@@ -527,9 +591,41 @@ export function purgeExpired(database = db, now = new Date()) {
   const rejected = database
     .prepare("DELETE FROM feedback WHERE status = 'rejected' AND created_at < ?")
     .run(iso(RETENTION_DAYS.feedbackRejected));
-  const events = database
-    .prepare("DELETE FROM events WHERE created_at < ?")
-    .run(iso(RETENTION_DAYS.events));
+  // Events (1.20.0): řádky starší 90 dnů se nejdřív agregují do
+  // event_daily_summaries (den v UTC podle created_at, typ,
+  // scénář, verze, zdroj) a pak se řádky smažou — v jedné
+  // transakci, ať agregace bez výmazu ani výmaz bez agregace
+  // nevzniknou. Bez tabulky souhrnů (izolovaný test) se staré
+  // řádky jen smažou jako dřív.
+  const eventsCutoff = iso(RETENTION_DAYS.events);
+  let eventsDeleted = 0;
+  const summariesExist = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'event_daily_summaries'")
+    .get();
+  database.exec("BEGIN");
+  try {
+    if (summariesExist) {
+      const eventCols = database.prepare("PRAGMA table_info(events)").all().map((c) => c.name);
+      const srcRef = eventCols.includes("source_referrer") ? "COALESCE(source_referrer, '')" : "''";
+      const utmSrc = eventCols.includes("utm_source") ? "COALESCE(utm_source, '')" : "''";
+      database.exec(`
+        INSERT INTO event_daily_summaries
+          (day, type, scenario_id, app_version, source_referrer, utm_source, count)
+        SELECT substr(created_at, 1, 10), type, COALESCE(scenario_id, ''),
+               COALESCE(app_version, ''), ${srcRef}, ${utmSrc}, COUNT(*)
+          FROM events WHERE created_at < '${eventsCutoff}'
+         GROUP BY 1, 2, 3, 4, 5, 6
+        ON CONFLICT(day, type, scenario_id, app_version, source_referrer, utm_source)
+        DO UPDATE SET count = count + excluded.count`);
+    }
+    eventsDeleted = Number(
+      database.prepare("DELETE FROM events WHERE created_at < ?").run(eventsCutoff).changes,
+    );
+    database.exec("COMMIT");
+  } catch (err) {
+    database.exec("ROLLBACK");
+    throw err;
+  }
   // BE-071 (1.18.21): expirované sessions/tokeny/challenges/states
   // se mažou taky — jinak v DB zůstávají navždy. Tabulka nemusí
   // v izolovaném testu existovat, proto kontrola sqlite_master.
@@ -564,7 +660,7 @@ export function purgeExpired(database = db, now = new Date()) {
           .run(iso(1)).changes,
       )
     : 0;
-  // Audit log admin akcí: retence 730 dnů jako události.
+  // Audit log admin akcí: retence 730 dnů.
   const auditExists = database
     .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'admin_audit_log'")
     .get();
@@ -572,7 +668,62 @@ export function purgeExpired(database = db, now = new Date()) {
     ? Number(
         database
           .prepare("DELETE FROM admin_audit_log WHERE created_at < ?")
-          .run(iso(RETENTION_DAYS.events)).changes,
+          .run(iso(RETENTION_DAYS.adminAuditLog)).changes,
+      )
+    : 0;
+  // Tickety (1.20.0): vyřízený ticket se 12 měsíců po vyřízení
+  // maže celý (text i jméno), ne jen e-mail při vyřízení.
+  // resolved_at chybí u starých řádků před migrací — pak platí
+  // created_at jako nejstarší možný čas vyřízení.
+  const ticketCutoffDate = new Date(now);
+  ticketCutoffDate.setUTCMonth(
+    ticketCutoffDate.getUTCMonth() - TICKET_RESOLVED_RETENTION_MONTHS,
+  );
+  const ticketCutoff = ticketCutoffDate.toISOString().slice(0, 19).replace("T", " ");
+  const ticketsExist = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'tickets'")
+    .get();
+  let ticketsResolved = 0;
+  if (ticketsExist) {
+    const ticketCols = database.prepare("PRAGMA table_info(tickets)").all().map((c) => c.name);
+    ticketsResolved = ticketCols.includes("resolved_at")
+      ? Number(
+          database
+            .prepare(
+              `DELETE FROM tickets WHERE status = 'resolved'
+                AND COALESCE(resolved_at, created_at) < ?`,
+            )
+            .run(ticketCutoff).changes,
+        )
+      : Number(
+          database
+            .prepare("DELETE FROM tickets WHERE status = 'resolved' AND created_at < ?")
+            .run(ticketCutoff).changes,
+        );
+  }
+  // GDPR audit práv: retence 3 roky (1.20.0).
+  const gdprExists = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'gdpr_audit'")
+    .get();
+  expired.gdprAudit = gdprExists
+    ? Number(
+        database
+          .prepare("DELETE FROM gdpr_audit WHERE created_at < ?")
+          .run(new Date(now.getTime() - RETENTION_DAYS.gdprAudit * 86400000).toISOString())
+          .changes,
+      )
+    : 0;
+  // Párovací zprávy trezoru: expirované i převzaté se mažou
+  // (payload se maže už při převzetí, řádek po expiraci).
+  const pairingExists = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'vault_pairing'")
+    .get();
+  expired.vaultPairing = pairingExists
+    ? Number(
+        database
+          .prepare("DELETE FROM vault_pairing WHERE expires_at <= ?")
+          .run(new Date(now).toISOString())
+          .changes,
       )
     : 0;
   // P1-02: hlášení záznamů hovorů se mažou po 180 dnech tady,
@@ -591,7 +742,11 @@ export function purgeExpired(database = db, now = new Date()) {
   return {
     feedbackApproved: Number(approved.changes),
     feedbackRejected: Number(rejected.changes),
-    events: Number(events.changes),
+    // Počet řádků events agregovaných do denních souhrnů a
+    // smazaných (1.20.0; dřív prostý výmaz po 730 dnech).
+    events: eventsDeleted,
+    eventsAggregated: eventsDeleted,
+    ticketsResolved,
     callLogReports,
     ...expired,
   };
@@ -896,6 +1051,31 @@ function isTrustedProxy(ip) {
   return false;
 }
 
+/**
+ * Prahování malých skupin (1.20.0, k=5): řádky, jejichž hlavní
+ * počet je menší než k, se sloučí do jednoho řádku „ostatní“
+ * (číselné sloupce se sečtou). Malá buňka by v kombinaci
+ * s časem/zdrojem mohla nepřímo identifikovat návštěvníka.
+ * Platí pro čerstvé events i denní souhrny — součty se dělají
+ * před prahováním.
+ */
+export function applySmallCellThreshold(rows, labelKey, primaryKey, numericKeys, k = STATS_SMALL_CELL_K) {
+  const kept = [];
+  const other = { [labelKey]: "ostatní" };
+  for (const key of numericKeys) other[key] = 0;
+  let merged = 0;
+  for (const row of rows) {
+    if (Number(row[primaryKey] ?? 0) < k) {
+      merged += 1;
+      for (const key of numericKeys) other[key] += Number(row[key] ?? 0);
+    } else {
+      kept.push(row);
+    }
+  }
+  if (merged > 0) kept.push(other);
+  return kept;
+}
+
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
@@ -921,6 +1101,9 @@ export function createApp() {
   // /api/sync; parser musí běžet před globálním 16kb, jinak by
   // globální větší sync tělo odmítl dřív. Ostatní cesty 16kb.
   app.use("/api/sync", express.json({ limit: "256kb" }));
+  // Trezor (1.20.0): záznam až ~512 kB ciphertextu = ~683 kB
+  // base64 + metadata, proto 1mb jen pro /api/vault.
+  app.use("/api/vault", express.json({ limit: "1mb" }));
   app.use("/api/call-log-reports", express.json({ limit: "512kb" }));
   app.use(express.json({ limit: "16kb" }));
 
@@ -933,14 +1116,66 @@ export function createApp() {
    * musí uživatel potvrdit v systémovém instalátoru (sideload nejde
    * plně tiše) — klient to tak uvádí ve výzvě i v nápovědě.
    */
-  app.get("/api/version", (_req, res) =>
+  app.get("/api/version", (_req, res) => {
+    const apk = getApkMetadata(APK_DOWNLOAD_DIR);
     res.json({
       version: APP_VERSION,
-      versionCode: APP_VERSION_CODE,
-      apkUrl: APK_URL,
+      // versionCode patří APK: z nasazeného souboru, jinak
+      // z package.json vydání (soubor pak ale nenabízíme).
+      versionCode: apk?.versionCode ?? APP_VERSION_CODE,
+      apkUrl: apk ? APK_PUBLIC_URL : null,
+      apkSha256: apk?.sha256 ?? null,
+      apkSizeBytes: apk?.sizeBytes ?? null,
+      apkVersion: apk?.version ?? null,
+      apk,
       changelog: APP_CHANGELOG,
-    }),
-  );
+    });
+  });
+
+  /**
+   * Veřejné stažení aktuální APK z vlastního serveru (1.20.0):
+   * soubor mimo dist v APK_DOWNLOAD_DIR, přesný název
+   * bezpecne-se-samem.apk, MIME Android balíčku. Caddy routuje
+   * /download/* na backend stejně jako /api/* (runbook).
+   * Stažení se počítá jen jako anonymní součet (events
+   * apk_download: typ + verze z metadat souboru; žádná IP, žádný
+   * User-Agent, žádné ID zařízení se neukládá — IP vidí jen
+   * rate limit v paměti procesu, jako u ostatních endpointů).
+   * Počítá se plný GET bez Range; HEAD a pokračování stažení
+   * (Range) součet nezvyšují, aby jedno stažení nebylo víckrát.
+   */
+  app.get(APK_METADATA_PATH, (_req, res) => {
+    const apk = getApkMetadata(APK_DOWNLOAD_DIR);
+    if (!apk) {
+      return res.status(404).json({
+        ok: false,
+        available: false,
+        error: "APK zatím není na serveru k dispozici.",
+      });
+    }
+    return res.json({ ok: true, ...apk });
+  });
+
+  app.get(APK_DOWNLOAD_PATH, makeRateLimit(60, "apk-download"), (req, res) => {
+    const apk = getApkMetadata(APK_DOWNLOAD_DIR);
+    if (!apk) {
+      return res.status(404).json({
+        ok: false,
+        available: false,
+        error: "APK zatím není na serveru k dispozici.",
+      });
+    }
+    if (req.method === "GET" && !req.get("range")) {
+      try {
+        db.prepare(
+          "INSERT INTO events (type, scenario_id, app_version) VALUES ('apk_download', NULL, ?)",
+        ).run(apk.version);
+      } catch {
+        // Počítání je vedlejší — stažení nesmí spadnout kvůli němu.
+      }
+    }
+    return sendApkFile(req, res, APK_DOWNLOAD_DIR, apk);
+  });
 
   /**
    * Vzdálené přepínače funkcí (1.19.0): veřejné čtení pro
@@ -974,9 +1209,21 @@ export function createApp() {
     if (typeof req.body?.token !== "string" || req.body.token.trim() === "") {
       return res.status(400).json({ ok: false, error: "Chybí licenční token." });
     }
+    // Platforma klienta (1.20.0): APK posílá "android", web/PWA
+    // "web" (stejný allowlist jako Synthesis Control). Jen se
+    // ověří a potvrdí v odpovědi — nikam se neukládá (žádné nové
+    // sledování instalací; platformu per instalace drží Control).
+    // Chybějící platforma (starší klient) projde beze změny.
+    const platform = req.body?.platform;
+    if (
+      platform !== undefined &&
+      !["web", "android", "ios", "desktop", "unknown"].includes(platform)
+    ) {
+      return res.status(400).json({ ok: false, error: "invalid_platform" });
+    }
     try {
       const result = verifyLicenseToken(db, req.body.token.trim());
-      res.json({ ok: true, ...result });
+      res.json({ ok: true, ...result, ...(platform !== undefined ? { platform } : {}) });
     } catch {
       res.status(500).json({ ok: false, error: "Licence nejsou na serveru správně nastavené." });
     }
@@ -1014,26 +1261,59 @@ export function createApp() {
   });
 
   app.get("/api/stats/summary", (_req, res) => {
-    const counts = db.prepare("SELECT type, COUNT(*) AS n FROM events GROUP BY type").all();
-    const byType = Object.fromEntries(counts.map((r) => [r.type, r.n]));
-    const byScenario = db
+    // Součty z čerstvých řádků events i denních souhrnů
+    // (1.20.0); rozpad podle scénáře/zdroje se prahuje k=5.
+    const counts = db
       .prepare(
-        `SELECT scenario_id AS scenarioId,
-                SUM(CASE WHEN type = 'training_started' THEN 1 ELSE 0 END) AS started,
-                SUM(CASE WHEN type = 'training_completed' THEN 1 ELSE 0 END) AS completed
-           FROM events WHERE scenario_id IS NOT NULL GROUP BY scenario_id`,
+        `SELECT type, SUM(n) AS n FROM (
+           SELECT type, COUNT(*) AS n FROM events GROUP BY type
+           UNION ALL
+           SELECT type, SUM(count) AS n FROM event_daily_summaries GROUP BY type
+         ) GROUP BY type`,
+      )
+      .all();
+    const byType = Object.fromEntries(counts.map((r) => [r.type, Number(r.n)]));
+    const byScenarioRaw = db
+      .prepare(
+        `SELECT scenarioId, SUM(started) AS started, SUM(completed) AS completed FROM (
+           SELECT scenario_id AS scenarioId,
+                  SUM(CASE WHEN type = 'training_started' THEN 1 ELSE 0 END) AS started,
+                  SUM(CASE WHEN type = 'training_completed' THEN 1 ELSE 0 END) AS completed
+             FROM events WHERE scenario_id IS NOT NULL GROUP BY scenario_id
+           UNION ALL
+           SELECT scenario_id AS scenarioId,
+                  SUM(CASE WHEN type = 'training_started' THEN count ELSE 0 END) AS started,
+                  SUM(CASE WHEN type = 'training_completed' THEN count ELSE 0 END) AS completed
+             FROM event_daily_summaries WHERE scenario_id <> '' GROUP BY scenario_id
+         ) GROUP BY scenarioId`,
       )
       .all()
-      .map((r) => ({ scenarioId: r.scenarioId, started: r.started, completed: r.completed }));
-    const bySource = db
+      .map((r) => ({
+        scenarioId: r.scenarioId,
+        started: Number(r.started),
+        completed: Number(r.completed),
+      }));
+    const byScenario = applySmallCellThreshold(
+      byScenarioRaw, "scenarioId", "started", ["started", "completed"],
+    );
+    const bySourceRaw = db
       .prepare(
-        `SELECT COALESCE(utm_source, source_referrer) AS source, COUNT(*) AS visits
-           FROM events
-          WHERE type = 'visit' AND COALESCE(utm_source, source_referrer) IS NOT NULL
-          GROUP BY source ORDER BY visits DESC, source ASC LIMIT 50`,
+        `SELECT source, SUM(visits) AS visits FROM (
+           SELECT COALESCE(utm_source, source_referrer) AS source, COUNT(*) AS visits
+             FROM events
+            WHERE type = 'visit' AND COALESCE(utm_source, source_referrer) IS NOT NULL
+            GROUP BY source
+           UNION ALL
+           SELECT CASE WHEN utm_source <> '' THEN utm_source ELSE source_referrer END AS source,
+                  SUM(count) AS visits
+             FROM event_daily_summaries
+            WHERE type = 'visit' AND (utm_source <> '' OR source_referrer <> '')
+            GROUP BY source
+         ) GROUP BY source ORDER BY visits DESC, source ASC LIMIT 50`,
       )
       .all()
-      .map((r) => ({ source: r.source, visits: r.visits }));
+      .map((r) => ({ source: r.source, visits: Number(r.visits) }));
+    const bySource = applySmallCellThreshold(bySourceRaw, "source", "visits", ["visits"]);
     const updated = db.prepare("SELECT MAX(created_at) AS m FROM events").get();
     // Unikátní připojení (1.18.14): null = měření na serveru vypnuté
     // (chybí VISITOR_HASH_SECRET), ne nula návštěvníků.
@@ -1480,9 +1760,13 @@ export function createApp() {
     const result =
       status === "resolved"
         ? db
-            .prepare("UPDATE tickets SET status = 'resolved', email = NULL WHERE id = ?")
+            .prepare(
+              "UPDATE tickets SET status = 'resolved', email = NULL, resolved_at = datetime('now') WHERE id = ?",
+            )
             .run(req.params.id)
-        : db.prepare("UPDATE tickets SET status = ? WHERE id = ?").run(status, req.params.id);
+        : db
+            .prepare("UPDATE tickets SET status = ?, resolved_at = NULL WHERE id = ?")
+            .run(status, req.params.id);
     if (result.changes === 0) return res.status(404).json({ ok: false, error: "Ticket nenalezen." });
     logAdminAction(db, adminActor(req), "ticket.status", `ticket:${req.params.id}`, status);
     res.json({ ok: true });
@@ -2070,12 +2354,17 @@ export function createApp() {
       req.body.consent,
       consentVersion === undefined ? null : consentVersion.trim(),
     );
+    if (req.body.consent === false) {
+      // Audit vyřízení práva bez obsahu (1.20.0).
+      logGdprAudit(db, req.user.id, req.user.email, "consent_revoked", kind);
+    }
     res.json({
       ok: true,
       kind,
       consent: req.body.consent,
       serverAi: state.serverAi,
       syncStorage: state.syncStorage,
+      vaultStorage: state.vaultStorage,
     });
   });
 
@@ -2086,6 +2375,7 @@ export function createApp() {
       consent: state.serverAi,
       serverAi: state.serverAi,
       syncStorage: state.syncStorage,
+      vaultStorage: state.vaultStorage,
     });
   });
 
@@ -2146,13 +2436,18 @@ export function createApp() {
     if (!(await isFeatureEnabledEffective(db, "sync"))) {
       return res.status(403).json({ ok: false, code: "feature_disabled", error: "Synchronizace je dočasně vypnutá." });
     }
+    // Rozšířené dokumenty (coloring/ui_state) se při vypnutém
+    // extendedSync v manifestu vůbec neukazují — starý klient
+    // je tak nemůže přepsat ani smazat (1.20.0).
+    const extendedOn = await isFeatureEnabledEffective(db, "extendedSync");
     const rows = db
       .prepare(
         `SELECT doc_key AS docKey, doc_id AS docId, version,
                 updated_at AS updatedAt, updated_by AS updatedBy
            FROM sync_documents WHERE user_id = ? ORDER BY doc_key`,
       )
-      .all(req.user.id);
+      .all(req.user.id)
+      .filter((row) => extendedOn || !EXTENDED_SYNC_DOC_KEYS.includes(row.docKey));
     res.json({ ok: true, documents: rows.map(syncDocumentMeta) });
   });
 
@@ -2172,11 +2467,27 @@ export function createApp() {
     });
   });
 
+  async function extendedSyncBlocked(docKey) {
+    return (
+      EXTENDED_SYNC_DOC_KEYS.includes(docKey) &&
+      !(await isFeatureEnabledEffective(db, "extendedSync"))
+    );
+  }
+  function extendedSyncDisabled(res) {
+    return res.status(403).json({
+      ok: false,
+      code: "feature_disabled",
+      feature: "extendedSync",
+      error: "Rozšířená synchronizace je dočasně vypnutá.",
+    });
+  }
+
   app.get("/api/sync/:docKey", ...syncGuards, async (req, res) => {
     if (!(await isFeatureEnabledEffective(db, "sync"))) {
       return res.status(403).json({ ok: false, code: "feature_disabled", error: "Synchronizace je dočasně vypnutá." });
     }
     if (!SYNC_DOC_KEYS.includes(req.params.docKey)) return invalidDocKey(res);
+    if (await extendedSyncBlocked(req.params.docKey)) return extendedSyncDisabled(res);
     const row = syncDocumentRow(req.user.id, req.params.docKey);
     if (!row) {
       return res.status(404).json({
@@ -2202,6 +2513,7 @@ export function createApp() {
     }
     const docKey = req.params.docKey;
     if (!SYNC_DOC_KEYS.includes(docKey)) return invalidDocKey(res);
+    if (await extendedSyncBlocked(docKey)) return extendedSyncDisabled(res);
     const { payload, baseVersion, deviceId } = req.body ?? {};
     if (!isValidDeviceId(deviceId)) {
       return res.status(400).json({
@@ -2245,11 +2557,582 @@ export function createApp() {
     res.json({ ok: true, docKey, docId, version, updatedAt, updatedBy: deviceId });
   });
 
-  /** Výmaz účtu a všech jeho dat ze serveru (odvolání souhlasu + GDPR čl. 17). */
-  app.post("/api/account/delete", requireAuth, (req, res) => {
-    deleteUserData(db, req.user.id);
-    res.json({ ok: true });
+  // ── E2E trezor (1.20.0) ───────────────────────────────────────
+  // Jen přihlášený rodič s ověřeným e-mailem, souhlasem
+  // vault_storage a zapnutým přepínačem vault (výchozí vypnutý,
+  // citlivý, fail closed bez Controlu). Server drží jen
+  // ciphertext; payload se nikdy neloguje. Odvolání souhlasu
+  // trezor maže (setConsent), a to i při vypnutém přepínači,
+  // protože /api/consent přepínačem řízené není.
+
+  function requireVaultConsent(req, res, next) {
+    if (!getConsentState(db, req.user.id).vaultStorage) {
+      return res.status(403).json({
+        ok: false,
+        code: "vault_consent_required",
+        error: "Trezor vyžaduje souhlas zákonného zástupce s ukládáním šifrovaných dat na serveru.",
+      });
+    }
+    next();
+  }
+  const vaultGuards = [
+    makeRateLimit(60, "vault"),
+    requireAuth,
+    requireVerifiedEmail,
+    requireVaultConsent,
+  ];
+  async function vaultFlagBlocked(res) {
+    if (await isFeatureEnabledEffective(db, "vault")) return false;
+    res.status(403).json({
+      ok: false,
+      code: "feature_disabled",
+      feature: "vault",
+      error: "Trezor je dočasně vypnutý.",
+    });
+    return true;
+  }
+  function vaultMetaRow(userId) {
+    return db
+      .prepare(
+        `SELECT wrapped_key_passphrase AS wrappedKeyPassphrase,
+                wrapped_key_recovery AS wrappedKeyRecovery,
+                kdf_params AS kdfParams, vault_schema_version AS vaultSchemaVersion,
+                version, created_at AS createdAt, updated_at AS updatedAt,
+                updated_by AS updatedBy
+           FROM vault_meta WHERE user_id = ?`,
+      )
+      .get(userId);
+  }
+  function vaultMetaJson(row) {
+    let kdfParams = null;
+    try {
+      kdfParams = JSON.parse(row.kdfParams);
+    } catch {
+      kdfParams = null;
+    }
+    return { ...row, kdfParams };
+  }
+  function vaultRecordJson(row) {
+    const deleted = row.deletedAt !== null && row.deletedAt !== undefined;
+    return {
+      recordId: row.recordId,
+      recordType: row.recordType,
+      ciphertext: deleted ? null : row.ciphertext,
+      iv: deleted ? null : row.iv,
+      version: row.version,
+      updatedAt: row.updatedAt,
+      updatedBy: row.updatedBy,
+      deletedAt: row.deletedAt ?? null,
+    };
+  }
+  const VAULT_RECORD_SELECT = `SELECT record_id AS recordId, record_type AS recordType,
+      ciphertext, iv, version, updated_at AS updatedAt,
+      updated_by AS updatedBy, deleted_at AS deletedAt
+     FROM vault_records WHERE user_id = ?`;
+
+  app.get("/api/vault/meta", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const row = vaultMetaRow(req.user.id);
+    if (!row) {
+      return res.status(404).json({
+        ok: false,
+        code: "vault_not_found",
+        error: "Trezor na serveru zatím není založený.",
+      });
+    }
+    res.json({ ok: true, meta: vaultMetaJson(row) });
   });
+
+  app.put("/api/vault/meta", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const error = validateVaultMeta(req.body);
+    if (error) return res.status(400).json({ ok: false, code: "invalid_vault_meta", error });
+    const current = vaultMetaRow(req.user.id);
+    if ((!current && req.body.baseVersion !== 0) || (current && current.version !== req.body.baseVersion)) {
+      return res.status(409).json({
+        ok: false,
+        code: "vault_version_conflict",
+        error: "Metadata trezoru mezitím změnilo jiné zařízení.",
+        current: current ? vaultMetaJson(current) : null,
+      });
+    }
+    const now = new Date().toISOString();
+    const version = (current?.version ?? 0) + 1;
+    db.prepare(
+      `INSERT INTO vault_meta
+         (user_id, wrapped_key_passphrase, wrapped_key_recovery, kdf_params,
+          vault_schema_version, version, created_at, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         wrapped_key_passphrase = excluded.wrapped_key_passphrase,
+         wrapped_key_recovery = excluded.wrapped_key_recovery,
+         kdf_params = excluded.kdf_params,
+         vault_schema_version = excluded.vault_schema_version,
+         version = excluded.version,
+         updated_at = excluded.updated_at,
+         updated_by = excluded.updated_by`,
+    ).run(
+      req.user.id,
+      req.body.wrappedKeyPassphrase,
+      req.body.wrappedKeyRecovery ?? null,
+      JSON.stringify(req.body.kdfParams),
+      req.body.vaultSchemaVersion,
+      version,
+      current?.createdAt ?? now,
+      now,
+      req.body.deviceId,
+    );
+    res.json({ ok: true, meta: vaultMetaJson(vaultMetaRow(req.user.id)) });
+  });
+
+  /** Smazání celého trezoru (meta + záznamy + párování). */
+  app.delete("/api/vault/meta", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const counts = deleteVaultData(db, req.user.id);
+    logGdprAudit(db, req.user.id, req.user.email, "vault_deleted", `records:${counts.records}`);
+    res.json({ ok: true, deleted: counts });
+  });
+
+  /** Manifest + data záznamů vč. tombstonů (ciphertext null). */
+  app.get("/api/vault/records", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const rows = db
+      .prepare(`${VAULT_RECORD_SELECT} ORDER BY record_id`)
+      .all(req.user.id);
+    res.json({ ok: true, records: rows.map(vaultRecordJson) });
+  });
+
+  app.put("/api/vault/records/:id", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const recordId = req.params.id;
+    const error = validateVaultRecord(recordId, req.body);
+    if (error) return res.status(400).json({ ok: false, code: "invalid_vault_record", error });
+    if (!vaultMetaRow(req.user.id)) {
+      return res.status(409).json({
+        ok: false,
+        code: "vault_not_found",
+        error: "Nejdřív založte trezor (PUT /api/vault/meta).",
+      });
+    }
+    const current = db
+      .prepare(`${VAULT_RECORD_SELECT} AND record_id = ?`)
+      .get(req.user.id, recordId);
+    if ((!current && req.body.baseVersion !== 0) || (current && current.version !== req.body.baseVersion)) {
+      return res.status(409).json({
+        ok: false,
+        code: "vault_version_conflict",
+        error: "Záznam trezoru mezitím změnilo jiné zařízení.",
+        current: current ? vaultRecordJson(current) : null,
+      });
+    }
+    // Limity: aktivních záznamů, celkových řádků a celkové
+    // velikosti ciphertextu na účet (dekódovaně přibližně
+    // z délky base64).
+    const stats = db
+      .prepare(
+        `SELECT COUNT(*) AS rowsTotal,
+                SUM(CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END) AS active,
+                SUM(CASE WHEN deleted_at IS NULL THEN LENGTH(ciphertext) ELSE 0 END) AS b64Chars
+           FROM vault_records WHERE user_id = ?`,
+      )
+      .get(req.user.id);
+    const wasActive = current && !current.deletedAt;
+    const activeAfter = Number(stats.active ?? 0) + (wasActive ? 0 : 1);
+    if (activeAfter > VAULT_LIMITS.maxRecords) {
+      return res.status(413).json({
+        ok: false,
+        code: "vault_record_limit",
+        error: `Trezor smí mít nejvýš ${VAULT_LIMITS.maxRecords} záznamů.`,
+      });
+    }
+    if (!current && Number(stats.rowsTotal) >= VAULT_LIMITS.maxRows) {
+      return res.status(413).json({
+        ok: false,
+        code: "vault_record_limit",
+        error: "Trezor má příliš mnoho záznamů včetně smazaných.",
+      });
+    }
+    const oldBytes = wasActive ? Math.floor((current.ciphertext.length * 3) / 4) : 0;
+    const totalBytes =
+      Math.floor((Number(stats.b64Chars ?? 0) * 3) / 4) -
+      oldBytes +
+      base64DecodedBytes(req.body.ciphertext);
+    if (totalBytes > VAULT_LIMITS.maxTotalBytes) {
+      return res.status(413).json({
+        ok: false,
+        code: "vault_size_limit",
+        error: "Trezor překračuje celkový limit 8 MB na účet.",
+      });
+    }
+    const now = new Date().toISOString();
+    const version = (current?.version ?? 0) + 1;
+    db.prepare(
+      `INSERT INTO vault_records
+         (user_id, record_id, record_type, ciphertext, iv, version, updated_at, updated_by, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)
+       ON CONFLICT(user_id, record_id) DO UPDATE SET
+         record_type = excluded.record_type,
+         ciphertext = excluded.ciphertext,
+         iv = excluded.iv,
+         version = excluded.version,
+         updated_at = excluded.updated_at,
+         updated_by = excluded.updated_by,
+         deleted_at = NULL`,
+    ).run(
+      req.user.id, recordId, req.body.recordType, req.body.ciphertext,
+      req.body.iv, version, now, req.body.deviceId,
+    );
+    const row = db.prepare(`${VAULT_RECORD_SELECT} AND record_id = ?`).get(req.user.id, recordId);
+    res.json({ ok: true, record: vaultRecordJson(row) });
+  });
+
+  /**
+   * Smazání záznamu = tombstone: ciphertext i IV se smažou,
+   * řádek s verzí zůstává, aby se záznam nevzkřísil ze starého
+   * zařízení. baseVersion je nepovinná; když je uvedená a
+   * nesedí, 409. Neexistující záznam tombstone založí.
+   */
+  app.delete("/api/vault/records/:id", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const recordId = req.params.id;
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(recordId)) {
+      return res.status(400).json({ ok: false, code: "invalid_vault_record", error: "Neplatné id záznamu trezoru." });
+    }
+    const deviceId = req.body?.deviceId ?? req.query?.deviceId;
+    if (!isValidDeviceId(deviceId)) {
+      return res.status(400).json({ ok: false, code: "invalid_device_id", error: "Neplatné id zařízení." });
+    }
+    const baseVersion = req.body?.baseVersion;
+    if (baseVersion !== undefined && (!Number.isInteger(baseVersion) || baseVersion < 0)) {
+      return res.status(400).json({ ok: false, code: "invalid_base_version", error: "baseVersion musí být celé číslo >= 0." });
+    }
+    const current = db
+      .prepare(`${VAULT_RECORD_SELECT} AND record_id = ?`)
+      .get(req.user.id, recordId);
+    if (current && baseVersion !== undefined && current.version !== baseVersion) {
+      return res.status(409).json({
+        ok: false,
+        code: "vault_version_conflict",
+        error: "Záznam trezoru mezitím změnilo jiné zařízení.",
+        current: vaultRecordJson(current),
+      });
+    }
+    const now = new Date().toISOString();
+    const version = (current?.version ?? 0) + 1;
+    db.prepare(
+      `INSERT INTO vault_records
+         (user_id, record_id, record_type, ciphertext, iv, version, updated_at, updated_by, deleted_at)
+       VALUES (?, ?, ?, '', '', ?, ?, ?, ?)
+       ON CONFLICT(user_id, record_id) DO UPDATE SET
+         ciphertext = '', iv = '', version = excluded.version,
+         updated_at = excluded.updated_at, updated_by = excluded.updated_by,
+         deleted_at = excluded.deleted_at`,
+    ).run(
+      req.user.id, recordId, current?.recordType ?? "deleted",
+      version, now, deviceId, now,
+    );
+    const row = db.prepare(`${VAULT_RECORD_SELECT} AND record_id = ?`).get(req.user.id, recordId);
+    res.json({ ok: true, record: vaultRecordJson(row) });
+  });
+
+  /**
+   * Párování zařízení: odemčené zařízení uloží jednorázovou
+   * šifrovanou zprávu (payload je ciphertext párovacího
+   * tajemství/master klíče, server ji číst neumí), nové
+   * zařízení ji po přihlášení jednou převezme (claim) —
+   * payload se při převzetí smaže a podruhé už nejde získat.
+   * Platnost minuty (výchozí 5, nejvýš 15).
+   */
+  app.post("/api/vault/pairing", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const error = validateVaultPairing(req.body);
+    if (error) return res.status(400).json({ ok: false, code: "invalid_vault_pairing", error });
+    const active = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM vault_pairing
+          WHERE user_id = ? AND claimed_at IS NULL AND expires_at > ?`,
+      )
+      .get(req.user.id, new Date().toISOString());
+    if (Number(active.n) >= 10) {
+      return res.status(429).json({ ok: false, error: "Příliš mnoho aktivních párování, zkuste to za chvíli." });
+    }
+    const ttl = req.body.ttlMinutes ?? VAULT_LIMITS.pairingDefaultTtlMinutes;
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + ttl * 60 * 1000).toISOString();
+    const id = newPairingId();
+    db.prepare(
+      `INSERT INTO vault_pairing (id, user_id, payload, created_at, expires_at, created_by)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(id, req.user.id, req.body.payload, now.toISOString(), expiresAt, req.body.deviceId);
+    res.status(201).json({ ok: true, pairingId: id, expiresAt });
+  });
+
+  app.get("/api/vault/pairing/:id", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    const row = db
+      .prepare(
+        `SELECT id, created_at AS createdAt, expires_at AS expiresAt, claimed_at AS claimedAt
+           FROM vault_pairing WHERE id = ? AND user_id = ?`,
+      )
+      .get(req.params.id, req.user.id);
+    if (!row) return res.status(404).json({ ok: false, code: "pairing_not_found", error: "Párování nenalezeno." });
+    const status = row.claimedAt
+      ? "claimed"
+      : row.expiresAt <= new Date().toISOString()
+        ? "expired"
+        : "pending";
+    res.json({ ok: true, pairingId: row.id, status, createdAt: row.createdAt, expiresAt: row.expiresAt });
+  });
+
+  function claimPairing(req, res) {
+    const nowIso = new Date().toISOString();
+    let payload = null;
+    db.exec("BEGIN");
+    try {
+      const row = db
+        .prepare(
+          `SELECT payload, expires_at AS expiresAt, claimed_at AS claimedAt
+             FROM vault_pairing WHERE id = ? AND user_id = ?`,
+        )
+        .get(req.params.id, req.user.id);
+      if (!row || row.claimedAt || row.expiresAt <= nowIso) {
+        db.exec("ROLLBACK");
+        return res.status(404).json({
+          ok: false,
+          code: "pairing_not_available",
+          error: "Párování už není dostupné (převzaté, expirované, nebo neexistuje).",
+        });
+      }
+      payload = row.payload;
+      db.prepare(
+        "UPDATE vault_pairing SET payload = '', claimed_at = ? WHERE id = ? AND claimed_at IS NULL",
+      ).run(nowIso, req.params.id);
+      db.exec("COMMIT");
+    } catch (err) {
+      try { db.exec("ROLLBACK"); } catch { /* transakce už skončila */ }
+      throw err;
+    }
+    res.json({ ok: true, pairingId: req.params.id, payload });
+  }
+  app.post("/api/vault/pairing/:id/claim", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    claimPairing(req, res);
+  });
+  app.get("/api/vault/pairing/:id/claim", ...vaultGuards, async (req, res) => {
+    if (await vaultFlagBlocked(res)) return;
+    claimPairing(req, res);
+  });
+
+  // ── GDPR: export a smazání účtu (1.20.0) ──────────────────────
+  // Obojí vyžaduje opětovné ověření (reauth) v okamžiku akce,
+  // ne jen platnou session: heslo účtu v těle POST. Účet
+  // založený přes Google má náhodné neznámé heslo a passkey
+  // účet heslo nemusí znát — pro účty s propojeným Google
+  // nebo passkey se proto přijme i platná session + opsání
+  // e-mailu účtu (confirmEmail). To je slabší než heslo
+  // (session + znalost e-mailu), proto se používá jen tam,
+  // kde heslo reálně neexistuje/není známé; silnější cesta
+  // (passkey assertion jako reauth) zatím není implementovaná
+  // — NOT_VERIFIED, viz shrnutí verze.
+
+  function reauthOk(req) {
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    if (password) {
+      const row = db.prepare("SELECT password_hash AS hash FROM users WHERE id = ?").get(req.user.id);
+      return row ? verifyPassword(password, row.hash) : false;
+    }
+    const confirmEmail =
+      typeof req.body?.confirmEmail === "string" ? req.body.confirmEmail.trim().toLowerCase() : "";
+    if (!confirmEmail || confirmEmail !== String(req.user.email).toLowerCase()) return false;
+    try {
+      const passkey = db
+        .prepare("SELECT COUNT(*) AS n FROM passkey_credentials WHERE user_id = ?")
+        .get(req.user.id);
+      if (Number(passkey.n) > 0) return true;
+    } catch { /* tabulka chybí */ }
+    try {
+      const google = db
+        .prepare("SELECT COUNT(*) AS n FROM google_accounts WHERE user_id = ?")
+        .get(req.user.id);
+      if (Number(google.n) > 0) return true;
+    } catch { /* tabulka chybí */ }
+    return false;
+  }
+  function reauthRequired(res) {
+    return res.status(403).json({
+      ok: false,
+      code: "reauth_required",
+      error: "Pro tuto akci zadejte znovu heslo účtu (nebo potvrďte e-mail účtu u přihlášení přes Google/passkey).",
+    });
+  }
+
+  app.get("/api/account/export", requireAuth, (_req, res) => {
+    res.status(405).json({
+      ok: false,
+      code: "reauth_required",
+      error: "Export vyžaduje opětovné ověření heslem: použijte POST /api/account/export s heslem v těle.",
+    });
+  });
+
+  /**
+   * Export všech údajů účtu (GDPR čl. 15/20): účet, souhlasy
+   * vč. historie, sync dokumenty, trezor (metadata +
+   * ciphertexty; dešifruje je jen fráze trezoru rodiče),
+   * licence podle e-mailu, passkey/Google/ChatGPT jen
+   * metadata. Nikdy hesla, hashe, session/reset tokeny ani
+   * tokeny třetích stran. Dostupný i při vypnutých funkcích.
+   */
+  app.post(
+    "/api/account/export",
+    makeRateLimit(10, "account-export"),
+    requireAuth,
+    (req, res) => {
+      if (!reauthOk(req)) return reauthRequired(res);
+      const user = db
+        .prepare(
+          `SELECT id, email, role, created_at AS createdAt,
+                  email_verified_at AS emailVerifiedAt,
+                  terms_accepted_at AS termsAcceptedAt, terms_version AS termsVersion
+             FROM users WHERE id = ?`,
+        )
+        .get(req.user.id);
+      if (!user) return res.status(404).json({ ok: false, error: "Účet neexistuje." });
+      const consentHistory = db
+        .prepare(
+          `SELECT kind, granted, consent_version AS consentVersion, created_at AS createdAt
+             FROM consent_records WHERE user_id = ? ORDER BY created_at, id`,
+        )
+        .all(req.user.id)
+        .map((r) => ({ ...r, granted: r.granted === 1 }));
+      const syncDocuments = db
+        .prepare(
+          `SELECT doc_key AS docKey, doc_id AS docId, payload, version,
+                  updated_at AS updatedAt, updated_by AS updatedBy
+             FROM sync_documents WHERE user_id = ? ORDER BY doc_key`,
+        )
+        .all(req.user.id)
+        .map((row) => {
+          let payload = null;
+          try { payload = JSON.parse(row.payload); } catch { payload = null; }
+          return { ...row, payload };
+        });
+      const meta = vaultMetaRow(req.user.id);
+      const vaultRecords = db
+        .prepare(`${VAULT_RECORD_SELECT} ORDER BY record_id`)
+        .all(req.user.id)
+        .map(vaultRecordJson);
+      let licenses = [];
+      try {
+        licenses = db
+          .prepare(
+            `SELECT license_id AS licenseId, product_id AS productId, edition, kind,
+                    holder_name AS holderName, holder_email AS holderEmail,
+                    entitlements, issued_at AS issuedAt, expires_at AS expiresAt,
+                    revoked_at AS revokedAt
+               FROM licenses WHERE lower(holder_email) = lower(?) ORDER BY issued_at`,
+          )
+          .all(user.email)
+          .map((r) => {
+            let entitlements = [];
+            try { entitlements = JSON.parse(r.entitlements); } catch { entitlements = []; }
+            return { ...r, entitlements };
+          });
+      } catch { licenses = []; }
+      let passkeys = [];
+      try {
+        passkeys = db
+          .prepare(
+            `SELECT alg, transports, created_at AS createdAt, last_used_at AS lastUsedAt
+               FROM passkey_credentials WHERE user_id = ? ORDER BY created_at`,
+          )
+          .all(req.user.id);
+      } catch { passkeys = []; }
+      let google = null;
+      try {
+        google =
+          db
+            .prepare("SELECT email, created_at AS createdAt FROM google_accounts WHERE user_id = ?")
+            .get(req.user.id) ?? null;
+      } catch { google = null; }
+      let chatgpt = null;
+      try {
+        const row = db
+          .prepare(
+            "SELECT email, scope, expires_at AS expiresAt, updated_at AS updatedAt FROM chatgpt_tokens WHERE user_id = ?",
+          )
+          .get(req.user.id);
+        chatgpt = row ? { linked: true, ...row } : null;
+      } catch { chatgpt = null; }
+      logGdprAudit(
+        db, req.user.id, user.email, "account_export",
+        `sync:${syncDocuments.length} vault:${vaultRecords.length}`,
+      );
+      res.json({
+        ok: true,
+        exportSchemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        account: { ...user, role: normalizeRole(user.role) },
+        consents: { current: getConsentState(db, req.user.id), history: consentHistory },
+        syncDocuments,
+        vault: {
+          meta: meta ? vaultMetaJson(meta) : null,
+          records: vaultRecords,
+          note: "Záznamy trezoru jsou šifrované; dešifrovat je umí jen vaše fráze trezoru nebo recovery kód. Server je číst neumí.",
+        },
+        licenses,
+        loginMethods: { passkeys, google, chatgpt },
+      });
+    },
+  );
+
+  /**
+   * Výmaz účtu a všech jeho dat ze serveru (GDPR čl. 17):
+   * reauth heslem (nebo session + opsání e-mailu u Google/
+   * passkey účtu) a vždy opsání e-mailu účtu. Maže sessions,
+   * souhlasy vč. historie, sync dokumenty, celý trezor,
+   * passkey/Google/ChatGPT propojení; licence na e-mail se
+   * anonymizují. Zůstane jen GDPR audit bez obsahu
+   * s pseudonymním otiskem (retence 3 roky) a anonymní
+   * statistické souhrny bez vazby na účet.
+   */
+  app.post(
+    "/api/account/delete",
+    makeRateLimit(10, "account-delete"),
+    requireAuth,
+    (req, res) => {
+      const confirmEmail =
+        typeof req.body?.confirmEmail === "string" ? req.body.confirmEmail.trim().toLowerCase() : "";
+      if (!confirmEmail || confirmEmail !== String(req.user.email).toLowerCase()) {
+        return res.status(400).json({
+          ok: false,
+          code: "confirm_email_required",
+          error: "Pro smazání účtu opište e-mail účtu do pole confirmEmail.",
+        });
+      }
+      if (!reauthOk(req)) return reauthRequired(res);
+      const counts = {
+        sync: Number(
+          db.prepare("SELECT COUNT(*) AS n FROM sync_documents WHERE user_id = ?").get(req.user.id).n,
+        ),
+        vault: Number(
+          db.prepare("SELECT COUNT(*) AS n FROM vault_records WHERE user_id = ?").get(req.user.id).n,
+        ),
+      };
+      db.exec("BEGIN");
+      try {
+        logGdprAudit(
+          db, req.user.id, req.user.email, "account_delete",
+          `sync:${counts.sync} vault:${counts.vault}`, true,
+        );
+        deleteUserData(db, req.user.id);
+        db.exec("COMMIT");
+      } catch (err) {
+        try { db.exec("ROLLBACK"); } catch { /* transakce už skončila */ }
+        throw err;
+      }
+      res.json({ ok: true, deleted: true });
+    },
+  );
 
   // ── Serverová cesta AI (1.16.0) ─────────────────────────────────
 
@@ -2478,7 +3361,7 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
-    console.log(`Malý záchranář — backend 1.19.4 běží na http://${HOST}:${PORT}`);
+    console.log(`Malý záchranář — backend ${APP_VERSION} běží na http://${HOST}:${PORT}`);
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);

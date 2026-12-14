@@ -226,6 +226,9 @@ export function deleteSession(db, token) {
  * maže se explicitně.
  */
 export function deleteUserData(db, userId) {
+  // E-mail potřebujeme před výmazem kvůli anonymizaci licencí
+  // vydaných na adresu účtu (1.20.0).
+  const userRow = db.prepare("SELECT email FROM users WHERE id = ?").get(userId);
   db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM consents WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM reset_tokens WHERE user_id = ?").run(userId);
@@ -247,6 +250,27 @@ export function deleteUserData(db, userId) {
       db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
     } catch {
       // Tabulka neexistuje — nic k mazání.
+    }
+  }
+  // E2E trezor (1.20.0): meta, záznamy vč. tombstonů, párování.
+  for (const table of ["vault_records", "vault_pairing", "vault_meta"]) {
+    try {
+      db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
+    } catch {
+      // Tabulka neexistuje — nic k mazání.
+    }
+  }
+  // Licence vydané na e-mail účtu: držitel se anonymizuje
+  // (jméno i e-mail pryč), samotná licence zůstává pro evidenci
+  // vydaných licencí bez vazby na osobu (1.20.0).
+  if (userRow?.email) {
+    try {
+      db.prepare(
+        `UPDATE licenses SET holder_name = '[smazáno]', holder_email = NULL
+          WHERE lower(holder_email) = lower(?)`,
+      ).run(userRow.email);
+    } catch {
+      // Tabulka licencí v izolovaném testu chybí.
     }
   }
   db.prepare("DELETE FROM users WHERE id = ?").run(userId);

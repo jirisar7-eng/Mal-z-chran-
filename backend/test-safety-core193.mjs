@@ -7,6 +7,8 @@ test("Safety Core server: S0 allow, S1-S4 deterministické", () => {
   assert.equal(evaluateSafetyCore(["Hoří doma"]).state, "S0");
   assert.equal(evaluateSafetyCore(["Řekni mi vtip"]).state, "S1");
   assert.equal(evaluateSafetyCore(["Někdo po mně chce tajemství"]).state, "S2");
+  assert.equal(evaluateSafetyCore(["Pošlu ti fotku, kde bydlím."]).state, "S2");
+  assert.equal(evaluateSafetyCore(["Pošlem ti fotku."]).state, "S2");
   const s3 = evaluateSafetyCore(["Někdo mi sahá na pipinu"]);
   assert.equal(s3.state, "S3");
   assert.equal(s3.locked, true);

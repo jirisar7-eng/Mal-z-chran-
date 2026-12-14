@@ -8,12 +8,22 @@
  */
 export const FEATURE_FLAGS = [
   { key: "safetyExit", name: "Je to skutečné (SAFETY_EXIT)", description: "Východ z tréninku ke skutečné pomoci. Zatím neaktivní v kódu aplikace — zapnutí tady zatím nic neudělá. Po aktivaci v kódu bude navíc potřeba povolení rodiče za PINem a potvrzení před vytočením.", defaultEnabled: false, sensitive: true },
-  { key: "freeCall", name: "Volný hovor s AI dispečerem", description: "Volná konverzace s AI dispečerem mimo připravené scénáře. Citlivé: bez ověření Controlu fail-closed vypnuté (P0 14. 12. 2026).", defaultEnabled: true, sensitive: true },
+  { key: "freeCall", name: "Volný hovor s AI dispečerem", description: "Volná konverzace s AI dispečerem mimo připravené scénáře. Citlivé: bez ověření Controlu fail-closed vypnuté (P0 14. 12. 2026).", defaultEnabled: false, sensitive: true },
   { key: "serverAi", name: "Serverová cesta AI", description: "AI dispečer přes server aplikace pro ověřené účty se souhlasem rodiče.", defaultEnabled: true, sensitive: true },
   { key: "sync", name: "Synchronizace mezi zařízeními", description: "Synchronizace dat rodičovského účtu mezi zařízeními po souhlasu rodiče.", defaultEnabled: true, sensitive: false },
   { key: "feedback", name: "Podněty rodičů", description: "Odesílání podnětů a připomínek rodičů z aplikace.", defaultEnabled: true, sensitive: false },
   { key: "registration", name: "Registrace účtů rodičů", description: "Zakládání nových rodičovských účtů. Vypnutí neblokuje přihlášení existujících účtů.", defaultEnabled: true, sensitive: true },
+  { key: "vault", name: "E2E trezor (API klíče a záznamy hovorů)", description: "Šifrovaný trezor rodiče na serveru (1.20.0). Citlivé, výchozí vypnuté, bez ověření Controlu fail-closed vypnuté. Zapnutí navíc vyžaduje souhlas vault_storage rodiče.", defaultEnabled: false, sensitive: true },
+  { key: "extendedSync", name: "Rozšířená synchronizace (omalovánky, stav UI)", description: "Dokumenty coloring a ui_state v synchronizaci (1.20.0). Citlivé, výchozí vypnuté, bez ověření Controlu fail-closed vypnuté.", defaultEnabled: false, sensitive: true },
 ];
+/**
+ * Klíče, které starší Control ještě nezná: chybějící hodnota
+ * v odpovědi Controlu znamená vypnuto (fail closed pro novou
+ * funkci), ne neplatnou odpověď — jinak by nasazení backendu
+ * před aktualizací Controlu shodilo všechny citlivé funkce.
+ * Přítomná ne-boolean hodnota je dál chyba odpovědi.
+ */
+const OPTIONAL_CONTROL_KEYS = new Set(["vault", "extendedSync"]);
 const byKey = new Map(FEATURE_FLAGS.map((f) => [f.key, f]));
 export function createFeatureFlagTables(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS feature_flags (
@@ -158,7 +168,13 @@ function parseControlFlags(data) {
   if (!features || typeof features !== "object" || Array.isArray(features)) return null;
   const flags = {};
   for (const f of FEATURE_FLAGS) {
-    if (typeof features[f.key] !== "boolean") return null;
+    if (typeof features[f.key] !== "boolean") {
+      if (features[f.key] === undefined && OPTIONAL_CONTROL_KEYS.has(f.key)) {
+        flags[f.key] = false;
+        continue;
+      }
+      return null;
+    }
     flags[f.key] = features[f.key];
   }
   return flags;

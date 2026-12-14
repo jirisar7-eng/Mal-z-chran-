@@ -28,7 +28,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Se Samem" />
+    <meta name="apple-mobile-web-app-title" content="Se Samem Web" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="%BASE_URL%icons/icon-192.png" />
     <script>
@@ -57,6 +57,75 @@
     <title>Bezpečně se Samem — trénink volání pomoci</title>
   </head>
   <body>
+    <!-- Náhodný loading obrázek Sama (1.20.1): při každém zapnutí
+         jiná varianta (základní/hasič/policista/zdravotník/operátor),
+         nikdy stejná jako minule. Obrázky jsou lokální (offline PWA
+         precache i APK). Mimo klidný režim loop animace, klidný režim (výchozí)
+         a reduced motion = statický obrázek bez animace. Skryje main.tsx. -->
+    <div id="sam-loading" role="status" aria-label="Načítám" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eaf4fb">
+      <img id="sam-loading-img" alt="" width="360" height="680" style="max-width:min(92vw,420px);max-height:82vh;width:auto;height:auto;border-radius:24px" />
+      <video id="sam-loading-video" muted loop playsinline preload="none" aria-hidden="true" style="display:none;max-width:min(92vw,420px);max-height:82vh;width:auto;height:auto;border-radius:24px"></video>
+      <!-- Jednotná decentní loading lišta aplikace (1.20.1): stejná
+           pro všechny varianty Sama, lišty z animací jsou oříznuté. -->
+      <div aria-hidden="true" style="width:min(72vw,300px);height:6px;border-radius:999px;background:rgba(31,122,104,.18);margin-top:20px;overflow:hidden">
+        <div id="sam-loading-bar" style="height:100%;width:40%;border-radius:999px;background:#1F7A68"></div>
+      </div>
+      <p id="sam-loading-text" style="font-family:Nunito,system-ui,sans-serif;font-weight:700;font-size:15px;color:#3f6212;margin:10px 0 0">Načítám…</p>
+    </div>
+    <script>
+      (function () {
+        var variants = [
+          ["zakladni", "Sam mává na uvítanou", "Sam máva na privítanie"],
+          ["hasic", "Sam jako hasič", "Sam ako hasič"],
+          ["policista", "Sam jako policista", "Sam ako policajt"],
+          ["zdravotnik", "Sam jako zdravotník", "Sam ako zdravotník"],
+          ["operator", "Sam jako operátor tísňové linky", "Sam ako operátor tiesňovej linky"]
+        ];
+        var el = document.getElementById("sam-loading");
+        var img = document.getElementById("sam-loading-img");
+        var text = document.getElementById("sam-loading-text");
+        var calm = true, lang = "cs", last = null;
+        try {
+          var s = JSON.parse(localStorage.getItem("mz_settings") || "{}");
+          if (typeof s.calmMode === "boolean") calm = s.calmMode;
+          if (s.language === "sk") lang = "sk";
+          last = localStorage.getItem("mz_loading_last");
+        } catch (e) { /* úložiště nedostupné — klidný režim a čeština */ }
+        var pool = variants.filter(function (v) { return v[0] !== last; });
+        var pick = pool[Math.floor(Math.random() * pool.length)] || variants[0];
+        try { localStorage.setItem("mz_loading_last", pick[0]); } catch (e) {}
+        img.src = "%BASE_URL%images/loading/sam-" + pick[0] + ".webp";
+        img.alt = lang === "sk" ? pick[2] : pick[1];
+        text.textContent = lang === "sk" ? "Načítavam…" : "Načítám…";
+        el.setAttribute("aria-label", text.textContent);
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var animate = !calm && !reduced;
+        el.dataset.animate = animate ? "1" : "0";
+        el.dataset.variant = pick[0];
+        el.dataset.startedAt = String(performance.now());
+        if (animate) {
+          var barEl = document.getElementById("sam-loading-bar");
+          barEl.style.transition = "width 1.8s ease-out";
+          requestAnimationFrame(function () { barEl.style.width = "92%"; });
+          // Animovaná varianta (mimo klidný režim): loop video,
+          // statický obrázek je poster i fallback při chybě.
+          var video = document.getElementById("sam-loading-video");
+          video.poster = img.src;
+          video.src = "%BASE_URL%images/loading/sam-" + pick[0] + ".mp4";
+          video.addEventListener("canplay", function () {
+            img.style.display = "none";
+            video.style.display = "block";
+            video.play().catch(function () {});
+          });
+          video.addEventListener("error", function () {
+            video.style.display = "none";
+            img.style.display = "block";
+          }, true);
+        }
+        // Pojistka: kdyby aplikace nenastartovala, splash po 8 s zmizí sám.
+        setTimeout(function () { if (el.isConnected) el.remove(); }, 8000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

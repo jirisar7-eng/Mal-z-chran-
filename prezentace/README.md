@@ -18,9 +18,10 @@ cestu `/app/`.
   `situace-jine.html` (2) — celkem 23 scénářů, výuka, Linka bezpečí
 - `ai-dispecer.html` — volný hlasový hovor, pojistky, soukromí AI
 - `bezpecnost-a-soukromi.html`, `pro-rodice.html`
-- `stahnout.html` + `instalace-apk.html` — web / PWA;
-  **APK se nenabízí**: Android je zmrazený na 1.18.7 s vážnými
-  vadami (AND-004/005/006), na Androidu se používá web nebo PWA
+- `stahnout.html` + `instalace-apk.html` — web / PWA / APK 1.20.0 beta
+  (tenký Android obal nad stejnou aplikací, soubor
+  `/download/bezpecne-se-samem.apk` z download adresáře serveru mimo dist, metadata na `/download/metadata.json`); stará APK 1.18.7
+  je kvůli vážným vadám stažená
 - `o-projektu.html`, `podpora.html`, `kontakt.html`
 - `podminky.html` — Podmínky užití (obsah se při přepracování neměnil)
 - `404.html` + `sk/404.html` — vlastní stránka nenalezeno (1.18.21);

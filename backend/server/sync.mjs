@@ -20,14 +20,18 @@
  */
 import { randomUUID } from "node:crypto";
 
-export const CONSENT_KINDS = ["server_ai", "sync_storage"];
+export const CONSENT_KINDS = ["server_ai", "sync_storage", "vault_storage"];
 export const SYNC_DOC_KEYS = [
   "profiles",
   "progress",
   "badges",
   "custom_scenarios",
   "settings",
+  "coloring",
+  "ui_state",
 ];
+/** Dokumenty rozšířené synchronizace (1.20.0) — řídí je přepínač extendedSync. */
+export const EXTENDED_SYNC_DOC_KEYS = ["coloring", "ui_state"];
 
 const UUID_RE = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 export const DEVICE_ID_RE = new RegExp(`^SYN-SAM-DEVICE-${UUID_RE}$`);
@@ -53,34 +57,88 @@ export function newSyncDocumentId() {
  * původního textu se zpětně nevymýšlí), jen pokud pro uživatele
  * ještě žádný server_ai záznam neexistuje.
  */
-export function createSyncTables(db) {
-  try {
-    db.exec("ALTER TABLE consents ADD COLUMN sync_storage INTEGER NOT NULL DEFAULT 0");
-  } catch {
-    // Sloupec už existuje — migrace proběhla dřív.
-  }
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS consent_records (
+const CONSENT_RECORDS_DDL = (name) => `
+    CREATE TABLE ${name} (
       id TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      kind TEXT NOT NULL CHECK (kind IN ('server_ai', 'sync_storage')),
+      kind TEXT NOT NULL CHECK (kind IN ('server_ai', 'sync_storage', 'vault_storage')),
       granted INTEGER NOT NULL CHECK (granted IN (0, 1)),
       consent_version TEXT,
       created_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_consent_records_user
-      ON consent_records(user_id, kind, created_at);
-    CREATE TABLE IF NOT EXISTS sync_documents (
+    )`;
+const SYNC_DOCUMENTS_DDL = (name) => `
+    CREATE TABLE ${name} (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       doc_key TEXT NOT NULL CHECK (doc_key IN
-        ('profiles', 'progress', 'badges', 'custom_scenarios', 'settings')),
+        ('profiles', 'progress', 'badges', 'custom_scenarios', 'settings',
+         'coloring', 'ui_state')),
       doc_id TEXT NOT NULL UNIQUE,
       payload TEXT NOT NULL,
       version INTEGER NOT NULL,
       updated_at TEXT NOT NULL,
       updated_by TEXT NOT NULL,
       PRIMARY KEY (user_id, doc_key)
-    );
+    )`;
+
+/**
+ * Přestavba tabulky kvůli rozšíření CHECK omezení (SQLite neumí
+ * CHECK měnit ALTERem): nová tabulka -> kopie dat -> DROP staré
+ * -> RENAME, vše v transakci. Idempotentní: když DDL tabulky už
+ * obsahuje `marker`, nedělá nic. Počty řádků se ověří před
+ * commitem; nesoulad transakci zruší a data zůstanou ve staré
+ * tabulce.
+ */
+function rebuildTableIfCheckLacks(db, table, marker, ddl, columns) {
+  const row = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?")
+    .get(table);
+  if (!row || String(row.sql).includes(marker)) return false;
+  const tmp = `${table}_v6_new`;
+  db.exec("BEGIN");
+  try {
+    db.exec(`DROP TABLE IF EXISTS ${tmp}`);
+    db.exec(ddl(tmp));
+    const before = db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+    db.exec(`INSERT INTO ${tmp} (${columns}) SELECT ${columns} FROM ${table}`);
+    const after = db.prepare(`SELECT COUNT(*) AS n FROM ${tmp}`).get().n;
+    if (Number(after) !== Number(before)) {
+      throw new Error(`Migrace ${table}: počet řádků nesedí (${before} -> ${after}).`);
+    }
+    db.exec(`DROP TABLE ${table}`);
+    db.exec(`ALTER TABLE ${tmp} RENAME TO ${table}`);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return true;
+}
+
+export function createSyncTables(db) {
+  for (const col of ["sync_storage", "vault_storage"]) {
+    try {
+      db.exec(`ALTER TABLE consents ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`);
+    } catch {
+      // Sloupec už existuje — migrace proběhla dřív.
+    }
+  }
+  // Schéma 6 (1.20.0): consent_records.kind o vault_storage a
+  // sync_documents.doc_key o coloring/ui_state. Existující
+  // tabulky z verze 5 se přestaví se zachováním dat, čerstvá DB
+  // dostane rovnou nové DDL níže.
+  rebuildTableIfCheckLacks(
+    db, "consent_records", "vault_storage", CONSENT_RECORDS_DDL,
+    "id, user_id, kind, granted, consent_version, created_at",
+  );
+  rebuildTableIfCheckLacks(
+    db, "sync_documents", "coloring", SYNC_DOCUMENTS_DDL,
+    "user_id, doc_key, doc_id, payload, version, updated_at, updated_by",
+  );
+  db.exec(`
+    ${CONSENT_RECORDS_DDL("IF NOT EXISTS consent_records")};
+    CREATE INDEX IF NOT EXISTS idx_consent_records_user
+      ON consent_records(user_id, kind, created_at);
+    ${SYNC_DOCUMENTS_DDL("IF NOT EXISTS sync_documents")};
   `);
   // Migrace stávajícího server_storage souhlasu na server_ai záznam.
   const legacy = db
@@ -101,12 +159,21 @@ export function createSyncTables(db) {
   }
 }
 
-/** Aktuální stav obou souhlasů uživatele. */
+/** Aktuální stav souhlasů uživatele (server_ai, sync_storage, vault_storage). */
 export function getConsentState(db, userId) {
+  const cols = db.prepare("PRAGMA table_info(consents)").all().map((c) => c.name);
+  const vaultCol = cols.includes("vault_storage") ? "vault_storage" : "0";
   const row = db
-    .prepare("SELECT server_storage AS ai, sync_storage AS sync FROM consents WHERE user_id = ?")
+    .prepare(
+      `SELECT server_storage AS ai, sync_storage AS sync, ${vaultCol} AS vault
+         FROM consents WHERE user_id = ?`,
+    )
     .get(userId);
-  return { serverAi: row?.ai === 1, syncStorage: row?.sync === 1 };
+  return {
+    serverAi: row?.ai === 1,
+    syncStorage: row?.sync === 1,
+    vaultStorage: row?.vault === 1,
+  };
 }
 
 /**
@@ -117,7 +184,12 @@ export function getConsentState(db, userId) {
  * Vrací nový stav obou souhlasů.
  */
 export function setConsent(db, userId, kind, granted, consentVersion) {
-  const column = kind === "sync_storage" ? "sync_storage" : "server_storage";
+  const column =
+    kind === "sync_storage"
+      ? "sync_storage"
+      : kind === "vault_storage"
+        ? "vault_storage"
+        : "server_storage";
   db.exec("BEGIN");
   try {
     db.prepare(
@@ -136,7 +208,20 @@ export function setConsent(db, userId, kind, granted, consentVersion) {
       new Date().toISOString(),
     );
     if (kind === "sync_storage" && !granted) {
+      // Všechny dokumenty vč. coloring/ui_state (1.20.0).
       db.prepare("DELETE FROM sync_documents WHERE user_id = ?").run(userId);
+    }
+    if (kind === "vault_storage" && !granted) {
+      // Odvolání souhlasu s trezorem maže celý trezor okamžitě
+      // ve stejné transakci (meta, záznamy vč. tombstonů,
+      // párování). Tabulky můžou v izolovaném testu chybět.
+      for (const table of ["vault_records", "vault_pairing", "vault_meta"]) {
+        try {
+          db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
+        } catch {
+          // Tabulka neexistuje — nic k mazání.
+        }
+      }
     }
     db.exec("COMMIT");
   } catch (err) {
@@ -280,6 +365,31 @@ export function validateSyncPayload(docKey, payload) {
     return null;
   }
 
-  // settings: objekt už ověřený výše.
+  if (docKey === "coloring") {
+    // Rozdělané omalovánky (1.20.0): { pages: { <pageId>: {...} } }
+    // nebo { records: [...] }. Tvar stránky drží klient; server
+    // hlídá jen počet stránek/záznamů a obecná pravidla výše
+    // (citlivé klíče, hloubka, délky). Limit těla 256 kB platí.
+    if (payload.pages !== undefined) {
+      if (!isPlainObject(payload.pages)) return "coloring.pages musí být objekt.";
+      const pageIds = Object.keys(payload.pages);
+      if (pageIds.length > 200) return "Příliš mnoho stránek omalovánek.";
+      for (const pageId of pageIds) {
+        if (pageId.length > 128 || !isPlainObject(payload.pages[pageId])) {
+          return "Neplatná stránka omalovánek.";
+        }
+      }
+      return null;
+    }
+    if (payload.records !== undefined) {
+      if (!Array.isArray(payload.records) || payload.records.length > 200) {
+        return "coloring.records musí být pole nejvýš 200 záznamů.";
+      }
+      return null;
+    }
+    return "coloring payload musí obsahovat pages nebo records.";
+  }
+
+  // settings / ui_state: objekt už ověřený výše.
   return null;
 }

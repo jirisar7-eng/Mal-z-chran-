@@ -55,7 +55,7 @@ test("interní adresa odpoví: veřejná se nevolá, vypnutí platí", async () 
     ["http://synthesis-control:8787/v1/products/BEZPECNE_SE_SAMEM/features"]);
   assert.equal(flags.feedback, false);
   assert.equal(flags.registration, false);
-  assert.equal(flags.freeCall, true);
+  assert.equal(flags.freeCall, false); // 1.20.1: místní default false do revize, Control true nestačí
 });
 
 test("interní selže (hairpin scénář): záloha veřejná, vypnutí platí", async () => {

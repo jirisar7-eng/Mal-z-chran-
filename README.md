@@ -70,9 +70,11 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - **Slovenština** — nastavení jazyka čeština/slovenština pro celou
   aplikaci; překlad zatím neprošel revizí rodilým mluvčím a u podmínek
   rozhoduje české znění.
-- **Android / APK: nenabízet.** Poslední APK 1.18.7 je stažená kvůli
-  známým vážným vadám a Android vývoj je zmrazený (viz „Stav
-  platforem"). Na Androidu se používá webová verze nebo PWA.
+- **Android / APK 1.20.1 beta** (versionCode 12004): tenký WebView
+  obal nad stejnou aplikací jako web/PWA (`bezpecne-se-samem-android`).
+  Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívá se.
+  V APK je hlasový vstup záměrně vypnutý a passkey/Google přihlášení
+  nejsou dostupné; účet funguje e-mailem.
 - **Responzivní rozložení** — telefon na výšku i na šířku, tablet
   i počítač; trénink vždy v jednom centrovaném sloupci, seznamy
   ve 2–3 sloupcích (`src/styles/responsive.css`). Aplikace pro iOS
@@ -135,7 +137,7 @@ src/
     SettingsScreen.tsx nastavení pro rodiče
     AddressQuiz.tsx   kvíz na adresu
     CustomList.tsx / CustomEditor.tsx  vlastní situace rodičů
-    DownloadApkScreen.tsx stránka „APK zatím není ke stažení" (Android zmrazený)
+    DownloadApkScreen.tsx stránka „APK 1.20.1 beta" (obal nad stejnou aplikací)
     ...
 ```
 
@@ -225,21 +227,21 @@ a sjednocení verze popisuje `REPRODUKOVATELNY-BUILD.md`.
    soubor než kořenové `version.json` (verze + changelog vydání);
    sloučení by rozbilo externí čtenáře kořenového souboru.
 
-## Stav platforem (1.19.4)
+## Stav platforem (1.20.1)
 
-- **Web, PWA a plain web** jsou aktuální cesta (1.19.4) — jedna
-  platforma, stejný obsah a chování, liší se jen rozložení.
-  Na Androidu se používá webová verze nebo instalovaná PWA.
-- **Android aplikace je zmrazená na 1.18.7 a APK se nenabízí ke
-  stažení.** Známé vážné vady 1.18.7 (audit na tabletu 11. 12. 2026):
-  AND-004 slovenština způsobí ANR (kompilace ~1 954 regexů na každý
-  text), AND-005 validátor AI odpovědí padá na Androidu
-  (`Regex("(?iuU)…")`, ICU příznak `U` neumí — pád aplikace),
-  AND-006 chybí migrace uloženého AI modelu (starý model vrací 404).
-  Android kód není součástí tohoto repozitáře. Obnovení Android
-  vývoje a případná nová APK jsou rozhodnutí Jiřího; do té doby
-  žádná APK, žádná distribuce (Uptodown/Aptoide/IzzyOnDroid) a web
-  APK nesmí nabízet jako opravenou.
+- **Web, PWA, plain web i Android APK 1.20.1 beta** (versionCode
+  12004) jsou jedna platforma — stejný obsah a chování, liší se jen
+  rozložení. APK je tenký WebView obal nad stejnou aplikací
+  (`bezpecne-se-samem-android`), ne starý nativní kód.
+- **Stará APK 1.18.7 je stažená a nepoužívá se.** Známé vážné vady
+  1.18.7 (audit na tabletu 11. 12. 2026): AND-004 slovenština
+  způsobí ANR, AND-005 validátor AI odpovědí padá na Androidu,
+  AND-006 chybí migrace uloženého AI modelu. Nový obal tyto vady
+  nemá, protože běží stejný webový kód; živý test na zařízení
+  a odborná revize přesto čekají, proto je APK beta/testovací.
+  V APK je hlasový vstup záměrně vypnutý (bez RECORD_AUDIO)
+  a passkey/Google přihlášení nejsou dostupné — účet e-mailem.
+  Distribuce do obchodů (Uptodown/Aptoide/IzzyOnDroid) zatím ne.
 
 ## Historické tagy a commity (DOC-001/DOC-002)
 

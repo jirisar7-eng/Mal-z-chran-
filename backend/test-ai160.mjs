@@ -338,7 +338,7 @@ test("výmaz účtu: po smazání je session neplatná (me 401)", async () => {
   const del = await req("/api/account/delete", {
     method: "POST",
     headers: { Authorization: `Bearer ${reg.body.token}` },
-    body: "{}",
+    body: JSON.stringify({ password: "tajne-heslo-123", confirmEmail: "mazat@example.cz" }),
   });
   assert.equal(del.status, 200);
   const me = await req("/api/auth/me", {

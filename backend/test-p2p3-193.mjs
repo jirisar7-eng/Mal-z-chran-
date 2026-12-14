@@ -88,9 +88,9 @@ test("test/dev + prázdné CONTROL_BASE_URL: local-only dál platí", async () =
   }
 });
 
-test("Dockerfile: všechny backend testy (test-*.mjs), hlavička 1.19.4", () => {
+test("Dockerfile: všechny backend testy (test-*.mjs), hlavička 1.20.0", () => {
   const dockerfile = readFileSync(new URL("./Dockerfile", import.meta.url), "utf8");
   assert.match(dockerfile, /COPY server\.mjs test-\*\.mjs \.\//);
-  assert.match(dockerfile, /backend \(1\.19\.4\)/);
+  assert.match(dockerfile, /backend \(1\.20\.0\)/);
   assert.doesNotMatch(dockerfile, /1\.17\.0/);
 });

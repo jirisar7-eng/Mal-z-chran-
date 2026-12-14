@@ -81,7 +81,7 @@ const DB_PATH = join(DATA_DIR, "maly-zachranar.db");
  * se SCHEMA_VERSION v server.mjs (hlídá test-backup.mjs) —
  * server.mjs sem importovat nejde, jeho načtení spouští server.
  */
-export const KNOWN_SCHEMA_VERSION = 5;
+export const KNOWN_SCHEMA_VERSION = 6;
 
 /**
  * Jádrové tabulky a sloupce, bez kterých záloha není databáze

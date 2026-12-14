@@ -11,10 +11,11 @@
   "private": true,
   "scripts": {
     "start": "node server.mjs",
-    "test": "CONTROL_BASE_URL= node --test test-backup.mjs test-api.mjs test-retention.mjs test-ai160.mjs test-ai170.mjs test-tickets.mjs test-p0189.mjs test-passkey-google.mjs test-visitors.mjs test-rbac.mjs test-mail.mjs test-bezpecnost1817.mjs test-ucet1818.mjs test-mail-tls1819.mjs test-bezpecnost1821.mjs test-mail-sk1821.mjs test-sync1822.mjs test-feature-flags190.mjs test-licenses190.mjs test-call-log-reports191.mjs test-control-flags191.mjs test-control-hairpin192.mjs test-resolver192.mjs test-p1p2opravy.mjs test-p2p3-193.mjs test-safety-core193.mjs",
+    "test": "CONTROL_BASE_URL= node --test test-backup.mjs test-api.mjs test-retention.mjs test-ai160.mjs test-ai170.mjs test-tickets.mjs test-p0189.mjs test-passkey-google.mjs test-visitors.mjs test-rbac.mjs test-mail.mjs test-bezpecnost1817.mjs test-ucet1818.mjs test-mail-tls1819.mjs test-bezpecnost1821.mjs test-mail-sk1821.mjs test-sync1822.mjs test-feature-flags190.mjs test-licenses190.mjs test-call-log-reports191.mjs test-control-flags191.mjs test-control-hairpin192.mjs test-resolver192.mjs test-p1p2opravy.mjs test-p2p3-193.mjs test-safety-core193.mjs test-fullsync1200.mjs test-apk-download.mjs",
     "backup": "node scripts/backup.mjs"
   },
   "type": "module",
-  "version": "1.19.4",
-  "versionCode": 23
+  "version": "1.20.1",
+  "versionCode": 12005,
+  "changelog": "Opravy z QA na tabletu: ikona APK ve všech hustotách, Další v modulu nad spodní navigací a obnovení rozpracovaného kroku, špatné číslo se počítá do hodnocení, karta Režim vede za PIN, neoříznutá hero ilustrace, landing uvnitř APK bez volby web/PWA/APK, texty školní správy sladěné CZ+SK. Dál platí opravy z auditu APK a volný hovor vypnutý do odborné revize a živého retestu. Odborná revize stále čeká."
 }

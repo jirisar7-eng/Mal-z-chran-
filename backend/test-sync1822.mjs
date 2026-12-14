@@ -92,7 +92,7 @@ let tokenB;
 let profilesDocId;
 
 test("SCHEMA_VERSION je 4 (1.19.0) a migrace server_storage -> server_ai je idempotentní", () => {
-  assert.equal(SCHEMA_VERSION, 5);
+  assert.equal(SCHEMA_VERSION, 6);
   const db = new DatabaseSync(":memory:");
   db.exec(`
     CREATE TABLE users (id INTEGER PRIMARY KEY);
@@ -466,7 +466,7 @@ test("výmaz účtu maže sync dokumenty i consent_records", async () => {
   assert.equal(putDoc.status, 200);
   const userA = dbExec("SELECT id FROM users WHERE email = 'rodic-a@example.cz'");
 
-  const deleted = await post("/api/account/delete", {}, auth(tokenA));
+  const deleted = await post("/api/account/delete", { password: "heslo-test-1822", confirmEmail: "rodic-a@example.cz" }, auth(tokenA));
   assert.equal(deleted.status, 200);
 
   assert.equal(

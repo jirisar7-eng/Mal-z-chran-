@@ -65,8 +65,10 @@ test("1.18.21 bez příznaku souhlasu: návštěva i zdroj započítány, otisk 
   const body = await summary();
   assert.equal(body.visits, 2, "každá návštěva se počítá anonymně");
   assert.equal(body.uniqueToday, 0, "bez příznaku žádný otisk IP");
+  // 1.20.0: zdroj s 1 návštěvou se ve veřejném souhrnu prahuje
+  // do „ostatní" (k=5); uložený je dál (ověřuje DB níže).
   assert.ok(
-    body.bySource.some((row) => row.source === "facebook.com" && row.visits === 1),
+    body.bySource.some((row) => row.source === "ostatní" && row.visits === 1),
     "anonymní zdroj se uloží i bez souhlasu",
   );
   const ro = new DatabaseSync(join(tmp, "maly-zachranar.db"), { readOnly: true });

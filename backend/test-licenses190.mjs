@@ -36,7 +36,7 @@ test("veřejný klíč je Ed25519 JWK bez privátní části", async () => {
   assert.equal(r.body.publicKeyJwk.crv, "Ed25519");
   assert.equal(typeof r.body.publicKeyJwk.x, "string");
   assert.equal(r.body.publicKeyJwk.d, undefined);
-  assert.equal(SCHEMA_VERSION, 5);
+  assert.equal(SCHEMA_VERSION, 6);
 });
 
 test("vydání i seznam jen pro admina, běžný uživatel 403, nepřihlášený 401", async () => {
@@ -122,6 +122,28 @@ test("podvržený a nesmyslný token je invalid jen s jádrem, chybějící toke
   assert.deepEqual(v.body, { ok: true, status: "invalid", edition: "COMMUNITY", entitlements: ["sam.training.core"], expiresAt: null });
   assert.equal((await verifyToken("tohle-neni-token")).body.status, "invalid");
   assert.equal((await req("/api/licenses/verify", { method: "POST", body: "{}" })).status, 400);
+});
+
+test("platforma licence: android/web se potvrdí, neplatná 400, chybějící projde (1.20.0)", async () => {
+  const community = await issue({ edition: "COMMUNITY", holderName: "Platforma" });
+  for (const platform of ["android", "web"]) {
+    const v = await req("/api/licenses/verify", {
+      method: "POST",
+      body: JSON.stringify({ token: community.body.token, version: "1.20.0", platform }),
+    });
+    assert.equal(v.status, 200);
+    assert.equal(v.body.status, "valid");
+    assert.equal(v.body.platform, platform);
+  }
+  const bad = await req("/api/licenses/verify", {
+    method: "POST",
+    body: JSON.stringify({ token: community.body.token, platform: "amiga" }),
+  });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.error, "invalid_platform");
+  const none = await verifyToken(community.body.token);
+  assert.equal(none.status, 200);
+  assert.equal(none.body.platform, undefined);
 });
 
 test("expirovaná licence v grace drží entitlementy, po grace jen jádro", async () => {

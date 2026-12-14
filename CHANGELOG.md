@@ -1,5 +1,20 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.20.1 beta — 2026-12-14
+
+- Při zapnutí aplikace se střídá Sam v pěti podobách (základní, hasič, policista, zdravotník, operátor) jako decentní loading s jednotnou lištou; mimo klidný režim jako krátká loop animace, v klidném režimu a při omezeném pohybu statický obrázek. Obrázky i animace fungují offline.
+- Opravy z QA na tabletu (C-20261214-03): ikona APK ve všech hustotách obrazovky (na některých launcherech byla prázdná), tlačítko Další v naučném modulu drží nad spodní navigací i na šířku a rozpracovaný krok modulu se po opuštění obnoví, špatné číslo před správným se počítá do hodnocení (odznak Bez chyby se pak neudělí), karta Režim podle potřeb vede do úpravy profilu za PINem, hero ilustrace Domova se neořezává, uvnitř APK se nenabízí volba web/PWA/APK a texty rozlišují režim učení Školní od zatím neexistující školní správy tříd a žáků.
+- Opravy z auditu APK: bezpečnější Android obal (přesný původ stránky pro polohu a nativní most, omezené stahování a exporty, ověření podpisu aktualizace), volný hovor zůstává vypnutý do odborné revize a živého retestu, opravené texty webu CZ+SK a přístupnost. Odborná revize stále čeká.
+
+## 1.20.0 beta — 2026-12-14
+
+- Plná synchronizace: rozšířená synchronizace omalovánek a stavu průvodců a šifrovaný trezor API klíčů, záznamů hovorů a konceptů (samostatná fráze, recovery kód, párování zařízení). Přepínače trezoru a rozšířené synchronizace jsou výchozí vypnuté do revize
+- GDPR export celého účtu a smazání účtu s opětovným ověřením; po smazání jen anonymní souhrny, prahování malých skupin k=5, agregace událostí po 90 dnech, retence ticketů 12 měsíců
+- Bez horní věkové hranice; profily podle potřeb včetně předškolního s dospělým a důstojného dospělého/senior režimu
+- Nové naučné moduly První věta, Bezpečný domov a bezpečné místo, Emoce, hranice a říct si o pomoc — obsah čeká na odbornou revizi
+- Volný hovor zůstává dočasně vypnutý
+- Android aplikace (APK) 1.20.0 beta (versionCode 12001) jako tenký obal nad stejnou aplikací: platforma android do Controlu/licencí, aktualizace proti serverovému /api/version, exporty do Stažených a tisk nativně; hlasový vstup v APK záměrně vypnutý, passkey/Google v APK nedostupné. Stará APK 1.18.7 je stažená
+
 ## 1.19.4 beta — 2026-12-14
 
 - Volný hovor je dočasně vypnutý pro všechny. Bezpečnostní pojistka Safety Core je posílená o další dětské formulace ubližování, dotýkání a lákání dítěte: rizikové sdělení se zpracuje pevnou odpovědí bez AI a hovor se zamkne. Odborná revize a živý retest stále čekají, proto volný hovor zůstává vypnutý a jeho bezpečnost není prokázaná

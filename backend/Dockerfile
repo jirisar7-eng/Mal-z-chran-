@@ -1,4 +1,4 @@
-# Bezpečně se Samem — backend (1.19.4)
+# Bezpečně se Samem — backend (1.20.0)
 # Testy se kopírují všechny (test-*.mjs), ať obraz nikdy
 # neobsahuje jen část testovací sady.
 # Node 22.5+ (node:sqlite), žádná nativní závislost.
