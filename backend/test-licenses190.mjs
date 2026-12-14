@@ -43,7 +43,7 @@ test("vydání i seznam jen pro admina, běžný uživatel 403, nepřihlášený
   const body = JSON.stringify({ edition: "COMMUNITY", holderName: "Rodič" });
   assert.equal((await req("/api/admin/licenses", { method: "POST", body })).status, 401);
   assert.equal((await req("/api/admin/licenses")).status, 401);
-  const reg = await req("/api/auth/register", { method: "POST", body: JSON.stringify({ email: "rodic2@example.cz", password: "heslo12345", termsAccepted: true, termsVersion: "podminky-1.18.18" }) });
+  const reg = await req("/api/auth/register", { method: "POST", body: JSON.stringify({ email: "rodic2@example.cz", password: "heslo12345", termsAccepted: true, termsVersion: "podminky-2026-12-14" }) });
   const auth = { authorization: `Bearer ${reg.body.token}` };
   assert.equal((await req("/api/admin/licenses", { method: "POST", headers: auth, body })).status, 403);
   assert.equal((await req("/api/admin/licenses", { headers: auth })).status, 403);

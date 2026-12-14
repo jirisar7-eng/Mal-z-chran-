@@ -99,7 +99,7 @@ export const DESIGN_TOKENS_180 = {
   radiusPx: 22,
   /** Maximální délka přechodu (klidný režim: žádné přechody vůbec). */
   maxTransitionSec: 0.15,
-  /** Písmo nadpisů / textu z návrhu (Google Fonts, fallback system-ui). */
+  /** Písmo nadpisů / textu z návrhu (self-host Nunito, fallback system-ui). */
   fontDisplay: "Nunito",
   fontBody: "Nunito Sans",
 } as const;
@@ -125,6 +125,9 @@ export const LIGHT_COLORS: Record<string, string> = {
   ink: "#18332E",
   muted: "#4E655E",
   border: "#D9E8E2",
+  // WCAG 2.2 AA 1.4.11: hranice ovládacích prvků aspoň 3:1
+  // vůči kartě i pozadí (jemný --border má jen ~1,3:1).
+  controlBorder: "#5F7D72",
   blue: "#1F7A68",
   blueDark: "#14594C",
   blueSoft: "#DFF2EC",
@@ -172,6 +175,7 @@ export const DARK_COLORS: Record<string, string> = {
   ink: "#EDF6F2",
   muted: "#BCD6CD",
   border: "#45705F",
+  controlBorder: "#7FA99A",
   blue: "#4FBFA5",
   blueDark: "#9BE0CB",
   blueSoft: "#265244",
@@ -520,6 +524,7 @@ export const COLOR_VAR_NAMES = [
   "ink",
   "muted",
   "border",
+  "controlBorder",
   "blue",
   "blueDark",
   "blueSoft",
@@ -571,6 +576,18 @@ const ICON_TOKEN_KEYS = ["iconFire","iconWater","iconHealth","iconDanger","iconW
 /** Tematické barvy ikon přizpůsobí skutečným plochám provedení/vlastních barev.
  *  Grafická ikona musí mít aspoň 3:1 vůči pozadí, kartě i jemné ploše;
  *  při slabém kontrastu se posune k barvě textu, odstín zůstává tematický. */
+/** Posune barvu k inkoustu, dokud nemá daný kontrast vůči všem plochám. */
+function ensureContrast(color: string, surfaces: string[], ink: string, min: number): string {
+  // Cíl posunu je extrém za inkoustem (černá/bílá): samotný
+  // inkoust může mít na jemné ploše jen těsně pod 4,5:1.
+  const extreme = relativeLuminance(ink) < 0.5 ? "#000000" : "#FFFFFF";
+  let out = color;
+  for (let step = 1; step <= 20 && surfaces.some((s) => contrastRatio(out, s) < min); step += 1) {
+    out = mix(color, extreme, step / 20);
+  }
+  return out;
+}
+
 function iconTokens(base: Record<string,string>, surfaces: string[], ink: string): Record<string,string> {
   const out: Record<string,string> = {};
   for (const key of ICON_TOKEN_KEYS) {
@@ -597,7 +614,8 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
     // OLED: pravé černé pozadí — jemné plochy a rámeček se odvozují
     // silněji, aby karty na černé šly poznat (rámeček ≥ 3:1).
     const oled = dark && k.bg === "#000000";
-    const blueDark = dark ? mix(k.primary, k.ink, 0.55) : mix(k.primary, k.ink, 0.35);
+    const schemeSurfaces = [k.bg, k.surface, oled ? mix(k.surface, k.ink, 0.08) : dark ? mix(k.surface, k.ink, 0.12) : mix(k.surface, k.bg, 0.55), dark ? mix(k.primary, k.surface, 0.82) : mix(k.primary, k.surface, 0.85)];
+    const blueDark = ensureContrast(dark ? mix(k.primary, k.ink, 0.55) : mix(k.primary, k.ink, 0.35), schemeSurfaces, k.ink, 4.5);
     return {
       bg: k.bg,
       surface: k.surface,
@@ -605,6 +623,7 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
       ink: k.ink,
       muted: k.muted,
       border: oled ? mix(k.surface, k.ink, 0.45) : dark ? mix(k.surface, k.ink, 0.35) : mix(k.surface, k.ink, 0.18),
+      controlBorder: ensureContrast(mix(k.surface, k.ink, 0.45), schemeSurfaces, k.ink, 3),
       blue: k.primary,
       blueDark,
       blueSoft: dark ? mix(k.primary, k.surface, 0.82) : mix(k.primary, k.surface, 0.85),
@@ -632,15 +651,22 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
     };
   }
   const c = theme.custom;
+  // WCAG AA i pro vlastní barvy: tlumený text, odkazy (blueDark)
+  // a hranice prvků se posunou k inkoustu, dokud nemají kontrast
+  // 4,5:1 (text) resp. 3:1 (hranice) vůči všem plochám. Dřív
+  // muted = mix 45 % mohl mít jen ~2,3:1.
+  const customSurfaces = [c.bg, c.surface, mix(c.surface, c.ink, 0.07), mix(c.primary, c.surface, 0.85)];
+  const customBlueDark = ensureContrast(mix(c.primary, c.ink, 0.4), customSurfaces, c.ink, 4.5);
   return {
     bg: c.bg,
     surface: c.surface,
     surfaceSoft: mix(c.surface, c.ink, 0.07),
     ink: c.ink,
-    muted: mix(c.ink, c.surface, 0.45),
+    muted: ensureContrast(mix(c.ink, c.surface, 0.45), customSurfaces, c.ink, 4.5),
     border: mix(c.surface, c.ink, 0.18),
+    controlBorder: ensureContrast(mix(c.surface, c.ink, 0.45), customSurfaces, c.ink, 3),
     blue: c.primary,
-    blueDark: mix(c.primary, c.ink, 0.4),
+    blueDark: customBlueDark,
     blueSoft: mix(c.primary, c.surface, 0.85),
     blueLight: mix(c.primary, "#FFFFFF", 0.25),
     accent: c.accent,
@@ -661,7 +687,7 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
     // aby popisek tlačítka byl čitelný i s vlastními barvami.
     ...iconTokens(base, [c.bg, c.surface, mix(c.surface, c.ink, 0.07)], c.ink),
     onBlue: bestInkFor(c.primary),
-    onBlueDark: bestInkFor(mix(c.primary, c.ink, 0.4)),
+    onBlueDark: bestInkFor(customBlueDark),
     onAccent: bestInkFor(c.accent),
     onCoral: bestInkFor(base.coral),
     onDanger: bestInkFor(base.danger),

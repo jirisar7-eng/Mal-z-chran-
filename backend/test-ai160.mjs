@@ -87,7 +87,7 @@ async function req(path, options = {}) {
 async function register(email, password = "tajne-heslo-123") {
   return req("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password, termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+    body: JSON.stringify({ email, password, termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
   });
 }
 
@@ -109,12 +109,12 @@ test("registrace: 201 + token, duplikát 409, krátké heslo 400, špatný e-mai
 test("přihlášení: špatné heslo 401, správné 200 + token", async () => {
   const wrong = await req("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic@example.cz", password: "spatne-heslo", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+    body: JSON.stringify({ email: "rodic@example.cz", password: "spatne-heslo", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
   });
   assert.equal(wrong.status, 401);
   const ok = await req("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
   });
   assert.equal(ok.status, 200);
   assert.match(ok.body.token, /^[0-9a-f]{64}$/);
@@ -124,7 +124,7 @@ let token = "";
 test("přihlášení pro další testy", async () => {
   const { body } = await req("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+    body: JSON.stringify({ email: "rodic@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
   });
   token = body.token;
   assert.ok(token);
@@ -151,7 +151,7 @@ test("SEC-022: neověřený účet + souhlas → /api/ai/chat 403 email_not_veri
   const consent = await req("/api/consent", {
     method: "POST",
     headers: auth(),
-    body: JSON.stringify({ consent: true }),
+    body: JSON.stringify({ consent: true, parentGuardianDeclaration: true }),
   });
   assert.equal(consent.status, 200);
   assert.equal(consent.body.consent, true);
@@ -261,7 +261,7 @@ test("rate limit /api/ai/chat: 21. dotaz za minutu → 429", async () => {
   await req("/api/consent", {
     method: "POST",
     headers: { Authorization: `Bearer ${fastToken}` },
-    body: JSON.stringify({ consent: true }),
+    body: JSON.stringify({ consent: true, parentGuardianDeclaration: true }),
   });
   let lastStatus = 0;
   for (let i = 0; i < 21; i += 1) {

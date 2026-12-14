@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { APP_VERSION_LABEL, CHANGELOG } from "../data/changelog";
+import { CHANGELOG } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/version";
 import type { ChangelogEntry } from "../data/changelog";
 import { IconBook } from "./MenuIcons";
 

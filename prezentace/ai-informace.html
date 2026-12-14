@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informace o umělé inteligenci — Bezpečně se Samem</title>
+  <meta name="description" content="Jak v Bezpečně se Samem funguje AI dispečer: poskytovatelé, trénování na datech, redakce a limity.">
+
+  <!-- ikony a sdílení -->
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#1F7A68">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://zachranar.tatovacesta.cz/ai-informace.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Bezpečně se Samem">
+  <meta property="og:title" content="Informace o umělé inteligenci — Bezpečně se Samem">
+  <meta property="og:description" content="Jak v Bezpečně se Samem funguje AI dispečer: poskytovatelé, trénování na datech, redakce a limity.">
+  <meta property="og:url" content="https://zachranar.tatovacesta.cz/ai-informace.html">
+  <meta property="og:image" content="https://zachranar.tatovacesta.cz/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Informace o umělé inteligenci — Bezpečně se Samem">
+  <meta name="twitter:description" content="Jak v Bezpečně se Samem funguje AI dispečer: poskytovatelé, trénování na datech, redakce a limity.">
+  <meta name="twitter:image" content="https://zachranar.tatovacesta.cz/og-image.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" hreflang="cs" href="https://zachranar.tatovacesta.cz/ai-informace.html">
+  <link rel="alternate" hreflang="sk" href="https://zachranar.tatovacesta.cz/sk/ai-informace.html">
+  <link rel="alternate" hreflang="x-default" href="https://zachranar.tatovacesta.cz/ai-informace.html">
+</head>
+<body>
+  <a class="skip" href="#obsah">Přeskočit na obsah</a>
+
+  <!-- POZNÁMKA PRO PROVOZOVATELE (není vidět na webu): poskytovatel je fyzická osoba, nepodnikatel, bez IČO — to je v oddílu 2 uvedeno. Před zveřejněním doplňte korespondenční adresu a nechte celé znění zkontrolovat advokátem. Text je připraven podle právních předpisů ČR a EU, ale nenahrazuje právní poradenství. -->
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="images/sam-mascot.svg" alt="Sam, maskot programu Bezpečně se Samem" width="44" height="42"></span>
+        <span class="brand-name">Bezpečně se Samem</span>
+        <span class="brand-ver">web 1.20.3 beta</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="ai-informace.html" data-lang="cs" class="active" aria-current="true">CZ</a><a href="sk/ai-informace.html" data-lang="sk" hreflang="sk">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1&lang=cs">Přihlásit / Registrace</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
+        <span class="sr-only">Menu</span>
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav id="mainnav" class="mainnav" aria-label="Hlavní navigace">
+        <a href="index.html">Úvod</a>
+        <a href="co-to-je.html">Co to je</a>
+        <a href="jak-to-funguje.html">Jak to funguje</a>
+        <a href="situace.html">Situace</a>
+        <a href="ai-dispecer.html">AI dispečer</a>
+        <a href="bezpecnost-a-soukromi.html">Bezpečnost</a>
+        <a href="pro-rodice.html">Pro rodiče</a>
+        <a href="stahnout.html">Stáhnout</a>
+        <a href="o-projektu.html">O projektu</a>
+        <a href="sponzori.html">Sponzoři</a>
+        <a href="pisnicky.html">Písničky</a>
+        <a href="tisk.html">Tisk</a>
+        <a href="podpora.html">Podpora</a>
+        <a href="dobrovolnici.html">Dobrovolníci</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+
+    <main id="obsah" tabindex="-1">
+    <section class="section">
+      <div class="wrap narrow">
+        <h1>Informace o umělé inteligenci (PUB-06)</h1>
+        <p class="section-lead">Transparentnost AI podle Podmínek, kapitola 8. Poslední aktualizace: 14. prosince 2026. Text zatím neprošel právní ani odbornou revizí.</p>
+        <h2>Kde AI je a kde není</h2>
+        <p>AI dispečer je <strong>volitelná funkce, výchozí vypnutá</strong>; zapíná ji rodič v nastavení. Bez AI odpovídá předpřipravený dispečer podle schválených textů. <strong>Volný hovor s AI je v této verzi dočasně vypnutý pro všechny</strong> do odborné revize a živého retestu. AI nikdy netvrdí, že pomoc je na cestě, a její výstupy nejsou odborným doporučením; rozhodující je protokol aplikace a pokyny skutečného dispečera. Při skutečné události volejte 112.</p>
+        <h2>Co se posílá a komu</h2>
+        <p>Před odesláním se z hovoru automaticky odstraňují jméno, telefon a e-mail dítěte. Adresa z krizové karty může být AI předána jen při zapnutém AI podle rozhodnutí rodiče; na serverové cestě se adresa AI nepředává. Poskytovatele si volí rodič (vlastní API klíč zůstává jen v zařízení) nebo běží serverová cesta s účtem a souhlasem. Tabulka všech poskytovatelů a modelů včetně limitů zdarma je v <a href="podminky.html#kapitola-8">Podmínkách, bod 8.7</a> a v nastavení AI.</p>
+        <h2>Trénování na datech — důkazy k 14. 12. 2026</h2>
+        <ul>
+          <li><strong>Groq (výchozí zdarma) — netrénuje.</strong> Smluvní podmínky GroqCloud zakazují použití vstupů a výstupů k trénování či dolaďování modelů bez výslovného svolení zákazníka; inference se výchozí neuchovává, logy spolehlivosti a zneužití nejvýš 30 dní, volitelné Zero Data Retention.</li>
+          <li><strong>Cloudflare Workers AI (výchozí zdarma) — netrénuje.</strong> Cloudflare uvádí, že zákaznický obsah zpracovaný ve Workers AI nepoužívá k trénování modelů a standardní inferenční požadavky mají nulovou retenci.</li>
+          <li><strong>Gemini, NVIDIA</strong> — mohou trénovat; <strong>OpenRouter</strong> — záleží na modelu; <strong>Z.ai, Cohere, vlastní endpoint</strong> — neověřeno, berte jako by trénovat mohli. Tito poskytovatelé nejsou výchozí a zapíná je rodič vědomě, na serverové cestě jen se souhlasem a varováním.</li>
+        </ul>
+        <p>Poskytovatelé své podmínky mohou měnit; údaje ověřujeme z jejich oficiálních stránek a při změně tabulku i tento dokument aktualizujeme. Bezpečnostní brána aplikace rizikové vstupy (například náznaky zneužívání nebo groomingu) zachytí před AI a odpoví pevnou ochrannou odpovědí; volný hovor zůstává vypnutý, dokud odborná revize neprokáže opak.</p>
+        <p class="back-row"><a class="btn outline" href="index.html">← Zpět na prezentaci</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><img class="footer-sam" src="images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečně se Samem</strong> — práce studia Synthesis, součást projektu „Táta má právo". Webová verze 1.20.3 beta.</p>
+      <p><a href="/app/?lang=cs">Otevřít aplikaci</a> · <a href="stahnout.html">Stáhnout</a> · <a href="pisnicky.html">Písničky</a>
+        <a href="tisk.html">Tisk</a> · <a href="https://github.com/jirisar7-eng/bezpecne-se-samem">GitHub</a> · <a href="podminky.html">Podmínky užití</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p>Sponzoři: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
+      <p class="footer-note">Jen trénink. Aplikace nikam doopravdy nevolá. Když se něco stane doopravdy, volej 112.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

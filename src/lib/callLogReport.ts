@@ -20,7 +20,7 @@
 import type { CallLog } from "./callLog";
 import { redactStrong } from "./privacyGuard";
 import { apiBase } from "./stats";
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION } from "../data/version";
 
 export interface AnonymizedCallLog {
   kind: CallLog["kind"];

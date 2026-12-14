@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Settings } from "../../types";
-import { APP_VERSION, APP_VERSION_LABEL } from "../../data/changelog";
+import { APP_VERSION, APP_VERSION_LABEL } from "../../data/version";
 import { checkVersionJson } from "../../lib/updateManager";
 import { IconGear } from "../MenuIcons";
 

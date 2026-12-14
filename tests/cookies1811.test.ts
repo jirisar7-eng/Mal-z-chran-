@@ -66,7 +66,7 @@ test("1.18.21 součty běží všem, souhlas gateuje jen otisk; lišta a podmín
   assert.ok(banner.includes("počítáme anonymně u všech"));
   assert.ok(banner.includes("Odmítnutí anonymní součty nezastaví"));
   assert.ok(banner.includes("Nesouhlasím"), "odmítnutí stejně dostupné");
-  const terms = readFileSync(join(root, "src/components/TermsScreen.tsx"), "utf8");
+  const terms = readFileSync(join(root, "prezentace/podminky.html"), "utf8");
   assert.ok(terms.includes("mz_cookie_consent"));
   assert.ok(terms.includes("jen se souhlasem"));
 });

@@ -88,33 +88,20 @@ export default defineConfig({
         // takže aplikace funguje offline po první návštěvě.
         // webp: ilustrace „Najdi nebezpečí" (spot) musí být offline (PWA-003).
         // mp4: loop animace loading Sama (1.20.1, celkem ~0,85 MB) offline.
+        // woff2: self-hostované Nunito + Nunito Sans (~107 kB) offline.
         // png: 39 omalovánek (public/omalovanky, celkem 668 kB, 1.18.22)
         // je v precache schválně — vybarvování má fungovat i offline;
         // písničky (mp3) v precache nejsou, viz runtimeCaching níže.
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,mp4,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,mp4,webmanifest,woff2}"],
         cleanupOutdatedCaches: true,
         // Písničky (1.18.8) nejsou v precache instalace — ukládají se
         // runtime cache-first po prvním přehrání, nebo najednou
         // tlačítkem „Stáhnout písničky do aplikace" (stejná cache
         // mz-audio-v1, viz lib/music). RangeRequests kvůli posunu
         // v skladbě a přehrávání z cache v Chrome.
+        // Písmo Nunito je self-hostované (woff2 v precache výše),
+        // runtime cache Google Fonts už není potřeba.
         runtimeCaching: [
-          {
-            // Fonty Nunito (PWA-004): CSS StaleWhileRevalidate, soubory
-            // fontů CacheFirst — po první návštěvě fungují offline.
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "mz-fonts-css-v1" },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "mz-fonts-v1",
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
           {
             urlPattern: /\/audio\/[^/]+\.mp3$/,
             handler: "CacheFirst",

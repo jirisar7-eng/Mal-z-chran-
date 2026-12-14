@@ -102,7 +102,7 @@ test("1.18.16 reset: formulář nového hesla 2×, min. 8 znaků, hláška po ú
 test("1.18.16 reset: texty nápovědy, podmínek a intra jsou poctivé", () => {
   for (const path of [
     "src/components/help/HelpAi.tsx",
-    "src/components/TermsScreen.tsx",
+    "prezentace/podminky.html",
     "src/components/IntroScreen.tsx",
     "src/lib/serverAi.ts",
   ]) {

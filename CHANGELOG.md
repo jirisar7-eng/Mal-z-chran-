@@ -1,5 +1,16 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.20.3 beta — 2026-12-14
+
+- Učení je přímo na Domově: pokračování učení, naučné moduly a vzdělávací světy jsou hned po ruce a Domov přitom zůstává krátký a přehledný.
+- Dokumenty a smlouvy jsou jen na webu česky i slovensky (podmínky, ochrana osobních údajů, cookies, informace o AI, provozovatel, dobrovolníci a e-smlouva); v aplikaci jsou na ně jen přehledné odkazy, takže se texty nezdvojují.
+- Dobrovolníci: kodex, e-smlouva s evidencí souhlasu a administrace s přístupem podle role (RBAC); žádná role neopravňuje ke soukromému kontaktu s dítětem.
+- Ochrana dětí a soukromí: při registraci rodič výslovně prohlašuje, že je dospělý rodič nebo zákonný zástupce, a souhlas se eviduje s verzí podmínek, jazykem a zemí; přístupnost je posílená podle WCAG (ovládání klávesnicí, viditelný fokus, čtečky a kontrast).
+- Všech 36 naučných aktivit má vlastní obrázek se Samem, který funguje offline v PWA i APK; volitelně lze v nastavení zvolit piktogramy ARASAAC, nebo obrázky vypnout.
+- Aplikace je menší a rychlejší: sekundární obrazovky se načítají líně (code-splitting) a písmo Nunito je součástí aplikace (self-host), takže se nenačítá z Google Fonts a funguje offline; adresa provozovatele je na webu chráněná před automatickým sběrem a zobrazí se až po kliknutí.
+- Volný hovor zůstává dočasně vypnutý do odborné revize a živého retestu; jeho bezpečnost není prokázaná. Scénáře a ostatní trénink dál fungují.
+- Android aplikace (APK) 1.20.3 beta (versionCode 12007) je stejná aplikace jako web a PWA v tenkém Android obalu; stará APK 1.18.7 je stažená. Volný hovor zůstává vypnutý do odborné revize a živého retestu. Odborná revize stále čeká.
+
 ## 1.20.2 beta — 2026-12-14
 
 - Domov je kratší a přehlednější a rozložení obrazovek je opravené, aby se hlavní věci vešly bez zbytečného posouvání.

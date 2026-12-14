@@ -204,7 +204,7 @@ test("1.18.2: „✕ Ukončit trénink“ a odpovědi mají barvy z mockupu", ()
   assert.ok(css.includes("--quit-border: #F3C4B4"), "styles.css: Ukončit trénink nemá linku #F3C4B4");
   assert.ok(css.includes("--quit-ink: #8F2F18"), "styles.css: Ukončit trénink nemá text #8F2F18");
   assert.ok(css.includes("--opt-border: #CFE3DB"), "styles.css: odpovědi nemají linku #CFE3DB");
-  assert.ok(css.includes("border: 2.5px solid var(--opt-border);"), "styles.css: odpovědi nemají linku 2,5 px");
+  assert.ok(css.includes("border: 2.5px solid var(--control-border);"), "styles.css: odpovědi nemají linku 2,5 px (WCAG 1.4.11)");
 });
 
 test("1.18.2: pípnutí z 1.18.1 zůstává — číselník pípne před přechodem do nového hovoru", () => {

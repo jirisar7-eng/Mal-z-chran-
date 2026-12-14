@@ -108,5 +108,5 @@ test("podmínky CZ+SK popisují oprávnění zařízení (9.15)", () => {
   assert.ok(cz.includes("nikdy nesleduje průběžně ani na pozadí"));
   assert.ok(sk.includes("9.15.") && sk.includes("Oprávnenia zariadenia"));
   assert.ok(sk.includes("nikdy nesleduje priebežne ani na pozadí"));
-  assert.ok(read("src/components/TermsScreen.tsx").includes("9.15."));
+  assert.ok(read("prezentace/podminky.html").includes("9.15."));
 });

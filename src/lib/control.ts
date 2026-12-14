@@ -27,7 +27,7 @@
  * /v1/installations/... bez prefixu. S adresou backendu Sama
  * (settings.ai.apiBase) nesouvisí.
  */
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION } from "../data/version";
 import { DEFAULT_FEATURE_FLAGS, expireSensitiveFlags, type FeatureFlagKey } from "./featureFlags";
 import { fetchOrNetworkError } from "./serverAi";
 import { clientPlatform } from "./androidShell";

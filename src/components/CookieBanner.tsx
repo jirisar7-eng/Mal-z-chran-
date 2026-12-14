@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readConsent, writeConsent, type CookieConsent } from "../lib/consent";
 import type { AppLanguage } from "../types";
 
@@ -19,6 +19,34 @@ interface Props {
  */
 export default function CookieBanner({ language, onChoice }: Props) {
   const [choice, setChoice] = useState<CookieConsent | null>(() => readConsent());
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+
+  // Banner nesmí překrývat obsah ani spodní navigaci: sedí nad
+  // navigací (styles.css) a stránce se přidá spodní rezerva podle
+  // jeho skutečné výšky (i po rozbalení „Více informací"), aby šel
+  // všechen obsah doscrollovat nad banner. Po volbě rezerva zmizí.
+  useEffect(() => {
+    if (choice !== null) return;
+    const el = bannerRef.current;
+    if (!el) return;
+    document.body.classList.add("has-cookie-banner");
+    const apply = () => {
+      document.documentElement.style.setProperty(
+        "--cookie-banner-height",
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    apply();
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : null;
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      document.body.classList.remove("has-cookie-banner");
+      document.documentElement.style.removeProperty("--cookie-banner-height");
+    };
+  }, [choice]);
+
   if (choice !== null) return null;
   const sk = language === "sk";
 
@@ -33,7 +61,7 @@ export default function CookieBanner({ language, onChoice }: Props) {
   };
 
   return (
-    <div className="cookie-banner" role="region" aria-label={sk ? "Súhlas s cookies" : "Souhlas s cookies"}>
+    <div ref={bannerRef} className="cookie-banner" role="region" aria-label={sk ? "Súhlas s cookies" : "Souhlas s cookies"}>
       <p>
         {sk
           ? "Pre rodičov: anonymné štatistiky počítame u všetkých; unikátne pripojenia (odtlačok IP) len s vaším súhlasom."

@@ -1,5 +1,5 @@
 {
-  "version": "1.20.2",
-  "versionCode": 12006,
-  "changelog": "Přehlednější ovládání: Domov je kratší, v sekci Více jsou běžné věci dostupné bez PINu (citlivé dál chrání PIN) a Nastavení je kompaktní rozcestník místo rozbaleného seznamu. Volný hovor zůstává vypnutý do odborné revize a živého retestu. Odborná revize stále čeká."
+  "version": "1.20.3",
+  "versionCode": 12007,
+  "changelog": "Učení přímo na Domově, dokumenty a smlouvy jen na webu CZ+SK, dobrovolníci s e-smlouvou a přístupem podle role, prohlášení zákonného zástupce při registraci a posílená přístupnost (WCAG), obrázky se Samem pro všech 36 aktivit offline, menší a rychlejší aplikace (code-splitting) a písmo Nunito jako součást aplikace místo načítání z Google Fonts. Volný hovor zůstává vypnutý do odborné revize a živého retestu. Odborná revize stále čeká."
 }

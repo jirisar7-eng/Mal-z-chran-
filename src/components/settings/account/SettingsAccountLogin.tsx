@@ -106,6 +106,9 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
   }, [base]);
   // Souhlas s podmínkami při registraci (UCET-027).
   const [termsAccepted, setTermsAccepted] = useState(false);
+  // Prohlášení zákonného zástupce (souhlas za dítě do 15 let ČR /
+  // 16 let SR uděluje rodič; dítě účet nemá).
+  const [parentGuardian, setParentGuardian] = useState(false);
   const [role, setRole] = useState<"user" | "admin">("user");
   // Reset hesla z e-mailového odkazu (1.18.16): token přišel
   // v adrese ?reset=…, App ho uklidila do sessionStorage.
@@ -313,13 +316,33 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
         />
         <span>Souhlasím s podmínkami užití</span>
       </label>
+      <label
+        htmlFor="set-account-parent-guardian"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          minHeight: "var(--ui-btn)",
+          fontSize: "var(--ui-font)",
+          cursor: "pointer",
+        }}
+      >
+        <input
+          type="checkbox"
+          id="set-account-parent-guardian"
+          checked={parentGuardian}
+          onChange={(e) => setParentGuardian(e.target.checked)}
+          style={{ width: 24, height: 24, flexShrink: 0 }}
+        />
+        <span>Jsem dospělý rodič nebo zákonný zástupce a souhlasy za dítě uděluji já</span>
+      </label>
       <p className="hint-text">
         {onTerms ? (
           <button type="button" className="footer-link" onClick={onTerms}>
             Přečíst podmínky užití →
           </button>
         ) : (
-          <a href="/podminky.html" target="_blank" rel="noopener noreferrer">
+          <a href="https://zachranar.tatovacesta.cz/podminky.html" target="_blank" rel="noopener noreferrer">
             Přečíst podmínky užití →
           </a>
         )}{" "}
@@ -513,7 +536,8 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
                   !registrationEnabled ||
                   !accountEmail.trim() ||
                   accountPassword.length < 8 ||
-                  !termsAccepted
+                  !termsAccepted ||
+                  !parentGuardian
                 }
                 aria-describedby={!registrationEnabled ? "registration-disabled-note" : undefined}
                 onClick={() =>
@@ -524,10 +548,12 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
                       accountPassword,
                       termsAccepted,
                       form.settings.language,
+                      parentGuardian,
                     );
                     clearStaleAuthMsgs();
                     setAccountPassword("");
                     setTermsAccepted(false);
+                    setParentGuardian(false);
                     setEmailVerified(registered.emailVerified);
                     persistServerState({
                       accountEmailVerified: registered.emailVerified === true,
@@ -627,7 +653,7 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
                 style={{ flex: 1, marginTop: 0 }}
                 disabled={
                   accountBusy ||
-                  (mode === "register" && (!termsAccepted || !registrationEnabled))
+                  (mode === "register" && (!termsAccepted || !parentGuardian || !registrationEnabled))
                 }
                 aria-describedby={
                   mode === "register" && !registrationEnabled

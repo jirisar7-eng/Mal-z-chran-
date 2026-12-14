@@ -190,9 +190,12 @@ test("1.18.5 napojení: karty v Dalším tréninku na Domově (1.19.2), obrazovk
   for (const screen of ["spotDanger", "spotDangerDetail", "decisionStories", "decisionDetail", "socialStories", "socialDetail"]) {
     assert.ok(app.includes(`"${screen}"`), `App: chybí obrazovka ${screen}`);
   }
-  assert.ok(app.includes("visibleItems(SPOT_DANGER_SCENES, settings.topics)"), "App: seznam A nebere viditelnost z nastavení");
-  assert.ok(app.includes("visibleItems(DECISION_STORIES, settings.topics)"), "App: seznam B nebere viditelnost z nastavení");
-  assert.ok(app.includes("visibleItems(SOCIAL_STORIES, settings.topics)"), "App: seznam C nebere viditelnost z nastavení");
+  // Code-splitting: viditelnost řeší obálky storyScreens, App předává topics.
+  const wrappers = read("src/components/learning/storyScreens.tsx");
+  assert.ok(wrappers.includes("visibleItems(SPOT_DANGER_SCENES, topics)"), "storyScreens: seznam A nebere viditelnost z nastavení");
+  assert.ok(wrappers.includes("visibleItems(DECISION_STORIES, topics)"), "storyScreens: seznam B nebere viditelnost z nastavení");
+  assert.ok(wrappers.includes("visibleItems(SOCIAL_STORIES, topics)"), "storyScreens: seznam C nebere viditelnost z nastavení");
+  assert.ok(app.includes("topics={settings.topics}"), "App: nepředává topics příběhovým obrazovkám");
   const types = read("src/types.ts");
   assert.ok(types.includes('"topics"'), 'types: Screen settings section nemá „topics“');
   assert.ok(types.includes("spotDangerDetail"), "types: chybí obrazovka detailu scény");
@@ -225,19 +228,19 @@ test("1.18.5 napojení: karty v Dalším tréninku na Domově (1.19.2), obrazovk
 
 test("1.18.6 verze: 1.18.6 všude, 1.18.5 zůstává v historii, žádná zmínka o VPS v src/", () => {
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.20.2");
+  assert.equal(pkg.version, "1.20.3");
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('export const APP_VERSION = "1.20.2"'), "changelog.ts: APP_VERSION není 1.18.6");
+  assert.ok(read("src/data/version.ts").includes('export const APP_VERSION = "1.20.3"'), "version.ts: APP_VERSION není 1.18.6");
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "changelog.ts: chybí záznam 1.18.5 beta v historii");
   assert.ok(changelog.includes('version: "1.18.6 beta"'), "changelog.ts: chybí záznam 1.18.6 beta");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.6 beta — 2026-12-11"), "CHANGELOG.md: chybí sekce 1.18.6");
   assert.ok(read("CHANGELOG.md").includes("## 1.18.5 beta — 2026-12-10"), "CHANGELOG.md: chybí sekce 1.18.5 v historii");
   const versionJson = JSON.parse(read("version.json")) as { apkUrl?: string; version: string; versionCode: number };
-  assert.equal(versionJson.version, "1.20.2");
-  assert.equal(versionJson.versionCode, 12006);
+  assert.equal(versionJson.version, "1.20.3");
+  assert.equal(versionJson.versionCode, 12007);
   assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) 1.20.2 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.3 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
   assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
   assert.ok(apk.includes("Stáhnout APK"), "DownloadApkScreen: chybí stažení nové APK beta");

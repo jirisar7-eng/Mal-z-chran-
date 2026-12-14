@@ -3,7 +3,7 @@
  * Kontrola / sjednocení verze (1.18.21, dokumentační fáze).
  *
  * Verze žije na více místech a musí být všude stejná:
- *   package.json, version.json (kořen), src/data/changelog.ts
+ *   package.json, version.json (kořen), src/data/version.ts
  *   (APP_VERSION + APP_VERSION_LABEL), backend/package.json
  *   a nadpis v CHANGELOG.md. Jsou-li vedle tohoto stromu sourozenecké
  *   stromy (plain / PWA / samostatný backend), kontrolují se taky;
@@ -12,7 +12,7 @@
  * Použití:
  *   node scripts/kontrola-verze.mjs              # jen kontrola, exit 1 při neshodě
  *   node scripts/kontrola-verze.mjs --nastav 1.18.22
- *        # přepíše JSONy a konstanty v changelog.ts; záznam do
+ *        # přepíše JSONy a konstanty ve version.ts; záznam do
  *        # CHANGELOG.md a text changelogu ve version.json se píšou ručně
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -44,7 +44,7 @@ function places() {
 
   add("package.json", join(root, "package.json"), jsonVersion);
   add("version.json", join(root, "version.json"), jsonVersion);
-  add("src/data/changelog.ts APP_VERSION", join(root, "src/data/changelog.ts"), appVersion);
+  add("src/data/version.ts APP_VERSION", join(root, "src/data/version.ts"), appVersion);
   add("backend/package.json", join(root, "backend/package.json"), jsonVersion);
   add("CHANGELOG.md nadpis", join(root, "CHANGELOG.md"), changelogHeading);
 
@@ -53,7 +53,7 @@ function places() {
     if (dir === root || !existsSync(dir)) continue;
     add(`${sib}/package.json`, join(dir, "package.json"), jsonVersion);
     add(`${sib}/version.json`, join(dir, "version.json"), jsonVersion);
-    add(`${sib}/src/data/changelog.ts`, join(dir, "src/data/changelog.ts"), appVersion);
+    add(`${sib}/src/data/version.ts`, join(dir, "src/data/version.ts"), appVersion);
     add(`${sib}/CHANGELOG.md nadpis`, join(dir, "CHANGELOG.md"), changelogHeading);
   }
   const backendSib = join(parent, "maly-zachranar-backend", "package.json");
@@ -76,12 +76,12 @@ if (arg === "--nastav") {
     writeFileSync(p, JSON.stringify(data, null, 2) + "\n");
     console.log(`nastaveno ${rel} -> ${v}`);
   }
-  const cl = join(root, "src/data/changelog.ts");
+  const cl = join(root, "src/data/version.ts");
   let t = readFileSync(cl, "utf8");
   t = t.replace(/APP_VERSION = "[^"]+"/, `APP_VERSION = "${v}"`);
   t = t.replace(/APP_VERSION_LABEL = "[^"]+"/, `APP_VERSION_LABEL = "${v} beta"`);
   writeFileSync(cl, t);
-  console.log(`nastaveno src/data/changelog.ts -> ${v}`);
+  console.log(`nastaveno src/data/version.ts -> ${v}`);
   console.log("Ručně doplň: záznam v CHANGELOG.md, text changelogu ve version.json, záznam v CHANGELOG pole v changelog.ts a sourozenecké stromy (spusť skript i tam).");
 }
 

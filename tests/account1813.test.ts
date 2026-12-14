@@ -7,8 +7,8 @@ test("1.18.13 účet rodiče je viditelný na domově i ve Více", () => {
   assert.ok(!home.includes("account-card"), "účet přesunutý z Domova do Více");
   const more = readFileSync("src/components/MoreScreen.tsx", "utf8");
   assert.ok(more.includes("Účet rodiče") && more.includes("onAccount"));
-  assert.ok(more.includes("more-account"), "karta účtu ve Více (P2 návrh)");
-  assert.ok(more.indexOf('className="menu-row more-account"') < more.indexOf("visible.map"), "karta účtu je nahoře před skupinami");
+  assert.ok(more.includes("Účet rodiče"), "účet ve Více za PINem");
+  assert.ok(more.indexOf("Účet rodiče") > more.indexOf("Pro rodiče — za PINem"), "účet je v rodičovské skupině za PINem");
   const app = readFileSync("src/App.tsx", "utf8");
   assert.ok(app.includes('onAccount={() => goParent({ name: "settings", section: "account" })}'), "účet přes PIN");
   assert.ok(app.includes("parseAccountDeepLink"), "přímý odkaz z webu /app/?ucet=1 (lib/deepLink)");

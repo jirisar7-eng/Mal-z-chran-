@@ -45,7 +45,7 @@ export default function SettingsAccountSync({ form, onBack, syncEnabled = true }
   const enable = (mode: InitialSyncMode) =>
     withAccountBusy(async () => {
       migrateLocalIds();
-      await setConsent(base, "sync_storage", true, SYNC_CONSENT_VERSION);
+      await setConsent(base, "sync_storage", true, SYNC_CONSENT_VERSION, form.settings.language);
       const next = loadSyncState();
       next.enabled = true;
       next.accountEmail = form.accountEmail || next.accountEmail;
@@ -62,7 +62,7 @@ export default function SettingsAccountSync({ form, onBack, syncEnabled = true }
   const startEnable = () =>
     withAccountBusy(async () => {
       migrateLocalIds();
-      await setConsent(base, "sync_storage", true, SYNC_CONSENT_VERSION);
+      await setConsent(base, "sync_storage", true, SYNC_CONSENT_VERSION, form.settings.language);
       const manifest = await fetchSyncManifest(base);
       if (manifest.length === 0) {
         const next = loadSyncState();
@@ -81,7 +81,7 @@ export default function SettingsAccountSync({ form, onBack, syncEnabled = true }
 
   const disable = () =>
     withAccountBusy(async () => {
-      await setConsent(base, "sync_storage", false, SYNC_CONSENT_VERSION);
+      await setConsent(base, "sync_storage", false, SYNC_CONSENT_VERSION, form.settings.language);
       const next = loadSyncState();
       next.enabled = false;
       next.versions = {};

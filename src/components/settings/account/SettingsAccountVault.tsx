@@ -73,7 +73,7 @@ export default function SettingsAccountVault({ form, onBack, vaultEnabled = fals
   const create = () =>
     withAccountBusy(async () => {
       if (passphrase.length < 10) throw new Error("Fráze trezoru musí mít aspoň 10 znaků a být jiná než heslo účtu.");
-      await setConsent(base, "vault_storage", true, VAULT_CONSENT_VERSION);
+      await setConsent(base, "vault_storage", true, VAULT_CONSENT_VERSION, form.settings.language);
       const created = await createVault(passphrase);
       await putVaultMeta(base, created.meta, 0);
       setUnlocked(created.vault);
@@ -98,7 +98,7 @@ export default function SettingsAccountVault({ form, onBack, vaultEnabled = fals
 
   const revoke = () =>
     withAccountBusy(async () => {
-      await setConsent(base, "vault_storage", false, VAULT_CONSENT_VERSION);
+      await setConsent(base, "vault_storage", false, VAULT_CONSENT_VERSION, form.settings.language);
       setUnlocked(null);
       await forgetVaultOnDevice();
       return "Souhlas odvolán a trezor ze serveru vymazaný. Klíče a záznamy v tomto zařízení zůstávají.";

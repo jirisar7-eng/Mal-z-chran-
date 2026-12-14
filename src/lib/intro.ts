@@ -11,7 +11,7 @@
  */
 
 export const INTRO_ACK_KEY = "mz_intro_acknowledged";
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION } from "../data/version";
 
 /** Verze, pro kterou platí potvrzení — po změně verze se upozornění ukáže znovu. */
 export const INTRO_ACK_VERSION = APP_VERSION;

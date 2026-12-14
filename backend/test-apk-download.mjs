@@ -175,8 +175,8 @@ test("bez nasazeného souboru se APK nenabízí (404, apkUrl null)", async () =>
 test("metadata se generují ze souboru a /api/version je nese", async () => {
   const apk = writeApk({
     packageName: "cz.tatovacesta.malyzachranar",
-    versionCode: 12006,
-    versionName: "1.20.2",
+    versionCode: 12007,
+    versionName: "1.20.3",
   });
   resetApkMetadataCache();
   const sha256 = createHash("sha256").update(apk).digest("hex");
@@ -187,27 +187,27 @@ test("metadata se generují ze souboru a /api/version je nese", async () => {
   assert.equal(meta.available, true);
   assert.equal(meta.fileName, "bezpecne-se-samem.apk");
   assert.equal(meta.packageName, "cz.tatovacesta.malyzachranar");
-  assert.equal(meta.version, "1.20.2");
-  assert.equal(meta.versionCode, 12006);
+  assert.equal(meta.version, "1.20.3");
+  assert.equal(meta.versionCode, 12007);
   assert.equal(meta.sizeBytes, apk.length);
   assert.equal(meta.sha256, sha256);
   assert.equal(meta.downloadUrl, "https://zachranar.tatovacesta.cz/download/bezpecne-se-samem.apk");
   assert.equal(meta.metadataUrl, "https://zachranar.tatovacesta.cz/download/metadata.json");
 
   const version = await (await fetch(`${base}/api/version`)).json();
-  assert.equal(version.version, "1.20.2");
-  assert.equal(version.versionCode, 12006);
+  assert.equal(version.version, "1.20.3");
+  assert.equal(version.versionCode, 12007);
   assert.equal(version.apkUrl, meta.downloadUrl);
   assert.equal(version.apkSha256, sha256);
   assert.equal(version.apkSizeBytes, apk.length);
-  assert.equal(version.apk.versionCode, 12006);
+  assert.equal(version.apk.versionCode, 12007);
 });
 
 test("stažení: přesný název, MIME, tělo, Range, HEAD a anonymní součet", async () => {
   const apk = writeApk({
     packageName: "cz.tatovacesta.malyzachranar",
-    versionCode: 12006,
-    versionName: "1.20.2",
+    versionCode: 12007,
+    versionName: "1.20.3",
   });
   resetApkMetadataCache();
   const before = await (await fetch(`${base}/api/stats/summary`)).json();

@@ -36,7 +36,7 @@ function allSrcFiles(dir: string, out: string[] = []): string[] {
 }
 
 test("textfix 1.18.6 (1): §1.4 odkazuje na oddíl 5, ne na oddíl 4", () => {
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(
     terms.includes("(viz oddíl 5)"),
     "TermsScreen: §1.4 nemá (viz oddíl 5)",
@@ -44,10 +44,6 @@ test("textfix 1.18.6 (1): §1.4 odkazuje na oddíl 5, ne na oddíl 4", () => {
   assert.ok(
     !terms.includes("(viz oddíl 4)"),
     "TermsScreen: zůstal (viz oddíl 4)",
-  );
-  assert.ok(
-    terms.includes("křížové odkazy („viz oddíl 5\") platí dál."),
-    "TermsScreen: hlavičkový komentář pořád odkazuje na oddíl 4",
   );
   // Prezenční web: stejná oprava v podminky.html (sourozenec stromu).
   const prezentace = join(
@@ -63,12 +59,10 @@ test("textfix 1.18.6 (1): §1.4 odkazuje na oddíl 5, ne na oddíl 4", () => {
 });
 
 test("textfix 1.18.6 (2): §7.2 se renderuje jako „škody vzniklé\"", () => {
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(
-    terms.includes(
-      "<strong>nenese odpovědnost za škody</strong>{\" \"}",
-    ),
-    "TermsScreen: §7.2 nemá {\" \"} za </strong>",
+    terms.includes("nenese odpovědnost za škody"),
+    "webové podmínky: §7.2 chybí",
   );
   assert.ok(!terms.includes("škodyvzniklé"), "TermsScreen: „škodyvzniklé\" pořád v kódu");
   // Stejný vzor (</strong> na konci řádku + text na dalším) už nikde
@@ -94,14 +88,14 @@ test("textfix 1.18.6 (3): poznámka pod tabulkou modelů je jen v §8.8", () => 
     "AiProviderTable: zůstal nepoužitý import NO_FREE_TIER_NOTE",
   );
   // Právní text §8.8 v Podmínkách zůstal beze změny znění.
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(terms.includes("8.8. <strong>Některé modely můžou číst data z hovoru</strong>"), "TermsScreen: §8.8 chybí");
   assert.ok(
     terms.includes("Tam, kde trénování není ověřené,"),
     "TermsScreen: §8.8 má jiné znění než čekáno",
   );
   assert.ok(
-    terms.includes("Aplikace\n        je nikdy neoznačuje za zdarma."),
+    terms.includes("je nikdy neoznačuje za zdarma."),
     "TermsScreen: §8.8 přišel o větu o free tieru",
   );
   // Nápověda ani nastavení AI duplicitu neopakují.
@@ -191,7 +185,7 @@ test("textfix 1.18.6 (7): popisek tlačítka odkazu je vidět (CSS)", () => {
 
 test("1.18.17 (P0): stránka APK nic nenabízí ke stažení a helper stažení je pryč", () => {
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) 1.20.2 beta"), "chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.3 beta"), "chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "chybí vady APK 1.18.7");
   assert.ok(apk.includes("webovou verzi nebo PWA"), "chybí doporučení web/PWA");
   assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
@@ -226,6 +220,6 @@ test("textfix 1.18.6 (9): odznaky zvýrazňují v menu Trénink, ne Profily", ()
 test("textfix 1.18.6 (10): „VPS\" není v src/ ani v jednom stromě", () => {
   const hits = allSrcFiles("src").filter((f) => read(f).includes("VPS"));
   assert.deepEqual(hits, [], `„VPS\" pořád v src/: ${hits.join(", ")}`);
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(!terms.includes("(viz oddíl 4)"), "TermsScreen: zůstal (viz oddíl 4)");
 });

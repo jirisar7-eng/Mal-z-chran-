@@ -1,5 +1,5 @@
 /**
- * Android obal (APK 1.20.2, versionCode 12006) — detekce a nativní
+ * Android obal (APK 1.20.3, versionCode 12007) — detekce a nativní
  * most pro věci, které WebView sám neumí: uložení exportu do
  * Stažených, tisk přes Android PrintManager, otevření odkazu
  * v prohlížeči a stažení aktualizace APK z vlastního serveru

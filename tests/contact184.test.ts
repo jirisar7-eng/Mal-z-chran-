@@ -154,7 +154,7 @@ test("1.18.4 kontakt: položka je ve Více a obrazovka je za rodičovským PINem
 });
 
 test("1.18.4 kontakt: podmínky užití mají bod 9.9 o kontaktním formuláři", () => {
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(terms.includes("9.9."), "podmínky: chybí bod 9.9");
   assert.ok(terms.includes("Kontaktní formulář"), "podmínky: chybí nadpis kontaktního formuláře");
   assert.ok(terms.includes("po vyřízení zprávy ze serveru smaže"), "podmínky: chybí smazání e-mailu po vyřízení");

@@ -34,7 +34,6 @@ const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 test("1.18.6 regrese: karta „Pokrok a hvězdičky“ vede na odznaky, ne na profily", () => {
   const home = read("src/components/HomeScreen.tsx");
   assert.ok(home.includes("Pokrok a hvězdičky"), "domov: chybí karta Pokrok a hvězdičky");
-  assert.ok(home.includes("Hvězdičky a klidné opakování"), "domov: chybí podtitul Hvězdičky a klidné opakování");
   assert.ok(home.includes("onBadges"), "domov: karta nemá prop onBadges");
   assert.ok(home.includes("onProfiles"), "domov: chybí režim podle potřeb");
   // Tlačítko karty volá onBadges — hned za ním je nadpis karty.

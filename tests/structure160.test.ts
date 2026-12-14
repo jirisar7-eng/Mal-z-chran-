@@ -93,7 +93,7 @@ test("1.16.0: nastavení AI má výběr poskytovatele a serverovou sekci", () =>
 });
 
 test("1.16.0: podmínky popisují serverovou cestu a poctivý reset hesla", () => {
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(terms.includes("8.6"), "TermsScreen: chybí bod 8.6 o serverové cestě");
   assert.ok(terms.includes("registrace je dobrovolná"), "TermsScreen: chybí dobrovolná registrace");
   assert.ok(terms.includes("Reset hesla e-mailem"), "TermsScreen: chybí reset hesla");
@@ -156,7 +156,7 @@ test("1.18.6: backend zrcadlo 1.18.6 — moduly, endpointy a zrcadlo v PWA backe
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
   // Backend zrcadlo má vlastní verzi (1.18.8 web ji nemění).
-  assert.equal(pkg.version, "1.20.2");
+  assert.equal(pkg.version, "1.20.3");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);

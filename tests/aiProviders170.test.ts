@@ -384,7 +384,6 @@ test("validateSettings: nová pole AI 1.17.0 se neztratí, neznámý poskytovate
 test("tabulka modelů je v nastavení a podmínkách, nápověda na ni odkazuje (UX 1.18.22)", () => {
   for (const file of [
     "src/components/settings/ai/SettingsAiProvider.tsx",
-    "src/components/TermsScreen.tsx",
   ]) {
     const src = read(file);
     assert.ok(src.includes("AiProviderTable"), `${file}: chybí AiProviderTable`);
@@ -394,7 +393,7 @@ test("tabulka modelů je v nastavení a podmínkách, nápověda na ni odkazuje 
   // Poznámka pod tabulkou („netrénují") se v 1.18.6 odstranila jako
   // duplicita §8.8 — text o netrénování výchozích žije jen v §8.8.
   assert.ok(!table.includes("netrénují"), "tabulka pořád duplikuje §8.8");
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html"); // plné znění jen na webu
   assert.ok(terms.includes("8.7"), "podmínky: chybí bod 8.7 s tabulkou");
   assert.ok(terms.includes("8.8"), "podmínky: chybí bod 8.8 o čtení dat");
   assert.ok(terms.includes("na zvážení"), "podmínky: chybí text o zvážení rodiče");

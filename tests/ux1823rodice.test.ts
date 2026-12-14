@@ -26,7 +26,7 @@ test("UX 1.18.23: Témata výuky jsou rozbalovací skupiny s počtem a hromadnou
 test("UX 1.18.23: Více vede na všechna témata nastavení a názvy sedí s cílovými stránkami", () => {
   const more = read("src/components/MoreScreen.tsx");
   for (const title of ["Témata výuky", "Hlas předčítání", "Soukromí a data", "Aktualizace",
-    "Zvuk a hovor", "Adresa a tahák", "Rodičovský PIN", "Podmínky užití", "Co je nového"]) {
+    "Zvuk a hovor", "Adresa a tahák", "Rodičovský PIN", "Dokumenty a smlouvy", "Co je nového"]) {
     assert.ok(more.includes(`title: "${title}"`), `Více: chybí řádek „${title}“`);
   }
   for (const old of ["Zvuk a hlas", "Adresa a krizová karta", "PIN rodiče", "Podmínky a soukromí"]) {
@@ -47,7 +47,7 @@ test("UX 1.18.23: akce jsou sticky (průvodce, editor profilu, podmínky)", () =
   const editor = read("src/components/ProfileEditor.tsx");
   assert.ok(editor.includes('position: "sticky"') && editor.includes("Uložit profil"), "editor profilu: Uložit není sticky");
   const terms = read("src/components/TermsScreen.tsx");
-  assert.ok(terms.includes('id="bod-'), "podmínky: body nemají kotvy pro rozcestník");
+  assert.ok(terms.includes("podminky.html"), "dokumenty: chybí odkaz na webové podmínky");
   assert.ok(terms.includes('className="menu-row"'), "podmínky: kategorie nejsou kompaktní řádky");
 });
 

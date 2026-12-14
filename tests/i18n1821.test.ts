@@ -62,9 +62,9 @@ test("1.18.21 i18n: Linka detskej istoty, česká Rodičovská linka, písně č
   assert.ok(changelog.includes("formatDate(entry.date)"), "datum changelogu není formátované");
 });
 
-test("1.18.21 klient předává jazyk e-mailu (registrace/resend/reset)", () => {
+test("1.18.21 klient předává jazyk e-mailu (registrace/resend/reset) a evidence souhlasu", () => {
   const serverAi = read("src/lib/serverAi.ts");
-  assert.equal(serverAi.split('language === "sk" ? "sk" : "cs"').length - 1, 3);
+  assert.equal(serverAi.split('language === "sk" ? "sk" : "cs"').length - 1, 4);
   const login = read("src/components/settings/account/SettingsAccountLogin.tsx");
   assert.ok(login.includes("form.settings.language"), "jazyk se z nastavení nepředává");
 });

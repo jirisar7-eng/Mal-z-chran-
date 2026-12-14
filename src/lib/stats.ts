@@ -28,7 +28,7 @@
  * VITE_API_BASE, výchozí je "" (stejná doména).
  */
 
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION } from "../data/version";
 import { currentSource, isValidVisitSource, readConsent, type VisitSource } from "./consent";
 
 export type { VisitSource };

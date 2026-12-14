@@ -1,7 +1,7 @@
 import { assetUrl } from "../lib/assetUrl";
 import { isAndroidShell } from "../lib/androidShell";
 import { useState } from "react";
-import { APP_VERSION_LABEL } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/version";
 import SamMascot from "./SamMascot";
 import { LandingAbout, LandingHow, LandingParents, LandingWho } from "./LandingInfo";
 
@@ -116,10 +116,10 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
       </div>
 
       <p className="hint-text" style={{ fontSize: 17 }}>
-        Android aplikace (APK) 1.20.2 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. Aplikace pro iOS nebude — na iPhonu
+        Android aplikace (APK) 1.20.3 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. Aplikace pro iOS nebude — na iPhonu
         je webová verze nebo PWA.{" "}
         <button type="button" className="footer-link" onClick={onApk} style={{ fontSize: 17, minHeight: 56 }}>
-          O Android aplikaci (APK) 1.20.2 beta
+          O Android aplikaci (APK) 1.20.3 beta
         </button>
       </p>
         </>

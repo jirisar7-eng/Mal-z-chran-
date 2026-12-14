@@ -397,7 +397,7 @@ test("mail: integrace — reset e-mail, upozornění ticket/podnět, log bez hes
   try {
     const registered = await req(backend.base, "/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
     });
     assert.equal(registered.status, 201);
     assert.equal(registered.body.emailVerified, false);
@@ -495,12 +495,12 @@ test("mail: integrace — reset e-mail, upozornění ticket/podnět, log bez hes
     assert.equal(reset.status, 200);
     const loginNew = await req(backend.base, "/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: "rodic@example.cz", password: "nove-heslo-2", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+      body: JSON.stringify({ email: "rodic@example.cz", password: "nove-heslo-2", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
     });
     assert.equal(loginNew.status, 200);
     const loginOld = await req(backend.base, "/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
     });
     assert.equal(loginOld.status, 401);
 
@@ -556,7 +556,7 @@ test("mail: integrace — bez SMTP vše běží jako dosud a log to poctivě ře
   try {
     const registered = await req(backend.base, "/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
     });
     // Bez SMTP účet plně aktivní nevznikne (1.18.17).
     assert.equal(registered.body.emailVerified, false);
@@ -619,7 +619,7 @@ test("mail: integrace — chyba SMTP neshodí ani nezdrží request", async () =
   try {
     await req(backend.base, "/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+      body: JSON.stringify({ email: "rodic@example.cz", password: "puvodni-heslo-1", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
     });
     const started = Date.now();
     const resetReq = await req(backend.base, "/api/auth/reset-request", {

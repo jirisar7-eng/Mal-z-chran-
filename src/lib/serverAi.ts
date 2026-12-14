@@ -67,7 +67,7 @@ const SESSION_KEY = "mz_server_session";
  * a s textem podmínek; při změně podmínek se zvedne na obou
  * stranách současně.
  */
-export const TERMS_VERSION = "podminky-1.18.18";
+export const TERMS_VERSION = "podminky-2026-12-14";
 
 /**
  * Poctivá hláška při výpadku sítě/serveru (UCET-028) — nikdy
@@ -219,9 +219,13 @@ export async function registerParent(
   password: string,
   termsAccepted: boolean,
   language?: "cs" | "sk",
+  parentGuardianDeclaration?: boolean,
 ): Promise<ParentAuthResult> {
   if (!termsAccepted) {
     throw new Error("Účet jde založit, jen když souhlasíte s podmínkami užití.");
+  }
+  if (parentGuardianDeclaration === false) {
+    throw new Error("Účet zakládá jen dospělý rodič nebo zákonný zástupce.");
   }
   const { status, data } = await postJson<{
     ok: boolean;
@@ -238,6 +242,9 @@ export async function registerParent(
     termsVersion: TERMS_VERSION,
     // Jazyk ověřovacího e-mailu (1.18.21).
     language: language === "sk" ? "sk" : "cs",
+    // Prohlášení zákonného zástupce (evidence souhlasu rodiče;
+    // ČR do 15 let, SR do 16 let — čl. 8 GDPR).
+    parentGuardianDeclaration: parentGuardianDeclaration === true,
   });
   if (status !== 201 || !data.ok || !data.token) {
     throw new Error(data.error ?? "Registrace se nezdařila.");
@@ -492,21 +499,36 @@ export async function setConsent(
   kind: ConsentKind,
   consent: boolean,
   consentVersion?: string,
+  language?: "cs" | "sk",
 ): Promise<void> {
   const token = getSessionToken();
   if (!token) throw new Error("Nejdřív se přihlaste.");
   const { status, data } = await postJson<{ ok: boolean; error?: string }>(
     apiBase,
     "/api/consent",
-    { kind, consent, consentVersion },
+    {
+      kind,
+      consent,
+      consentVersion,
+      // Evidence souhlasu (čl. 7 odst. 1 GDPR): jazyk/země textu
+      // a prohlášení zákonného zástupce. Udělení bez prohlášení
+      // server odmítne; odvolání jde vždy.
+      language: language === "sk" ? "sk" : "cs",
+      country: language === "sk" ? "sk" : "cz",
+      parentGuardianDeclaration: consent === true ? true : undefined,
+    },
     token,
   );
   if (status !== 200 || !data.ok) throw new Error(data.error ?? "Souhlas se nepodařilo uložit.");
 }
 
 /** Souhlas se serverovým hovorem (zákonný zástupce). */
-export async function setServerConsent(apiBase: string, consent: boolean): Promise<void> {
-  return setConsent(apiBase, "server_ai", consent);
+export async function setServerConsent(
+  apiBase: string,
+  consent: boolean,
+  language?: "cs" | "sk",
+): Promise<void> {
+  return setConsent(apiBase, "server_ai", consent, undefined, language);
 }
 
 /**

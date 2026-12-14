@@ -38,29 +38,28 @@ export default function WhichNumberScreen({ settings, scenarios, onSelect, onBac
       <p className="sub" style={{ fontSize: 17, marginBottom: 10 }}>
         Ťukni na obrázek a poslechneš si, kdy se číslo volá. Jen trénink.
       </p>
-      <div role="tablist" aria-label="Kdy volat které číslo" style={{ display: "flex", gap: 8 }}>
+      <div role="group" aria-label="Kdy volat které číslo" style={{ display: "flex", gap: 8 }}>
         {sections.map((s) => {
           const active = s.number === section.number;
           return (
             <button
               key={s.number}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               aria-label={`${s.number} — ${s.name}`}
               onClick={() => setSelected(s.number)}
               style={{
                 flex: 1,
                 minHeight: 56,
                 borderRadius: 14,
-                border: active ? "3px solid var(--ink)" : "2px solid var(--border)",
+                border: active ? "3px solid var(--ink)" : "2px solid var(--control-border)",
                 background: s.color,
                 color: "#fff",
                 fontFamily: "inherit",
                 fontSize: 22,
                 fontWeight: 800,
                 cursor: "pointer",
-                opacity: active ? 1 : 0.65,
+                boxShadow: active ? "inset 0 -6px 0 rgba(0,0,0,0.35)" : "none",
               }}
             >
               {s.number}

@@ -91,7 +91,7 @@ test("registrace: tlačítka zešednou a hláška je jednotná", () => {
   // I odesílací a Google registrační tlačítko jsou při vypnuté
   // registraci disabled, přihlášení existujícího účtu běží dál.
   assert.ok(login.includes("!registrationEnabled ||"));
-  assert.ok(login.includes('mode === "register" && (!termsAccepted || !registrationEnabled)'));
+  assert.ok(login.includes('mode === "register" && (!termsAccepted || !parentGuardian || !registrationEnabled)'));
   assert.ok(login.includes("FEATURE_DISABLED_MESSAGE"));
 });
 
@@ -137,15 +137,16 @@ test("obrazovky vypnutého volného hovoru a podnětů mají jednotnou hlášku"
   assert.ok(flags.includes("safetyExit: false"));
 });
 
-test("verze 1.20.2 a changelog CZ+SK", () => {
+test("verze 1.20.3 a changelog CZ+SK", () => {
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('APP_VERSION = "1.20.2"'));
-  assert.ok(changelog.includes('version: "1.20.2 beta"'));
+  // Verze žije v data/version.ts (code-splitting), changelog ji re-exportuje.
+  assert.ok(read("src/data/version.ts").includes('APP_VERSION = "1.20.3"'));
+  assert.ok(changelog.includes('version: "1.20.3 beta"'));
   const entry = changelog.match(/version: "1\.19\.4 beta",\s+date: "[^"]+",\s+changes: \[\s+"([^"]+)"/)?.[1] ?? "";
   assert.ok(entry.includes("dočasně vypnutý"), "changelog 1.20.0 chybí zmínka o vypnutí volného hovoru");
   const sk = translateSk(entry);
   assert.ok(sk.includes("dočasne vypnutý"), "slovenský changelog 1.20.0 není přeložený");
   assert.ok(!sk.includes("dočasně vypnutý"));
-  assert.ok(read("CHANGELOG.md").includes("## 1.20.2 beta"));
-  assert.ok(read("README.md").includes("Stav platforem (1.20.2)"));
+  assert.ok(read("CHANGELOG.md").includes("## 1.20.3 beta"));
+  assert.ok(read("README.md").includes("Stav platforem (1.20.3)"));
 });

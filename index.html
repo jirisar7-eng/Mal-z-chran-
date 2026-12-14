@@ -11,16 +11,13 @@
          patří do hlavičky serveru (backend API ji posílá). -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#1F7A68" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Písmo Nunito + Nunito Sans je self-hostované (src/styles/fonts.css,
+         woff2 subsety v bundlu, licence OFL v public/fonts/) — žádný
+         požadavek na Google Fonts, funguje offline i v APK. -->
     <meta
       name="description"
       content="Trénink volání tísňových linek pro děti — jen simulace, nikam se doopravdy nevolá."

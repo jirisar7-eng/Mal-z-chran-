@@ -101,6 +101,9 @@ export default function FeedbackScreen({ onBack }: Props) {
           </label>
           <textarea
             id="feedback-text"
+            required
+            aria-invalid={errors.length > 0 && text.trim().length < FEEDBACK_MIN_LENGTH || undefined}
+            aria-describedby={errors.length > 0 ? "feedback-errors" : undefined}
             value={text}
             maxLength={FEEDBACK_MAX_LENGTH}
             rows={5}
@@ -114,6 +117,7 @@ export default function FeedbackScreen({ onBack }: Props) {
           <input
             id="feedback-contact"
             type="text"
+            autoComplete="email"
             value={contact}
             maxLength={FEEDBACK_CONTACT_MAX_LENGTH}
             onChange={(e) => setContact(e.target.value)}
@@ -143,7 +147,7 @@ export default function FeedbackScreen({ onBack }: Props) {
             </p>
           </details>
           {errors.length > 0 && (
-            <div role="alert" style={{ marginBottom: 12 }}>
+            <div role="alert" id="feedback-errors" style={{ marginBottom: 12 }}>
               {errors.map((err) => (
                 <div key={err}>⚠️ {err}</div>
               ))}

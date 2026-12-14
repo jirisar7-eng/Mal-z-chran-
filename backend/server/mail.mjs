@@ -4,7 +4,8 @@
  * závislost, stejně jako zbytek backendu.
  *
  * K čemu: odkaz na ověření e-mailu účtu rodiče (1.18.17), odkaz
- * na reset hesla rodiči a upozornění administrátorovi na nový
+ * na reset hesla rodiči, potvrzení online podání e-smlouvy
+ * dobrovolníka a upozornění administrátorovi na nový
  * ticket / podnět. Nic jiného se e-mailem neposílá.
  *
  * Konfigurace z prostředí (.env, nikdy do Gitu):
@@ -243,6 +244,89 @@ export function resetEmailTemplate(language, link) {
       "Odkaz platí 1 hodinu a jde použít jen jednou.",
       "Pokud jste o reset hesla nežádali, tento e-mail",
       "ignorujte — heslo se nezmění.",
+      "",
+      "Bezpečně se Samem",
+      "https://zachranar.tatovacesta.cz",
+      "",
+    ].join("\n"),
+  };
+}
+
+/**
+ * Odkaz na stránku e-smlouvy dobrovolníka (stav + kopie TXT/PDF).
+ * Stránka je v kořenu prezentace, aplikace v /app/ — odvozuje se
+ * proto jen origin z APP_BASE_URL. Odkaz nenese žádný token ani
+ * osobní údaj; stránka si stav načte až po přihlášení účtu.
+ */
+export function volunteerAgreementLink(config, language) {
+  let origin = "https://zachranar.tatovacesta.cz";
+  try {
+    origin = new URL(config.appBaseUrl || DEFAULT_APP_BASE_URL).origin;
+  } catch {
+    // Neplatná APP_BASE_URL — použije se výchozí doména.
+  }
+  const prefix = normalizeMailLanguage(language) === "sk" ? "/sk" : "";
+  return `${origin}${prefix}/e-smlouva-dobrovolnika.html`;
+}
+
+/**
+ * Šablona potvrzení e-smlouvy dobrovolníka (cs/sk). Jen verze,
+ * čas souhlasu (UTC), otisk znění a odkaz na stav/kopii — žádné
+ * citlivé údaje (jméno, adresa, IP ani její otisk se neposílají).
+ */
+export function volunteerConfirmationEmailTemplate(language, { version, acceptedAt, documentHash, link }) {
+  if (normalizeMailLanguage(language) === "sk") {
+    return {
+      subject: "Bezpečne so Samom — potvrdenie e-zmluvy dobrovoľníka",
+      text: [
+        "Dobrý deň,",
+        "",
+        "potvrdzujeme online podanie e-zmluvy dobrovoľníka",
+        "(dobrovoľnícky kódex a dohoda o dobrovoľníckej",
+        "spolupráci) v projekte Bezpečne so Samom.",
+        "Nič netreba tlačiť ani posielať poštou.",
+        "",
+        `Verzia dokumentov: ${version}`,
+        `Čas súhlasu (UTC): ${acceptedAt}`,
+        `Odtlačok znenia (SHA-256): ${documentHash}`,
+        "",
+        "Stav e-zmluvy a kópiu (TXT/PDF) nájdete po prihlásení",
+        "do svojho účtu tu:",
+        "",
+        link,
+        "",
+        "Súhlas môžete kedykoľvek odvolať na tej istej stránke.",
+        "Ide o návrh znenia; právnu platnosť e-zmluvy musí",
+        "potvrdiť advokát.",
+        "",
+        "Bezpečne so Samom",
+        "https://zachranar.tatovacesta.cz",
+        "",
+      ].join("\n"),
+    };
+  }
+  return {
+    subject: "Bezpečně se Samem — potvrzení e-smlouvy dobrovolníka",
+    text: [
+      "Dobrý den,",
+      "",
+      "potvrzujeme online podání e-smlouvy dobrovolníka",
+      "(dobrovolnický kodex a dohoda o dobrovolnické",
+      "spolupráci) v projektu Bezpečně se Samem.",
+      "Nic není potřeba tisknout ani posílat poštou.",
+      "",
+      `Verze dokumentů: ${version}`,
+      `Čas souhlasu (UTC): ${acceptedAt}`,
+      `Otisk znění (SHA-256): ${documentHash}`,
+      "",
+      "Stav e-smlouvy a kopii (TXT/PDF) najdete po přihlášení",
+      "do svého účtu zde:",
+      "",
+      link,
+      "",
+      "Souhlas můžete kdykoli odvolat na stejné stránce.",
+      "Jde o návrh znění; právní platnost e-smlouvy musí",
+      "potvrdit advokát.",
       "",
       "Bezpečně se Samem",
       "https://zachranar.tatovacesta.cz",
@@ -650,6 +734,26 @@ export function createMailer(config, logger = console) {
       const link = verificationLink(config, token);
       const tpl = verificationEmailTemplate(language, link);
       return safeSend("ověření e-mailu", { to: email, subject: tpl.subject, text: tpl.text });
+    },
+
+    /**
+     * Potvrzení online podání e-smlouvy dobrovolníka na e-mail
+     * účtu (cs/sk podle jazyka souhlasu). Vrací true/false —
+     * bez SMTP i při chybě odeslání false, podání tím nepadá.
+     */
+    sendVolunteerConfirmationEmail(email, agreement) {
+      const language = agreement?.language;
+      const tpl = volunteerConfirmationEmailTemplate(language, {
+        version: agreement?.version ?? "",
+        acceptedAt: agreement?.acceptedAt ?? "",
+        documentHash: agreement?.documentHash ?? "",
+        link: volunteerAgreementLink(config, language),
+      });
+      return safeSend("potvrzení e-smlouvy", {
+        to: email,
+        subject: tpl.subject,
+        text: tpl.text,
+      });
     },
 
     /** Upozornění administrátorovi na nový kontaktní ticket. */

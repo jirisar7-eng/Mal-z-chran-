@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { APP_VERSION_LABEL } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/version";
 import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../lib/featureFlags";
 import {
   IconBook, IconFamily, IconGear, IconHelp, IconHome, IconLock, IconMusic,
@@ -10,7 +10,7 @@ import {
  * Nová sekce „Více" (P2 1.18.21) podle schváleného návrhu
  * nova-sekce-vice-navrh: místo dlouhého seznamu karet přehledný
  * rozcestník pro rodiče — karta stavu účtu nahoře, vyhledávání
- * v nastavení a čtyři jasné skupiny (Dítě a trénink / Nastavení /
+ * v nastavení a jasné skupiny (Zábava / Moje věci / Pro rodiče za PINem / Nastavení /
  * Pomoc a informace / Komunita). Jedna řádka na položku s ikonou,
  * hodnotou vpravo a šipkou; dlouhé popisy patří dovnitř stránky.
  * Běžné položky jsou bez PINu, citlivé rodičovské za PINem (brána v App.tsx), každá
@@ -88,22 +88,23 @@ export default function MoreScreen(props: Props) {
   const [query, setQuery] = useState("");
   const groups: { title: string; rows: Row[] }[] = [
     {
-      title: "Učení a zábava",
+      title: "Zábava",
       rows: [
-        { id: "learning", title: "Naučné moduly a světy", keywords: "naucne moduly svety prvni veta pocitani priroda cas emoce", icon: <IconBook size={20} />, onClick: props.onLearning },
-        { id: "which", title: "Kdy volat které číslo", keywords: "kdy volat ktere cislo 112 150 155 158", icon: <IconPhone size={20} />, onClick: props.onWhichNumber },
-        { id: "addressQuiz", title: "Nauč se svou adresu", keywords: "adresa nauc se cviceni", icon: <IconHome size={20} />, onClick: props.onAddressQuiz },
-        { id: "spot", title: "Najdi nebezpečí", keywords: "najdi nebezpecí obrazek", icon: <IconShield size={20} />, onClick: props.onSpotDanger },
-        { id: "decision", title: "Rozhodovací příběhy", keywords: "rozhodovaci pribehy", icon: <IconBook size={20} />, onClick: props.onDecisionStories },
-        { id: "social", title: "Sociální příběhy", keywords: "socialni pribehy", icon: <IconBook size={20} />, onClick: props.onSocialStories },
         { id: "songs", title: "Písničky se Samem", keywords: "pisnicky hudba sam", icon: <IconMusic size={20} />, onClick: props.onSongs },
         { id: "coloring", title: "Vybarvování se Samem", keywords: "vybarvovani omalovanky tisk", icon: <IconPalette size={20} />, onClick: props.onColoring },
-        { id: "badges", title: "Pokrok a hvězdičky", keywords: "pokrok hvezdicky odznaky", icon: <IconStar size={20} />, onClick: props.onBadges },
+      ],
+    },
+    {
+      title: "Moje věci",
+      rows: [
+        { id: "badges", title: "Pokrok a hvězdičky", keywords: "pokrok hvezdicky odznaky moje veci", icon: <IconStar size={20} />, onClick: props.onBadges },
       ],
     },
     {
       title: "Pro rodiče — za PINem",
       rows: [
+        { id: "account", title: "Účet rodiče", sub: `${props.accountStatus}${props.accountDetail ? ` · ${props.accountDetail}` : ""}`, keywords: "ucet rodice prihlaseni registrace", icon: <IconPerson size={20} />, onClick: props.onAccount },
+        { id: "callLogs", title: "Záznamy hovorů", sub: "Otázky a odpovědi z tohoto zařízení", keywords: "zaznamy hovoru log otazky odpovedi dispecer chyba export", icon: <IconPhone size={20} />, onClick: props.onCallLogs },
         { id: "profiles", title: "Profily dětí", value: `${props.profileCount} ${props.profileCount === 1 ? "profil" : "profily"}`, keywords: "profil dite deti pridat upravit smazat avatar jmeno vek", icon: <IconFamily size={20} />, onClick: props.onProfiles },
         { id: "parents", title: "Přehled pokroku", keywords: "pokrok hvezdicky dovednosti rodice prehled", icon: <IconStar size={20} />, onClick: props.onParents },
         { id: "custom", title: "Vlastní situace", keywords: "vlastni situace vytvorit upravit smazat scenar", icon: <IconBook size={20} />, onClick: props.onCustom },
@@ -130,7 +131,7 @@ export default function MoreScreen(props: Props) {
       rows: [
         { id: "help", title: "Nápověda", keywords: "napoveda jak funguje cisla soukromi navod", icon: <IconHelp size={20} />, onClick: props.onHelp },
         { id: "linka", title: "Linka bezpečí", value: "116 111", keywords: "linka bezpeci 116 111 pomoc krize", icon: <IconPhone size={20} />, onClick: props.onLinkaBezpeci },
-        { id: "terms", title: "Podmínky užití", keywords: "podminky soukromi gdpr data pravidla", icon: <IconShield size={20} />, onClick: props.onTerms },
+        { id: "terms", title: "Dokumenty a smlouvy", keywords: "podminky soukromi gdpr data pravidla smlouvy dokumenty dobrovolnici", icon: <IconShield size={20} />, onClick: props.onTerms },
         { id: "about", title: "Co je nového", value: APP_VERSION_LABEL, keywords: "o aplikaci verze co je noveho changelog zmeny", icon: <IconGear size={20} />, onClick: props.onChangelog },
         { id: "landing", title: "Úvodní stránka", keywords: "uvod zacatek instalace stahnout", icon: <IconHome size={20} />, onClick: props.onLanding },
       ],
@@ -160,13 +161,12 @@ export default function MoreScreen(props: Props) {
         : g.rows,
     }))
     .filter((g) => g.rows.length > 0);
-  const accountMatches = !q || fold(`účet rodiče přihlášení registrace ${props.accountStatus}`).includes(q);
 
   return (
     <div className="more-screen">
       <div className="more-head">
         <h2>Více</h2>
-        <p className="sub">Další učení, nápověda a nastavení. Citlivé věci pro rodiče jsou za PINem.</p>
+        <p className="sub">Zábava, moje věci, nápověda a nastavení. Citlivé věci pro rodiče jsou za PINem.</p>
       </div>
 
       <div className="more-search" role="search">
@@ -183,31 +183,6 @@ export default function MoreScreen(props: Props) {
           </button>
         )}
       </div>
-
-      {(accountMatches || !q || fold("záznamy hovorů log otázky odpovědi dispečer chyba export").includes(q)) && (
-      <div className="more-group more-top-group">
-      {accountMatches && (
-        <button type="button" className="menu-row more-account" onClick={props.onAccount}>
-          <span className="menu-ico" aria-hidden="true"><IconPerson size={20} /></span>
-          <span className="menu-text">
-            Účet rodiče
-            <small className="menu-sub" data-no-translate>{props.accountStatus}{props.accountDetail ? ` · ${props.accountDetail}` : ""}</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-      )}
-      {(!q || fold("záznamy hovorů log otázky odpovědi dispečer chyba export").includes(q)) && (
-        <button type="button" className="menu-row" onClick={props.onCallLogs}>
-          <span className="menu-ico" aria-hidden="true"><IconPhone size={20} /></span>
-          <span className="menu-text">
-            Záznamy hovorů
-            <small className="menu-sub">Otázky a odpovědi z tohoto zařízení</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-      )}
-      </div>
-      )}
 
       <div className="more-groups">
       {visible.map((group) => (
@@ -228,7 +203,7 @@ export default function MoreScreen(props: Props) {
               <span className="menu-text">
                 {row.title}
                 {row.sub && (
-                  <small className="menu-sub feature-disabled-note" id={`more-row-${row.id}-disabled`}>
+                  <small className={row.disabled ? "menu-sub feature-disabled-note" : "menu-sub"} id={`more-row-${row.id}-disabled`}>
                     {row.sub}
                   </small>
                 )}
@@ -242,7 +217,7 @@ export default function MoreScreen(props: Props) {
       ))}
       </div>
 
-      {visible.length === 0 && !accountMatches && (
+      {visible.length === 0 && (
         <p className="more-empty" role="status">
           Nic jsme nenašli. Zkuste jiné slovo, třeba „barvy“, „PIN“ nebo „adresa“.
         </p>
@@ -252,7 +227,7 @@ export default function MoreScreen(props: Props) {
       <p className="menu-version">
         Práce studia Synthesis, součást projektu Táta má právo.{" "}
         <button type="button" className="footer-link" onClick={props.onTerms}>
-          Podmínky užití
+          Dokumenty a smlouvy
         </button>
       </p>
     </div>

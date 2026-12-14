@@ -26,7 +26,7 @@ import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypt
  * v serverAi.ts) a s textem podmínek; při změně podmínek se
  * zvedne na obou stranách současně.
  */
-export const TERMS_VERSION = "podminky-1.18.18";
+export const TERMS_VERSION = "podminky-2026-12-14";
 
 export function createAuthTables(db) {
   db.exec(`
@@ -99,7 +99,7 @@ export function createAuthTables(db) {
   // Migrace souhlasu s podmínkami (UCET-027): čas + verze podmínek,
   // se kterými rodič při registraci výslovně souhlasil. Existující
   // účty zůstávají NULL (souhlas se zpětně nevymýšlí).
-  for (const col of ["terms_accepted_at", "terms_version"]) {
+  for (const col of ["terms_accepted_at", "terms_version", "parent_guardian_declared_at"]) {
     try {
       db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT`);
     } catch {
@@ -237,7 +237,7 @@ export function deleteUserData(db, userId) {
   db.prepare("DELETE FROM oauth_states WHERE user_id = ?").run(userId);
   // Synchronizace a záznamy souhlasů (1.18.22); tabulky můžou
   // v testech chybět — proto try.
-  for (const table of ["sync_documents", "consent_records"]) {
+  for (const table of ["sync_documents", "consent_records", "volunteer_agreements", "volunteer_roles", "volunteer_training_records", "volunteer_identity_verifications"]) {
     try {
       db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
     } catch {

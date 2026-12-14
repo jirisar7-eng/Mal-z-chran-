@@ -61,7 +61,8 @@ test("1.20.1 QA: sticky lišty Zpět/Uložit drží nad navigací ve všech obra
     );
     sticky += src.split("calc(var(--bottom-nav-clearance, 78px) + 8px)").length - 1;
   }
-  assert.ok(sticky >= 13, `sticky lišt s clearance je jen ${sticky}`);
+  assert.ok(sticky >= 12, // 14. 12. 2026: dokumenty jen na webu, o jednu sticky lištu míň
+     `sticky lišt s clearance je jen ${sticky}`);
   for (const f of [
     "src/components/settings/SettingsLanguage.tsx",
     "src/components/settings/SettingsAppearance.tsx",

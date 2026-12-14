@@ -93,7 +93,7 @@ let token = "";
 test("registrace + přihlášení pro testy 1.17.0", async () => {
   const reg = await req("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email: "rodic170@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+    body: JSON.stringify({ email: "rodic170@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
   });
   assert.equal(reg.status, 201);
   token = reg.body.token;
@@ -130,7 +130,7 @@ test("souhlas + /api/ai/chat cloudflare 200, model @cf/openai/gpt-oss-20b", asyn
   const consent = await req("/api/consent", {
     method: "POST",
     headers: auth(),
-    body: JSON.stringify({ consent: true }),
+    body: JSON.stringify({ consent: true, parentGuardianDeclaration: true }),
   });
   assert.equal(consent.status, 200);
   stubMode = "ok";

@@ -72,7 +72,7 @@ let token = "";
 test("registrace + souhlas pro P0 testy", async () => {
   const reg = await req("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email: "p0@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-1.18.18" }),
+    body: JSON.stringify({ email: "p0@example.cz", password: "tajne-heslo-123", termsAccepted: true, termsVersion: "podminky-2026-12-14" }),
   });
   assert.equal(reg.status, 201);
   token = reg.body.token;
@@ -85,7 +85,7 @@ test("registrace + souhlas pro P0 testy", async () => {
   const consent = await req("/api/consent", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ consent: true }),
+    body: JSON.stringify({ consent: true, parentGuardianDeclaration: true }),
   });
   assert.equal(consent.status, 200);
 });

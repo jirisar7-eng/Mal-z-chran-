@@ -123,8 +123,8 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         onChange={(e) => setDescription(e.target.value)}
       />
 
-      <label>Na jaké číslo se volá?</label>
-      <div style={{ display: "flex", gap: 8 }}>
+      <span className="group-label" id="ce-number-label">Na jaké číslo se volá?</span>
+      <div role="group" aria-labelledby="ce-number-label" style={{ display: "flex", gap: 8 }}>
         {NUMBERS.map((n) => (
           <button
             key={n}
@@ -135,7 +135,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
               flex: 1,
               minHeight: 56,
               borderRadius: 14,
-              border: n === number ? "3px solid var(--ink)" : "2px solid var(--border)",
+              border: n === number ? "3px solid var(--ink)" : "2px solid var(--control-border)",
               background: n === number ? "var(--blue)" : "var(--surface)",
               color: n === number ? "var(--on-blue)" : "var(--ink)",
               fontFamily: "inherit",
@@ -152,20 +152,23 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
       {steps.map((draft, i) => (
         <div key={i} className="card" style={{ background: "var(--surface-soft)", marginTop: 12 }}>
           <h3>Otázka {i + 1}</h3>
-          <label>Otázka dispečera</label>
+          <label htmlFor={`ce-q-${i}`}>Otázka dispečera</label>
           <input
+            id={`ce-q-${i}`}
             type="text"
             value={draft.question}
             onChange={(e) => updateStep(i, { question: e.target.value })}
           />
-          <label>Správná odpověď</label>
+          <label htmlFor={`ce-correct-${i}`}>Správná odpověď</label>
           <input
+            id={`ce-correct-${i}`}
             type="text"
             value={draft.correct}
             onChange={(e) => updateStep(i, { correct: e.target.value })}
           />
-          <label>Špatná odpověď</label>
+          <label htmlFor={`ce-wrong-${i}`}>Špatná odpověď</label>
           <input
+            id={`ce-wrong-${i}`}
             type="text"
             value={draft.wrong}
             onChange={(e) => updateStep(i, { wrong: e.target.value })}
@@ -230,7 +233,7 @@ export default function CustomEditor({ existing, onSave, onBack }: Props) {
         />
       </details>
 
-      {error && <div className="hint bad">{error}</div>}
+      {error && <div className="hint bad" role="alert">{error}</div>}
 
       <div
         style={{

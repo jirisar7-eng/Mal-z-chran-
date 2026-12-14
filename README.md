@@ -70,7 +70,7 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - **Slovenština** — nastavení jazyka čeština/slovenština pro celou
   aplikaci; překlad zatím neprošel revizí rodilým mluvčím a u podmínek
   rozhoduje české znění.
-- **Android / APK 1.20.2 beta** (versionCode 12006): tenký WebView
+- **Android / APK 1.20.3 beta** (versionCode 12007): tenký WebView
   obal nad stejnou aplikací jako web/PWA (`bezpecne-se-samem-android`).
   Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívá se.
   V APK je hlasový vstup záměrně vypnutý a passkey/Google přihlášení
@@ -116,7 +116,10 @@ src/
   styles.css          základní (mobilní) styly, tokeny, tmavý režim
   styles/responsive.css  breakpointy 600 / 900 / 1200 px + orientace (1.14.0)
   data/scenarios/     scénáře (23), index.ts je spojuje
-  data/changelog.ts   APP_VERSION + seznam změn (patička bere verzi odsud)
+  data/version.ts     APP_VERSION (malý modul, ať verze netáhne changelog)
+  data/changelog.ts   seznam změn pro Novinky (načítá se líně s obrazovkou)
+  styles/fonts.css    self-hostované Nunito + Nunito Sans (woff2 subsety,
+                      licence OFL v public/fonts/, regenerace scripts/gen-fonty.py)
   lib/storage.ts      localStorage (nastavení, pokrok, adresa)
   lib/storageValidator.ts  kontrola uložených dat při načtení
   lib/scenarioValidator.ts kontrola scénářů při načtení
@@ -137,12 +140,20 @@ src/
     SettingsScreen.tsx nastavení pro rodiče
     AddressQuiz.tsx   kvíz na adresu
     CustomList.tsx / CustomEditor.tsx  vlastní situace rodičů
-    DownloadApkScreen.tsx stránka „APK 1.20.2 beta" (obal nad stejnou aplikací)
+    DownloadApkScreen.tsx stránka „APK 1.20.3 beta" (obal nad stejnou aplikací)
     ...
 ```
 
 Ikony PWA (`public/icons/*.png`) se negenerují do Gitu — jsou binární.
 Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).
+
+Sekundární obrazovky (nastavení, nápověda, učení, příběhy, písničky,
+omalovánky, rodičovská část) se načítají líně (`React.lazy`
+v `App.tsx`), takže hlavní bundle nese jen domov, trénink a navigaci;
+v PWA jsou chunky v precache a v APK vložené, offline chování se
+nemění. Písničky jsou překódované na LAME VBR ~131 kb/s bez vloženého
+obalu (`scripts/optimalizuj-audio.sh`), původní ~192 kb/s soubory
+zůstávají v balíčku vydání 1.20.2.
 
 ## Soukromí a datová mapa
 
@@ -227,10 +238,10 @@ a sjednocení verze popisuje `REPRODUKOVATELNY-BUILD.md`.
    soubor než kořenové `version.json` (verze + changelog vydání);
    sloučení by rozbilo externí čtenáře kořenového souboru.
 
-## Stav platforem (1.20.2)
+## Stav platforem (1.20.3)
 
-- **Web, PWA, plain web i Android APK 1.20.2 beta** (versionCode
-  12006) jsou jedna platforma — stejný obsah a chování, liší se jen
+- **Web, PWA, plain web i Android APK 1.20.3 beta** (versionCode
+  12007) jsou jedna platforma — stejný obsah a chování, liší se jen
   rozložení. APK je tenký WebView obal nad stejnou aplikací
   (`bezpecne-se-samem-android`), ne starý nativní kód.
 - **Stará APK 1.18.7 je stažená a nepoužívá se.** Známé vážné vady
@@ -280,3 +291,9 @@ použití výstupů Suno ani práva k ilustracím/logům nejsou v repu
 doložené — stav je „nedořešeno" (nález DOC-011), ne „volné k použití".
 Do vyjasnění se média mimo projekt nepoužívají a licence kódu se na
 ně nerozšiřuje tvrzením v dokumentaci.
+
+**Písmo:** Nunito a Nunito Sans jsou self-hostované woff2 subsety
+z oficiálního repozitáře google/fonts pod licencí SIL Open Font
+License 1.1 — plné znění je v `public/fonts/OFL-Nunito.txt`
+a `public/fonts/OFL-NunitoSans.txt` (součást buildu i APK),
+copyright a licence jsou zachované i v metadatech woff2 souborů.

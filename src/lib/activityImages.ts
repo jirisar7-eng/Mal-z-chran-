@@ -1,4 +1,4 @@
-/** Obrázky aktivit 1.20.1. Vlastní generované SVG jsou offline v aplikaci.
+/** Obrázky aktivit 1.20.1. Vlastní generované obrázky se Samem (WebP) jsou offline v aplikaci.
  * ARASAAC se načítá jen po vědomé volbě v nastavení přes oficiální API;
  * neposílá se jméno, profil, odpověď ani jiný údaj dítěte, jen pevné
  * obecné anglické klíčové slovo aktivity. Piktogramy ARASAAC:
@@ -15,47 +15,47 @@ export const ARASAAC_ATTRIBUTION =
 
 interface ActivityImageMeta { keyword: string; alt: { cs: string; sk: string } }
 export const ACTIVITY_IMAGES: Record<string, ActivityImageMeta> = {
-  "pv-pozdrav": { keyword: "hello", alt: { cs: "Telefon a mávající ruka na pozdrav", sk: "Telefón a mávajúca ruka na pozdrav" } },
-  "pv-co-se-stalo": { keyword: "accident", alt: { cs: "Klidná scéna s výstražným trojúhelníkem", sk: "Pokojná scéna s výstražným trojuholníkom" } },
-  "pv-kde-adresa": { keyword: "house", alt: { cs: "Dům s mapovou značkou", sk: "Dom s mapovou značkou" } },
-  "pv-kde-bez-adresy": { keyword: "place", alt: { cs: "Mapová značka u stromu a cesty", sk: "Mapová značka pri strome a ceste" } },
-  "pv-strach": { keyword: "scared", alt: { cs: "Klidný kout s dekou a srdcem", sk: "Pokojný kút s dekou a srdcom" } },
+  "pv-pozdrav": { keyword: "hello", alt: { cs: "Sam a Telefon a mávající ruka na pozdrav", sk: "Sam a Telefón a mávajúca ruka na pozdrav" } },
+  "pv-co-se-stalo": { keyword: "accident", alt: { cs: "Sam a Klidná scéna s výstražným trojúhelníkem", sk: "Sam a Pokojná scéna s výstražným trojuholníkom" } },
+  "pv-kde-adresa": { keyword: "house", alt: { cs: "Sam a Dům s mapovou značkou", sk: "Sam a Dom s mapovou značkou" } },
+  "pv-kde-bez-adresy": { keyword: "place", alt: { cs: "Sam a Mapová značka u stromu a cesty", sk: "Sam a Mapová značka pri strome a ceste" } },
+  "pv-strach": { keyword: "scared", alt: { cs: "Sam a Klidný kout s dekou a srdcem", sk: "Sam a Pokojný kút s dekou a srdcom" } },
   "pv-zaver": { keyword: "calm", alt: { cs: "Sam a klidné slunce na závěr", sk: "Sam a pokojné slnko na záver" } },
-  "bd-kour": { keyword: "smoke", alt: { cs: "Kouř nad hrncem v kuchyni", sk: "Dym nad hrncom v kuchyni" } },
-  "bd-lahev": { keyword: "cleaning product", alt: { cs: "Uzavřená láhev čisticího prostředku na polici", sk: "Uzavretá fľaša čistiaceho prostriedku na polici" } },
-  "bd-svicka": { keyword: "candle", alt: { cs: "Svíčka v bezpečné vzdálenosti od záclony", sk: "Sviečka v bezpečnej vzdialenosti od záclony" } },
-  "bd-misto-setkani": { keyword: "meeting point", alt: { cs: "Strom jako domluvené místo setkání", sk: "Strom ako dohodnuté miesto stretnutia" } },
-  "bd-navstevnik": { keyword: "door", alt: { cs: "Zavřené dveře domu", sk: "Zavreté dvere domu" } },
-  "bd-zapach-plynu": { keyword: "gas stove", alt: { cs: "Sporák a otevřené okno", sk: "Sporák a otvorené okno" } },
-  "eh-pocit-strach": { keyword: "fear", alt: { cs: "Tvář vyjadřující strach", sk: "Tvár vyjadrujúca strach" } },
-  "eh-zklidneni": { keyword: "breathe", alt: { cs: "Klidné dýchání a list ve větru", sk: "Pokojné dýchanie a list vo vetre" } },
-  "eh-tajemstvi": { keyword: "secret", alt: { cs: "Uzavřená obálka jako tajemství", sk: "Uzavretá obálka ako tajomstvo" } },
-  "eh-prekvapeni": { keyword: "surprise", alt: { cs: "Dárek jako příjemné překvapení", sk: "Darček ako príjemné prekvapenie" } },
-  "eh-bezpecna-osoba": { keyword: "help", alt: { cs: "Dospělá osoba podává pomocnou ruku", sk: "Dospelá osoba podáva pomocnú ruku" } },
-  "eh-hranice": { keyword: "stop", alt: { cs: "Zvednutá ruka znamenající stop", sk: "Zdvihnutá ruka znamenajúca stop" } },
-  "pt-spocitej-tecky": { keyword: "count", alt: { cs: "Barevné tečky k počítání", sk: "Farebné bodky na počítanie" } },
-  "pt-vic-nebo-min": { keyword: "more", alt: { cs: "Dvě skupiny teček k porovnání", sk: "Dve skupiny bodiek na porovnanie" } },
-  "pt-kruh": { keyword: "circle", alt: { cs: "Velký kruh", sk: "Veľký kruh" } },
-  "pt-ctverec-strany": { keyword: "square", alt: { cs: "Velký čtverec", sk: "Veľký štvorec" } },
-  "pt-vzor": { keyword: "pattern", alt: { cs: "Opakující se vzor kruhů a čtverců", sk: "Opakujúci sa vzor kruhov a štvorcov" } },
-  "pt-rada-cisel": { keyword: "sequence", alt: { cs: "Řada barevných kamenů podle velikosti", sk: "Rad farebných kameňov podľa veľkosti" } },
-  "ro-snih": { keyword: "snow", alt: { cs: "Sněhové vločky a zasněžený strom", sk: "Snehové vločky a zasnežený strom" } },
-  "ro-kvety": { keyword: "spring flowers", alt: { cs: "Jarní květiny", sk: "Jarné kvety" } },
-  "ro-listi": { keyword: "autumn leaves", alt: { cs: "Podzimní barevné listí", sk: "Jesenné farebné lístie" } },
-  "ro-dest": { keyword: "rain", alt: { cs: "Déšť a deštník", sk: "Dážď a dáždnik" } },
-  "ro-mraz": { keyword: "frost", alt: { cs: "Mráz a ledové krystaly", sk: "Mráz a ľadové kryštály" } },
-  "ro-leto": { keyword: "summer", alt: { cs: "Letní slunce a strom", sk: "Letné slnko a strom" } },
-  "cd-rano": { keyword: "morning", alt: { cs: "Východ slunce a snídaně", sk: "Východ slnka a raňajky" } },
-  "cd-poledne": { keyword: "noon", alt: { cs: "Slunce vysoko nad domem v poledne", sk: "Slnko vysoko nad domom napoludnie" } },
-  "cd-hodiny-tri": { keyword: "clock", alt: { cs: "Hodiny bez čísel ukazující čas", sk: "Hodiny bez čísel ukazujúce čas" } },
-  "cd-den-po-pondeli": { keyword: "calendar", alt: { cs: "Kalendář bez textu a slunce", sk: "Kalendár bez textu a slnko" } },
-  "cd-poradi-rana": { keyword: "morning routine", alt: { cs: "Postel, snídaně a batoh v ranním pořadí", sk: "Posteľ, raňajky a batoh v rannom poradí" } },
-  "cd-vecer": { keyword: "evening", alt: { cs: "Západ slunce a klidný večer", sk: "Západ slnka a pokojný večer" } }
+  "bd-kour": { keyword: "smoke", alt: { cs: "Sam a Kouř nad hrncem v kuchyni", sk: "Sam a Dym nad hrncom v kuchyni" } },
+  "bd-lahev": { keyword: "cleaning product", alt: { cs: "Sam a Uzavřená láhev čisticího prostředku na polici", sk: "Sam a Uzavretá fľaša čistiaceho prostriedku na polici" } },
+  "bd-svicka": { keyword: "candle", alt: { cs: "Sam a Svíčka v bezpečné vzdálenosti od záclony", sk: "Sam a Sviečka v bezpečnej vzdialenosti od záclony" } },
+  "bd-misto-setkani": { keyword: "meeting point", alt: { cs: "Sam a Strom jako domluvené místo setkání", sk: "Sam a Strom ako dohodnuté miesto stretnutia" } },
+  "bd-navstevnik": { keyword: "door", alt: { cs: "Sam a Zavřené dveře domu", sk: "Sam a Zavreté dvere domu" } },
+  "bd-zapach-plynu": { keyword: "gas stove", alt: { cs: "Sam a Sporák a otevřené okno", sk: "Sam a Sporák a otvorené okno" } },
+  "eh-pocit-strach": { keyword: "fear", alt: { cs: "Sam a Tvář vyjadřující strach", sk: "Sam a Tvár vyjadrujúca strach" } },
+  "eh-zklidneni": { keyword: "breathe", alt: { cs: "Sam a Klidné dýchání a list ve větru", sk: "Sam a Pokojné dýchanie a list vo vetre" } },
+  "eh-tajemstvi": { keyword: "secret", alt: { cs: "Sam a Uzavřená obálka jako tajemství", sk: "Sam a Uzavretá obálka ako tajomstvo" } },
+  "eh-prekvapeni": { keyword: "surprise", alt: { cs: "Sam a Dárek jako příjemné překvapení", sk: "Sam a Darček ako príjemné prekvapenie" } },
+  "eh-bezpecna-osoba": { keyword: "help", alt: { cs: "Sam a Dospělá osoba podává pomocnou ruku", sk: "Sam a Dospelá osoba podáva pomocnú ruku" } },
+  "eh-hranice": { keyword: "stop", alt: { cs: "Sam a Zvednutá ruka znamenající stop", sk: "Sam a Zdvihnutá ruka znamenajúca stop" } },
+  "pt-spocitej-tecky": { keyword: "count", alt: { cs: "Sam a Barevné tečky k počítání", sk: "Sam a Farebné bodky na počítanie" } },
+  "pt-vic-nebo-min": { keyword: "more", alt: { cs: "Sam a Dvě skupiny teček k porovnání", sk: "Sam a Dve skupiny bodiek na porovnanie" } },
+  "pt-kruh": { keyword: "circle", alt: { cs: "Sam a Velký kruh", sk: "Sam a Veľký kruh" } },
+  "pt-ctverec-strany": { keyword: "square", alt: { cs: "Sam a Velký čtverec", sk: "Sam a Veľký štvorec" } },
+  "pt-vzor": { keyword: "pattern", alt: { cs: "Sam a Opakující se vzor kruhů a čtverců", sk: "Sam a Opakujúci sa vzor kruhov a štvorcov" } },
+  "pt-rada-cisel": { keyword: "sequence", alt: { cs: "Sam a Řada barevných kamenů podle velikosti", sk: "Sam a Rad farebných kameňov podľa veľkosti" } },
+  "ro-snih": { keyword: "snow", alt: { cs: "Sam a Sněhové vločky a zasněžený strom", sk: "Sam a Snehové vločky a zasnežený strom" } },
+  "ro-kvety": { keyword: "spring flowers", alt: { cs: "Sam a Jarní květiny", sk: "Sam a Jarné kvety" } },
+  "ro-listi": { keyword: "autumn leaves", alt: { cs: "Sam a Podzimní barevné listí", sk: "Sam a Jesenné farebné lístie" } },
+  "ro-dest": { keyword: "rain", alt: { cs: "Sam a Déšť a deštník", sk: "Sam a Dážď a dáždnik" } },
+  "ro-mraz": { keyword: "frost", alt: { cs: "Sam a Mráz a ledové krystaly", sk: "Sam a Mráz a ľadové kryštály" } },
+  "ro-leto": { keyword: "summer", alt: { cs: "Sam a Letní slunce a strom", sk: "Sam a Letné slnko a strom" } },
+  "cd-rano": { keyword: "morning", alt: { cs: "Sam a Východ slunce a snídaně", sk: "Sam a Východ slnka a raňajky" } },
+  "cd-poledne": { keyword: "noon", alt: { cs: "Sam a Slunce vysoko nad domem v poledne", sk: "Sam a Slnko vysoko nad domom napoludnie" } },
+  "cd-hodiny-tri": { keyword: "clock", alt: { cs: "Sam a Hodiny bez čísel ukazující čas", sk: "Sam a Hodiny bez čísel ukazujúce čas" } },
+  "cd-den-po-pondeli": { keyword: "calendar", alt: { cs: "Sam a Kalendář bez textu a slunce", sk: "Sam a Kalendár bez textu a slnko" } },
+  "cd-poradi-rana": { keyword: "morning routine", alt: { cs: "Sam a Postel, snídaně a batoh v ranním pořadí", sk: "Sam a Posteľ, raňajky a batoh v rannom poradí" } },
+  "cd-vecer": { keyword: "evening", alt: { cs: "Sam a Západ slunce a klidný večer", sk: "Sam a Západ slnka a pokojný večer" } }
 };
 
 export function activityImageMeta(id: string) { return ACTIVITY_IMAGES[id]; }
 export function generatedActivityImageUrl(id: string) {
-  return assetUrl(`learning-images/${id}.svg`);
+  return assetUrl(`learning-images/${id}.webp`);
 }
 export function activityImageAlt(id: string, language: AppLanguage) {
   return ACTIVITY_IMAGES[id]?.alt[language] ?? "";

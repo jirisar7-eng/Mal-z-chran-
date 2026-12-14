@@ -173,6 +173,7 @@ import {
   EXTENDED_SYNC_DOC_KEYS,
   SYNC_DOC_KEYS,
   createSyncTables,
+  getConsentHistory,
   getConsentState,
   isValidDeviceId,
   newSyncDocumentId,
@@ -191,6 +192,36 @@ import {
   validateVaultRecord,
 } from "./server/vault.mjs";
 import { rateLimitHit } from "./server/rateLimit.mjs";
+import {
+  acceptVolunteerAgreement,
+  createVolunteerTables,
+  getVolunteerAgreement,
+  revokeVolunteerAgreement,
+  volunteerAgreementPdf,
+  volunteerAgreementText,
+  volunteerDocuments,
+  volunteerIpHash,
+} from "./server/volunteer.mjs";
+import {
+  VOLUNTEER_ROLES,
+  createVolunteerAdminTables,
+  getVolunteerRole,
+  grantVolunteerRole,
+  hasPermission,
+  listVolunteerRoleCandidates,
+  permissionsForRole,
+  revokeVolunteerRole,
+  volunteerAdminAccess,
+} from "./server/volunteerAdmin.mjs";
+import {
+  CHILD_CONSENT_AGE,
+  ROLE_SAFEGUARDING_REQUIREMENTS,
+  TRAINING_MODULES,
+  createSafeguardingTables,
+  recordIdentityVerification,
+  recordVolunteerTraining,
+  safeguardingStatus,
+} from "./server/safeguarding.mjs";
 import {
   APK_DOWNLOAD_PATH,
   APK_METADATA_PATH,
@@ -242,7 +273,7 @@ loadEnv();
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const APP_VERSION = pkg.version;
 const APP_VERSION_CODE = Number(pkg.versionCode ?? 0);
-// APK 1.20.2 beta je tenký obal nad stejnou aplikací; stará vadná
+// APK 1.20.3 beta je tenký obal nad stejnou aplikací; stará vadná
 // 1.18.7 je stažená. Aktuální APK se servíruje z vlastního serveru
 // na /download/bezpecne-se-samem.apk ze samostatného download
 // adresáře mimo dist (APK_DOWNLOAD_DIR). Verze, versionCode,
@@ -352,6 +383,9 @@ createSyncTables(db);
 // denní souhrny událostí, tickets.resolved_at. Idempotentní,
 // viz server/vault.mjs.
 createVaultTables(db);
+createVolunteerTables(db);
+createVolunteerAdminTables(db);
+createSafeguardingTables(db);
 createFeatureFlagTables(db);
 // Bezplatné licence (1.19.0): licenses + license_keys, viz
 // server/licenses.mjs.
@@ -1809,13 +1843,27 @@ export function createApp() {
         error: "Účet jde založit, jen když souhlasíte s podmínkami užití. Zaškrtněte prosím souhlas v registraci.",
       });
     }
+    // Prohlášení zákonného zástupce: účet zakládá dospělý rodič;
+    // souhlasy za dítě mladší 15 let (ČR) / 16 let (SR) uděluje
+    // zákonný zástupce (čl. 8 GDPR). Výslovné odmítnutí = bez účtu;
+    // starší klient bez pole účet založí, ale souhlas se serverovým
+    // zpracováním údajů dítěte bez prohlášení udělit nejde (níže).
+    if (req.body?.parentGuardianDeclaration === false) {
+      return res.status(400).json({
+        ok: false,
+        code: "parental_declaration_required",
+        error: "Účet zakládá jen dospělý rodič nebo zákonný zástupce.",
+      });
+    }
     const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
     if (existing) return res.status(409).json({ ok: false, error: "Účet s tímto e-mailem už existuje." });
     const result = db
       .prepare(
-        "INSERT INTO users (email, password_hash, role, terms_accepted_at, terms_version) VALUES (?, ?, 'user', datetime('now'), ?)",
+        `INSERT INTO users (email, password_hash, role, terms_accepted_at, terms_version, parent_guardian_declared_at)
+         VALUES (?, ?, 'user', datetime('now'), ?, ?)`,
       )
-      .run(email, hashPassword(password), TERMS_VERSION);
+      .run(email, hashPassword(password), TERMS_VERSION,
+        req.body?.parentGuardianDeclaration === true ? new Date().toISOString() : null);
     const userId = Number(result.lastInsertRowid);
     const verificationEmailQueued = queueVerificationEmail(userId, email, requestMailLanguage(req));
     const token = createSession(db, userId);
@@ -1933,6 +1981,11 @@ export function createApp() {
       serverConsent: hasServerConsent(req.user.id),
       syncConsent: getConsentState(db, req.user.id).syncStorage,
       chatgptConnected: !!chatgpt && hasPlanUsageScope(chatgpt.scope),
+      // Stav e-smlouvy dobrovolníka (null = zatím nepodaná);
+      // stejný tvar jako GET /api/volunteer/agreement.
+      volunteerAgreement: getVolunteerAgreement(db, req.user.id),
+      // Aktivní dobrovolnická role pro administraci (RBAC), nebo null.
+      volunteerRole: getVolunteerRole(db, req.user.id)?.role ?? null,
       passkeyCount,
       googleConnected: !!google,
       googleEnabled: googleEnabled(),
@@ -2347,12 +2400,47 @@ export function createApp() {
     ) {
       return res.status(400).json({ ok: false, error: "Neplatná verze souhlasu." });
     }
+    // Udělení souhlasu se zpracováním údajů dítěte jen od
+    // zákonného zástupce (ČR do 15 let, SR do 16 let; v aplikaci
+    // vždy dospělý rodič). Odvolání je možné vždy a bez podmínek
+    // (čl. 7 odst. 3 GDPR — stejně snadné jako udělení).
+    const language = req.body?.language === "sk" ? "sk" : "cs";
+    const country = req.body?.country === "sk" ? "sk" : "cz";
+    let declaredAt = null;
+    try {
+      declaredAt = db.prepare(
+        "SELECT parent_guardian_declared_at AS at FROM users WHERE id = ?",
+      ).get(req.user.id)?.at ?? null;
+    } catch { declaredAt = null; }
+    if (req.body.consent === true && !declaredAt &&
+        req.body?.parentGuardianDeclaration !== true) {
+      return res.status(403).json({
+        ok: false,
+        code: "parental_declaration_required",
+        error: "Souhlas za dítě může udělit jen dospělý zákonný zástupce. Potvrďte prosím prohlášení v aplikaci.",
+        childConsentAge: CHILD_CONSENT_AGE,
+      });
+    }
+    if (req.body.consent === true && !declaredAt) {
+      try {
+        db.prepare("UPDATE users SET parent_guardian_declared_at = ? WHERE id = ?")
+          .run(new Date().toISOString(), req.user.id);
+      } catch { /* starší schéma bez sloupce */ }
+    }
     const state = setConsent(
       db,
       req.user.id,
       kind,
       req.body.consent,
       consentVersion === undefined ? null : consentVersion.trim(),
+      {
+        language,
+        country,
+        actorRole: "parent_guardian",
+        parentalDeclaration: req.body.consent === true
+          ? true
+          : req.body?.parentGuardianDeclaration === true ? true : null,
+      },
     );
     if (req.body.consent === false) {
       // Audit vyřízení práva bez obsahu (1.20.0).
@@ -2377,6 +2465,382 @@ export function createApp() {
       syncStorage: state.syncStorage,
       vaultStorage: state.vaultStorage,
     });
+  });
+
+  // ── E-smlouva dobrovolníka ───────────────────────────────────
+  // Jen přihlášený účet s ověřeným e-mailem. Evidence: verze
+  // a otisk znění, čas souhlasu/odvolání, HMAC otisk IP (IP sama
+  // se neukládá). Právní platnost musí potvrdit advokát.
+  const VOLUNTEER_IP_SECRET =
+    process.env.VOLUNTEER_IP_SECRET ?? VISITOR_HASH_SECRET;
+
+  app.get("/api/volunteer/agreement", requireAuth, (req, res) => {
+    const language = req.query.lang === "sk" ? "sk" : "cs";
+    res.json({
+      ok: true,
+      documents: volunteerDocuments(language),
+      agreement: getVolunteerAgreement(db, req.user.id),
+      email: req.user.email,
+      // Zda po podání odejde potvrzovací e-mail (SMTP nastavené).
+      emailConfirmationAvailable: mailer.enabled,
+    });
+  });
+
+  app.post(
+    "/api/volunteer/agreement/accept",
+    requireAuth,
+    requireVerifiedEmail,
+    makeRateLimit(10, "volunteer"),
+    async (req, res) => {
+      if (req.body?.consent !== true) {
+        return res.status(400).json({
+          ok: false,
+          code: "consent_required",
+          error: "Souhlas s kodexem a dohodou musí být výslovně potvrzený.",
+        });
+      }
+      const docs = volunteerDocuments(req.body?.language === "sk" ? "sk" : "cs");
+      if (req.body?.version !== docs.version || req.body?.documentHash !== docs.documentHash) {
+        return res.status(409).json({
+          ok: false,
+          code: "document_version_changed",
+          error: "Znění dokumentů se mezitím změnilo. Načtěte je prosím znovu.",
+        });
+      }
+      const { agreement, created } = acceptVolunteerAgreement(db, req.user.id, {
+        language: docs.language,
+        ipHash: volunteerIpHash(VOLUNTEER_IP_SECRET, req.ip),
+      });
+      // Potvrzení e-mailem jen u nového podání (opakovaný souhlas
+      // se stejnou verzí e-mail znovu neposílá). Bez SMTP nebo při
+      // chybě odeslání podání dál platí a odpověď řekne
+      // emailSent:false — mailer nikdy nevyhodí výjimku.
+      const emailSent = created
+        ? await mailer.sendVolunteerConfirmationEmail(req.user.email, agreement)
+        : false;
+      res.status(created ? 201 : 200).json({ ok: true, agreement, created, emailSent });
+    },
+  );
+
+  app.post(
+    "/api/volunteer/agreement/revoke",
+    requireAuth,
+    makeRateLimit(10, "volunteer"),
+    (req, res) => {
+      const { agreement, revoked } = revokeVolunteerAgreement(db, req.user.id);
+      res.json({ ok: true, agreement, revoked });
+    },
+  );
+
+  app.get("/api/volunteer/agreement/copy.txt", requireAuth, (req, res) => {
+    const agreement = getVolunteerAgreement(db, req.user.id);
+    if (!agreement) {
+      return res.status(404).json({ ok: false, error: "E-smlouva zatím není uzavřená." });
+    }
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="e-smlouva-dobrovolnika.txt"',
+    );
+    res.send(volunteerAgreementText(req.user, agreement));
+  });
+
+  app.get("/api/volunteer/agreement/copy.pdf", requireAuth, (req, res) => {
+    const agreement = getVolunteerAgreement(db, req.user.id);
+    if (!agreement) {
+      return res.status(404).json({ ok: false, error: "E-smlouva zatím není uzavřená." });
+    }
+    const pdf = volunteerAgreementPdf(req.user, agreement);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="e-smlouva-dobrovolnika.pdf"',
+    );
+    res.send(pdf);
+  });
+
+  // ── Administrace dobrovolníků (RBAC role) ────────────────────
+  // Role volunteer/reviewer/editor/moderator/admin jsou oddělené
+  // od systémové role účtu (viz server/volunteerAdmin.mjs).
+  // Přístup se ověřuje při každém požadavku: ověřený e-mail +
+  // aktivní e-smlouva aktuální verze + aktivní role; odebrání
+  // role i odvolání smlouvy platí okamžitě. Bez role žádná data
+  // administrace — ani počty. Systémový admin má roli admin
+  // i bez e-smlouvy. Mutace a čtení ticketů jdou do auditu
+  // bez obsahu zpráv a bez kontaktů.
+
+  function volunteerActor(req) {
+    return req.adminVia === "token" ? "token" : `session:user:${req.user.id}`;
+  }
+
+  /** Middleware: přístup do administrace s daným oprávněním. */
+  function requireVolunteerPermission(permission) {
+    return (req, res, next) => {
+      // ADMIN_TOKEN = nouzová cesta provozovatele (jako requireAdmin).
+      if (ADMIN_TOKEN && req.get("x-admin-token") === ADMIN_TOKEN) {
+        req.adminVia = "token";
+        req.volunteerAccess = { role: "admin", permissions: permissionsForRole("admin"), via: "token" };
+        if (!hasPermission(req.volunteerAccess, permission)) {
+          return res.status(403).json({ ok: false, code: "permission_denied", error: "Na tuto akci nemáte oprávnění." });
+        }
+        return next();
+      }
+      const user = promoteIfAdminEmail(authUser(req));
+      const access = volunteerAdminAccess(db, user);
+      if (access.error) {
+        return res.status(access.error.status).json({ ok: false, code: access.error.code, error: access.error.error });
+      }
+      if (!hasPermission(access, permission)) {
+        return res.status(403).json({
+          ok: false,
+          code: "permission_denied",
+          error: "Vaše dobrovolnická role na tuto akci nestačí.",
+          role: access.role,
+        });
+      }
+      req.user = user;
+      req.adminVia = "session";
+      req.volunteerAccess = access;
+      next();
+    };
+  }
+
+  app.get("/api/volunteer-admin/me", requireVolunteerPermission("dashboard.read"), (req, res) => {
+    res.json({
+      ok: true,
+      email: req.user?.email ?? null,
+      role: req.volunteerAccess.role,
+      via: req.volunteerAccess.via,
+      permissions: req.volunteerAccess.permissions,
+      roles: VOLUNTEER_ROLES,
+      safeguarding: req.volunteerAccess.safeguarding ??
+        (req.user ? safeguardingStatus(db, req.user.id, req.volunteerAccess.role) : null),
+      childContact: "prohibited",
+    });
+  });
+
+  /** Přehled: jen počty, žádná osobní ani dětská data. */
+  app.get("/api/volunteer-admin/dashboard", requireVolunteerPermission("dashboard.read"), (_req, res) => {
+    const count = (sql) => db.prepare(sql).get().n;
+    res.json({
+      ok: true,
+      counts: {
+        feedbackPending: count("SELECT COUNT(*) AS n FROM feedback WHERE status = 'pending'"),
+        ticketsNew: count("SELECT COUNT(*) AS n FROM tickets WHERE status = 'new'"),
+        ticketsInProgress: count("SELECT COUNT(*) AS n FROM tickets WHERE status = 'in_progress'"),
+        volunteerAgreementsActive: count(
+          "SELECT COUNT(*) AS n FROM volunteer_agreements WHERE revoked_at IS NULL",
+        ),
+        volunteerRolesActive: count(
+          "SELECT COUNT(*) AS n FROM volunteer_roles WHERE revoked_at IS NULL",
+        ),
+      },
+    });
+  });
+
+  /** Čekající podněty pro reviewer+: text bez kontaktu, nikdy kontakt. */
+  app.get("/api/volunteer-admin/feedback", requireVolunteerPermission("feedback.read"), (req, res) => {
+    const status = ["pending", "approved", "rejected"].includes(req.query.status)
+      ? req.query.status
+      : "pending";
+    const rows = db
+      .prepare(
+        "SELECT id, text, publish_consent AS publishConsent, status, created_at AS createdAt FROM feedback WHERE status = ? ORDER BY id ASC LIMIT 100",
+      )
+      .all(status)
+      .map((r) => ({ ...r, publishConsent: r.publishConsent === 1 }));
+    res.json({ ok: true, feedback: rows });
+  });
+
+  for (const [action, status] of [["approve", "approved"], ["reject", "rejected"]]) {
+    app.post(
+      `/api/volunteer-admin/feedback/:id/${action}`,
+      requireVolunteerPermission("feedback.decide"),
+      (req, res) => {
+        const result = db
+          .prepare(
+            "UPDATE feedback SET status = ?, decided_at = datetime('now'), contact = NULL WHERE id = ? AND status = 'pending'",
+          )
+          .run(status, req.params.id);
+        if (result.changes === 0) {
+          return res.status(404).json({ ok: false, error: "Podnět nenalezen nebo už vyřízený." });
+        }
+        logAdminAction(db, volunteerActor(req), `volunteer.feedback.${action}`, `feedback:${req.params.id}`, req.volunteerAccess.role);
+        res.json({ ok: true });
+      },
+    );
+  }
+
+  app.delete(
+    "/api/volunteer-admin/feedback/:id",
+    requireVolunteerPermission("feedback.delete"),
+    (req, res) => {
+      const result = db.prepare("DELETE FROM feedback WHERE id = ?").run(req.params.id);
+      if (result.changes === 0) return res.status(404).json({ ok: false, error: "Podnět nenalezen." });
+      logAdminAction(db, volunteerActor(req), "volunteer.feedback.delete", `feedback:${req.params.id}`, req.volunteerAccess.role);
+      res.json({ ok: true });
+    },
+  );
+
+  /** Tickety vč. e-mailu jen moderator+; čtení se audituje. */
+  app.get("/api/volunteer-admin/tickets", requireVolunteerPermission("tickets.read"), (req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT id, name, email, category, message, status, created_at AS createdAt FROM tickets WHERE status IN ('new', 'in_progress') ORDER BY id ASC LIMIT 100",
+      )
+      .all();
+    logAdminAction(db, volunteerActor(req), "volunteer.tickets.read", null, req.volunteerAccess.role);
+    res.json({ ok: true, tickets: rows });
+  });
+
+  app.post(
+    "/api/volunteer-admin/tickets/:id/status",
+    requireVolunteerPermission("tickets.status"),
+    (req, res) => {
+      const status = req.body?.status;
+      if (typeof status !== "string" || !TICKET_STATUSES.includes(status)) {
+        return res.status(400).json({ ok: false, error: "Neplatný stav ticketu." });
+      }
+      const result =
+        status === "resolved"
+          ? db
+              .prepare(
+                "UPDATE tickets SET status = 'resolved', email = NULL, resolved_at = datetime('now') WHERE id = ?",
+              )
+              .run(req.params.id)
+          : db
+              .prepare("UPDATE tickets SET status = ?, resolved_at = NULL WHERE id = ?")
+              .run(status, req.params.id);
+      if (result.changes === 0) return res.status(404).json({ ok: false, error: "Ticket nenalezen." });
+      logAdminAction(db, volunteerActor(req), "volunteer.ticket.status", `ticket:${req.params.id}`, status);
+      res.json({ ok: true });
+    },
+  );
+
+  /** Správa rolí a audit — jen dobrovolnický/systémový admin. */
+  app.get("/api/volunteer-admin/roles", requireVolunteerPermission("roles.manage"), (_req, res) => {
+    res.json({
+      ok: true,
+      roles: VOLUNTEER_ROLES,
+      requirements: ROLE_SAFEGUARDING_REQUIREMENTS,
+      trainingModules: TRAINING_MODULES,
+      users: listVolunteerRoleCandidates(db),
+    });
+  });
+
+  app.post(
+    "/api/volunteer-admin/roles/:userId",
+    requireVolunteerPermission("roles.manage"),
+    (req, res) => {
+      const targetId = Number(req.params.userId);
+      if (!Number.isInteger(targetId) || targetId <= 0) {
+        return res.status(400).json({ ok: false, error: "Neplatné id účtu." });
+      }
+      if (req.adminVia === "session" && req.user.id === targetId) {
+        return res.status(403).json({
+          ok: false,
+          code: "self_role_change",
+          error: "Vlastní dobrovolnickou roli si změnit nemůžete.",
+        });
+      }
+      const result = grantVolunteerRole(db, targetId, req.body?.role, volunteerActor(req));
+      if (result.error) {
+        return res.status(result.error.status).json({
+          ok: false, code: result.error.code, error: result.error.error,
+          ...(result.error.safeguarding ? { safeguarding: result.error.safeguarding } : {}),
+        });
+      }
+      if (result.changed) {
+        logAdminAction(
+          db, volunteerActor(req), "volunteer.role.grant", `user:${targetId}`,
+          `${result.previousRole ?? "none"}->${result.role}`,
+        );
+      }
+      res.json({ ok: true, userId: targetId, role: result.role, previousRole: result.previousRole, changed: result.changed });
+    },
+  );
+
+  app.delete(
+    "/api/volunteer-admin/roles/:userId",
+    requireVolunteerPermission("roles.manage"),
+    (req, res) => {
+      const targetId = Number(req.params.userId);
+      if (!Number.isInteger(targetId) || targetId <= 0) {
+        return res.status(400).json({ ok: false, error: "Neplatné id účtu." });
+      }
+      if (req.adminVia === "session" && req.user.id === targetId) {
+        return res.status(403).json({
+          ok: false,
+          code: "self_role_change",
+          error: "Vlastní dobrovolnickou roli si odebrat nemůžete.",
+        });
+      }
+      const result = revokeVolunteerRole(db, targetId, volunteerActor(req), req.body?.reason);
+      if (!result.revoked) {
+        return res.status(404).json({ ok: false, error: "Účet nemá aktivní dobrovolnickou roli." });
+      }
+      logAdminAction(db, volunteerActor(req), "volunteer.role.revoke", `user:${targetId}`, result.previousRole);
+      res.json({ ok: true, userId: targetId, previousRole: result.previousRole });
+    },
+  );
+
+  // Školení a ověření totožnosti podle role (safeguarding).
+  // Zapisuje jen admin (roles.manage); vlastní ověření totožnosti
+  // si session aktér zapsat nemůže. Eviduje se modul/metoda, čas
+  // a zapisovatel — nikdy kopie ani číslo dokladu.
+  app.post(
+    "/api/volunteer-admin/training/:userId",
+    requireVolunteerPermission("roles.manage"),
+    (req, res) => {
+      const targetId = Number(req.params.userId);
+      if (!Number.isInteger(targetId) || targetId <= 0) {
+        return res.status(400).json({ ok: false, error: "Neplatné id účtu." });
+      }
+      const result = recordVolunteerTraining(db, targetId, req.body?.module, volunteerActor(req), {
+        completedAt: req.body?.completedAt,
+        trainingVersion: req.body?.trainingVersion,
+      });
+      if (result.error) {
+        return res.status(result.error.status).json({ ok: false, code: result.error.code, error: result.error.error });
+      }
+      logAdminAction(db, volunteerActor(req), "volunteer.training.record", `user:${targetId}`, result.module);
+      res.json({ ok: true, userId: targetId, training: result });
+    },
+  );
+
+  app.post(
+    "/api/volunteer-admin/identity/:userId",
+    requireVolunteerPermission("roles.manage"),
+    (req, res) => {
+      const targetId = Number(req.params.userId);
+      if (!Number.isInteger(targetId) || targetId <= 0) {
+        return res.status(400).json({ ok: false, error: "Neplatné id účtu." });
+      }
+      if (req.adminVia === "session" && req.user.id === targetId) {
+        return res.status(403).json({
+          ok: false,
+          code: "self_identity_verification",
+          error: "Vlastní totožnost si ověřit nemůžete; ověřuje koordinátor.",
+        });
+      }
+      const result = recordIdentityVerification(db, targetId, req.body?.method, volunteerActor(req), {
+        verifiedAt: req.body?.verifiedAt,
+      });
+      if (result.error) {
+        return res.status(result.error.status).json({ ok: false, code: result.error.code, error: result.error.error });
+      }
+      logAdminAction(db, volunteerActor(req), "volunteer.identity.verify", `user:${targetId}`, result.method);
+      res.json({ ok: true, userId: targetId, identity: result });
+    },
+  );
+
+  app.get("/api/volunteer-admin/audit", requireVolunteerPermission("audit.read"), (_req, res) => {
+    const audit = db
+      .prepare(
+        "SELECT id, actor, action, target, detail, created_at AS createdAt FROM admin_audit_log WHERE action LIKE 'volunteer.%' ORDER BY id DESC LIMIT 100",
+      )
+      .all();
+    res.json({ ok: true, audit });
   });
 
   // ── Synchronizace dokumentů (1.18.22) ─────────────────────────
@@ -2992,18 +3456,13 @@ export function createApp() {
         .prepare(
           `SELECT id, email, role, created_at AS createdAt,
                   email_verified_at AS emailVerifiedAt,
-                  terms_accepted_at AS termsAcceptedAt, terms_version AS termsVersion
+                  terms_accepted_at AS termsAcceptedAt, terms_version AS termsVersion,
+                  parent_guardian_declared_at AS parentGuardianDeclaredAt
              FROM users WHERE id = ?`,
         )
         .get(req.user.id);
       if (!user) return res.status(404).json({ ok: false, error: "Účet neexistuje." });
-      const consentHistory = db
-        .prepare(
-          `SELECT kind, granted, consent_version AS consentVersion, created_at AS createdAt
-             FROM consent_records WHERE user_id = ? ORDER BY created_at, id`,
-        )
-        .all(req.user.id)
-        .map((r) => ({ ...r, granted: r.granted === 1 }));
+      const consentHistory = getConsentHistory(db, req.user.id);
       const syncDocuments = db
         .prepare(
           `SELECT doc_key AS docKey, doc_id AS docId, payload, version,
@@ -3063,6 +3522,25 @@ export function createApp() {
           .get(req.user.id);
         chatgpt = row ? { linked: true, ...row } : null;
       } catch { chatgpt = null; }
+      let volunteerAgreements = [];
+      try {
+        volunteerAgreements = db
+          .prepare(
+            `SELECT doc_version AS version, language, document_hash AS documentHash,
+                    accepted_at AS acceptedAt, revoked_at AS revokedAt
+               FROM volunteer_agreements WHERE user_id = ? ORDER BY id`,
+          )
+          .all(req.user.id);
+      } catch { volunteerAgreements = []; }
+      let volunteerRoles = [];
+      try {
+        volunteerRoles = db
+          .prepare(
+            `SELECT role, granted_at AS grantedAt, revoked_at AS revokedAt
+               FROM volunteer_roles WHERE user_id = ? ORDER BY id`,
+          )
+          .all(req.user.id);
+      } catch { volunteerRoles = []; }
       logGdprAudit(
         db, req.user.id, user.email, "account_export",
         `sync:${syncDocuments.length} vault:${vaultRecords.length}`,
@@ -3080,6 +3558,19 @@ export function createApp() {
           note: "Záznamy trezoru jsou šifrované; dešifrovat je umí jen vaše fráze trezoru nebo recovery kód. Server je číst neumí.",
         },
         licenses,
+        volunteerAgreements,
+        volunteerRoles,
+        volunteerTraining: (() => { try {
+          return db.prepare(
+            `SELECT module, training_version AS trainingVersion, completed_at AS completedAt,
+                    expires_at AS expiresAt FROM volunteer_training_records
+              WHERE user_id = ? ORDER BY id`).all(req.user.id);
+        } catch { return []; } })(),
+        volunteerIdentityVerifications: (() => { try {
+          return db.prepare(
+            `SELECT method, verified_at AS verifiedAt, expires_at AS expiresAt
+               FROM volunteer_identity_verifications WHERE user_id = ? ORDER BY id`).all(req.user.id);
+        } catch { return []; } })(),
         loginMethods: { passkeys, google, chatgpt },
       });
     },

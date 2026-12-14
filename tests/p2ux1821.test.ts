@@ -24,12 +24,12 @@ const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 test("Více: karta účtu, vyhledávání, 4 skupiny podle návrhu", () => {
   const more = read("src/components/MoreScreen.tsx");
   for (const needle of [
-    "Hledat v nastavení", "Účet rodiče", "Učení a zábava", "Pro rodiče — za PINem", "Nastavení",
+    "Hledat v nastavení", "Účet rodiče", "Zábava", "Moje věci", "Pro rodiče — za PINem", "Nastavení",
     "Pomoc a informace", "Komunita", "Profily dětí", "Přehled pokroku",
     "Vzhled a barvy", "Zvuk a hovor", "Hlas předčítání", "Jazyk", "AI dispečer",
     "Adresa a tahák", "Rodičovský PIN", "Soukromí a data", "Aktualizace", "Témata výuky", "Linka bezpečí", "116 111",
-    "Podmínky užití", "Co je nového", "Podnět pro nás", "Statistiky",
-    "more-account", "more-search", "fold(",
+    "Dokumenty a smlouvy", "Co je nového", "Podnět pro nás", "Statistiky",
+    "more-search", "fold(",
   ]) assert.ok(more.includes(needle), `Více: chybí ${needle}`);
   const app = read("src/App.tsx");
   // Rodičovská část za PINem: Více i její položky přes goParent.
@@ -60,7 +60,7 @@ test("OLED: pravé černé pozadí #000, výběr zapne tmavý režim, AA", () =>
 
 test("Domov: široké učení bez horní hranice, záložka Domov, velké karty", () => {
   const home = read("src/components/HomeScreen.tsx");
-  for (const needle of ["Pokračovat v učení", "Bezpečí a pomoc", "Naučné moduly a světy", "Moje věci", "Situace k tréninku", "Více", "home-kid-cards"]) {
+  for (const needle of ["Pokračovat v učení", "Bezpečí a pomoc", "Naučné moduly a světy", "Příběhy a moje věci", "Situace k tréninku", "home-grid"]) {
     assert.ok(home.includes(needle), `Domov: chybí ${needle}`);
   }
   assert.ok(!home.includes("Trénovat podle scénáře"), "starý název karty zůstal");
@@ -68,8 +68,8 @@ test("Domov: široké učení bez horní hranice, záložka Domov, velké karty"
   const nav = read("src/components/BottomNav.tsx");
   assert.match(nav, /label: "Domov"/);
   const css = read("src/styles.css");
-  assert.match(css, /\.home-kid-cards \.path-card \{ min-height: max\(72px/);
-  assert.match(css, /\.home-kid-cards \.path-sub \{ font-size: 17px/);
+  assert.match(css, /\.home-tile \{[\s\S]*?min-height: 96px;/);
+  assert.match(css, /\.home-tile-title \{[\s\S]*?font-size: max\(17px, var\(--font-base\)\);/);
 });
 
 test("ROD-289/290: profily z nastavení i Více = správa pro rodiče", () => {

@@ -93,10 +93,9 @@ test("1.18.15 cookies souhlas CZ+SK popisuje otisk v aplikaci i na webu", () => 
 });
 
 test("1.18.15 podmínky CZ+SK popisují otisk, pseudonymitu a mazání", () => {
-  const appTerms = read("src/components/TermsScreen.tsx");
   const webTermsCz = read("prezentace/podminky.html");
   const webTermsSk = read("prezentace/sk/podminky.html");
-  for (const text of [appTerms, webTermsCz]) {
+  for (const text of [webTermsCz]) {
     assert.ok(text.includes("jednosměrný otisk (HMAC)"));
     assert.ok(text.includes("IP adresa se neukládá do databáze ani do"));
     assert.ok(text.includes("pseudonymní údaj"));
@@ -118,10 +117,10 @@ test("1.18.15 nastavení Soukromí a data popisuje otisk", () => {
 });
 
 test("1.18.15 verze a changelog", () => {
-  assert.equal(APP_VERSION, "1.20.2");
-  assert.equal(APP_VERSION_LABEL, "1.20.2 beta");
-  assert.ok(CHANGELOG[0].version.startsWith("1.20.2"));
+  assert.equal(APP_VERSION, "1.20.3");
+  assert.equal(APP_VERSION_LABEL, "1.20.3 beta");
+  assert.ok(CHANGELOG[0].version.startsWith("1.20.3"));
   assert.ok(CHANGELOG.some((e) => e.changes.join(" ").includes("unikátní připojení")));
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.20.2");
+  assert.equal(pkg.version, "1.20.3");
 });

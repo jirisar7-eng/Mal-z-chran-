@@ -1,0 +1,35 @@
+/*
+ * Self-hostované písmo Nunito + Nunito Sans (code-splitting / menší APK).
+ *
+ * Zdroj: oficiální repozitář google/fonts (ofl/nunito, ofl/nunitosans),
+ * commit 97b86ff6f36da243cc5de16185f9e82eebec2970, staženo 14. 12. 2026.
+ * Licence: SIL Open Font License 1.1 — plné znění je v
+ * public/fonts/OFL-Nunito.txt a public/fonts/OFL-NunitoSans.txt
+ * (součást dist i APK) a metadata o copyrightu/licenci zůstala
+ * zachovaná i uvnitř woff2 souborů. OFL dovoluje použití, úpravu
+ * i redistribuci včetně vložení do aplikace; písmo se nesmí prodávat
+ * samostatně. Ani jedna rodina nemá deklarované Reserved Font Name.
+ *
+ * Soubory jsou variabilní woff2 subsety (latin + latin-ext pro
+ * češtinu a slovenštinu, základní interpunkce a symboly) s osou
+ * wght 400–900; u Nunito Sans jsou osy YTLC/opsz/wdth nastavené
+ * na výchozí hodnoty (500/12/100). Regenerace: scripts/gen-fonty.py.
+ * Dřív se písmo načítalo z fonts.googleapis.com — offline první
+ * spuštění a APK bez sítě tak padaly na systémové písmo a prohlížeč
+ * posílal požadavek Googlu. Teď je písmo součástí aplikace
+ * (PWA precache, plain web i APK stejně).
+ */
+@font-face {
+  font-family: "Nunito";
+  src: url("../assets/fonts/nunito.woff2") format("woff2-variations");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/nunito-sans.woff2") format("woff2-variations");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}

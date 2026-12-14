@@ -342,7 +342,7 @@
 // kill-switch starého SW a aplikace na /app/ má vlastní SW se
 // scope /app/; kořenový SW by s ní kolidoval.
 (function () {
-  var SITE_VERSION = "1.19.4";
+  var SITE_VERSION = "1.20.3";
   var CHECK_MS = 15 * 60 * 1000;
   var formDirty = false;
   var updateReady = false;
@@ -455,3 +455,16 @@
   window.addEventListener("online", check);
   window.addEventListener("focus", check);
 })();
+
+// Korespondenční adresa chráněná před boty: v HTML není v čitelné podobě,
+// složí se až po kliknutí uživatele (data-nosnippet brání indexaci úryvku).
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".addr-reveal") : null;
+  if (!b) return;
+  var raw = atob(b.getAttribute("data-a"));
+  var bytes = Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+  var text = new TextDecoder("utf-8").decode(bytes).split("").reverse().join("");
+  var out = b.parentElement.querySelector(".addr-out");
+  if (out) out.textContent = text;
+  b.remove();
+});

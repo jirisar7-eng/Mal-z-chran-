@@ -130,10 +130,15 @@ test("1.18.0: Sam je přesný SVG symbol z návrhu", () => {
   assert.ok(landing.includes("Ahoj! Já jsem Sam."), "landing: chybí uvítání Sama");
 });
 
-test("1.18.0: index.html načítá Nunito a má zelený theme-color", () => {
+test("1.18.0: Nunito je self-hostované a theme-color je zelená", () => {
+  // Původně Google Fonts v index.html; teď lokální woff2 subsety
+  // (src/styles/fonts.css, licence OFL v public/fonts/) — viz
+  // tests/bundleFonty.test.ts.
   const html = read("index.html");
-  assert.ok(html.includes("family=Nunito"), "index.html: chybí Nunito");
-  assert.ok(html.includes("family=Nunito+Sans"), "index.html: chybí Nunito Sans");
+  assert.ok(!html.includes("fonts.googleapis.com"), "index.html: Google Fonts tu nemá být");
+  const fontsCss = read("src/styles/fonts.css");
+  assert.ok(fontsCss.includes('font-family: "Nunito"'), "fonts.css: chybí Nunito");
+  assert.ok(fontsCss.includes('font-family: "Nunito Sans"'), "fonts.css: chybí Nunito Sans");
   assert.ok(html.includes('#1F7A68'), "index.html: theme-color není #1F7A68");
 });
 
@@ -176,6 +181,6 @@ test("1.18.0: v přepracovaných obrazovkách nejsou emoji jako ikony", () => {
 });
 
 test("1.18.6: verze 1.18.6 beta (design 1.18.0 beze změny)", () => {
-  assert.equal(APP_VERSION, "1.20.2");
-  assert.equal(APP_VERSION_LABEL, "1.20.2 beta");
+  assert.equal(APP_VERSION, "1.20.3");
+  assert.equal(APP_VERSION_LABEL, "1.20.3 beta");
 });

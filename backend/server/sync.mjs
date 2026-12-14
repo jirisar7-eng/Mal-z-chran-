@@ -64,7 +64,11 @@ const CONSENT_RECORDS_DDL = (name) => `
       kind TEXT NOT NULL CHECK (kind IN ('server_ai', 'sync_storage', 'vault_storage')),
       granted INTEGER NOT NULL CHECK (granted IN (0, 1)),
       consent_version TEXT,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      language TEXT,
+      country TEXT,
+      actor_role TEXT,
+      parental_declaration INTEGER
     )`;
 const SYNC_DOCUMENTS_DDL = (name) => `
     CREATE TABLE ${name} (
@@ -134,6 +138,14 @@ export function createSyncTables(db) {
     db, "sync_documents", "coloring", SYNC_DOCUMENTS_DDL,
     "user_id, doc_key, doc_id, payload, version, updated_at, updated_by",
   );
+  // Evidence souhlasu (čl. 7 odst. 1 GDPR: správce musí souhlas
+  // doložit): jazyk textu, země (hranice 15 ČR / 16 SR), role
+  // udělujícího a prohlášení zákonného zástupce. Staré záznamy
+  // zůstávají NULL — evidence se zpětně nevymýšlí.
+  for (const col of ["language", "country", "actor_role"]) {
+    try { db.exec(`ALTER TABLE consent_records ADD COLUMN ${col} TEXT`); } catch { /* existuje / tabulka zatím není */ }
+  }
+  try { db.exec("ALTER TABLE consent_records ADD COLUMN parental_declaration INTEGER"); } catch { /* existuje / tabulka zatím není */ }
   db.exec(`
     ${CONSENT_RECORDS_DDL("IF NOT EXISTS consent_records")};
     CREATE INDEX IF NOT EXISTS idx_consent_records_user
@@ -183,7 +195,7 @@ export function getConsentState(db, userId) {
  * transakci, ať nevznikne stav „souhlas odvolaný, data zůstala".
  * Vrací nový stav obou souhlasů.
  */
-export function setConsent(db, userId, kind, granted, consentVersion) {
+export function setConsent(db, userId, kind, granted, consentVersion, evidence = {}) {
   const column =
     kind === "sync_storage"
       ? "sync_storage"
@@ -196,17 +208,38 @@ export function setConsent(db, userId, kind, granted, consentVersion) {
       `INSERT INTO consents (user_id, ${column}, updated_at) VALUES (?, ?, datetime('now'))
        ON CONFLICT(user_id) DO UPDATE SET ${column} = excluded.${column}, updated_at = datetime('now')`,
     ).run(userId, granted ? 1 : 0);
-    db.prepare(
-      `INSERT INTO consent_records (id, user_id, kind, granted, consent_version, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(
-      `SYN-SAM-CONSENT-${randomUUID()}`,
-      userId,
-      kind,
-      granted ? 1 : 0,
-      consentVersion ?? null,
-      new Date().toISOString(),
-    );
+    const cols = db.prepare("PRAGMA table_info(consent_records)").all().map((c) => c.name);
+    if (cols.includes("language")) {
+      db.prepare(
+        `INSERT INTO consent_records
+           (id, user_id, kind, granted, consent_version, created_at,
+            language, country, actor_role, parental_declaration)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        `SYN-SAM-CONSENT-${randomUUID()}`,
+        userId,
+        kind,
+        granted ? 1 : 0,
+        consentVersion ?? null,
+        new Date().toISOString(),
+        evidence.language ?? null,
+        evidence.country ?? null,
+        evidence.actorRole ?? null,
+        evidence.parentalDeclaration === true ? 1 : evidence.parentalDeclaration === false ? 0 : null,
+      );
+    } else {
+      db.prepare(
+        `INSERT INTO consent_records (id, user_id, kind, granted, consent_version, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      ).run(
+        `SYN-SAM-CONSENT-${randomUUID()}`,
+        userId,
+        kind,
+        granted ? 1 : 0,
+        consentVersion ?? null,
+        new Date().toISOString(),
+      );
+    }
     if (kind === "sync_storage" && !granted) {
       // Všechny dokumenty vč. coloring/ui_state (1.20.0).
       db.prepare("DELETE FROM sync_documents WHERE user_id = ?").run(userId);
@@ -392,4 +425,25 @@ export function validateSyncPayload(docKey, payload) {
 
   // settings / ui_state: objekt už ověřený výše.
   return null;
+}
+
+/** Historie souhlasů účtu vč. evidence (export čl. 15/20 GDPR). */
+export function getConsentHistory(db, userId) {
+  const cols = db.prepare("PRAGMA table_info(consent_records)").all().map((c) => c.name);
+  const extra = cols.includes("language")
+    ? ", language, country, actor_role AS actorRole, parental_declaration AS parentalDeclaration"
+    : "";
+  return db
+    .prepare(
+      `SELECT kind, granted, consent_version AS consentVersion, created_at AS createdAt${extra}
+         FROM consent_records WHERE user_id = ? ORDER BY created_at, rowid`,
+    )
+    .all(userId)
+    .map((r) => ({
+      ...r,
+      granted: r.granted === 1,
+      ...(cols.includes("language")
+        ? { parentalDeclaration: r.parentalDeclaration === null ? null : r.parentalDeclaration === 1 }
+        : {}),
+    }));
 }

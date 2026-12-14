@@ -27,7 +27,7 @@ test("veřejné čtení: SAFETY_EXIT výchozí vypnuté, ostatní zapnuté", asy
 });
 test("admin seznam jen pro admina, běžný uživatel 403, nepřihlášený 401", async () => {
   assert.equal((await req("/api/admin/features")).status, 401);
-  const reg = await req("/api/auth/register", { method: "POST", body: JSON.stringify({ email: "rodic@example.cz", password: "heslo12345", termsAccepted: true, termsVersion: "podminky-1.18.18" }) });
+  const reg = await req("/api/auth/register", { method: "POST", body: JSON.stringify({ email: "rodic@example.cz", password: "heslo12345", termsAccepted: true, termsVersion: "podminky-2026-12-14" }) });
   const denied = await req("/api/admin/features", { headers: { authorization: `Bearer ${reg.body.token}` } });
   assert.equal(denied.status, 403);
   const ok = await req("/api/admin/features", { headers: admin });

@@ -124,7 +124,7 @@ test("migrace z DB verze 5 s daty je idempotentní a data zachová", () => {
   // Původní sync_storage záznam + legacy migrace server_storage -> server_ai.
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM consent_records").get().n, 2);
   // Nové CHECK hodnoty projdou.
-  db.prepare("INSERT INTO consent_records VALUES ('c2', 1, 'vault_storage', 1, 'v1', '2026-12-14T00:00:00Z')").run();
+  db.prepare("INSERT INTO consent_records (id, user_id, kind, granted, consent_version, created_at) VALUES ('c2', 1, 'vault_storage', 1, 'v1', '2026-12-14T00:00:00Z')").run();
   db.prepare("INSERT INTO sync_documents VALUES (1, 'coloring', 'doc-2', '{}', 1, '2026-12-14T00:00:00Z', 'dev')").run();
   db.prepare("INSERT INTO sync_documents VALUES (1, 'ui_state', 'doc-3', '{}', 1, '2026-12-14T00:00:00Z', 'dev')").run();
   const cols = db.prepare("PRAGMA table_info(consents)").all().map((c) => c.name);
@@ -149,7 +149,7 @@ test("přepínače vault a extendedSync jsou výchozí vypnuté a vault API odm�
   assert.equal(features.body.flags.safetyExit, false);
 
   tokenA = await registerVerified("rodic-1200@example.cz");
-  const consent = await post("/api/consent", { kind: "vault_storage", consent: true, consentVersion: "vault-1" }, auth(tokenA));
+  const consent = await post("/api/consent", { kind: "vault_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "vault-1" }, auth(tokenA));
   assert.equal(consent.status, 200);
   assert.equal(consent.body.vaultStorage, true);
 
@@ -251,7 +251,7 @@ test("párování je jednorázové a expirované nejde převzít", async () => {
 });
 
 test("extendedSync řídí coloring/ui_state, starý klient je nepřepíše", async () => {
-  const consent = await post("/api/consent", { kind: "sync_storage", consent: true, consentVersion: "sync-2" }, auth(tokenA));
+  const consent = await post("/api/consent", { kind: "sync_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "sync-2" }, auth(tokenA));
   assert.equal(consent.body.syncStorage, true);
 
   const coloring = await put("/api/sync/coloring",
@@ -295,14 +295,14 @@ test("odvolání vault_storage maže trezor, odvolání sync_storage i nové dok
   const denied = await req("/api/vault/meta", { headers: auth(tokenA) });
   assert.equal(denied.status, 403);
   assert.equal(denied.body.code, "vault_consent_required");
-  await post("/api/consent", { kind: "vault_storage", consent: true, consentVersion: "vault-1" }, auth(tokenA));
+  await post("/api/consent", { kind: "vault_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "vault-1" }, auth(tokenA));
   assert.equal((await req("/api/vault/meta", { headers: auth(tokenA) })).status, 404);
 
   const revokeSync = await post("/api/consent", { kind: "sync_storage", consent: false }, auth(tokenA));
   assert.equal(revokeSync.body.syncStorage, false);
   assert.equal(dbAll("SELECT COUNT(*) AS n FROM sync_documents")[0].n, 0);
   // Obnovit pro export.
-  await post("/api/consent", { kind: "sync_storage", consent: true, consentVersion: "sync-2" }, auth(tokenA));
+  await post("/api/consent", { kind: "sync_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "sync-2" }, auth(tokenA));
   const settings = await put("/api/sync/settings",
     { payload: { theme: "dark" }, baseVersion: 0, deviceId: deviceA }, auth(tokenA));
   assert.equal(settings.status, 200);

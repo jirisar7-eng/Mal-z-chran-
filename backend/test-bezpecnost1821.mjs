@@ -178,7 +178,7 @@ test("SEC-022: přímé API — neověřený účet se souhlasem dostane 403 ema
       email: "neovereny1821@example.cz",
       password: "tajne-heslo-123",
       termsAccepted: true,
-      termsVersion: "podminky-1.18.18",
+      termsVersion: "podminky-2026-12-14",
     }),
   });
   assert.equal(reg.status, 201);
@@ -186,7 +186,7 @@ test("SEC-022: přímé API — neověřený účet se souhlasem dostane 403 ema
   const consent = await req("/api/consent", {
     method: "POST",
     headers,
-    body: JSON.stringify({ consent: true }),
+    body: JSON.stringify({ consent: true, parentGuardianDeclaration: true }),
   });
   assert.equal(consent.status, 200);
   const chat = await req("/api/ai/chat", {

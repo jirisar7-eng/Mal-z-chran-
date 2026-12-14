@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrace dobrovolníků — Bezpečně se Samem</title>
+  <meta name="description" content="Bezpečně se Samem je zdarma a bez reklam. Dobrovolná podpora pomáhá dalšímu vývoji aplikací pro děti.">
+
+  <!-- ikony a sdílení -->
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#1F7A68">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://zachranar.tatovacesta.cz/administrace-dobrovolniku.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Bezpečně se Samem">
+  <meta property="og:title" content="Podpora vývoje — Bezpečně se Samem">
+  <meta property="og:description" content="Bezpečně se Samem je zdarma a bez reklam. Dobrovolná podpora pomáhá dalšímu vývoji aplikací pro děti.">
+  <meta property="og:url" content="https://zachranar.tatovacesta.cz/administrace-dobrovolniku.html">
+  <meta property="og:image" content="https://zachranar.tatovacesta.cz/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Podpora vývoje — Bezpečně se Samem">
+  <meta name="twitter:description" content="Bezpečně se Samem je zdarma a bez reklam. Dobrovolná podpora pomáhá dalšímu vývoji aplikací pro děti.">
+  <meta name="twitter:image" content="https://zachranar.tatovacesta.cz/og-image.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" hreflang="cs" href="https://zachranar.tatovacesta.cz/administrace-dobrovolniku.html">
+  <link rel="alternate" hreflang="sk" href="https://zachranar.tatovacesta.cz/sk/administrace-dobrovolniku.html">
+  <link rel="alternate" hreflang="x-default" href="https://zachranar.tatovacesta.cz/administrace-dobrovolniku.html">
+</head>
+<body>
+  <a class="skip" href="#obsah">Přeskočit na obsah</a>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="images/sam-mascot.svg" alt="Sam, maskot programu Bezpečně se Samem" width="44" height="42"></span>
+        <span class="brand-name">Bezpečně se Samem</span>
+        <span class="brand-ver">web 1.20.3 beta</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="administrace-dobrovolniku.html" data-lang="cs" class="active" aria-current="true">CZ</a><a href="sk/administrace-dobrovolniku.html" data-lang="sk" hreflang="sk">SK</a></div>
+      <a class="account-btn" href="/app/?ucet=1&lang=cs">Přihlásit / Registrace</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav">
+        <span class="sr-only">Menu</span>
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav id="mainnav" class="mainnav" aria-label="Hlavní navigace">
+        <a href="index.html">Úvod</a>
+        <a href="co-to-je.html">Co to je</a>
+        <a href="jak-to-funguje.html">Jak to funguje</a>
+        <a href="situace.html">Situace</a>
+        <a href="ai-dispecer.html">AI dispečer</a>
+        <a href="bezpecnost-a-soukromi.html">Bezpečnost</a>
+        <a href="pro-rodice.html">Pro rodiče</a>
+        <a href="stahnout.html">Stáhnout</a>
+        <a href="o-projektu.html">O projektu</a>
+        <a href="sponzori.html">Sponzoři</a>
+        <a href="pisnicky.html">Písničky</a>
+        <a href="tisk.html">Tisk</a>
+        <a href="dobrovolnici.html" >Podpora</a>
+        <a href="dobrovolnici.html">Dobrovolníci</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+  <main id="obsah" tabindex="-1"><section class="section"><div class="wrap">
+<h1>Administrace dobrovolníků</h1>
+<p class="section-lead">Přístup podle dobrovolnické role: volunteer vidí jen počty, reviewer podněty bez kontaktu, editor o podnětech rozhoduje, moderator řeší tickety a admin spravuje role a audit. Podmínkou je přihlášený účet s ověřeným e-mailem, aktivní e-smlouvou, platným školením podle role (12 měsíců) a u rolí moderator/admin ověřením totožnosti koordinátorem. Žádná role neopravňuje ke kontaktu s dítětem; soukromý kontakt s dítětem je zakázaný. Bez role se nezobrazí žádná data.</p>
+<p id="va-login" hidden>Nejste přihlášeni. <a class="btn primary" href="/app/?ucet=1&lang=cs">Přihlásit se v aplikaci</a></p>
+<div id="va-app" hidden>
+<p>Účet: <strong id="va-email"></strong> · Role: <strong id="va-role"></strong></p>
+<p id="va-status" role="status"></p>
+<h2>Přehled</h2>
+<ul id="va-counts"></ul>
+<div id="va-feedback-wrap" hidden><h2>Čekající podněty (bez kontaktu)</h2><div id="va-feedback"></div></div>
+<div id="va-tickets-wrap" hidden><h2>Tickety</h2><div id="va-tickets"></div></div>
+<div id="va-roles-wrap" hidden><h2>Správa rolí</h2><p>Role jde udělit jen účtu s ověřeným e-mailem a aktivní e-smlouvou. Odebrání platí okamžitě.</p><div id="va-roles"></div></div>
+<div id="va-audit-wrap" hidden><h2>Audit administrace dobrovolníků</h2><ul id="va-audit"></ul></div>
+</div>
+<p><a href="dobrovolnici.html">Zpět na dobrovolníky</a> · <a href="e-smlouva-dobrovolnika.html">E-smlouva dobrovolníka</a></p>
+</div></section></main>
+  <footer class="footer">
+    <div class="wrap">
+      <p><img class="footer-sam" src="images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečně se Samem</strong> — práce studia Synthesis, součást projektu „Táta má právo". Webová verze 1.20.3 beta.</p>
+      <p><a href="/app/?lang=cs">Otevřít aplikaci</a> · <a href="stahnout.html">Stáhnout</a> · <a href="pisnicky.html">Písničky</a>
+        <a href="tisk.html">Tisk</a> · <a href="https://github.com/jirisar7-eng/bezpecne-se-samem">GitHub</a> · <a href="podminky.html">Podmínky užití</a> · <a href="kontakt.html">Kontakt</a></p>
+      <p>Sponzoři: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
+      <p class="footer-note">Jen trénink. Aplikace nikam doopravdy nevolá. Když se něco stane doopravdy, volej 112.</p>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+  
+<script>
+(function(){
+var token=null; try{token=localStorage.getItem("mz_server_session");}catch(e){}
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function status(m){el("va-status").textContent=m;}
+async function api(path,opts){
+  opts=opts||{}; opts.headers=Object.assign({"authorization":"Bearer "+token,"content-type":"application/json"},opts.headers||{});
+  var r=await fetch(path,opts); var data=null; try{data=await r.json();}catch(e){}
+  if(!r.ok) throw new Error((data&&data.error)||"Něco se nepovedlo.");
+  return data;
+}
+var perms=[];
+function has(p){return perms.indexOf(p)>=0;}
+async function load(){
+  if(!token){el("va-login").hidden=false;return;}
+  try{
+    var me=await api("/api/volunteer-admin/me");
+    perms=me.permissions||[];
+    el("va-app").hidden=false;
+    el("va-email").textContent=me.email||"";
+    el("va-role").textContent=me.role;
+    var dash=await api("/api/volunteer-admin/dashboard");
+    el("va-counts").innerHTML=Object.keys(dash.counts).map(function(k){
+      return "<li>"+esc(k)+": <strong>"+esc(dash.counts[k])+"</strong></li>";}).join("");
+    if(has("feedback.read")){
+      el("va-feedback-wrap").hidden=false;
+      var fb=await api("/api/volunteer-admin/feedback");
+      el("va-feedback").innerHTML=fb.feedback.length?fb.feedback.map(function(f){
+        var btns=has("feedback.decide")?' <button class="btn" data-act="approve" data-id="'+f.id+'">Schválit</button> <button class="btn" data-act="reject" data-id="'+f.id+'">Zamítnout</button>':"";
+        if(has("feedback.delete")) btns+=' <button class="btn" data-act="delete" data-id="'+f.id+'">Smazat</button>';
+        return '<div class="card"><p>'+esc(f.text)+'</p><p>'+esc(f.createdAt)+btns+"</p></div>";
+      }).join(""):"<p>Žádné čekající podněty.</p>";
+    }
+    if(has("tickets.read")){
+      el("va-tickets-wrap").hidden=false;
+      var tk=await api("/api/volunteer-admin/tickets");
+      el("va-tickets").innerHTML=tk.tickets.length?tk.tickets.map(function(t){
+        return '<div class="card"><p><strong>'+esc(t.category)+"</strong> · "+esc(t.status)+" · "+esc(t.email||"")+'</p><p>'+esc(t.message)+'</p><p><button class="btn" data-ticket="'+t.id+'" data-status="in_progress">Vyřizuje se</button> <button class="btn" data-ticket="'+t.id+'" data-status="resolved">Vyřízeno</button></p></div>';
+      }).join(""):"<p>Žádné otevřené tickety.</p>";
+    }
+    if(has("roles.manage")){
+      el("va-roles-wrap").hidden=false;
+      var roles=await api("/api/volunteer-admin/roles");
+      el("va-roles").innerHTML=roles.users.map(function(u){
+        var opts=['<option value="">— bez role —</option>'].concat(roles.roles.map(function(r){
+          return '<option value="'+r+'"'+(u.volunteerRole===r?" selected":"")+">"+r+"</option>";})).join("");
+        return '<div class="card"><p>'+esc(u.email)+" · e-mail "+(u.emailVerified?"ověřený":"neověřený")+" · e-smlouva "+(u.agreement&&u.agreement.active?"aktivní":"neaktivní")+'</p><p><select data-role-user="'+u.id+'">'+opts+'</select> <button class="btn" data-grant="'+u.id+'">Uložit roli</button></p><p><select data-training-module=\"'+u.id+'\"><option value=\"safeguarding_basics\">safeguarding_basics</option><option value=\"gdpr_privacy\">gdpr_privacy</option><option value=\"content_review\">content_review</option><option value=\"incident_response\">incident_response</option></select> <button class=\"btn\" data-training=\"'+u.id+'\">Zapsat školení</button> <button class=\"btn\" data-identity=\"'+u.id+'\">Ověřit totožnost (videohovor)</button></p></div>';
+      }).join("");
+    }
+    if(has("audit.read")){
+      el("va-audit-wrap").hidden=false;
+      var au=await api("/api/volunteer-admin/audit");
+      el("va-audit").innerHTML=au.audit.map(function(a){
+        return "<li>"+esc(a.createdAt)+" · "+esc(a.actor)+" · "+esc(a.action)+" · "+esc(a.target||"")+" "+esc(a.detail||"")+"</li>";}).join("");
+    }
+  }catch(e){
+    el("va-login").hidden=false;
+    el("va-login").firstChild.textContent=(e.message||"Přístup odepřen.")+" ";
+  }
+}
+document.addEventListener("click",async function(ev){
+  var b=ev.target.closest("button"); if(!b) return;
+  try{
+    if(b.dataset.act){
+      if(b.dataset.act==="delete") await api("/api/volunteer-admin/feedback/"+b.dataset.id,{method:"DELETE"});
+      else await api("/api/volunteer-admin/feedback/"+b.dataset.id+"/"+b.dataset.act,{method:"POST",body:"{}"});
+    }else if(b.dataset.ticket){
+      await api("/api/volunteer-admin/tickets/"+b.dataset.ticket+"/status",{method:"POST",body:JSON.stringify({status:b.dataset.status})});
+    }else if(b.dataset.training){
+      var tsel=document.querySelector('[data-training-module="'+b.dataset.training+'"]');
+      await api("/api/volunteer-admin/training/"+b.dataset.training,{method:"POST",body:JSON.stringify({module:tsel.value})});
+    }else if(b.dataset.identity){
+      await api("/api/volunteer-admin/identity/"+b.dataset.identity,{method:"POST",body:JSON.stringify({method:"coordinator_video_call"})});
+    }else if(b.dataset.grant){
+      var sel=document.querySelector('[data-role-user="'+b.dataset.grant+'"]');
+      if(sel.value) await api("/api/volunteer-admin/roles/"+b.dataset.grant,{method:"POST",body:JSON.stringify({role:sel.value})});
+      else await api("/api/volunteer-admin/roles/"+b.dataset.grant,{method:"DELETE",body:"{}"});
+    }else return;
+    status("Hotovo."); load();
+  }catch(e){status(e.message);}
+});
+load();
+})();
+</script>
+</body>
+</html>

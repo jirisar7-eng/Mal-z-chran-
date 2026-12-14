@@ -12,11 +12,12 @@ test("každá aktivita má vlastní offline obrázek, alt CZ+SK a ARASAAC klíč
     assert.ok(meta, activity.id);
     assert.ok(meta.keyword.length > 1);
     assert.ok(meta.alt.cs.length > 5 && meta.alt.sk.length > 5);
-    const path = `${process.cwd()}/public/learning-images/${activity.id}.svg`;
+    const path = `${process.cwd()}/public/learning-images/${activity.id}.webp`;
     assert.ok(existsSync(path), activity.id);
-    const svg = readFileSync(path, "utf8");
-    assert.ok(!svg.includes("<text"), `${activity.id}: obrázek nesmí obsahovat text`);
-    assert.ok(svg.includes("<title>"), activity.id);
+    const webp = readFileSync(path);
+    assert.equal(webp.subarray(0, 4).toString(), "RIFF", activity.id);
+    assert.equal(webp.subarray(8, 12).toString(), "WEBP", activity.id);
+    assert.ok(meta.alt.cs.startsWith("Sam") && meta.alt.sk.startsWith("Sam"), activity.id);
   }
 });
 

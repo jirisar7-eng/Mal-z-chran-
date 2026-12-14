@@ -17,7 +17,7 @@
 import { fetchOrNetworkError, getSessionToken } from "./serverAi";
 import type { FeatureFlagKey } from "./featureFlags";
 import { SAFETY_EXIT_ACTIVE } from "./safetyExit";
-import { APP_VERSION } from "../data/changelog";
+import { APP_VERSION } from "../data/version";
 import { clientPlatform } from "./androidShell";
 
 export const LICENSE_PRODUCT_ID = "BEZPECNE_SE_SAMEM";

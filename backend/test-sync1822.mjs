@@ -132,7 +132,7 @@ test("bez sync souhlasu 403 sync_consent_required; server_ai je nezávislý", as
   assert.equal(putDoc.body.code, "sync_consent_required");
 
   // Zpětně kompatibilní tvar = server_ai, sync tím nevzniká.
-  const consent = await post("/api/consent", { consent: true }, auth(tokenA));
+  const consent = await post("/api/consent", { consent: true, parentGuardianDeclaration: true }, auth(tokenA));
   assert.equal(consent.status, 200);
   assert.equal(consent.body.consent, true);
   assert.equal(consent.body.serverAi, true);
@@ -157,7 +157,7 @@ test("neověřený e-mail sync nepustí ani se souhlasem", async () => {
   assert.equal(reg.status, 201);
   const grant = await post(
     "/api/consent",
-    { kind: "sync_storage", consent: true, consentVersion: "sync-1.18.22" },
+    { kind: "sync_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "sync-1.18.22" },
     auth(reg.body.token),
   );
   assert.equal(grant.status, 200);
@@ -169,7 +169,7 @@ test("neověřený e-mail sync nepustí ani se souhlasem", async () => {
 test("udělení sync souhlasu, PUT/GET/manifest a 409 konflikt", async () => {
   const grant = await post(
     "/api/consent",
-    { kind: "sync_storage", consent: true, consentVersion: "sync-1.18.22" },
+    { kind: "sync_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "sync-1.18.22" },
     auth(tokenA),
   );
   assert.equal(grant.status, 200);
@@ -359,7 +359,7 @@ test("cizí uživatel ani admin token sync data nevidí; export vlastní", async
   tokenB = await registerVerified("rodic-b@example.cz");
   await post(
     "/api/consent",
-    { kind: "sync_storage", consent: true, consentVersion: "sync-1.18.22" },
+    { kind: "sync_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "sync-1.18.22" },
     auth(tokenB),
   );
   // B je navíc admin — ani admin session cizí sync data nečte.
@@ -430,7 +430,7 @@ test("odvolání sync souhlasu okamžitě maže dokumenty, server_ai zůstává"
   // Znovu udělený souhlas začíná s prázdným serverem.
   await post(
     "/api/consent",
-    { kind: "sync_storage", consent: true, consentVersion: "sync-1.18.22" },
+    { kind: "sync_storage", consent: true, parentGuardianDeclaration: true, consentVersion: "sync-1.18.22" },
     auth(tokenA),
   );
   const manifest = await req("/api/sync", { headers: auth(tokenA) });

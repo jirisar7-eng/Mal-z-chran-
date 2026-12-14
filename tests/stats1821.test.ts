@@ -162,7 +162,7 @@ test("1.18.21 texty říkají poctivě: součty všem, otisk jen se souhlasem", 
   const privacy = read("src/components/settings/SettingsPrivacy.tsx");
   assert.ok(privacy.includes("Unikátní připojení (otisk IP)"));
   assert.ok(privacy.includes("Souhrnné anonymní statistiky běží všem bez souhlasu"));
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/podminky.html");
   assert.ok(terms.includes("počítají u všech"));
   assert.ok(terms.includes("Právní revize tohoto zpracování stále čeká"));
   const stats = read("src/components/StatsScreen.tsx");

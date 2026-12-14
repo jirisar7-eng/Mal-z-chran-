@@ -200,7 +200,7 @@ test("1.18.7 slovenština: překlad, čísla beze změny, parita dat cs/sk", () 
   const persona = { name: "Sam", title: "Operátor", number: "112", systemPrompt: "", greeting: "" } as never;
   const promptSk = buildFreeCallSystemPrompt(persona, { language: "sk" });
   assert.ok(promptSk.includes("slovensky"), "AI prompt není slovensky");
-  const terms = read("src/components/TermsScreen.tsx");
+  const terms = read("prezentace/sk/podminky.html");
   assert.ok(terms.includes("čaká na právnu kontrolu"), "v podmínkách chybí slovenská poznámka o právní kontrole");
   const settings = read("src/components/SettingsScreen.tsx");
   assert.ok(settings.includes("SettingsLanguage") && settings.includes("SettingsVoice"));
@@ -214,8 +214,8 @@ test("1.18.7 slovenština: překlad, čísla beze změny, parita dat cs/sk", () 
 });
 
 test("1.18.7 opravy z živého testu a verze", () => {
-  assert.equal(APP_VERSION, "1.20.2");
-  assert.equal(APP_VERSION_LABEL, "1.20.2 beta");
+  assert.equal(APP_VERSION, "1.20.3");
+  assert.equal(APP_VERSION_LABEL, "1.20.3 beta");
   const intro = read("src/components/IntroScreen.tsx");
   assert.ok(!intro.includes("BETA · {APP_VERSION_LABEL}"), "odznak má zdvojené beta");
   const free = read("src/components/FreeCallScreen.tsx");
@@ -233,10 +233,10 @@ test("1.18.7 opravy z živého testu a verze", () => {
   const popalenina = read("src/data/scenarios/popalenina.ts");
   assert.ok(popalenina.includes("Chlaď popáleninu vlažnou vodou"), "popalenina: chybí pokyn podle větve");
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) 1.20.2 beta"), "APK 1.18.7 se pořád nabízí");
+  assert.ok(apk.includes("APK) 1.20.3 beta"), "APK 1.18.7 se pořád nabízí");
   assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.20.2");
-  assert.equal(versionJson.versionCode, 12006);
+  assert.equal(versionJson.version, "1.20.3");
+  assert.equal(versionJson.versionCode, 12007);
   assert.equal(versionJson.apkUrl, undefined, "version.json nabízí vadnou APK");
 });

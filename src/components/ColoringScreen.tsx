@@ -86,6 +86,8 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
   const [loadError, setLoadError] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  // Klávesnicový kurzor (WCAG 2.1.1): šipky pohybují, Enter/mezerník vybarví.
+  const [kbCursor, setKbCursor] = useState<{ x: number; y: number } | null>(null);
   const [startedIds, setStartedIds] = useState<string[]>(() =>
     Object.entries(loadAllOps()).filter(([, o]) => o.length > 0).map(([id]) => id));
 
@@ -335,6 +337,28 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
       <div className="coloring-editor-main">
         <div
           className="coloring-stage"
+          tabIndex={0}
+          role="group"
+          aria-label={`Plocha omalovánky ${page.title}. Šipkami pohybuj kurzorem, Enter nebo mezerník vybarví plochu barvou ${tool === "eraser" ? "guma" : color.name}.`}
+          onFocus={() => setKbCursor((c) => c ?? { x: 0.5, y: 0.5 })}
+          onKeyDown={(ev) => {
+            const step = ev.shiftKey ? 0.02 : 0.08;
+            const cur = kbCursor ?? { x: 0.5, y: 0.5 };
+            if (ev.key.startsWith("Arrow")) {
+              ev.preventDefault();
+              setKbCursor({
+                x: Math.min(0.99, Math.max(0.01, cur.x + (ev.key === "ArrowRight" ? step : ev.key === "ArrowLeft" ? -step : 0))),
+                y: Math.min(0.99, Math.max(0.01, cur.y + (ev.key === "ArrowDown" ? step : ev.key === "ArrowUp" ? -step : 0))),
+              });
+            } else if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              const canvas = canvasRef.current;
+              if (canvas) {
+                const rect = canvas.getBoundingClientRect();
+                paintAt(rect.left + cur.x * rect.width, rect.top + cur.y * rect.height);
+              }
+            }
+          }}
           onPointerDown={(ev) => {
             dragRef.current = {
               id: ev.pointerId, startX: ev.clientX, startY: ev.clientY,
@@ -369,13 +393,17 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
               className="coloring-stage-inner"
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
+              {kbCursor && (
+                <span className="coloring-cursor" aria-hidden="true"
+                  style={{ left: `${kbCursor.x * 100}%`, top: `${kbCursor.y * 100}%` }} />
+              )}
               <canvas
                 ref={canvasRef}
                 className="coloring-canvas"
                 width={page.width}
                 height={page.height}
                 role="img"
-                aria-label={`Omalovánka ${page.title}. Ťukni do plochy obrázku a vybarví se vybranou barvou.`}
+                aria-label={`Omalovánka ${page.title}. Ťukni do plochy obrázku, nebo použij klávesnici: šipky a Enter.`}
               />
             </div>
           )}
@@ -422,7 +450,7 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
               <button type="button" className="btn ghost" onClick={savePng} disabled={!ready}>Uložit jako obrázek</button>
               <button type="button" className="btn primary" onClick={printColored} disabled={!ready}>Vytisknout vybarvenou</button>
               <button type="button" className="btn ghost" onClick={printBlank}>Vytisknout prázdnou</button>
-              <p className="coloring-note">Ťukni na barvu a pak do plochy obrázku. Při přiblížení obrázek posuneš tažením. Rozdělaná omalovánka se ukládá do tohoto zařízení.</p>
+              <p className="coloring-note">Ťukni na barvu a pak do plochy obrázku. Klávesnicí: šipky pohybují kurzorem, Enter vybarví. Při přiblížení obrázek posuneš tažením. Rozdělaná omalovánka se ukládá do tohoto zařízení.</p>
             </div>
           )}
           {status && <p className="coloring-note coloring-status" role="status">{status}</p>}

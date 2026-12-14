@@ -1,59 +1,76 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import StepsBar from "./components/StepsBar";
-import LearningModules from "./components/LearningModules";
-import AddressQuiz from "./components/AddressQuiz";
-import BadgesScreen from "./components/BadgesScreen";
+const LearningModules = lazy(() => import("./components/LearningModules"));
+const AddressQuiz = lazy(() => import("./components/AddressQuiz"));
+const BadgesScreen = lazy(() => import("./components/BadgesScreen"));
 import CallScreen from "./components/CallScreen";
-import FreeCallScreen from "./components/FreeCallScreen";
-import CallLogsScreen from "./components/CallLogsScreen";
-import ChangelogScreen from "./components/ChangelogScreen";
+const FreeCallScreen = lazy(() => import("./components/FreeCallScreen"));
+const CallLogsScreen = lazy(() => import("./components/CallLogsScreen"));
+const ChangelogScreen = lazy(() => import("./components/ChangelogScreen"));
 import CrisisCardScreen from "./components/CrisisCardScreen";
-import HelpScreen from "./components/HelpScreen";
-import CustomEditor from "./components/CustomEditor";
-import CustomList from "./components/CustomList";
+const HelpScreen = lazy(() => import("./components/HelpScreen"));
+const CustomEditor = lazy(() => import("./components/CustomEditor"));
+const CustomList = lazy(() => import("./components/CustomList"));
 import Dialer from "./components/Dialer";
-import DownloadApkScreen from "./components/DownloadApkScreen";
+const DownloadApkScreen = lazy(() => import("./components/DownloadApkScreen"));
 import { androidVersionCode, checkApkUpdate, downloadAndInstallApkUpdate, isAndroidShell, openExternalHttps, type ApkUpdate } from "./lib/androidShell";
-import InstallPwaScreen from "./components/InstallPwaScreen";
+const InstallPwaScreen = lazy(() => import("./components/InstallPwaScreen"));
 import LandingScreen from "./components/LandingScreen";
 import HomeScreen from "./components/HomeScreen";
 import IntroScreen from "./components/IntroScreen";
 import CookieBanner from "./components/CookieBanner";
-import ParentsGuide from "./components/ParentsGuide";
+const ParentsGuide = lazy(() => import("./components/ParentsGuide"));
 import type { GuideTarget } from "./data/parentsGuideSteps";
 import ParentPinScreen from "./components/ParentPinScreen";
-import AccountTokenScreen from "./components/AccountTokenScreen";
+const AccountTokenScreen = lazy(() => import("./components/AccountTokenScreen"));
 import type { PinMode } from "./components/ParentPinScreen";
-import SupportScreen from "./components/SupportScreen";
+const SupportScreen = lazy(() => import("./components/SupportScreen"));
 import BottomNav from "./components/BottomNav";
 import type { NavTab } from "./components/BottomNav";
 import MoreScreen from "./components/MoreScreen";
-import StatsScreen from "./components/StatsScreen";
-import FeedbackScreen from "./components/FeedbackScreen";
-import ContactScreen from "./components/ContactScreen";
-import TermsScreen from "./components/TermsScreen";
-import ParentsScreen from "./components/ParentsScreen";
-import ProfileEditor from "./components/ProfileEditor";
+const StatsScreen = lazy(() => import("./components/StatsScreen"));
+const FeedbackScreen = lazy(() => import("./components/FeedbackScreen"));
+const ContactScreen = lazy(() => import("./components/ContactScreen"));
+const TermsScreen = lazy(() => import("./components/TermsScreen"));
+const ParentsScreen = lazy(() => import("./components/ParentsScreen"));
+const ProfileEditor = lazy(() => import("./components/ProfileEditor"));
 import ProfilesScreen from "./components/ProfilesScreen";
 import ScenarioList from "./components/ScenarioList";
 import WhichNumberScreen from "./components/WhichNumberScreen";
-import SongsScreen from "./components/SongsScreen";
-import ColoringScreen from "./components/ColoringScreen";
+const SongsScreen = lazy(() => import("./components/SongsScreen"));
+const ColoringScreen = lazy(() => import("./components/ColoringScreen"));
 import MiniPlayer from "./components/MiniPlayer";
 import LinkaBezpeciScreen from "./components/LinkaBezpeciScreen";
-import SpotDangerList from "./components/learning/SpotDangerList";
-import SpotDangerDetail from "./components/learning/SpotDangerDetail";
-import DecisionStoriesList from "./components/learning/DecisionStoriesList";
-import DecisionStoryDetail from "./components/learning/DecisionStoryDetail";
-import SocialStoriesList from "./components/learning/SocialStoriesList";
-import SocialStoryDetail from "./components/learning/SocialStoryDetail";
-import { DECISION_STORIES } from "./data/decisionStories185";
-import { SPOT_DANGER_SCENES } from "./data/spotDanger185";
-import { SOCIAL_STORIES } from "./data/socialStories185";
-import { visibleItems } from "./data/learning185";
+/*
+ * Code-splitting: sekundární obrazovky (nastavení, nápověda, učení,
+ * příběhy, písničky, omalovánky, rodičovská část…) se načítají líně
+ * až při otevření, takže hlavní bundle nese jen domov, trénink
+ * a navigaci. V PWA jsou chunky v precache service workeru a v APK
+ * vložené jako assety, offline chování se proto nemění; plain web
+ * je stáhne při prvním otevření obrazovky. Příběhová data 1.18.5
+ * jdou s obálkami v components/learning/storyScreens.tsx.
+ */
+const SpotDangerListScreen = lazy(() =>
+  import("./components/learning/storyScreens").then((m) => ({ default: m.SpotDangerListScreen })),
+);
+const SpotDangerDetailScreen = lazy(() =>
+  import("./components/learning/storyScreens").then((m) => ({ default: m.SpotDangerDetailScreen })),
+);
+const DecisionStoriesListScreen = lazy(() =>
+  import("./components/learning/storyScreens").then((m) => ({ default: m.DecisionStoriesListScreen })),
+);
+const DecisionStoryDetailScreen = lazy(() =>
+  import("./components/learning/storyScreens").then((m) => ({ default: m.DecisionStoryDetailScreen })),
+);
+const SocialStoriesListScreen = lazy(() =>
+  import("./components/learning/storyScreens").then((m) => ({ default: m.SocialStoriesListScreen })),
+);
+const SocialStoryDetailScreen = lazy(() =>
+  import("./components/learning/storyScreens").then((m) => ({ default: m.SocialStoryDetailScreen })),
+);
 import ScoreScreen from "./components/ScoreScreen";
-import SettingsScreen from "./components/SettingsScreen";
+const SettingsScreen = lazy(() => import("./components/SettingsScreen"));
 import { SCENARIOS } from "./data/scenarios";
 import {
   loadCustomScenarios,
@@ -83,7 +100,7 @@ import {
   UPDATE_APPLIED_KEY,
   UPDATE_CHECK_INTERVAL_MS,
 } from "./lib/updateManager";
-import { APP_VERSION } from "./data/changelog";
+import { APP_VERSION } from "./data/version";
 import { aiSetupHint } from "./lib/ai";
 import {
   clearPendingResetToken,
@@ -132,6 +149,38 @@ import {
   migrateLocalIds,
 } from "./lib/sync";
 import type { ChildProfile, ProfilesState, Progress, Scenario, Screen, Settings, StepResult } from "./types";
+
+
+/** Titulek obrazovky pro záložku prohlížeče a čtečku (WCAG 2.4.2):
+ *  SPA jinak drží jeden titulek pro všechny obrazovky. */
+const SCREEN_TITLES: Record<string, string> = {
+  landing: "Úvod", installPwa: "Instalace aplikace", home: "Domov",
+  train: "Situace k tréninku", more: "Více", changelog: "Co je nového",
+  help: "Nápověda", settings: "Nastavení", whichNumber: "Kdy volat které číslo",
+  songs: "Písničky", coloring: "Vybarvování", linkaBezpeci: "Linka bezpečí",
+  address: "Nauč se svou adresu", custom: "Vlastní situace",
+  customEditor: "Úprava vlastní situace", dial: "Číselník", call: "Tréninkový hovor",
+  freeCall: "Volný hovor", callLogs: "Záznamy hovorů", score: "Výsledek tréninku",
+  crisisCard: "Můj tahák", parents: "Pro rodiče", profiles: "Profily",
+  badges: "Pokrok a hvězdičky", downloadApk: "Stáhnout aplikaci",
+  support: "Podpora", stats: "Statistiky", feedback: "Podnět pro nás",
+  contact: "Kontakt", terms: "Podmínky užití", profileEditor: "Úprava profilu",
+  spotDanger: "Najdi nebezpečí", spotDangerDetail: "Najdi nebezpečí",
+  decisionStories: "Rozhodovací příběhy", decisionDetail: "Rozhodovací příběh",
+  socialStories: "Sociální příběhy", socialDetail: "Sociální příběh",
+  learning: "Učení",
+};
+
+/** Klidný zástupný obsah při načítání líné obrazovky (bez animace). */
+function ScreenLoading({ language }: { language?: string }) {
+  return (
+    <div className="card" role="status">
+      <p className="sub" style={{ margin: 0 }}>
+        {language === "sk" ? "Načítavam…" : "Načítám…"}
+      </p>
+    </div>
+  );
+}
 
 export default function App() {
   /* Vstup (1.13.0, domov podle návrhu 1.18.0 v 1.18.1): vstupní
@@ -514,6 +563,7 @@ export default function App() {
      vidět i při scrollu odpovědí. */
   const mainRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    document.title = `${SCREEN_TITLES[screen.name] ?? "Bezpečně se Samem"} — Bezpečně se Samem`;
     mainRef.current?.focus({ preventScroll: true });
     if (!(screen.name === "help" && screen.section)) {
       window.scrollTo(0, 0);
@@ -1050,7 +1100,8 @@ export default function App() {
     const kind = tokenAction.resetToken ? "reset" : "verify";
     const token = tokenAction.resetToken ?? tokenAction.verifyToken ?? "";
     return (
-      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+      <main className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+        <Suspense fallback={<ScreenLoading language={settings.language} />}>
         <AccountTokenScreen
           kind={kind}
           token={token}
@@ -1065,12 +1116,13 @@ export default function App() {
             setScreen({ name: "home" });
           }}
         />
-      </div>
+        </Suspense>
+      </main>
     );
   }
   if (introOpen || introRevisit) {
     return (
-      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+      <main className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
         <IntroScreen
           mode={introRevisit ? "revisit" : "firstRun"}
           onDone={() => {
@@ -1087,12 +1139,12 @@ export default function App() {
             setIntroRevisit(false);
           }}
         />
-      </div>
+      </main>
     );
   }
   if (pinScreen) {
     return (
-      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+      <main className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
         <ParentPinScreen
           mode={pinScreen.mode}
           apiBase={settings.ai?.apiBase ?? ""}
@@ -1104,13 +1156,14 @@ export default function App() {
           }}
           onBack={() => { clearPendingAccountDeepLink(); setPinScreen(null); }}
         />
-      </div>
+      </main>
     );
   }
 
   if (guideOpen) {
     return (
-      <div className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+      <main className="wrap wrap-compact" ref={mainRef} tabIndex={-1}>
+        <Suspense fallback={<ScreenLoading language={settings.language} />}>
         <ParentsGuide
           onClose={() => setGuideOpen(false)}
           onFinish={() => {
@@ -1148,13 +1201,15 @@ export default function App() {
             );
           }}
         />
-      </div>
+        </Suspense>
+      </main>
     );
   }
   return (
     <>
     <a className="skip-link" href="#obsah-aplikace">Přeskočit na obsah</a>
-    <main id="obsah-aplikace" className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}${compactScreen ? " wrap-compact" : ""}`} ref={mainRef} tabIndex={-1}>
+    <main id="obsah-aplikace" aria-label={SCREEN_TITLES[screen.name] ?? "Obsah"} className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}${compactScreen ? " wrap-compact" : ""}`} ref={mainRef} tabIndex={-1}>
+      <Suspense fallback={<ScreenLoading language={settings.language} />}>
       {savedNotice && (
         <div className="saved-toast" role="status">Uloženo ✓</div>
       )}
@@ -1455,44 +1510,35 @@ export default function App() {
         />
       )}
       {screen.name === "spotDanger" && (
-        <SpotDangerList
-          scenes={visibleItems(SPOT_DANGER_SCENES, settings.topics)}
-          total={SPOT_DANGER_SCENES.length}
-          onSelect={(scene) => setScreen({ name: "spotDangerDetail", sceneId: scene.id })}
+        <SpotDangerListScreen
+          topics={settings.topics}
+          onSelect={(sceneId) => setScreen({ name: "spotDangerDetail", sceneId })}
           onBack={() => setScreen({ name: "train" })}
         />
       )}
-      {screen.name === "spotDangerDetail" &&
-        (() => {
-          const scene = SPOT_DANGER_SCENES.find((x) => x.id === screen.sceneId);
-          return scene ? <SpotDangerDetail scene={scene} onBack={() => setScreen({ name: "spotDanger" })} /> : null;
-        })()}
+      {screen.name === "spotDangerDetail" && (
+        <SpotDangerDetailScreen id={screen.sceneId} onBack={() => setScreen({ name: "spotDanger" })} />
+      )}
       {screen.name === "decisionStories" && (
-        <DecisionStoriesList
-          stories={visibleItems(DECISION_STORIES, settings.topics)}
-          total={DECISION_STORIES.length}
-          onSelect={(story) => setScreen({ name: "decisionDetail", storyId: story.id })}
+        <DecisionStoriesListScreen
+          topics={settings.topics}
+          onSelect={(storyId) => setScreen({ name: "decisionDetail", storyId })}
           onBack={() => setScreen({ name: "train" })}
         />
       )}
-      {screen.name === "decisionDetail" &&
-        (() => {
-          const story = DECISION_STORIES.find((x) => x.id === screen.storyId);
-          return story ? <DecisionStoryDetail story={story} onBack={() => setScreen({ name: "decisionStories" })} /> : null;
-        })()}
+      {screen.name === "decisionDetail" && (
+        <DecisionStoryDetailScreen id={screen.storyId} onBack={() => setScreen({ name: "decisionStories" })} />
+      )}
       {screen.name === "socialStories" && (
-        <SocialStoriesList
-          stories={visibleItems(SOCIAL_STORIES, settings.topics)}
-          total={SOCIAL_STORIES.length}
-          onSelect={(story) => setScreen({ name: "socialDetail", storyId: story.id })}
+        <SocialStoriesListScreen
+          topics={settings.topics}
+          onSelect={(storyId) => setScreen({ name: "socialDetail", storyId })}
           onBack={() => setScreen({ name: "train" })}
         />
       )}
-      {screen.name === "socialDetail" &&
-        (() => {
-          const story = SOCIAL_STORIES.find((x) => x.id === screen.storyId);
-          return story ? <SocialStoryDetail story={story} onBack={() => setScreen({ name: "socialStories" })} /> : null;
-        })()}
+      {screen.name === "socialDetail" && (
+        <SocialStoryDetailScreen id={screen.storyId} onBack={() => setScreen({ name: "socialStories" })} />
+      )}
       {screen.name === "learning" && (
         <LearningModules
           profileId={profile.id}
@@ -1596,6 +1642,7 @@ export default function App() {
           </button>
         </div>
       )}
+      </Suspense>
     </main>
     </>
   );

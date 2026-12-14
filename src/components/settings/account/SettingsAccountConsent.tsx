@@ -51,7 +51,7 @@ export default function SettingsAccountConsent({ form, onBack, serverAiEnabled =
           onClick={() =>
             withAccountBusy(async () => {
               const next = !serverConsent;
-              await setServerConsent(base, next);
+              await setServerConsent(base, next, form.settings.language);
               setServerConsentState(next);
               persistServerState({ serverConsent: next });
               return next

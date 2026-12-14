@@ -78,10 +78,10 @@ export default function ProfileEditor({ existing, onSave, onBack }: Props) {
         </div>
       </div>
 
-      <label>Avatar</label>
+      <span className="group-label">Avatar</span>
       <AvatarPicker value={avatar} onChange={setAvatar} />
 
-      <label>Pro koho je profil</label>
+      <span className="group-label">Pro koho je profil</span>
       <p className="sub" style={{ marginTop: -6 }}>
         Určuje jen oslovení. Dospělý režim je věcný, bez hvězdiček
         a maskota; obsah tréninku je stejný.

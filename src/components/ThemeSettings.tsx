@@ -55,8 +55,8 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
       <p className="sub">
         Změna se hned ukáže i uloží pro toto dítě. Rozložení a chování aplikace zůstává v obou režimech stejné.
       </p>
-      <label>Motiv</label>
-      <div className="theme-modes">
+      <span className="group-label" id="theme-mode-label">Motiv</span>
+      <div className="theme-modes" role="group" aria-labelledby="theme-mode-label">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -81,8 +81,8 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
         vrátí vestavěné barvy, provedení zůstává.
       </p>
 
-      <label>Barevné provedení</label>
-      <div className="scheme-grid">
+      <span className="group-label" id="theme-scheme-label">Barevné provedení</span>
+      <div className="scheme-grid" role="group" aria-labelledby="theme-scheme-label">
         {COLOR_SCHEMES.map((scheme) => {
           const k = resolved === "dark" ? scheme.dark : scheme.light;
           const selected = value.colorScheme === scheme.id && value.custom === null;
@@ -145,8 +145,8 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
       <p className="hint-text" style={{ marginTop: 4 }}>
         Vzhled se jemně přizpůsobí tomu, co se právě učíte, a režimu profilu. Vypnutím zůstane přesně vaše zvolené barevné provedení. Vlastní barvy mají vždy přednost a nic nebliká.
       </p>
-      <label style={{ marginTop: 16 }}>Velikost textu</label>
-      <div className="theme-modes">
+      <span className="group-label" id="theme-textsize-label" style={{ marginTop: 16 }}>Velikost textu</span>
+      <div className="theme-modes" role="group" aria-labelledby="theme-textsize-label">
         <button
           type="button"
           className={`theme-mode${value.textSize === "normal" ? " selected" : ""}`}
@@ -201,8 +201,8 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
       </p>
       <details className="song-lyrics" open={value.custom !== null} style={{ borderTop: "1px solid var(--border)", marginTop: 16 }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Vlastní barvy</summary>
-      <label>Předvolby barev</label>
-      <div className="theme-modes">
+      <span className="group-label" id="theme-preset-label">Předvolby barev</span>
+      <div className="theme-modes" role="group" aria-labelledby="theme-preset-label">
         {PRESETS.map((p) => (
           <button
             key={p.id}

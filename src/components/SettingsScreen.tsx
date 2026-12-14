@@ -11,7 +11,7 @@ import SettingsTopics from "./settings/SettingsTopics";
 import SettingsUpdates from "./settings/SettingsUpdates";
 import SettingsVoice from "./settings/SettingsVoice";
 import SettingsLanguage from "./settings/SettingsLanguage";
-import { APP_VERSION_LABEL } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/version";
 import type { Settings } from "../types";
 
 interface Props {

@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { hideLoadingSplash } from "./lib/loadingSplash";
+import "./styles/fonts.css";
 import "./styles.css";
 import "./styles/scenarios.css";
 import "./styles/responsive.css";

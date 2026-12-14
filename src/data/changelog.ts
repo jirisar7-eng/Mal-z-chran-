@@ -1,7 +1,10 @@
-export const APP_VERSION = "1.20.2";
-
-/** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.20.2 beta";
+/**
+ * Historie verzí pro obrazovku Novinky. Načítá se líně jen s ní
+ * (code-splitting) — verze aplikace žije v data/version.ts,
+ * aby import APP_VERSION netáhl celý changelog do hlavního bundlu.
+ * Re-export níže drží starší importy a testy funkční.
+ */
+export { APP_VERSION, APP_VERSION_LABEL } from "./version";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +13,20 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.20.3 beta",
+    date: "2026-12-14",
+    changes: [
+      "Učení je přímo na Domově: pokračování učení, naučné moduly a vzdělávací světy jsou hned po ruce a Domov přitom zůstává krátký a přehledný",
+      "Dokumenty a smlouvy jsou jen na webu česky i slovensky (podmínky, ochrana osobních údajů, cookies, informace o AI, provozovatel, dobrovolníci a e-smlouva); v aplikaci jsou na ně jen přehledné odkazy, takže se texty nezdvojují",
+      "Dobrovolníci: kodex, e-smlouva s evidencí souhlasu a administrace s přístupem podle role (RBAC); žádná role neopravňuje ke soukromému kontaktu s dítětem",
+      "Ochrana dětí a soukromí: při registraci rodič výslovně prohlašuje, že je dospělý rodič nebo zákonný zástupce, a souhlas se eviduje s verzí podmínek, jazykem a zemí; přístupnost je posílená podle WCAG (ovládání klávesnicí, viditelný fokus, čtečky a kontrast)",
+      "Všech 36 naučných aktivit má vlastní obrázek se Samem, který funguje offline v PWA i APK; volitelně lze v nastavení zvolit piktogramy ARASAAC, nebo obrázky vypnout",
+      "Aplikace je menší a rychlejší: sekundární obrazovky se načítají líně (code-splitting) a písmo Nunito je součástí aplikace (self-host), takže se nenačítá z Google Fonts a funguje offline; adresa provozovatele je na webu chráněná před automatickým sběrem a zobrazí se až po kliknutí",
+      "Volný hovor zůstává dočasně vypnutý do odborné revize a živého retestu; jeho bezpečnost není prokázaná. Scénáře a ostatní trénink dál fungují",
+      "Android aplikace (APK) 1.20.3 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem",
+    ],
+  },
   {
     version: "1.20.2 beta",
     date: "2026-12-14",

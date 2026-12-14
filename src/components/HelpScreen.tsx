@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { APP_VERSION_LABEL } from "../data/changelog";
+import { APP_VERSION_LABEL } from "../data/version";
 import { IconFamily, IconLock, IconMobile, IconRobot, IconRocket, IconTarget } from "./MenuIcons";
 import { scrollToId } from "../lib/scrollTo";
 import HelpStart from "./help/HelpStart";

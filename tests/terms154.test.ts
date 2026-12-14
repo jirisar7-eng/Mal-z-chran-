@@ -20,9 +20,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.20.2");
-  assert.equal(APP_VERSION_LABEL, "1.20.2 beta");
-  assert.ok(read("package.json").includes('"version": "1.20.2"'));
+  assert.equal(APP_VERSION, "1.20.3");
+  assert.equal(APP_VERSION_LABEL, "1.20.3 beta");
+  assert.ok(read("package.json").includes('"version": "1.20.3"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -32,8 +32,8 @@ test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
   assert.ok(changelog.includes('version: "1.17.0 beta"'), "historie 1.17.0 zůstává v changelogu");
 });
 
-test("podmínky užití v aplikaci obsahují klíčové body", () => {
-  const terms = read("src/components/TermsScreen.tsx");
+test("podmínky užití na webu obsahují klíčové body, v aplikaci jsou jen odkazy", () => {
+  const terms = read("prezentace/podminky.html");
   assert.ok(terms.includes("Jiří Šár"), "poskytovatel");
   assert.ok(terms.includes("8.3"), "oddíl 8.3 o AI dispečerovi");
   assert.ok(
@@ -43,7 +43,8 @@ test("podmínky užití v aplikaci obsahují klíčové body", () => {
   assert.ok(terms.includes("9.8"), "oddíl 9.8 o ukládání na server se souhlasem");
   assert.ok(terms.includes("Synchronizace mezi zařízeními"), "9.8 nadpis");
   assert.ok(terms.includes("dokud ji přihlášený"), "9.8 poctivě: synchronizace jen se souhlasem");
-  assert.ok(terms.includes("APP_VERSION_LABEL"), "verze podmínek");
+  assert.ok(read("src/components/TermsScreen.tsx").includes("APP_VERSION_LABEL"), "verze podmínek");
+  assert.ok(read("src/components/TermsScreen.tsx").includes("podminky.html"), "aplikace odkazuje na webové podmínky");
   assert.ok(!terms.includes("tel:"), "žádné tel: odkazy");
 });
 
@@ -53,7 +54,7 @@ test("podmínky jsou napojené z nápovědy, menu Více i patičky", () => {
   assert.ok(app.includes("TermsScreen"), "App importuje TermsScreen");
   assert.ok(app.includes('setScreen({ name: "terms" })'), "odkazy vedou na terms (bez PINu)");
   assert.ok(read("src/components/HelpScreen.tsx").includes("onTerms"), "nápověda má odkaz");
-  assert.ok(read("src/components/MoreScreen.tsx").includes("Podmínky užití"), "menu Více má odkaz");
+  assert.ok(read("src/components/MoreScreen.tsx").includes("Dokumenty a smlouvy"), "menu Více má odkaz");
   assert.ok(read("src/types.ts").includes('{ name: "terms" }'), "Screen zná terms");
 });
 
@@ -78,7 +79,7 @@ test("žádné absolutní tvrzení o datech v textech aplikace", () => {
 
 test("1.18.17: APK nedostupná — obrazovka varuje před vadami 1.18.7, bez stažení", () => {
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) 1.20.2 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.3 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
   assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
   assert.ok(apk.includes("Stáhnout APK"), "DownloadApkScreen: chybí stažení nové APK beta");

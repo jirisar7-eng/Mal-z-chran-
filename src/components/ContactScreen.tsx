@@ -89,6 +89,7 @@ export default function ContactScreen({ onBack }: Props) {
           <input
             id="contact-name"
             type="text"
+            autoComplete="name"
             value={name}
             maxLength={CONTACT_NAME_MAX_LENGTH}
             onChange={(e) => setName(e.target.value)}
@@ -99,6 +100,10 @@ export default function ContactScreen({ onBack }: Props) {
           <input
             id="contact-email"
             type="email"
+            autoComplete="email"
+            required
+            aria-invalid={errors.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || undefined}
+            aria-describedby={errors.length > 0 ? "contact-errors" : undefined}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="tvoj@email.cz"
@@ -122,6 +127,9 @@ export default function ContactScreen({ onBack }: Props) {
           </label>
           <textarea
             id="contact-message"
+            required
+            aria-invalid={errors.length > 0 && message.trim().length < CONTACT_MESSAGE_MIN_LENGTH || undefined}
+            aria-describedby={errors.length > 0 ? "contact-errors" : undefined}
             value={message}
             maxLength={CONTACT_MESSAGE_MAX_LENGTH}
             rows={5}
@@ -135,7 +143,7 @@ export default function ContactScreen({ onBack }: Props) {
             Podrobněji v podmínkách užití.
           </p>
           {errors.length > 0 && (
-            <div role="alert" style={{ marginBottom: 12 }}>
+            <div role="alert" id="contact-errors" style={{ marginBottom: 12 }}>
               {errors.map((err) => (
                 <div key={err}>⚠️ {err}</div>
               ))}

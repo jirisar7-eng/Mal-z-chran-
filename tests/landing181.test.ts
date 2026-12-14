@@ -23,26 +23,25 @@ const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 test("1.18.1: domov je landing z navrhu - hero se Samem + 3 karty dovnitr aplikace", () => {
   const home = read("src/components/HomeScreen.tsx");
   assert.ok(home.includes("Ahoj! Já jsem Sam."), "domov: chybi Ahoj! Ja jsem Sam.");
-  assert.ok(home.includes("Učíme se bezpečí, samostatnost a nové věci."), "domov: chybi text hrdiny");
-  assert.ok(home.includes("V klidu a krok za krokem."), "domov: chybi V klidu a krok za krokem.");
+  assert.ok(home.includes("Učíme se bezpečí a nové věci. Krok za krokem."), "domov: chybi kratky text hrdiny");
   assert.ok(home.includes("DOMOV"), "domov: chybi odznak DOMOV (P2 přejmenování)");
-  for (const [title, sub] of [
-    ["Zavolat dispečerovi", "Volný hovor s AI dispečerem"],
-    ["Situace k tréninku", "Trénuj krok za krokem"],
-    ["Můj tahák", "Moje adresa a důležitá čísla"],
-    ["Pokrok a hvězdičky", "Hvězdičky a klidné opakování"],
+  // Kompaktní mřížka dlaždic: názvy bez podtitulů, Můj tahák je
+  // ve spodní navigaci (ne duplicita na Domově).
+  for (const title of [
+    "Zavolat dispečerovi",
+    "Situace k tréninku",
+    "Pokrok a hvězdičky",
   ]) {
-    assert.ok(home.includes(title), `domov: chybi karta ${title}`);
-    assert.ok(home.includes(sub), `domov: chybi podtext ${sub}`);
+    assert.ok(home.includes(title), `domov: chybi dlazdice ${title}`);
   }
   assert.ok(
     home.includes("Tohle je jen cvičení. Skutečná pomoc se volá na 112."),
     "domov: chybi poznamka o cviceni a 112",
   );
   // Ikony jsou SVG z MenuIcons, ne emoji z mockupu.
-  assert.ok(home.includes("IconPhone"), "domov: karta volani nema SVG ikonu");
-  assert.ok(home.includes("IconCard"), "domov: karta tahaku nema SVG ikonu");
-  assert.ok(home.includes("IconStar"), "domov: karta hvezdicek nema SVG ikonu");
+  assert.ok(home.includes("ModuleIcon"), "domov: moduly nemaji SVG ikony");
+  assert.ok(home.includes("IconMic"), "domov: dlazdice dispecera nema SVG ikonu");
+  assert.ok(home.includes("IconStar"), "domov: dlazdice hvezdicek nema SVG ikonu");
   for (const emoji of ["📞", "🪪", "⭐"]) {
     assert.ok(!home.includes(emoji), `domov: emoji ${emoji} misto SVG`);
   }
@@ -54,7 +53,7 @@ test("1.18.1: na domove neni volba platforem ani Zacit trenovat", () => {
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
     "Poslední APK 1.18.7 ke stažení",
-    "O Android aplikaci (APK) 1.20.2 beta",
+    "O Android aplikaci (APK) 1.20.3 beta",
     "Začít trénovat",
   ]) {
     assert.ok(!home.includes(stale), `domov: nepatri sem ${stale}`);
@@ -105,7 +104,7 @@ test("1.18.1: vstupni stranka si volbu platforem porad nechava (jen pro nove nav
   for (const choice of [
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
-    "O Android aplikaci (APK) 1.20.2 beta",
+    "O Android aplikaci (APK) 1.20.3 beta",
   ]) {
     assert.ok(landing.includes(choice), `vstupni stranka: chybi volba ${choice}`);
   }
