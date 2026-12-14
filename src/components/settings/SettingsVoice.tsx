@@ -157,7 +157,7 @@ export default function SettingsVoice({ settings, onSave, onBack }: Props) {
       <div
         style={{
           position: "sticky",
-          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          bottom: "calc(var(--bottom-nav-clearance, 78px) + 8px)",
           zIndex: 20,
           display: "flex",
           gap: 8,

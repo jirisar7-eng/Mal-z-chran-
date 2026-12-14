@@ -13,6 +13,7 @@ import {
 } from "../../../lib/sync";
 import type { AccountForm } from "./accountForm";
 import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../../../lib/featureFlags";
+import { saveBlobDownload } from "../../../lib/androidShell";
 
 interface Props {
   form: AccountForm;
@@ -98,12 +99,8 @@ export default function SettingsAccountSync({ form, onBack, syncEnabled = true }
       const blob = new Blob([JSON.stringify(data, null, 2)], {
         type: "application/json",
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "bezpecne-se-samem-export.json";
-      a.click();
-      URL.revokeObjectURL(url);
+      const saved = await saveBlobDownload(blob, "bezpecne-se-samem-export.json");
+      if (!saved) throw new Error("Export se nepodařilo uložit.");
       return "Export stažený jako JSON.";
     });
 
@@ -113,8 +110,11 @@ export default function SettingsAccountSync({ form, onBack, syncEnabled = true }
       <p className="sub">
         Když synchronizaci zapnete, profily dětí včetně krizové karty a
         adresy, pokrok, odznaky, vlastní situace a nastavení se uloží na
-        server pod účet rodiče a sladí se mezi zařízeními. AI klíče,
-        rodičovský PIN ani aktivní profil se nikdy nesynchronizují.
+        server pod účet rodiče a sladí se mezi zařízeními. Rozšířená
+        synchronizace omalovánek a stavu průvodců běží jen při zapnutém
+        přepínači správce. AI klíče, záznamy hovorů a koncepty patří do
+        šifrovaného trezoru; rodičovský PIN, aktivní profil ani povolení
+        skutečného volání se nikdy nesynchronizují.
         Bez zapnutí zůstává všechno jen v tomto zařízení a aplikace
         funguje plně i offline.
       </p>

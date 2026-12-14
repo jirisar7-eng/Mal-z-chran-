@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { IconBook, IconCalm, IconFamily, IconGear, IconHelp, IconHome, IconLock, IconPalette, IconPerson, IconRobot, IconSound } from "./MenuIcons";
+import { IconBook, IconCalm, IconFamily, IconGear, IconHelp, IconHome, IconLock, IconPalette, IconPerson, IconRobot, IconShield, IconSound } from "./MenuIcons";
 import SettingsAi from "./settings/SettingsAi";
 import SettingsAccount from "./settings/SettingsAccount";
 import SettingsAddress from "./settings/SettingsAddress";
 import SettingsAppearance from "./settings/SettingsAppearance";
 import SettingsPrivacy from "./settings/SettingsPrivacy";
+import SettingsPermissions from "./settings/SettingsPermissions";
 import SettingsSound from "./settings/SettingsSound";
 import SettingsTopics from "./settings/SettingsTopics";
 import SettingsUpdates from "./settings/SettingsUpdates";
@@ -40,7 +41,7 @@ interface Props {
    * ostatní hodnoty na stejnojmenné podstránce — volá se z menu Více,
    * z landingu a z průvodce pro rodiče.
    */
-  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates";
+  initialSection?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates" | "permissions";
   /** Otevře vlastní situace. */
   onCustom?: () => void;
   /** Otevře seznam změn (verze aplikace). */
@@ -58,7 +59,7 @@ interface Props {
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5, 1.18.6). */
-type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates";
+type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates" | "permissions";
 
 /**
  * Rozcestník „Nastavení pro rodiče" (1.15.5, přeskupeno 1.18.6):
@@ -105,6 +106,9 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
   }
   if (page === "privacy") {
     return <SettingsPrivacy settings={settings} onSave={onSave} onBack={backToHub} />;
+  }
+  if (page === "permissions") {
+    return <SettingsPermissions onBack={backToHub} />;
   }
   if (page === "topics") {
     return <SettingsTopics settings={settings} onSave={onSave} onBack={backToHub} />;
@@ -248,6 +252,14 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="menu-text">
           Soukromí a data
           <small className="menu-sub">Unikátní připojení a smazání dat</small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="menu-row" onClick={() => setPage("permissions")}>
+        <span className="menu-ico" aria-hidden="true"><IconShield size={22} /></span>
+        <span className="menu-text">
+          Oprávnění zařízení
+          <small className="menu-sub">Poloha, notifikace, úložiště, mikrofon a kamera</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

@@ -44,13 +44,12 @@ function TermsAbout() {
         1.1. Tyto podmínky užití (dále jen „Podmínky&quot;) upravují
         používání aplikace Bezpečně se Samem — webové verze a verze PWA
         (dále společně jen „Aplikace&quot;) a webové prezentace na
-        adrese zachranar.tatovacesta.cz (dále jen „Web&quot;). Aplikace
-        pro Android (APK) je dočasně nedostupná ke stažení, protože
-        poslední vydaná verze 1.18.7 má známé vážné vady (ve slovenštině
-        se může zaseknout a AI dispečer v ní může spadnout); opravená
-        APK zatím neexistuje. Pokud ji máte z dřívějška nainstalovanou,
-        platí pro ni tyto Podmínky stejně a doporučujeme místo ní
-        používat webovou verzi nebo PWA.
+        adrese zachranar.tatovacesta.cz (dále jen „Web&quot;). Android
+        aplikace (APK) 1.20.1 je připravená jako beta/testovací verze
+        a je to stejná aplikace jako web a PWA. Stará APK 1.18.7 má
+        známé vážné vady, proto je stažená a nepoužívejte ji; pokud ji
+        máte z dřívějška nainstalovanou, platí pro ni tyto Podmínky
+        stejně a doporučujeme ji odinstalovat.
       </p>
       <p>
         1.2. Aplikace i Web jsou poskytovány <strong>zdarma</strong>. Mezi
@@ -114,8 +113,10 @@ function TermsAbout() {
         edice se neplatí a žádný poplatek se nevybírá. Zdrojový kód
         Aplikace zůstává pod licencí MIT (viz bod 2.3); licence v tomto
         bodě jsou licence k používání služby a obsahu, ne náhrada MIT.
-        Partnerská licence školní režim jen připravuje a opravňuje —
-        školní režim zatím neexistuje a funkce se zapne, až bude hotová
+        Partnerská licence školní správu tříd a žáků jen připravuje a
+        opravňuje — školní správa zatím neexistuje (režim učení
+        „Školní“ v profilech tím není dotčený) a funkce se zapne, až
+        bude hotová
         a globálně povolená přepínačem funkcí; globální přepínače funkcí
         jsou nadřazené licenci a skutečné volání navíc vždy vyžaduje
         povolení rodiče a zatím není aktivní. Při zneužití může
@@ -178,9 +179,12 @@ function TermsUsage() {
       </p>
     <h3 id="bod-5">5. Uživatelé a děti, dohled rodiče</h3>
       <p>
-        5.1. Aplikace je určena dětem přibližně 6–12 let, především dětem
-        s poruchou autistického spektra a ADHD, a jejich rodičům. Používat
-        ji mohou i dospělí (režim pro dospělé v nastavení profilu).
+        5.1. Aplikace nemá horní věkovou hranici. Jednoduché obrázkové
+        aktivity zvládnou i předškolní děti s dospělým, další moduly jsou
+        pro školáky, dospělé a seniory, především s ohledem na poruchu
+        autistického spektra a ADHD. Obsah se vybírá podle potřeb a
+        schopností, ne podle věkového stropu. Předškolní režim je jen
+        s dospělým, bez volné AI a bez skutečného volání.
       </p>
       <p>
         5.2. Dítě smí Aplikaci používat jen <strong>se souhlasem a pod
@@ -476,6 +480,28 @@ function TermsPrivacy() {
       <p>
         9.12. <strong>Odeslání záznamů hovorů k vylepšení odpovědí:</strong> záznamy tréninkových a volných hovorů zůstávají jen v zařízení a nikam se samy neposílají. Rodič je může za PINem v sekci Více → Záznamy hovorů po náhledu a s výslovným souhlasem pro jedno odeslání poslat na server poskytovatele, aby šly vylepšit odpovědi dispečera. Před odesláním se záznamy anonymizují: jméno ani ID profilu dítěte se neposílají, přesné časy se zkracují na den a v textech se skrývá jméno, telefon, e-mail a adresa; server anonymizaci zopakuje. Odeslané záznamy vidí jen administrátor, nepoužívají se k jinému účelu ani se nezveřejňují a mažou se nejpozději po 180 dnech. Právním základem je souhlas zákonného zástupce (čl. 6 odst. 1 písm. a) GDPR); bez souhlasu se nic neodešle a odeslání lze pro další záznamy kdykoli neudělit. Právní revize tohoto zpracování stále čeká.
       </p>
+      <p>
+        9.15. <strong>Oprávnění zařízení (Android aplikace):</strong>{" "}
+        Aplikace žádá jen o oprávnění, která konkrétní funkce
+        potřebuje (princip minimálních oprávnění), a vždy až po
+        zapnutí rodičem/uživatelem v nastavení Oprávnění zařízení.
+        Poloha je výchozí vypnutá a zjišťuje se jen jednorázově na
+        výslovné vyžádání pro tahák a učení polohy; Aplikace polohu
+        nikdy nesleduje průběžně ani na pozadí, souřadnice zůstávají
+        jen v zařízení, na server se neposílají a nesynchronizují se.
+        Notifikace slouží jen jako připomínky tréninku a oznámení
+        o aktualizaci po souhlasu. Data jsou v aplikačním úložišti
+        zařízení; export si uživatel ukládá do Stažených nebo si
+        v systémovém dialogu volí místo a název souboru, import
+        vybírá systémovým výběrem souboru — Aplikace nemá oprávnění
+        číst ostatní soubory v zařízení. V Android aplikaci žádná
+        funkce mikrofon ani kameru nepoužívá, proto k nim Aplikace
+        oprávnění nemá. Instalace aktualizací probíhá jen z vlastního
+        serveru poskytovatele po ověření otisku souboru a potvrzení
+        v systémovém instalátoru. Oprávnění lze kdykoli odebrat
+        v nastavení systému; Aplikace bez nich dál funguje. Právní
+        revize tohoto znění stále čeká.
+      </p>
     </>
   );
 }
@@ -701,7 +727,7 @@ function TermsCategory({ title, points, onBack, children }: {
       <div
         style={{
           position: "sticky",
-          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          bottom: "calc(var(--bottom-nav-clearance, 78px) + 8px)",
           zIndex: 20,
           marginTop: 16,
           padding: "8px 0",
@@ -798,7 +824,7 @@ export default function TermsScreen({ onBack, language }: Props) {
       <div
         style={{
           position: "sticky",
-          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          bottom: "calc(var(--bottom-nav-clearance, 78px) + 8px)",
           zIndex: 20,
           marginTop: 16,
           padding: "8px 0",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { sttSupported } from "../../lib/stt";
+import { isAndroidShell } from "../../lib/androidShell";
 import { watchCzechVoiceAvailability } from "../../lib/tts";
 import VolumeSlider from "../VolumeSlider";
 import { setMusicVolume } from "../../lib/music";
@@ -74,10 +75,14 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
         Výchozí zapnuto: dispečer mluví sám, vypnout jde i v hovoru.
       </p>
       {czechVoiceAvailable === false && (
-        <p className="hint-text" style={{ marginTop: 4 }}>
-          V tomto zařízení není český hlas pro předčítání k dispozici, takže
-          dispečer mluvit nebude — text zůstane vidět a trénink funguje dál.
-        </p>
+        <>
+          <p className="hint-text" style={{ marginTop: 4 }} role="status">
+            {"V tomto zařízení není český hlas pro předčítání k dispozici, takže dispečer mluvit nebude — text zůstane vidět a trénink funguje dál."}
+          </p>
+          <p className="hint-text" style={{ marginTop: 4 }}>
+            {"Jak hlas zapnout: nainstalujte český hlas v nastavení zařízení (Android: Nastavení → Systém → Jazyky a zadávání → Převod textu na řeč, tam stáhnout český hlas; iPhone/iPad: Nastavení → Zpřístupnění → Mluvený obsah → Hlasy) a pak se sem vraťte. Nebo v Nastavení → Hlas předčítání zapněte AI hlas (Gemini), který hlas zařízení nepotřebuje — potřebuje ale Gemini klíč z Nastavení → AI dispečer."}
+          </p>
+        </>
       )}
       <div className="row">
         <button
@@ -106,7 +111,9 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <p className="hint-text" style={{ marginTop: 4 }}>
         {sttSupported()
           ? "Dítě může odpověď říct nahlas; přepis se ukáže k potvrzení, nahrávka se neukládá."
-          : "V tomto prohlížeči není hlasový vstup k dispozici (funguje v Chrome a Edge). Dítě odpovídá klikáním."}
+          : isAndroidShell()
+            ? "V Android aplikaci (APK) je hlasový vstup záměrně vypnutý — aplikace nemá oprávnění k mikrofonu. Dítě odpovídá klikáním nebo psaním; hlasový vstup funguje ve webové verzi v Chrome a Edge po zapnutí rodičem."
+            : "V tomto prohlížeči není hlasový vstup k dispozici (funguje v Chrome a Edge). Dítě odpovídá klikáním."}
       </p>
       <div className="row">
         <button
@@ -169,7 +176,7 @@ export default function SettingsSound({ settings, onSave, onBack }: Props) {
       <div
         style={{
           position: "sticky",
-          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          bottom: "calc(var(--bottom-nav-clearance, 78px) + 8px)",
           zIndex: 20,
           display: "flex",
           gap: 8,

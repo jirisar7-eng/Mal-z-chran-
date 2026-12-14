@@ -65,7 +65,7 @@ export default function DecisionStoryDetail({ story, onBack }: Props) {
             flexShrink: 0,
           }}
         >
-          <DecisionIcon icon={story.icon} size={34} />
+          <DecisionIcon icon={story.icon} id={story.id} size={34} />
         </span>
         <span style={{ minWidth: 0 }}>
           <h2 style={{ margin: 0 }}>{story.title}</h2>

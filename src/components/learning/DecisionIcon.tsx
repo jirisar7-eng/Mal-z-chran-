@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { DecisionIconKey } from "../../data/learning185";
+import DecisionTopicIcon from "./DecisionTopicIcon";
 import {
   IconBook, IconCalm, IconCard, IconFamily, IconGear, IconHealth,
   IconHelp, IconHome, IconKey, IconLeaf, IconLock, IconMic,
@@ -40,11 +41,14 @@ const ICONS: Record<DecisionIconKey, (p: { size?: number }) => ReactElement> = {
 /** Ikona situace rozhodovacího příběhu (1.18.24). */
 export default function DecisionIcon({
   icon,
+  id,
   size = 40,
 }: {
   icon: DecisionIconKey;
+  id?: string;
   size?: number;
 }) {
+  if (id) return <DecisionTopicIcon id={id} size={size} />;
   const Cmp = ICONS[icon] ?? IconBook;
   return <Cmp size={size} />;
 }

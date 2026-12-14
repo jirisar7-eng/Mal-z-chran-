@@ -14,6 +14,7 @@ import type { AccountForm } from "./account/accountForm";
 import SettingsAccountLogin from "./account/SettingsAccountLogin";
 import SettingsAccountConsent from "./account/SettingsAccountConsent";
 import SettingsAccountSync from "./account/SettingsAccountSync";
+import SettingsAccountVault from "./account/SettingsAccountVault";
 import SettingsAccountChatgpt from "./account/SettingsAccountChatgpt";
 import SettingsAccountAdmin from "./account/SettingsAccountAdmin";
 import SettingsAccountLicense from "./account/SettingsAccountLicense";
@@ -38,7 +39,7 @@ interface Props {
   onTerms?: () => void;
 }
 
-type AccountSubpage = "login" | "consent" | "sync" | "chatgpt" | "license" | "admin";
+type AccountSubpage = "login" | "consent" | "sync" | "vault" | "chatgpt" | "license" | "admin";
 
 /**
  * Nastavení pro rodiče — Rodič a účet (1.18.6, dřív sekce
@@ -207,6 +208,8 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
     return <SettingsAccountConsent form={form} onBack={backToHub} serverAiEnabled={featureFlags.serverAi} />;
   if (subpage === "sync")
     return <SettingsAccountSync form={form} onBack={backToHub} syncEnabled={featureFlags.sync} />;
+  if (subpage === "vault")
+    return <SettingsAccountVault form={form} onBack={backToHub} vaultEnabled={featureFlags.vault} />;
   if (subpage === "chatgpt") return <SettingsAccountChatgpt form={form} onBack={backToHub} />;
   if (subpage === "license") return <SettingsAccountLicense base={base} onBack={backToHub} />;
   if (subpage === "admin" && role === "admin")
@@ -335,6 +338,21 @@ export default function SettingsAccount({ settings, onSave, onBack, onHelp, onTe
             {featureFlags.sync
               ? "Profily, pokrok a nastavení na všech zařízeních — jen se souhlasem"
               : `${FEATURE_DISABLED_MESSAGE} Export dat a odvolání souhlasu zůstávají dostupné.`}
+          </small>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      <button
+        type="button"
+        className={`menu-row ${featureDisabledClassName(featureFlags.vault)}`.trim()}
+        onClick={() => setSubpage("vault")}
+      >
+        <span className="menu-text">
+          Šifrovaný trezor a vaše data
+          <small className={`menu-sub${!featureFlags.vault ? " feature-disabled-note" : ""}`}>
+            {featureFlags.vault
+              ? "API klíče a záznamy šifrovaně mezi zařízeními, export a smazání účtu"
+              : `${FEATURE_DISABLED_MESSAGE} Export a smazání účtu zůstávají dostupné.`}
           </small>
         </span>
         <span className="chev" aria-hidden="true">›</span>

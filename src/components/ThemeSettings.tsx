@@ -131,6 +131,20 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
         Každé provedení má světlou i tmavou variantu. Černá OLED
         provedení mají pravé černé pozadí a zapnou tmavý režim.
       </p>
+      <div className="row" style={{ marginTop: 16 }}>
+        <button
+          type="button"
+          className={`toggle${value.autoThematic !== false ? " on" : ""}`}
+          role="switch"
+          aria-checked={value.autoThematic !== false}
+          aria-label="Automatický tematický vzhled"
+          onClick={() => onChange({ ...value, autoThematic: value.autoThematic === false })}
+        />
+        <span>Automatický tematický vzhled</span>
+      </div>
+      <p className="hint-text" style={{ marginTop: 4 }}>
+        Vzhled se jemně přizpůsobí tomu, co se právě učíte, a režimu profilu. Vypnutím zůstane přesně vaše zvolené barevné provedení. Vlastní barvy mají vždy přednost a nic nebliká.
+      </p>
       <label style={{ marginTop: 16 }}>Velikost textu</label>
       <div className="theme-modes">
         <button
@@ -196,7 +210,7 @@ export default function ThemeSettings({ value, onChange, language = "cs" }: Prop
             className={`theme-mode${activePreset === p.id ? " selected" : ""}`}
             aria-pressed={activePreset === p.id}
             onClick={() => {
-              const next = { ...p.theme, textSize: value.textSize, uiScale: value.uiScale };
+              const next = { ...p.theme, textSize: value.textSize, uiScale: value.uiScale, autoThematic: value.autoThematic };
               onChange(next);
               applyTheme(document.documentElement, next);
             }}

@@ -11,7 +11,7 @@ interface Props {
 
 /**
  * Nápověda — Aplikace (1.15.5, dřív část jedné dlouhé nápovědy).
- * APK pro Android (1.18.17: nedostupná, jen informace), podpora
+ * APK pro Android (1.20.0 beta), podpora
  * vývoje, o aplikaci a verze.
  */
 export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms }: Props) {
@@ -22,11 +22,11 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
 
       <h3>Aplikace pro Android (APK)</h3>
       <p>
-        Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.
+        Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.
       </p>
       <p>
         <button type="button" className="footer-link" onClick={onDownloadApk}>
-          Proč APK zatím není ke stažení
+          O Android aplikaci (APK) 1.20.1 beta
         </button>
       </p>
 
@@ -55,8 +55,8 @@ export default function HelpApp({ onChangelog, onDownloadApk, onSupport, onTerms
       <p>
         Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo. Web a PWA mají stejný obsah a funkce — liší se jen
         rozložení podle zařízení: telefon, tablet nebo počítač, na výšku
-        nebo na šířku. Aplikace pro Android (APK) je dočasně
-        nedostupná, viz výše.
+        nebo na šířku. Android aplikace (APK) 1.20.1 beta je stejná
+        aplikace zabalená pro Android, viz výše.
       </p>
       <p>
         Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Google Gemini. AI pomáhá s programováním, texty a testováním;

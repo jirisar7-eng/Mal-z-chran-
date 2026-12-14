@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.19.4";
+export const APP_VERSION = "1.20.1";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.19.4 beta";
+export const APP_VERSION_LABEL = "1.20.1 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,33 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.20.1 beta",
+    date: "2026-12-14",
+    changes: [
+      "Ikony scénářů a rozhodovacích příběhů jsou barevné podle tématu (oheň, voda, zdraví, nebezpečí, příroda, lidé, domov a technologie) a používají tokeny každého barevného provedení včetně černé OLED, aby zůstaly čitelné na světlém i tmavém pozadí",
+      "Opravy z QA na tabletu (C-20261214-03): ikona APK ve všech hustotách obrazovky (na některých launcherech byla prázdná), tlačítko Další v naučném modulu drží nad spodní navigací i na šířku a rozpracovaný krok modulu se po opuštění obnoví, špatné číslo před správným se počítá do hodnocení (odznak Bez chyby se pak neudělí), karta Režim podle potřeb vede do úpravy profilu za PINem, hero ilustrace Domova se neořezává, uvnitř APK se nenabízí volba web/PWA/APK a texty rozlišují režim učení Školní od zatím neexistující školní správy tříd a žáků",
+      "Obrázky u otázek naučných modulů: výchozí vlastní generované obrázky fungují offline v PWA i APK, v nastavení Vzhled lze zvolit oficiální piktogramy ARASAAC přes API s cache a atribucí CC BY-NC-SA, nebo obrázky vypnout. Obrázky nemají text a mají popis pro čtečky",
+      "Opravy z auditu Android aplikace (APK): přesné ověření původu stránky pro polohu a nativní most, omezené stahování, exporty jen do povolených typů souborů a ověření podpisu i otisku aktualizace před instalací",
+      "Volný hovor zůstává dočasně vypnutý do odborné revize a živého retestu; jeho bezpečnost není prokázaná. Scénáře a ostatní trénink dál fungují",
+      "Opravené texty webu česky i slovensky (instalace APK, věk bez horní hranice, tři cesty tréninku, pořadí bodů podmínek) a přístupnost: dekorace nepřekrývá text, skip link a režim vynucených barev",
+      "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem",
+    ],
+  },
+  {
+    version: "1.20.0 beta",
+    date: "2026-12-14",
+    changes: [
+      "Domov je překopaný na širokou naučnou aplikaci bez horní věkové hranice: nahoře je pokračování učení podle režimu profilu, pak bezpečí a pomoc, naučné moduly a osm vzdělávacích světů, moje věci a režim podle potřeb. Vzhled navazuje na původního Sama, karty a spodní navigaci",
+      "Tematické vzhledy podle učení: barvy se jemně přizpůsobí aktivnímu světu nebo modulu a režimu předškolní, školní, jednoduchý, dospělý či senior. Automatiku lze v nastavení Vzhled vypnout a zvolit vlastní provedení; vlastní barvy i černá OLED mají přednost a nic nebliká",
+      "Plná synchronizace mezi zařízeními: rozšířená synchronizace omalovánek a stavu průvodců a šifrovaný trezor pro API klíče, záznamy hovorů a koncepty. Trezor se šifruje v zařízení samostatnou frází, server vidí jen šifrovaný text a bez fráze nebo recovery kódu ho neobnoví nikdo. Nové přepínače trezoru a rozšířené synchronizace jsou výchozí vypnuté a zapne je až správce po revizi",
+      "GDPR práva: export celého účtu v JSON a smazání účtu s opětovným ověřením identity. Po smazání zůstanou jen anonymní souhrny, malé počty pod prahem 5 se nezveřejňují, statistické události se po 90 dnech agregují a kontaktní zprávy se mažou nejpozději 12 měsíců po vyřízení",
+      "Bezpečně se Samem už není jen pro děti 6–12 let a nemá horní věkovou hranici: jednoduché obrázkové aktivity zvládnou předškolní děti s dospělým, další moduly jsou pro školáky, dospělé i seniory podle potřeb a schopností",
+      "Nové naučné moduly První věta, Bezpečný domov a bezpečné místo a Emoce, hranice a říct si o pomoc s dovednostmi, portfoliem a klidným opakováním bez času a srovnávání. Obsah čeká na odbornou revizi",
+      "Volný hovor zůstává dočasně vypnutý, odborná revize a živý retest stále čekají",
+      "Android aplikace (APK) 1.20.0 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem",
+    ],
+  },
   {
     version: "1.19.4 beta",
     date: "2026-12-14",

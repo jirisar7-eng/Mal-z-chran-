@@ -25,7 +25,7 @@ export default function DecisionStoriesList({ stories, total, onSelect, onBack }
         {stories.map((s) => (
           <button key={s.id} className="scen" onClick={() => onSelect(s)}>
             <span className="scen-cat-ico" aria-hidden="true">
-              <DecisionIcon icon={s.icon} size={40} />
+              <DecisionIcon icon={s.icon} id={s.id} size={40} />
             </span>
             <span className="scen-text">
               <span className="scen-title">{s.title}</span>

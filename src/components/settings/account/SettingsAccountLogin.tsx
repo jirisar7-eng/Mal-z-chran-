@@ -38,6 +38,7 @@ import {
 } from "../../../lib/featureFlags";
 import { cachedControlFeatures, fetchControlFeatures } from "../../../lib/control";
 import { IconPerson, IconKey } from "../../MenuIcons";
+import { isAndroidShell } from "../../../lib/androidShell";
 
 interface Props {
   form: AccountForm;
@@ -80,7 +81,12 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
   const [passkeys, setPasskeys] = useState<PasskeyInfo[]>([]);
   const [sessionPresent, setSessionPresent] = useState(!!getSessionToken());
   const [googleMsg, setGoogleMsg] = useState<string | null>(null);
-  const passkeySupported = isPasskeySupported();
+  // APK obal (WebView): passkey (WebAuthn) ani návrat z Google
+  // přihlášení do aplikace spolehlivě nefungují — poctivě se
+  // nenabízejí a účet se zakládá/přihlašuje e-mailem. ChatGPT
+  // připojení je vypnuté všude (čeká na OpenAI).
+  const androidShell = isAndroidShell();
+  const passkeySupported = isPasskeySupported() && !androidShell;
   // Oddělené režimy (UCET-026): registrace × přihlášení.
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   // Přepínač registrace z backendu i Controlu (1.19.1): vypnutá
@@ -237,7 +243,7 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
   // Návrat z Google callbacku (jednorázový kód v hash) + zjištění,
   // jestli je Google na serveru nastavený a jaké passkey účet má.
   useEffect(() => {
-    void fetchGoogleEnabled(base).then(setGoogleEnabled);
+    void fetchGoogleEnabled(base).then((enabled) => setGoogleEnabled(enabled && !isAndroidShell()));
     void (async () => {
       const result = await exchangeGoogleCodeFromHash(base);
       if (result && "email" in result) {
@@ -609,7 +615,7 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
                 </button>
               </div>
               {!passkeySupported && (
-                <p className="hint-text">Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo.</p>
+                <p className="hint-text">{androidShell ? "V Android aplikaci (APK) passkey ani přihlášení přes Google zatím nejsou dostupné — použijte e-mail a heslo. Passkey si můžete přidat ve webové verzi." : "Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo."}</p>
               )}
             </>
           )}
@@ -685,7 +691,7 @@ export default function SettingsAccountLogin({ form, onBack, initialMode = "logi
             </button>
           </div>
           {!passkeySupported && (
-            <p className="hint-text">Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo.</p>
+            <p className="hint-text">{androidShell ? "V Android aplikaci (APK) passkey ani přihlášení přes Google zatím nejsou dostupné — použijte e-mail a heslo. Passkey si můžete přidat ve webové verzi." : "Toto zařízení nebo prohlížeč passkey nepodporuje — použijte e-mail a heslo."}</p>
           )}
           {passkeys.length > 0 && (
             <p className="hint-text">

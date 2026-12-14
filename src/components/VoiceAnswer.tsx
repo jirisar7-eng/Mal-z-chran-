@@ -3,6 +3,7 @@ import { listenOnce } from "../lib/stt";
 import { youSaid } from "../lib/addressing";
 import type { AppLanguage, Audience } from "../types";
 import { speechLang } from "../lib/i18n";
+import { IconMic } from "./MenuIcons";
 
 type VoiceState = "idle" | "listening" | "confirm" | "error";
 
@@ -70,7 +71,7 @@ export default function VoiceAnswer({ onConfirm, onBusyChange, audience, languag
   if (state === "listening") {
     return (
       <div className="voice-confirm">
-        <p>🎤 Poslouchám… Řekni odpověď nahlas.</p>
+        <p><IconMic size={20} /> Poslouchám… Řekni odpověď nahlas.</p>
         <button type="button" className="btn ghost small" onClick={cancel}>
           Zrušit poslech
         </button>
@@ -121,7 +122,7 @@ export default function VoiceAnswer({ onConfirm, onBusyChange, audience, languag
 
   return (
     <button type="button" className="btn ghost small" onClick={startListening}>
-      🎤 Říct odpověď
+      <IconMic size={20} /> Říct odpověď
     </button>
   );
 }

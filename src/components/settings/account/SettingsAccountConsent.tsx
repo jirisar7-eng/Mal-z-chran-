@@ -1,4 +1,4 @@
-import { deleteMyServerData, getSessionToken, setServerConsent } from "../../../lib/serverAi";
+import { getSessionToken, setServerConsent } from "../../../lib/serverAi";
 import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../../../lib/featureFlags";
 import type { AccountForm } from "./accountForm";
 
@@ -21,10 +21,8 @@ export default function SettingsAccountConsent({ form, onBack, serverAiEnabled =
     base,
     serverConsent,
     setServerConsentState,
-    accountBusy,
     accountMsg,
     withAccountBusy,
-    setChatgptConnected,
     persistServerState,
   } = form;
   return (
@@ -69,35 +67,11 @@ export default function SettingsAccountConsent({ form, onBack, serverAiEnabled =
       <p className="hint-text">
         Bez souhlasu serverová cesta neběží. Souhlas lze kdykoli
         odvolat; hovory se na serveru neukládají jako historie.
-        Tlačítko níže smaže celý účet i všechna jeho data ze serveru
-        včetně synchronizovaných dokumentů.
       </p>
-      <button
-        type="button"
-        className="btn ghost small"
-        disabled={accountBusy || !getSessionToken()}
-        onClick={() => {
-          if (
-            window.confirm(
-              "Opravdu smazat účet a všechna jeho data ze serveru? V zařízení nic nemění.",
-            )
-          ) {
-            void withAccountBusy(async () => {
-              await deleteMyServerData(base);
-              setServerConsentState(false);
-              setChatgptConnected(false);
-              persistServerState({
-                serverConsent: false,
-                chatgptConnected: false,
-                accountEmailVerified: false,
-              });
-              return "Účet a všechna data smazána ze serveru.";
-            });
-          }
-        }}
-      >
-        🗑️ Smazat účet a data ze serveru
-      </button>
+      <p className="hint-text">
+        Export celého účtu a smazání účtu s opětovným ověřením identity
+        najdete na stránce Šifrovaný trezor a vaše data.
+      </p>
       {accountMsg && (
         <p className="hint" style={{ marginTop: 12 }}>
           {accountMsg}

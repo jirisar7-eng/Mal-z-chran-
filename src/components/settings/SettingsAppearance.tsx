@@ -26,11 +26,13 @@ interface Props {
 export default function SettingsAppearance({ settings, onSave, onAutoSave, onBack }: Props) {
   const [theme, setTheme] = useState<ThemeSettings>(settings.theme ?? DEFAULT_THEME);
   const [christmas, setChristmas] = useState(resolveChristmasTheme(settings.christmasTheme));
+  const [imageSource, setImageSource] = useState(settings.activityImageSource ?? "generated");
+  const sk = settings.language === "sk";
   const autoSave = onAutoSave ?? onSave;
 
   const changeTheme = (next: ThemeSettings) => {
     setTheme(next);
-    autoSave({ ...settings, theme: next, christmasTheme: christmas });
+    autoSave({ ...settings, theme: next, christmasTheme: christmas, activityImageSource: imageSource });
   };
 
   return (
@@ -47,11 +49,26 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
             const next = !christmas;
             setChristmas(next);
             document.body.classList.toggle("christmas", next);
-            autoSave({ ...settings, theme, christmasTheme: next });
+            autoSave({ ...settings, theme, christmasTheme: next, activityImageSource: imageSource });
           }}
         />
         <span>Vánoční vzhled</span>
       </div>
+
+      <fieldset className="card" style={{ marginTop: 20 }}>
+        <legend>{sk ? "Obrázky pri otázkach" : "Obrázky u otázek"}</legend>
+        <p className="hint-text">{sk ? "Platí pre náučné moduly. Obrázok je doplnok textu, nie náhrada otázky." : "Platí pro naučné moduly. Obrázek je doplněk textu, ne náhrada otázky."}</p>
+        {([
+          ["generated", sk ? "Generované obrázky (offline)" : "Generované obrázky (offline)", sk ? "Vlastné obrázky uložené v aplikácii. Fungujú bez internetu." : "Vlastní obrázky uložené v aplikaci. Fungují bez internetu."],
+          ["arasaac", sk ? "Oficiálne piktogramy ARASAAC (API)" : "Oficiální piktogramy ARASAAC (API)", sk ? "Načítajú sa cez oficiálne API a ukladajú do cache zariadenia. Posiela sa len všeobecné slovo aktivity, žiadne meno, profil ani odpoveď. Autor Sergio Palao, pôvod ARASAAC, vlastník Gobierno de Aragón, licencia CC BY-NC-SA (nekomerčné použitie)." : "Načítají se přes oficiální API a ukládají do cache zařízení. Posílá se jen obecné slovo aktivity, žádné jméno, profil ani odpověď. Autor Sergio Palao, původ ARASAAC, vlastník Gobierno de Aragón, licence CC BY-NC-SA (nekomerční použití)."],
+          ["none", sk ? "Bez obrázkov" : "Bez obrázků", sk ? "Zobrazí sa len text otázky a odpovedí." : "Zobrazí se jen text otázky a odpovědí."],
+        ] as const).map(([value, label, note]) => (
+          <label key={value} className="row" style={{ alignItems: "flex-start", padding: "10px 0" }}>
+            <input type="radio" name="activity-image-source" value={value} checked={imageSource === value} onChange={() => { setImageSource(value); autoSave({ ...settings, theme, christmasTheme: christmas, activityImageSource: value }); }} />
+            <span><b>{label}</b><br /><small>{note}</small></span>
+          </label>
+        ))}
+      </fieldset>
       <details className="song-lyrics">
         <summary style={{ display: "list-item", padding: "14px 0" }}>Co vánoční vzhled dělá</summary>
         <p className="hint-text" style={{ marginTop: 4 }}>
@@ -62,7 +79,7 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
       <div
         style={{
           position: "sticky",
-          bottom: "calc(var(--ui-nav, 60px) + 8px)",
+          bottom: "calc(var(--bottom-nav-clearance, 78px) + 8px)",
           zIndex: 20,
           display: "flex",
           gap: 8,
@@ -74,7 +91,7 @@ export default function SettingsAppearance({ settings, onSave, onAutoSave, onBac
         <button className="btn ghost" style={{ flex: 1, marginTop: 0 }} onClick={onBack}>
           ← Zpět
         </button>
-        <button className="btn" style={{ flex: 2, marginTop: 0 }} onClick={() => onSave({ ...settings, theme, christmasTheme: christmas })}>
+        <button className="btn" style={{ flex: 2, marginTop: 0 }} onClick={() => onSave({ ...settings, theme, christmasTheme: christmas, activityImageSource: imageSource })}>
           Uložit
         </button>
       </div>

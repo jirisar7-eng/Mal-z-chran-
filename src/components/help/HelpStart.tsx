@@ -100,7 +100,7 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
       </p>
       <ul>
         <li>
-          <b>Domov</b> — cesty Pro dítě a Pro rodiče, výběr situace
+          <b>Domov</b> — pokračování učení, bezpečí a pomoc, naučné moduly a světy, moje věci a režim podle potřeb
           a náhodná situace
         </li>
         <li>
@@ -124,7 +124,7 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
       </details>
 
       <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
-        <summary style={{ display: "list-item", padding: "14px 0" }}>Dvě cesty, jak trénovat</summary>
+        <summary style={{ display: "list-item", padding: "14px 0" }}>Tři cesty, jak trénovat</summary>
       <p>
         Když web poprvé otevřete, ukáže se úvodní stránka: co je Bezpečně se Samem, pro koho je a jak trénink funguje. Na ní si vyberete
         jednu ze dvou cest:
@@ -140,7 +140,7 @@ export default function HelpStart({ onShowIntro, onShowGuide }: Props) {
         </li>
       </ul>
       <p>
-        Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.
+        Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.
       </p>
       <p>
         Volba se zapamatuje: když jste si vybrali učení na webu, při

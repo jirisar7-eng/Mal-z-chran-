@@ -1,10 +1,13 @@
 import { nextTimePrefix, skillLabel } from "../lib/addressing";
 import type { Audience, SkillId, StepResult } from "../types";
+import { IconBulb, IconCheckCircle } from "./MenuIcons";
 
 interface Props {
   results: StepResult[];
   /** Typ profilu (1.7.0) — popisky dovedností v jeho oslovení. */
   audience?: Audience;
+  /** Scénář pro přesný popisek dovednosti (požár ≠ stav člověka). */
+  scenarioId?: string;
 }
 
 /**
@@ -13,7 +16,7 @@ interface Props {
  * Hovor došel až do závěru, takže „nepoložil/a jsi telefon jako první"
  * je vždy mezi zvládnutými dovednostmi.
  */
-export default function SkillsFeedback({ results, audience }: Props) {
+export default function SkillsFeedback({ results, audience, scenarioId }: Props) {
   const earnedSkills: SkillId[] = [];
   const missedSkills: SkillId[] = [];
   for (const r of results) {
@@ -35,7 +38,7 @@ export default function SkillsFeedback({ results, audience }: Props) {
           <h3>Co se povedlo</h3>
           {earnedSkills.map((s) => (
             <div key={s} className="check">
-              ✅ {skillLabel(s, audience)}
+              <IconCheckCircle size={20} /> {skillLabel(s, audience, scenarioId)}
             </div>
           ))}
         </>
@@ -45,8 +48,8 @@ export default function SkillsFeedback({ results, audience }: Props) {
           <h3>Na čem příště jemně zapracovat</h3>
           {missedSkills.map((s) => (
             <div key={s} className="check">
-              💡 {nextTimePrefix(audience)}
-              {skillLabel(s, audience).replace(/^[A-ZŘŠ]/, (c) => c.toLowerCase())}
+              <IconBulb size={20} /> {nextTimePrefix(audience)}
+              {skillLabel(s, audience, scenarioId).replace(/^[A-ZŘŠ]/, (c) => c.toLowerCase())}
             </div>
           ))}
         </>

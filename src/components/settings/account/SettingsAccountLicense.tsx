@@ -359,8 +359,9 @@ export default function SettingsAccountLicense({ base, onBack }: Props) {
       <p className="sub">
         Bez licence máte všechny základní funkce zdarma. Licence je jen pro
         školy, školky, kroužky a partnery, kteří dostanou funkce navíc
-        (například tiskové balíčky; školní režim licence zatím jen
-        připravuje a zapne se, až bude hotový a globálně povolený). Všechny
+        (například tiskové balíčky; školní správu tříd a žáků licence
+        zatím jen připravuje a zapne se, až bude hotová a globálně
+        povolená). Všechny
         edice jsou zdarma. Znění licencí čeká na právní revizi.
       </p>
       <p className="sub">

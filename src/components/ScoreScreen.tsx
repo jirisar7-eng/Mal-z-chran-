@@ -1,5 +1,6 @@
 import { assetUrl } from "../lib/assetUrl";
 import SkillsFeedback from "./SkillsFeedback";
+import { IconBulb, IconCheckCircle } from "./MenuIcons";
 import { getTipsForScenario } from "../data/tips";
 import { safetyTipForScenario } from "../data/safetyTeaching";
 import { resolveAudience } from "../lib/audience";
@@ -22,17 +23,21 @@ interface Props {
   profile: ChildProfile;
   results: StepResult[];
   stars: number;
+  /** Špatná čísla před správným — checklist i odznak je počítají. */
+  wrongNumberAttempts?: number;
   /** Odznaky odemčené tímto hovorem (1.8.0) — ukážou se v hodnocení. */
   newlyUnlocked?: BadgeId[];
   onRetry: () => void;
   onOther: () => void;
 }
 
-export default function ScoreScreen({ scenario, settings, profile, results, stars, newlyUnlocked, onRetry, onOther }: Props) {
+export default function ScoreScreen({ scenario, settings, profile, results, stars, wrongNumberAttempts = 0, newlyUnlocked, onRetry, onOther }: Props) {
   const audience = resolveAudience(profile);
   const adult = audience === "adult";
-  const checks = scoreChecks(audience, scenario.number).map((text, i) => ({
-    ok: i === 0 || i === 3 ? true : Boolean(results[i - 1]?.ok),
+  const checks = scoreChecks(audience, scenario.number, wrongNumberAttempts).map((text, i) => ({
+    // První bod je číslo: po špatném pokusu není „bez chyby"
+    // (QA C-20261214-03, FAIL-3), i když nakonec vytočil správně.
+    ok: i === 0 ? wrongNumberAttempts === 0 : i === 3 ? true : Boolean(results[i - 1]?.ok),
     text,
   }));
 
@@ -81,7 +86,7 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
       )}
       {checks.map((c, i) => (
         <div key={i} className="check">
-          {c.ok ? "✅" : "💡"} {c.text}
+          {c.ok ? <IconCheckCircle size={20} /> : <IconBulb size={20} />} {c.text}
         </div>
       ))}
 
@@ -92,23 +97,24 @@ export default function ScoreScreen({ scenario, settings, profile, results, star
       <SkillsFeedback
         results={results.filter((r) => r.skill !== "popsal-situaci" && r.skill !== "uvedl-adresu")}
         audience={audience}
+        scenarioId={scenario.id}
       />
 
       {tips.length > 0 ? (
         <div className="hint">
-          💡 <b>{tipsHeading(audience)}</b>
+          <IconBulb size={20} /> <b>{tipsHeading(audience)}</b>
           {tips.map((t, i) => (
             <div key={i}>• {t}</div>
           ))}
         </div>
       ) : (
         <div className="hint">
-          💡 {scoreEncouragement(audience)}
+          <IconBulb size={20} /> {scoreEncouragement(audience)}
         </div>
       )}
       {scenarioTips.length > 0 && (
         <div className="hint">
-          💡 <b>Tipy k této situaci</b>
+          <IconBulb size={20} /> <b>Tipy k této situaci</b>
           {scenarioTips.map((t, i) => (
             <div key={i}>
               • {t.text}
