@@ -42,11 +42,20 @@ export function dialedWrongNumber(
   return `Na číslo ${dialed} ses dovolal/a, ale pro tuto situaci je lepší ${correctNumber} (${correctName}) nebo 112 — to funguje vždycky. Zkus to znovu.`;
 }
 
-/** Čtyři kontrolní věty na obrazovce hodnocení. */
-export function scoreChecks(audience: AudienceOrUnset, scenarioNumber: string): string[] {
+/** Čtyři kontrolní věty na obrazovce hodnocení.
+ * Špatné číslo před správným se počítá jako chyba
+ * (QA C-20261214-03, FAIL-3) — věta to říká poctivě a klidně. */
+export function scoreChecks(
+  audience: AudienceOrUnset,
+  scenarioNumber: string,
+  wrongNumberAttempts = 0,
+): string[] {
+  const wrong = wrongNumberAttempts > 0;
   if (audience === "adult") {
     return [
-      `Vytočili jste správné číslo (${scenarioNumber} nebo 112).`,
+      wrong
+        ? `Nejdřív jste vytočili jiné číslo, pak správné (${scenarioNumber} nebo 112).`
+        : `Vytočili jste správné číslo (${scenarioNumber} nebo 112).`,
       "Řekli jste, co se stalo.",
       "Řekli jste, kde jste.",
       "Zůstali jste v klidu a poslouchali jste dispečera.",
@@ -54,7 +63,9 @@ export function scoreChecks(audience: AudienceOrUnset, scenarioNumber: string): 
   }
   if (audience === "boy") {
     return [
-      `Vytočil jsi správné číslo (${scenarioNumber} nebo 112).`,
+      wrong
+        ? `Nejdřív jsi vytočil jiné číslo, pak správné (${scenarioNumber} nebo 112).`
+        : `Vytočil jsi správné číslo (${scenarioNumber} nebo 112).`,
       "Řekl jsi, co se stalo.",
       "Řekl jsi, kde jsi.",
       "Zůstal jsi v klidu a poslouchal jsi dispečera.",
@@ -62,14 +73,18 @@ export function scoreChecks(audience: AudienceOrUnset, scenarioNumber: string): 
   }
   if (audience === "girl") {
     return [
-      `Vytočila jsi správné číslo (${scenarioNumber} nebo 112).`,
+      wrong
+        ? `Nejdřív jsi vytočila jiné číslo, pak správné (${scenarioNumber} nebo 112).`
+        : `Vytočila jsi správné číslo (${scenarioNumber} nebo 112).`,
       "Řekla jsi, co se stalo.",
       "Řekla jsi, kde jsi.",
       "Zůstala jsi v klidu a poslouchala jsi dispečera.",
     ];
   }
   return [
-    `Vytočil/a jsi správné číslo (${scenarioNumber} nebo 112).`,
+    wrong
+      ? `Nejdřív jsi vytočil/a jiné číslo, pak správné (${scenarioNumber} nebo 112).`
+      : `Vytočil/a jsi správné číslo (${scenarioNumber} nebo 112).`,
     "Řekl/a jsi, co se stalo.",
     "Řekl/a jsi, kde jsi.",
     "Zůstal/a jsi v klidu a poslouchal/a jsi dispečera.",
@@ -160,8 +175,21 @@ const SKILL_LABELS_BY_AUDIENCE: Record<Audience, Record<SkillId, string>> = {
   },
 };
 
-/** Popisek dovednosti pro daný typ profilu (bez typu = neutrální SKILL_LABELS). */
-export function skillLabel(skill: SkillId, audience: AudienceOrUnset): string {
+/** Popisek dovednosti pro daný typ profilu (bez typu = neutrální SKILL_LABELS).
+ * U požáru krok „stav" zjišťuje, jestli je v domě ještě někdo —
+ * generické „jak je na tom člověk" tam nepatří
+ * (QA C-20261214-03, P3 generický tip požáru). */
+export function skillLabel(
+  skill: SkillId,
+  audience: AudienceOrUnset,
+  scenarioId?: string,
+): string {
+  if (scenarioId === "pozar" && skill === "overil-dech-vedomi") {
+    if (audience === "adult") return "Řekli jste, jestli je v domě ještě někdo.";
+    if (audience === "boy") return "Řekl jsi, jestli je v domě ještě někdo.";
+    if (audience === "girl") return "Řekla jsi, jestli je v domě ještě někdo.";
+    return "Řekl/a jsi, jestli je v domě ještě někdo.";
+  }
   if (!audience) return SKILL_LABELS[skill];
   return SKILL_LABELS_BY_AUDIENCE[audience][skill];
 }

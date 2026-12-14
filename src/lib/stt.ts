@@ -16,6 +16,8 @@
  *   se vůbec nezobrazí — aplikace dál funguje textově.
  */
 
+import { isAndroidShell } from "./androidShell";
+
 type SpeechRecognitionCtor = new () => {
   lang: string;
   interimResults: boolean;
@@ -37,8 +39,15 @@ function recognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-/** Zda tento prohlížeč umí hlasový vstup (Chrome/Edge ano, Safari/Firefox ne). */
+/**
+ * Zda tento prohlížeč umí hlasový vstup (Chrome/Edge ano,
+ * Safari/Firefox ne). V Android APK je hlasový vstup záměrně
+ * vypnutý: obal nemá oprávnění RECORD_AUDIO, WebView
+ * SpeechRecognition spolehlivě neumí a nativní rozpoznávání by
+ * posílalo hlas externí službě — odpovídá se klikáním/psaním.
+ */
 export function sttSupported(): boolean {
+  if (isAndroidShell()) return false;
   return recognitionCtor() !== null;
 }
 

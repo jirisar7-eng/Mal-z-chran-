@@ -16,6 +16,16 @@
  * nikdy neřeší ručně; jen při prvním zapnutí volí sloučit / server /
  * zařízení (výchozí sloučit).
  *
+ * Rozšíření 1.20.0 (plná synchronizace): dokumenty coloring
+ * (rozdělané omalovánky, slučování po stránkách podle updatedAt)
+ * a ui_state (intro/průvodce/volba vstupu, poslední zápis) běží
+ * JEN když je zapnutý přepínač extendedSync (lib/featureFlags,
+ * citlivý, výchozí vypnutý, fail closed). Bez něj se nové dokumenty
+ * nestahují, nenahrávají ani neaplikují — starý režim beze změny.
+ * Cookie souhlas ani safetyExit povolení se nesynchronizují nikdy.
+ * API klíče, logy a koncepty patří do E2E trezoru (lib/vault.ts,
+ * lib/vaultSync.ts), ne sem.
+ *
  * ID záznamů: SYN-SAM-<TYP>-<uuid> (lib/ids). Staré id (p1,
  * custom_<čas>) se při migraci přemapují a odkazy v pokroku,
  * odznacích a aktivním profilu se přepíšou. ID se nerecyklují.
@@ -44,12 +54,22 @@ import {
 } from "./profiles";
 import { getSessionToken } from "./serverAi";
 import {
+  fromSyncProgress,
+  loadLearningProgressByProfile,
+  mergeLearningProgressByProfile,
+  saveLearningProgressByProfile,
+  toSyncProgress,
+} from "./learning";
+import {
   validateBadgesByProfile,
   validateProfile,
   validateProgress,
   validateSettings,
 } from "./storageValidator";
 import { validateScenario } from "./scenarioValidator";
+import { INTRO_ACK_KEY } from "./intro";
+import { GUIDE_DONE_KEY, GUIDE_OFFERED_KEY, GUIDE_STEP_KEY } from "./parentsGuide";
+import { ENTRY_CHOICE_KEY } from "./entryChoice";
 import type { ChildProfile, Progress, Scenario, Settings } from "../types";
 
 export const SYNC_STATE_KEY = "mz_sync_state";
@@ -72,6 +92,49 @@ export const SYNC_DOC_KEYS: SyncDocKey[] = [
   "settings",
 ];
 
+/** Rozšířené dokumenty 1.20.0 — jen za přepínačem extendedSync. */
+export type ExtendedSyncDocKey = "coloring" | "ui_state";
+export type AnySyncDocKey = SyncDocKey | ExtendedSyncDocKey;
+export const EXTENDED_SYNC_DOC_KEYS: ExtendedSyncDocKey[] = ["coloring", "ui_state"];
+export const ALL_SYNC_DOC_KEYS: AnySyncDocKey[] = [
+  ...SYNC_DOC_KEYS,
+  ...EXTENDED_SYNC_DOC_KEYS,
+];
+
+/** Jedna výplň omalovánky (bod + barva), tvar z ColoringScreen. */
+export interface ColoringFillOp {
+  x: number;
+  y: number;
+  c: string;
+}
+
+/** Rozdělaná stránka omalovánky; deletedAt = tombstone smazané stránky. */
+export interface ColoringPageRecord {
+  ops: ColoringFillOp[];
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+export interface ColoringDocument {
+  pages: Record<string, ColoringPageRecord>;
+}
+
+/**
+ * Stav průvodců a volby vstupu. Cookie souhlas sem nepatří (volba
+ * zařízení) a safetyExit povolení také ne (každé zařízení zvlášť).
+ */
+export interface UiStateDocument {
+  introAcknowledged: string | null;
+  guideStep: number;
+  guideDone: boolean;
+  guideOffered: boolean;
+  entryChoice: string | null;
+  updatedAt: string;
+}
+
+export const COLORING_OPS_KEY = "mz_coloring_ops";
+export const COLORING_MAX_OPS_PER_PAGE = 400;
+
 export type SyncRecord<T> = T & { updatedAt?: string; deletedAt?: string };
 
 export interface SyncDocuments {
@@ -80,6 +143,9 @@ export interface SyncDocuments {
   badges: { byProfile: Record<string, BadgeId[]> };
   custom_scenarios: { records: SyncRecord<Scenario>[] };
   settings: Record<string, unknown>;
+  /** Jen když je zapnutý extendedSync; jinak chybí úplně. */
+  coloring?: ColoringDocument;
+  ui_state?: UiStateDocument;
 }
 
 export interface SyncState {
@@ -95,6 +161,17 @@ export interface SyncState {
     custom_scenarios: SyncRecord<Scenario>[];
   };
   settingsUpdatedAt: string | null;
+  /** Rozšířené dokumenty 1.20.0 (extendedSync). */
+  extendedVersions: Partial<Record<ExtendedSyncDocKey, number>>;
+  extendedDirty: ExtendedSyncDocKey[];
+  uiStateUpdatedAt: string | null;
+  /**
+   * Razítka stránek omalovánek: lokální mz_coloring_ops nemá čas
+   * úpravy, takže sync vrstva drží otisk ops + čas poslední změny
+   * a tombstony smazaných stránek.
+   */
+  coloringStamps: Record<string, { hash: string; updatedAt: string }>;
+  coloringTombstones: Record<string, string>;
 }
 
 function nowIso(): string {
@@ -181,6 +258,11 @@ export function loadSyncState(): SyncState {
     lastError: null,
     tombstones: { profiles: [], custom_scenarios: [] },
     settingsUpdatedAt: null,
+    extendedVersions: {},
+    extendedDirty: [],
+    uiStateUpdatedAt: null,
+    coloringStamps: {},
+    coloringTombstones: {},
   };
   try {
     const raw = localStorage.getItem(SYNC_STATE_KEY);
@@ -203,6 +285,34 @@ export function loadSyncState(): SyncState {
       }
     }
     const tombstonesRaw = isRecord(parsed.tombstones) ? parsed.tombstones : {};
+    const extendedVersions: Partial<Record<ExtendedSyncDocKey, number>> = {};
+    for (const [key, value] of mapEntries(parsed.extendedVersions, EXTENDED_SYNC_DOC_KEYS.length)) {
+      if (
+        (EXTENDED_SYNC_DOC_KEYS as string[]).includes(key) &&
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value >= 0
+      ) {
+        extendedVersions[key as ExtendedSyncDocKey] = Math.floor(value);
+      }
+    }
+    const coloringStamps: SyncState["coloringStamps"] = {};
+    for (const [pageId, value] of mapEntries(parsed.coloringStamps, MAX_SYNC_RECORDS)) {
+      if (
+        isRecord(value) &&
+        typeof value.hash === "string" &&
+        typeof value.updatedAt === "string"
+      ) {
+        coloringStamps[pageId] = {
+          hash: value.hash.slice(0, 64),
+          updatedAt: value.updatedAt.slice(0, 64),
+        };
+      }
+    }
+    const coloringTombstones: Record<string, string> = {};
+    for (const [pageId, value] of mapEntries(parsed.coloringTombstones, MAX_SYNC_RECORDS)) {
+      if (typeof value === "string") coloringTombstones[pageId] = value.slice(0, 64);
+    }
     return {
       deviceId: isSynthesisId(parsed.deviceId, "DEVICE")
         ? parsed.deviceId
@@ -231,6 +341,19 @@ export function loadSyncState(): SyncState {
         typeof parsed.settingsUpdatedAt === "string"
           ? parsed.settingsUpdatedAt.slice(0, 64)
           : null,
+      extendedVersions,
+      extendedDirty: Array.isArray(parsed.extendedDirty)
+        ? parsed.extendedDirty.filter(
+            (d): d is ExtendedSyncDocKey =>
+              typeof d === "string" && (EXTENDED_SYNC_DOC_KEYS as string[]).includes(d),
+          )
+        : [],
+      uiStateUpdatedAt:
+        typeof parsed.uiStateUpdatedAt === "string"
+          ? parsed.uiStateUpdatedAt.slice(0, 64)
+          : null,
+      coloringStamps,
+      coloringTombstones,
     };
   } catch {
     return fallback;
@@ -246,11 +369,18 @@ export function saveSyncState(state: SyncState): void {
 }
 
 /** Označí dokument jako změněný (offline fronta) a probudí engine. */
-export function markSyncDirty(doc: SyncDocKey): void {
+export function markSyncDirty(doc: AnySyncDocKey): void {
   try {
     const state = loadSyncState();
-    if (!state.dirty.includes(doc)) {
-      state.dirty = [...state.dirty, doc];
+    if ((EXTENDED_SYNC_DOC_KEYS as string[]).includes(doc)) {
+      const key = doc as ExtendedSyncDocKey;
+      if (!state.extendedDirty.includes(key)) {
+        state.extendedDirty = [...state.extendedDirty, key];
+        if (key === "ui_state") state.uiStateUpdatedAt = nowIso();
+        saveSyncState(state);
+      }
+    } else if (!state.dirty.includes(doc as SyncDocKey)) {
+      state.dirty = [...state.dirty, doc as SyncDocKey];
       saveSyncState(state);
     }
     if (typeof window !== "undefined") {
@@ -347,6 +477,17 @@ export function migrateLocalIds(): { profiles: number; scenarios: number } {
         progress[profileId] = out;
       }
       saveProgressByProfile(progress);
+  // Pokrok modulů zpět do lokálního úložiště učení (max, bez ztráty).
+  const learningByProfile: Record<string, ReturnType<typeof fromSyncProgress>> = {};
+  for (const [pid, byScenario] of Object.entries(progress)) {
+    const learning = fromSyncProgress(byScenario);
+    if (Object.keys(learning).length > 0) learningByProfile[pid] = learning;
+  }
+  if (Object.keys(learningByProfile).length > 0) {
+    saveLearningProgressByProfile(
+      mergeLearningProgressByProfile(loadLearningProgressByProfile(), learningByProfile),
+    );
+  }
     }
   } catch {
     // Migrace je best-effort; stará data zůstávají použitelná lokálně.
@@ -395,8 +536,220 @@ export function sanitizeSettingsForSync(settings: Settings): Record<string, unkn
   };
 }
 
-/** Dokumenty z lokálních dat (vč. tombstonů) připravené k odeslání. */
-export function buildLocalDocuments(): SyncDocuments {
+
+/* ------------------------------------------------------------------ */
+/* Rozšířené dokumenty 1.20.0: coloring + ui_state (extendedSync)      */
+/* ------------------------------------------------------------------ */
+
+function opsHash(ops: ColoringFillOp[]): string {
+  // Nekryptografický otisk pro detekci změny stránky (djb2).
+  const text = JSON.stringify(ops);
+  let hash = 5381;
+  for (let i = 0; i < text.length; i += 1) hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+  return `${text.length}:${hash.toString(16)}`;
+}
+
+function sanitizeOps(value: unknown): ColoringFillOp[] {
+  if (!Array.isArray(value)) return [];
+  const out: ColoringFillOp[] = [];
+  for (const op of value.slice(-COLORING_MAX_OPS_PER_PAGE)) {
+    if (
+      isRecord(op) &&
+      typeof op.x === "number" && Number.isFinite(op.x) &&
+      typeof op.y === "number" && Number.isFinite(op.y) &&
+      typeof op.c === "string" && op.c.length <= 32
+    ) {
+      out.push({ x: op.x, y: op.y, c: op.c });
+    }
+  }
+  return out;
+}
+
+function loadLocalColoringOps(): Record<string, ColoringFillOp[]> {
+  try {
+    const raw = localStorage.getItem(COLORING_OPS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    const out: Record<string, ColoringFillOp[]> = {};
+    for (const [pageId, ops] of mapEntries(parsed, MAX_SYNC_RECORDS)) {
+      const clean = sanitizeOps(ops);
+      if (clean.length > 0) out[pageId] = clean;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Dokument omalovánek z lokálních dat. Stránka bez razítka nebo
+ * se změněným otiskem dostane čas teď; smazaná stránka (byla
+ * v razítkách, už není v ops) se stane tombstonem.
+ */
+export function buildColoringDocument(now = nowIso()): ColoringDocument {
+  const state = loadSyncState();
+  const local = loadLocalColoringOps();
+  const pages: Record<string, ColoringPageRecord> = {};
+  let stampsChanged = false;
+  for (const [pageId, ops] of Object.entries(local)) {
+    const hash = opsHash(ops);
+    const stamp = state.coloringStamps[pageId];
+    const updatedAt = stamp && stamp.hash === hash ? stamp.updatedAt : now;
+    if (!stamp || stamp.hash !== hash) {
+      state.coloringStamps[pageId] = { hash, updatedAt };
+      stampsChanged = true;
+    }
+    if (state.coloringTombstones[pageId]) {
+      delete state.coloringTombstones[pageId];
+      stampsChanged = true;
+    }
+    pages[pageId] = { ops, updatedAt };
+  }
+  for (const pageId of Object.keys(state.coloringStamps)) {
+    if (!local[pageId] && !state.coloringTombstones[pageId]) {
+      state.coloringTombstones[pageId] = now;
+      stampsChanged = true;
+    }
+  }
+  for (const [pageId, deletedAt] of Object.entries(state.coloringTombstones)) {
+    if (!pages[pageId]) pages[pageId] = { ops: [], updatedAt: deletedAt, deletedAt };
+  }
+  if (stampsChanged) saveSyncState(state);
+  return { pages };
+}
+
+/** Slučování omalovánek po stránkách: novější updatedAt vyhrává, tombstone maže. */
+export function mergeColoring(
+  local: ColoringDocument,
+  remote: ColoringDocument,
+): ColoringDocument {
+  const pages: Record<string, ColoringPageRecord> = {};
+  const collect = (doc: ColoringDocument) => {
+    for (const [pageId, value] of mapEntries(get(doc as unknown as RecordLike, "pages"), MAX_SYNC_RECORDS)) {
+      if (!isRecord(value)) continue;
+      const updatedAt = typeof value.updatedAt === "string" ? value.updatedAt.slice(0, 64) : "";
+      const deletedAt = typeof value.deletedAt === "string" ? value.deletedAt.slice(0, 64) : undefined;
+      const record: ColoringPageRecord = {
+        ops: deletedAt ? [] : sanitizeOps(value.ops),
+        updatedAt,
+        ...(deletedAt ? { deletedAt } : {}),
+      };
+      const prev = pages[pageId];
+      if (!prev || recordTime(record) >= recordTime(prev)) pages[pageId] = record;
+    }
+  };
+  collect(remote);
+  collect(local);
+  return { pages };
+}
+
+/** Zapíše sloučené omalovánky do lokálních dat vč. razítek a tombstonů. */
+export function applyColoringDocument(doc: ColoringDocument): void {
+  const state = loadSyncState();
+  const local: Record<string, ColoringFillOp[]> = {};
+  state.coloringStamps = {};
+  state.coloringTombstones = {};
+  for (const [pageId, value] of mapEntries(get(doc as unknown as RecordLike, "pages"), MAX_SYNC_RECORDS)) {
+    if (!isRecord(value)) continue;
+    const updatedAt = typeof value.updatedAt === "string" ? value.updatedAt.slice(0, 64) : nowIso();
+    if (typeof value.deletedAt === "string" && value.deletedAt) {
+      state.coloringTombstones[pageId] = value.deletedAt.slice(0, 64);
+      continue;
+    }
+    const ops = sanitizeOps(value.ops);
+    if (ops.length === 0) continue;
+    local[pageId] = ops;
+    state.coloringStamps[pageId] = { hash: opsHash(ops), updatedAt };
+  }
+  try {
+    localStorage.setItem(COLORING_OPS_KEY, JSON.stringify(local));
+  } catch {
+    /* plné úložiště omalovánky nesmí shodit synchronizaci */
+  }
+  saveSyncState(state);
+}
+
+function readLocal(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** Dokument ui_state z lokálních klíčů intro/průvodce/volby vstupu. */
+export function buildUiStateDocument(now = nowIso()): UiStateDocument {
+  const state = loadSyncState();
+  const stepRaw = Number.parseInt(readLocal(GUIDE_STEP_KEY) ?? "", 10);
+  const entry = readLocal(ENTRY_CHOICE_KEY);
+  return {
+    introAcknowledged: readLocal(INTRO_ACK_KEY),
+    guideStep: Number.isFinite(stepRaw) ? Math.min(6, Math.max(0, stepRaw)) : 0,
+    guideDone: readLocal(GUIDE_DONE_KEY) === "1",
+    guideOffered: readLocal(GUIDE_OFFERED_KEY) === "1",
+    entryChoice: entry === "web" || entry === "pwa" || entry === "apk" ? entry : null,
+    updatedAt: state.uiStateUpdatedAt ?? now,
+  };
+}
+
+function sanitizeUiState(value: unknown): UiStateDocument | null {
+  if (!isRecord(value)) return null;
+  const entry = value.entryChoice;
+  return {
+    introAcknowledged:
+      typeof value.introAcknowledged === "string" ? value.introAcknowledged.slice(0, 64) : null,
+    guideStep:
+      typeof value.guideStep === "number" && Number.isFinite(value.guideStep)
+        ? Math.min(6, Math.max(0, Math.floor(value.guideStep)))
+        : 0,
+    guideDone: value.guideDone === true,
+    guideOffered: value.guideOffered === true,
+    entryChoice: entry === "web" || entry === "pwa" || entry === "apk" ? entry : null,
+    updatedAt: typeof value.updatedAt === "string" ? value.updatedAt.slice(0, 64) : "",
+  };
+}
+
+/** Slučování ui_state: poslední zápis podle updatedAt. */
+export function mergeUiState(
+  local: UiStateDocument,
+  remote: UiStateDocument,
+): UiStateDocument {
+  const cleanLocal = sanitizeUiState(local) ?? local;
+  const cleanRemote = sanitizeUiState(remote);
+  if (!cleanRemote) return cleanLocal;
+  return recordTime(cleanRemote) > recordTime(cleanLocal) ? cleanRemote : cleanLocal;
+}
+
+/** Zapíše ui_state do lokálních klíčů (cookie souhlas ani safetyExit se nedotýká). */
+export function applyUiStateDocument(doc: UiStateDocument): void {
+  const clean = sanitizeUiState(doc);
+  if (!clean) return;
+  try {
+    const write = (key: string, value: string | null) => {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    };
+    write(INTRO_ACK_KEY, clean.introAcknowledged);
+    write(GUIDE_STEP_KEY, clean.guideDone ? null : String(clean.guideStep));
+    write(GUIDE_DONE_KEY, clean.guideDone ? "1" : null);
+    write(GUIDE_OFFERED_KEY, clean.guideOffered ? "1" : null);
+    write(ENTRY_CHOICE_KEY, clean.entryChoice);
+  } catch {
+    /* úložiště nedostupné */
+  }
+  const state = loadSyncState();
+  state.uiStateUpdatedAt = clean.updatedAt || state.uiStateUpdatedAt;
+  saveSyncState(state);
+}
+
+/**
+ * Dokumenty z lokálních dat (vč. tombstonů) připravené k odeslání.
+ * Rozšířené dokumenty (coloring/ui_state) se přidají jen s
+ * extendedSync=true (přepínač extendedSync zapnutý); výchozí
+ * starý režim je beze změny.
+ */
+export function buildLocalDocuments(
+  options: { extendedSync?: boolean } = {},
+): SyncDocuments {
   const state = loadSyncState();
   const { profiles, settings } = loadProfilesAndSettings();
   const profileRecords = new Map<string, SyncRecord<ChildProfile>>();
@@ -409,15 +762,24 @@ export function buildLocalDocuments(): SyncDocuments {
   for (const s of loadCustomScenarios()) {
     scenarioRecords.set(s.id, { ...s, updatedAt: s.updatedAt ?? nowIso() });
   }
+  const progressByProfile = loadProgressByProfile();
+  // Pokrok naučných modulů (1.20.0) jede v progress dokumentu
+  // pod klíči learning:<modul>:<dovednost>, slučování max.
+  for (const [pid, learning] of Object.entries(loadLearningProgressByProfile())) {
+    progressByProfile[pid] = { ...(progressByProfile[pid] ?? {}), ...toSyncProgress(learning) };
+  }
   return {
     profiles: { records: [...profileRecords.values()] },
-    progress: { byProfile: loadProgressByProfile() },
+    progress: { byProfile: progressByProfile },
     badges: { byProfile: loadBadgesByProfile() },
     custom_scenarios: { records: [...scenarioRecords.values()] },
     settings: {
       ...sanitizeSettingsForSync(settings),
       updatedAt: state.settingsUpdatedAt ?? nowIso(),
     },
+    ...(options.extendedSync
+      ? { coloring: buildColoringDocument(), ui_state: buildUiStateDocument() }
+      : {}),
   };
 }
 
@@ -529,7 +891,7 @@ export function mergeBadges(
 }
 
 /** Bezpečné vytažení části dokumentu (tvaru ze serveru se nevěří). */
-function docPart(docs: unknown, key: SyncDocKey): RecordLike {
+function docPart(docs: unknown, key: AnySyncDocKey): RecordLike {
   if (!isRecord(docs)) return {};
   const part = get(docs, key);
   return isRecord(part) ? part : {};
@@ -551,6 +913,12 @@ export function mergeDocuments(
   const useRemoteSettings =
     Object.keys(remoteSettings).length > 0 &&
     settingsTime(remoteSettings) > settingsTime(localSettings);
+  // Rozšířené dokumenty se slučují, jen když je aspoň jedna strana
+  // nese (tj. extendedSync byl zapnutý); jinak v výsledku chybí.
+  const localColoring = (local as SyncDocuments | null)?.coloring;
+  const remoteColoring = (remote as Partial<SyncDocuments> | null)?.coloring;
+  const localUiState = (local as SyncDocuments | null)?.ui_state;
+  const remoteUiState = (remote as Partial<SyncDocuments> | null)?.ui_state;
   return {
     profiles: {
       records: mergeRecords(
@@ -589,6 +957,22 @@ export function mergeDocuments(
       ),
     },
     settings: useRemoteSettings ? remoteSettings : localSettings,
+    ...(localColoring || remoteColoring
+      ? {
+          coloring: mergeColoring(
+            localColoring ?? { pages: {} },
+            remoteColoring ?? { pages: {} },
+          ),
+        }
+      : {}),
+    ...(localUiState || remoteUiState
+      ? {
+          ui_state:
+            localUiState && remoteUiState
+              ? mergeUiState(localUiState, remoteUiState)
+              : (localUiState ?? remoteUiState),
+        }
+      : {}),
   };
 }
 
@@ -662,6 +1046,17 @@ export function applyDocuments(docs: SyncDocuments): void {
     }
   }
   saveProgressByProfile(progress);
+  // Pokrok modulů zpět do lokálního úložiště učení (max, bez ztráty).
+  const learningByProfile: Record<string, ReturnType<typeof fromSyncProgress>> = {};
+  for (const [pid, byScenario] of Object.entries(progress)) {
+    const learning = fromSyncProgress(byScenario);
+    if (Object.keys(learning).length > 0) learningByProfile[pid] = learning;
+  }
+  if (Object.keys(learningByProfile).length > 0) {
+    saveLearningProgressByProfile(
+      mergeLearningProgressByProfile(loadLearningProgressByProfile(), learningByProfile),
+    );
+  }
   saveBadgesByProfile(
     validateBadgesByProfile(get(docPart(docs, "badges"), "byProfile"), BADGE_IDS),
   );
@@ -704,6 +1099,9 @@ export function applyDocuments(docs: SyncDocuments): void {
     state.settingsUpdatedAt = docsSettings.updatedAt.slice(0, 64);
   }
   saveSyncState(state);
+  // Rozšířené dokumenty jen když jsou v sadě (extendedSync zapnutý).
+  if (docs?.coloring) applyColoringDocument(docs.coloring);
+  if (docs?.ui_state) applyUiStateDocument(docs.ui_state);
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(SYNC_APPLIED_EVENT));
   }
@@ -733,7 +1131,7 @@ async function syncFetch<T>(
 }
 
 export interface SyncManifestEntry {
-  docKey: SyncDocKey;
+  docKey: AnySyncDocKey;
   docId: string;
   version: number;
   updatedAt: string;
@@ -757,7 +1155,7 @@ export async function fetchSyncManifest(
   return data.documents.filter(
     (entry): entry is SyncManifestEntry =>
       isRecord(entry) &&
-      (SYNC_DOC_KEYS as string[]).includes(entry.docKey as string) &&
+      (ALL_SYNC_DOC_KEYS as string[]).includes(entry.docKey as string) &&
       typeof entry.version === "number" &&
       Number.isInteger(entry.version) &&
       entry.version >= 0,
@@ -771,10 +1169,23 @@ export type InitialSyncMode = "merge" | "server" | "device";
  * lokální změny. Offline selhání nechá dokumenty ve frontě (dirty)
  * a nikdy neblokuje trénink. Vrací stav pro UI rodiče.
  */
+export interface SyncNowOptions {
+  /**
+   * Přepínač extendedSync (lib/featureFlags). Výchozí false =
+   * fail closed: coloring/ui_state se nestahují ani nenahrávají.
+   */
+  extendedSync?: boolean;
+}
+
 export async function syncNow(
   apiBase: string,
   mode: InitialSyncMode = "merge",
+  options: SyncNowOptions = {},
 ): Promise<SyncState> {
+  const extendedSync = options.extendedSync === true;
+  const activeKeys: AnySyncDocKey[] = extendedSync
+    ? ALL_SYNC_DOC_KEYS
+    : SYNC_DOC_KEYS;
   const state = loadSyncState();
   if (!getSessionToken()) {
     state.lastError = "Nejste přihlášeni.";
@@ -785,10 +1196,24 @@ export async function syncNow(
     migrateLocalIds();
     const manifest = await fetchSyncManifest(apiBase);
     const remote: Partial<SyncDocuments> = {};
-    const remoteVersions: Partial<Record<SyncDocKey, number>> = {};
+    const remoteVersions: Partial<Record<AnySyncDocKey, number>> = {};
+    const knownVersion = (key: AnySyncDocKey): number =>
+      (EXTENDED_SYNC_DOC_KEYS as string[]).includes(key)
+        ? (state.extendedVersions[key as ExtendedSyncDocKey] ?? 0)
+        : (state.versions[key as SyncDocKey] ?? 0);
+    const storeVersion = (key: AnySyncDocKey, version: number) => {
+      if ((EXTENDED_SYNC_DOC_KEYS as string[]).includes(key)) {
+        state.extendedVersions[key as ExtendedSyncDocKey] = version;
+      } else {
+        state.versions[key as SyncDocKey] = version;
+      }
+    };
     for (const entry of manifest) {
+      // Vypnutý extendedSync: nové dokumenty na serveru ignorovat,
+      // nestahovat a nepřepisovat (starý režim beze změny).
+      if (!activeKeys.includes(entry.docKey)) continue;
       remoteVersions[entry.docKey] = entry.version;
-      if (mode !== "device" && (state.versions[entry.docKey] ?? 0) !== entry.version) {
+      if (mode !== "device" && knownVersion(entry.docKey) !== entry.version) {
         const { status, data } = await syncFetch<{
           ok: boolean;
           payload?: unknown;
@@ -799,7 +1224,7 @@ export async function syncNow(
         }
       }
     }
-    const local = buildLocalDocuments();
+    const local = buildLocalDocuments({ extendedSync });
     const merged =
       mode === "server" && Object.keys(remote).length > 0
         ? mergeDocuments(
@@ -809,6 +1234,12 @@ export async function syncNow(
               badges: remote.badges ?? local.badges,
               custom_scenarios: remote.custom_scenarios ?? local.custom_scenarios,
               settings: remote.settings ?? local.settings,
+              ...(extendedSync
+                ? {
+                    coloring: remote.coloring ?? local.coloring,
+                    ui_state: remote.ui_state ?? local.ui_state,
+                  }
+                : {}),
             },
             {},
           )
@@ -817,7 +1248,7 @@ export async function syncNow(
           : mergeDocuments(local, remote);
     applyDocuments(merged);
 
-    for (const docKey of SYNC_DOC_KEYS) {
+    for (const docKey of activeKeys) {
       const payload = merged[docKey];
       const baseVersion = remoteVersions[docKey] ?? 0;
       const unchanged =
@@ -825,7 +1256,7 @@ export async function syncNow(
         remote[docKey] !== undefined &&
         JSON.stringify(remote[docKey]) === JSON.stringify(payload);
       if (unchanged) {
-        state.versions[docKey] = baseVersion;
+        storeVersion(docKey, baseVersion);
         continue;
       }
       let attempt = await syncFetch<{
@@ -856,9 +1287,10 @@ export async function syncNow(
       if (attempt.status !== 200 || !attempt.data.ok) {
         throw new Error(attempt.data.error ?? "Synchronizace se nezdařila.");
       }
-      state.versions[docKey] = attempt.data.version ?? baseVersion + 1;
+      storeVersion(docKey, attempt.data.version ?? baseVersion + 1);
     }
     state.dirty = [];
+    if (extendedSync) state.extendedDirty = [];
     state.lastSyncAt = nowIso();
     state.lastError = null;
   } catch (e) {
@@ -866,6 +1298,9 @@ export async function syncNow(
       e instanceof Error ? e.message : "Synchronizace čeká na připojení.";
     // Dokumenty zůstávají ve frontě pro další pokus.
     if (state.dirty.length === 0) state.dirty = [...SYNC_DOC_KEYS];
+    if (extendedSync && state.extendedDirty.length === 0) {
+      state.extendedDirty = [...EXTENDED_SYNC_DOC_KEYS];
+    }
   }
   saveSyncState(state);
   return state;

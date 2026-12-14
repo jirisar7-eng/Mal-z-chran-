@@ -327,7 +327,7 @@ test("P1-3 fetchMe: 401 staré session token z zařízení smaže", async () => 
   }
 });
 
-test("P0 APK 1.18.7: v klientském kódu není odkaz na stažení .apk", () => {
+test("APK 1.20.0 beta: klient nenabízí starou APK 1.18.7, stažení jen přes server", () => {
   for (const file of [
     "src/components/DownloadApkScreen.tsx",
     "src/components/LandingScreen.tsx",
@@ -335,13 +335,13 @@ test("P0 APK 1.18.7: v klientském kódu není odkaz na stažení .apk", () => {
     "src/components/help/HelpStart.tsx",
   ]) {
     const src = read(file);
-    assert.ok(!src.includes(".apk"), `${file}: odkaz na soubor APK`);
-    assert.ok(!src.includes("Stáhnout APK"), `${file}: nabídka stažení APK`);
+    assert.ok(!src.includes("1.18.7.apk"), `${file}: odkaz na starou APK`);
+    assert.ok(!src.includes("bezpecne-se-samem-1.20.0.apk"), `${file}: tvrdý odkaz na soubor APK místo serverového apkUrl`);
     assert.ok(!src.includes("ke stažení níže"), `${file}: nabídka stažení APK`);
   }
   const landing = read("src/components/LandingScreen.tsx");
-  assert.ok(landing.includes("Proč APK zatím není ke stažení"), "landing: chybí informace o APK");
+  assert.ok(landing.includes("O Android aplikaci (APK) 1.20.1 beta"), "landing: chybí informace o APK");
   const versionJson = JSON.parse(read("version.json")) as { version: string; apkUrl?: string };
-  assert.equal(versionJson.version, "1.19.4");
+  assert.equal(versionJson.version, "1.20.1");
   assert.equal(versionJson.apkUrl, undefined);
 });

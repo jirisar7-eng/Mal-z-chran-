@@ -18,6 +18,7 @@ import { fetchOrNetworkError, getSessionToken } from "./serverAi";
 import type { FeatureFlagKey } from "./featureFlags";
 import { SAFETY_EXIT_ACTIVE } from "./safetyExit";
 import { APP_VERSION } from "../data/changelog";
+import { clientPlatform } from "./androidShell";
 
 export const LICENSE_PRODUCT_ID = "BEZPECNE_SE_SAMEM";
 export const LICENSE_GRACE_DAYS = 30;
@@ -47,7 +48,7 @@ export const COMMUNITY_ENTITLEMENTS: Entitlement[] = ["sam.training.core"];
 /** Lidské popisky entitlementů pro rodiče i administraci. */
 export const ENTITLEMENT_LABELS: Record<Entitlement, string> = {
   "sam.training.core": "základní trénink",
-  "sam.school.mode": "školní režim (zatím se připravuje)",
+  "sam.school.mode": "školní správa tříd a žáků (zatím se připravuje)",
   "sam.print.pack": "tiskové balíčky",
   "sam.safety_exit": "skutečné volání (zatím neaktivní)",
   "branding.partner": "logo partnera",
@@ -331,6 +332,7 @@ export async function verifyLicenseOnline(
       token: token.trim(),
       instanceId: options.instanceId ?? licenseInstanceId(),
       version: options.version ?? APP_VERSION,
+      platform: clientPlatform(),
     }),
   });
   const data = (await res.json().catch(() => null)) as {

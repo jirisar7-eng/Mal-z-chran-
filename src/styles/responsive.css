@@ -146,3 +146,15 @@ img, svg { max-width: 100%; }
   .bubble.disp.call-bubble { padding: 10px 14px; margin-bottom: 10px; }
   .call-card .opt { min-height: 56px; }
 }
+
+/* --- Landscape / split-screen: obsah musí jít doscrollovat celý
+   nad pevnou spodní navigaci (1.20.1 QA). Při malé výšce okna
+   (telefon na šířku, rozdělená obrazovka tabletu) navigace
+   zabírá velkou část výšky a poslední řádky Nastavení — Jazyk,
+   Vánoční vzhled, sticky Zpět/Uložit — pod ní mizely. Větší
+   spodní odsazení + scroll-padding; trénink (.wrap-training)
+   si drží svou přesnou mezeru, tam navigace není. --- */
+@media (orientation: landscape), (max-height: 560px) {
+  html { scroll-padding-bottom: calc(var(--bottom-nav-clearance, 78px) + 32px); }
+  .wrap:not(.wrap-training) { padding-bottom: calc(var(--bottom-nav-clearance, 78px) + 32px); }
+}

@@ -196,6 +196,19 @@ export function validateAudience(value: unknown): Audience | undefined {
   return isValidAudience(value) ? value : undefined;
 }
 
+/** Režim učení podle potřeb (1.20.0), nebo undefined = neurčeno. */
+export function validateLearningMode(
+  value: unknown,
+): ChildProfile["learningMode"] {
+  return value === "preschool" ||
+    value === "school" ||
+    value === "simple" ||
+    value === "adult" ||
+    value === "senior"
+    ? value
+    : undefined;
+}
+
 /** Přístup do domu pro krizovou kartu: jen známý stav, jinak „neuvedeno". */
 function validateAccess(value: unknown): AccessInfo {
   const fallback: AccessInfo = { state: "neuvedeno", note: "" };
@@ -274,6 +287,8 @@ function validateProfileInner(value: unknown): ChildProfile {
   };
   const audience = validateAudience(p.audience);
   if (audience) profile.audience = audience;
+  const learningMode = validateLearningMode(p.learningMode);
+  if (learningMode) profile.learningMode = learningMode;
   if (typeof p.updatedAt === "string") profile.updatedAt = p.updatedAt.slice(0, 64);
   if (typeof p.deletedAt === "string") profile.deletedAt = p.deletedAt.slice(0, 64);
   return profile;
@@ -502,6 +517,10 @@ function validateSettingsInner(value: unknown, defaults: Settings): Settings {
       typeof v.musicVolume === "number" && Number.isFinite(v.musicVolume)
         ? Math.min(1, Math.max(0, v.musicVolume))
         : (defaults.musicVolume ?? 0.25),
+    activityImageSource:
+      v.activityImageSource === "arasaac" || v.activityImageSource === "none"
+        ? v.activityImageSource
+        : "generated",
     ...(typeof v.christmasTheme === "boolean"
       ? { christmasTheme: v.christmasTheme }
       : {}),

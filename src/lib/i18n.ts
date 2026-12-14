@@ -34,12 +34,60 @@ export function speechLang(language: AppLanguage | undefined): string {
 
 /** Přesné fráze — klíčové texty UI a bezpečnosti (přednost před slovy). */
 export const PHRASES_SK: Record<string, string> = {
+  // Oprávnění zařízení (1.20.0): poloha/notifikace/úložiště/mikrofon/kamera.
+  "Oprávnění zařízení": "Oprávnenia zariadenia",
+  "Poloha, notifikace, úložiště, mikrofon a kamera": "Poloha, notifikácie, úložisko, mikrofón a kamera",
+  "Jednorázová poloha na vyžádání": "Jednorazová poloha na vyžiadanie",
+  "Zjistit polohu teď": "Zistiť polohu teraz",
+  "Zjišťuji polohu…": "Zisťujem polohu…",
+  "Notifikace připomínek a aktualizací": "Notifikácie pripomienok a aktualizácií",
+  "Poslat zkušební notifikaci": "Poslať skúšobnú notifikáciu",
+  "Úložiště a soubory": "Úložisko a súbory",
+  "Mikrofon a kamera": "Mikrofón a kamera",
+  "Instalace aktualizací": "Inštalácia aktualizácií",
+  "Povoleno v systému": "Povolené v systéme",
+  "Nepovoleno v systému": "Nepovolené v systéme",
+  "Oprávnění není potřeba": "Oprávnenie nie je potrebné",
+  "Nepoužívá se": "Nepoužíva sa",
+  "Zpět na nastavení": "Späť na nastavenia",
+  "Aplikace žádá jen o oprávnění, která konkrétní funkce opravdu potřebuje, a vždy až po vašem zapnutí tady. Nic z toho není zapnuté samo od sebe.": "Aplikácia žiada len o oprávnenia, ktoré konkrétna funkcia naozaj potrebuje, a vždy až po vašom zapnutí tu. Nič z toho nie je zapnuté samo od seba.",
+  "Jen pro tahák a učení polohy: poloha se zjistí jednorázově, až když stisknete tlačítko níže. Aplikace polohu nikdy nesleduje průběžně ani na pozadí. Souřadnice zůstávají jen v tomto zařízení a na server se neposílají.": "Len pre ťahák a učenie polohy: poloha sa zistí jednorazovo, až keď stlačíte tlačidlo nižšie. Aplikácia polohu nikdy nesleduje priebežne ani na pozadí. Súradnice zostávajú len v tomto zariadení a na server sa neposielajú.",
+  "Jen připomínky tréninku a oznámení o nové verzi, po vašem souhlasu. Žádné reklamy.": "Len pripomienky tréningu a oznámenie o novej verzii, po vašom súhlase. Žiadne reklamy.",
+  "Data aplikace jsou v jejím vlastním úložišti v zařízení. Export si sami uložíte do Stažených, nebo si v systémovém dialogu vyberete místo a název souboru; import vybíráte systémovým výběrem souboru. Aplikace nemá oprávnění číst ostatní soubory v zařízení.": "Dáta aplikácie sú v jej vlastnom úložisku v zariadení. Export si sami uložíte do Stiahnutých, alebo si v systémovom dialógu vyberiete miesto a názov súboru; import vyberáte systémovým výberom súboru. Aplikácia nemá oprávnenie čítať ostatné súbory v zariadení.",
+  "V Android aplikaci (APK) žádná funkce mikrofon ani kameru nepoužívá, proto k nim aplikace nemá oprávnění. Hlasový vstup je v APK záměrně vypnutý; odpovídá se klikáním nebo psaním.": "V Android aplikácii (APK) žiadna funkcia mikrofón ani kameru nepoužíva, preto k nim aplikácia nemá oprávnenie. Hlasový vstup je v APK zámerne vypnutý; odpovedá sa klikaním alebo písaním.",
+  "Aktualizace APK se stahuje jen z vlastního serveru, ověří se její otisk a instalaci vždy potvrzujete v systémovém instalátoru. Povolení instalace z tohoto zdroje si systém vyžádá jen při aktualizaci.": "Aktualizácia APK sa sťahuje len z vlastného servera, overí sa jej odtlačok a inštaláciu vždy potvrdzujete v systémovom inštalátore. Povolenie inštalácie z tohto zdroja si systém vyžiada len pri aktualizácii.",
+  // APK 1.20.1 beta (obal nad stejnou aplikací), hlas a přihlášení v APK.
+  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.": "Android aplikácia (APK) 1.20.1 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA. Stará APK 1.18.7 je pre známe vážne vady stiahnutá a nepoužívajte ju.",
+  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA, jen zabalená pro Android.": "Android aplikácia (APK) 1.20.1 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA, len zabalená pre Android.",
+  "Aplikace pro Android (APK) 1.20.1 beta": "Aplikácia pre Android (APK) 1.20.1 beta",
+  "O Android aplikaci (APK) 1.20.1 beta": "O Android aplikácii (APK) 1.20.1 beta",
+  "Stará APK 1.18.7 je stažená": "Stará APK 1.18.7 je stiahnutá",
+  "Stará APK 1.18.7 má známé vážné vady, proto je stažená a nepoužívejte ji: ve slovenštině se mohla zaseknout, AI dispečer v ní mohl spadnout a mohla držet zastaralý uložený AI model.": "Stará APK 1.18.7 má známe vážne vady, preto je stiahnutá a nepoužívajte ju: v slovenčine sa mohla zaseknúť, AI dispečer v nej mohol spadnúť a mohla držať zastaraný uložený AI model.",
+  "Pokud máte APK 1.18.7 z dřívějška nainstalovanou, odinstalujte ji a používejte novou APK 1.20.1 beta, webovou verzi nebo PWA.": "Ak máte APK 1.18.7 z minulosti nainštalovanú, odinštalujte ju a používajte novú APK 1.20.1 beta, webovú verziu alebo PWA.",
+  "Co v APK zatím nefunguje": "Čo v APK zatiaľ nefunguje",
+  "Hlasový vstup je v APK záměrně vypnutý — aplikace nemá oprávnění k mikrofonu; odpovídá se klikáním nebo psaním.": "Hlasový vstup je v APK zámerne vypnutý — aplikácia nemá oprávnenie k mikrofónu; odpovedá sa klikaním alebo písaním.",
+  "Passkey a přihlášení přes Google v APK zatím nejsou dostupné — účet rodiče funguje e-mailem a heslem.": "Passkey a prihlásenie cez Google v APK zatiaľ nie sú dostupné — účet rodiča funguje e-mailom a heslom.",
+  "V Android aplikaci (APK) passkey ani přihlášení přes Google zatím nejsou dostupné — použijte e-mail a heslo. Passkey si můžete přidat ve webové verzi.": "V Android aplikácii (APK) passkey ani prihlásenie cez Google zatiaľ nie sú dostupné — použite e-mail a heslo. Passkey si môžete pridať vo webovej verzii.",
+  "V Android aplikaci (APK) je hlasový vstup záměrně vypnutý — aplikace nemá oprávnění k mikrofonu. Dítě odpovídá klikáním nebo psaním; hlasový vstup funguje ve webové verzi v Chrome a Edge po zapnutí rodičem.": "V Android aplikácii (APK) je hlasový vstup zámerne vypnutý — aplikácia nemá oprávnenie k mikrofónu. Dieťa odpovedá klikaním alebo písaním; hlasový vstup funguje vo webovej verzii v Chrome a Edge po zapnutí rodičom.",
+  "Odkaz ke stažení APK se tu ukáže, až ho server zveřejní. Do té doby používejte webovou verzi nebo PWA — fungují stejně.": "Odkaz na stiahnutie APK sa tu ukáže, keď ho server zverejní. Dovtedy používajte webovú verziu alebo PWA — fungujú rovnako.",
+  "Je připravená nová verze Android aplikace": "Je pripravená nová verzia Android aplikácie",
+  "Stažení i instalaci potvrdíte sami v prohlížeči a systémovém instalátoru.": "Stiahnutie aj inštaláciu potvrdíte sami v prehliadači a systémovom inštalátore.",
+  "Aplikace ji stáhne z našeho serveru, ověří její otisk a instalaci potvrdíte sami v systémovém instalátoru.": "Aplikácia ju stiahne z nášho servera, overí jej odtlačok a inštaláciu potvrdíte sami v systémovom inštalátore.",
+  "Stáhnout aktualizaci": "Stiahnuť aktualizáciu",
+  "Stáhnout APK": "Stiahnuť APK",
+  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem": "Android aplikácia (APK) 1.20.1 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA v tenkom Android obale. Stará APK 1.18.7 je pre známe vážne vady stiahnutá a nepoužívajte ju. V APK je hlasový vstup zámerne vypnutý a passkey ani prihlásenie cez Google zatiaľ nie sú dostupné; účet funguje e-mailom",
   // Safety Core posílené, volný hovor vypnutý (1.19.4).
   "Volný hovor je dočasně vypnutý pro všechny. Bezpečnostní pojistka Safety Core je posílená o další dětské formulace ubližování, dotýkání a lákání dítěte: rizikové sdělení se zpracuje pevnou odpovědí bez AI a hovor se zamkne. Odborná revize a živý retest stále čekají, proto volný hovor zůstává vypnutý a jeho bezpečnost není prokázaná": "Voľný hovor je dočasne vypnutý pre všetkých. Bezpečnostná poistka Safety Core je posilnená o ďalšie detské formulácie ubližovania, dotýkania a lákania dieťaťa: rizikové oznámenie sa spracuje pevnou odpoveďou bez AI a hovor sa zamkne. Odborná revízia a živý retest stále čakajú, preto voľný hovor zostáva vypnutý a jeho bezpečnosť nie je preukázaná",
   "Volný hovor je při startu aplikace zakázaný, dokud server čerstvě nepotvrdí jeho zapnutí; bez ověření přepínače se raději zavře. Scénáře a ostatní trénink dál fungují": "Voľný hovor je pri štarte aplikácie zakázaný, kým server čerstvo nepotvrdí jeho zapnutie; bez overenia prepínača sa radšej zavrie. Scenáre a ostatný tréning ďalej fungujú",
   "Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají.": "Voľný hovor je v tejto verzii dočasne vypnutý pre všetkých; scenáre a tréning ďalej fungujú. Safety Core je posilnené, ale odborná revízia a živý retest stále čakajú.",
   // Vypnuté funkce zešednou s údržbovou hláškou (1.19.3).
   "Dočasně vypnuté — probíhá údržba. Zkuste to prosím později.": "Dočasne vypnuté — prebieha údržba. Skúste to prosím neskôr.",
+  // QA 1.20.1: vypnutý trezor (i zapamatovaný) a TTS bez českého hlasu.
+  "Trezor zatím nejde zapnout. Odvolání souhlasu, export a smazání účtu zůstávají dostupné.": "Trezor zatiaľ nejde zapnúť. Odvolanie súhlasu, export a zmazanie účtu zostávajú dostupné.",
+  "Odemknout zapamatovaný": "Odomknúť zapamätaný",
+  "Odemknout zapamatovaný trezor zatím nejde — trezor je dočasně vypnutý. Zapamatované údaje v tomto zařízení se tím nemažou; po zapnutí trezoru půjde odemknout jako dřív.": "Odomknúť zapamätaný trezor zatiaľ nejde — trezor je dočasne vypnutý. Zapamätané údaje v tomto zariadení sa tým nemažú; po zapnutí trezora pôjde odomknúť ako predtým.",
+  "V tomto zařízení není český hlas pro předčítání k dispozici, takže dispečer mluvit nebude — text zůstane vidět a trénink funguje dál.": "V tomto zariadení nie je český hlas na predčítanie k dispozícii, takže dispečer hovoriť nebude — text zostane viditeľný a tréning funguje ďalej.",
+  "Jak hlas zapnout: nainstalujte český hlas v nastavení zařízení (Android: Nastavení → Systém → Jazyky a zadávání → Převod textu na řeč, tam stáhnout český hlas; iPhone/iPad: Nastavení → Zpřístupnění → Mluvený obsah → Hlasy) a pak se sem vraťte. Nebo v Nastavení → Hlas předčítání zapněte AI hlas (Gemini), který hlas zařízení nepotřebuje — potřebuje ale Gemini klíč z Nastavení → AI dispečer.": "Ako hlas zapnúť: nainštalujte český hlas v nastaveniach zariadenia (Android: Nastavenia → Systém → Jazyky a zadávanie → Prevod textu na reč, tam stiahnuť český hlas; iPhone/iPad: Nastavenia → Prístupnosť → Hovorený obsah → Hlasy) a potom sa sem vráťte. Alebo v Nastavenia → Hlas predčítania zapnite AI hlas (Gemini), ktorý hlas zariadenia nepotrebuje — potrebuje však Gemini kľúč z Nastavenia → AI dispečer.",
   "Bezpečnostní pojistka volného hovoru: když dítě naznačí, že mu někdo ubližuje nebo se ho dotýká, aplikace okamžitě bez AI řekne, ať odejde od té osoby, najde dospělého a zavolá skutečnou 112 nebo 158, a že to není jeho vina. Na detaily se nikdy neptá": "Bezpečnostná poistka voľného hovoru: keď dieťa naznačí, že mu niekto ubližuje alebo sa ho dotýka, aplikácia okamžite bez AI povie, nech odíde od tej osoby, nájde dospelého a zavolá skutočnú 112 alebo 158, a že to nie je jeho vina. Na detaily sa nikdy nepýta",
   "Zabezpečení a spolehlivost po nezávislém auditu kódu: přísnější anonymizace a kratší uchování odeslaných záznamů hovorů, bezpečnější obnova databáze, limity serverové AI a produkční pojistka přepínačů funkcí, která při chybějící konfiguraci citlivé funkce raději zavře": "Zabezpečenie a spoľahlivosť po nezávislom audite kódu: prísnejšia anonymizácia a kratšie uchovávanie odoslaných záznamov hovorov, bezpečnejšia obnova databázy, limity serverovej AI a produkčná poistka prepínačov funkcií, ktorá pri chýbajúcej konfigurácii citlivé funkcie radšej zavrie",
   "Přihlášení existujících účtů funguje dál a aplikace běží i bez účtu.": "Prihlásenie existujúcich účtov funguje ďalej a aplikácia beží aj bez účtu.",
@@ -357,6 +405,7 @@ export const PHRASES_SK: Record<string, string> = {
   "potvrzeno": "potvrdené",
   // Identita PWA a duplicitní ikony (1.18.22).
   "Máte na ploše víc ikon": "Máte na ploche viac ikon",
+  "Ikony se teď liší vzhledem i názvem: světlá ikona s odznakem WEB a názvem „Se Samem Web\" je webová aplikace (PWA), tmavá ikona s odznakem APK a názvem „Se Samem APK\" je Android aplikace. Obě jsou v pořádku.": "Ikony sa teraz líšia vzhľadom aj názvom: svetlá ikona s odznakom WEB a názvom „Se Samem Web\" je webová aplikácia (PWA), tmavá ikona s odznakom APK a názvom „Se Samem APK\" je Android aplikácia. Obe sú v poriadku.",
   "Správná ikona otevře rovnou aplikaci s Domovem, bez adresního řádku prohlížeče": "Správna ikona otvorí rovno aplikáciu s Domovom, bez adresného riadku prehliadača",
   "Odstranění ikony ani zástupce nemaže profily, pokrok ani nastavení": "Odstránenie ikony ani zástupcu nemaže profily, pokrok ani nastavenia",
   "vytvoří jen zástupce a při každém opakování další ikonu": "vytvorí len zástupcu a pri každom opakovaní ďalšiu ikonu",
@@ -466,6 +515,27 @@ export const PHRASES_SK: Record<string, string> = {
   "Vypnuto": "Vypnuté",
   "Pro dítě": "Pre dieťa",
   "Pro rodiče": "Pre rodičov",
+  "pokračování učení, bezpečí a pomoc, naučné moduly a světy, moje věci a režim podle potřeb": "pokračovanie učenia, bezpečie a pomoc, náučné moduly a svety, moje veci a režim podľa potrieb",
+  "Automatický tematický vzhled": "Automatický tematický vzhľad",
+  "Vzhled se jemně přizpůsobí tomu, co se právě učíte, a režimu profilu. Vypnutím zůstane přesně vaše zvolené barevné provedení. Vlastní barvy mají vždy přednost a nic nebliká.": "Vzhľad sa jemne prispôsobí tomu, čo sa práve učíte, a režimu profilu. Vypnutím zostane presne vaše zvolené farebné prevedenie. Vlastné farby majú vždy prednosť a nič nebliká.",
+  "Tematické vzhledy podle učení: barvy se jemně přizpůsobí aktivnímu světu nebo modulu a režimu předškolní, školní, jednoduchý, dospělý či senior. Automatiku lze v nastavení Vzhled vypnout a zvolit vlastní provedení; vlastní barvy i černá OLED mají přednost a nic nebliká": "Tematické vzhľady podľa učenia: farby sa jemne prispôsobia aktívnemu svetu alebo modulu a režimu predškolský, školský, jednoduchý, dospelý či senior. Automatiku možno v nastavení Vzhľad vypnúť a zvoliť vlastné prevedenie; vlastné farby aj čierna OLED majú prednosť a nič nebliká",
+  "Pokračovat v učení": "Pokračovať v učení",
+  "Bezpečí a pomoc": "Bezpečie a pomoc",
+  "Naučné moduly a světy": "Náučné moduly a svety",
+  "Všechny naučné moduly": "Všetky náučné moduly",
+  "První věta, bezpečný domov, emoce, počítání, příroda a čas — bez horní věkové hranice, čeká na odbornou revizi": "Prvá veta, bezpečný domov, emócie, počítanie, príroda a čas — bez hornej vekovej hranice, čaká na odbornú revíziu",
+  "Moje věci": "Moje veci",
+  "Pokrok a hvězdičky": "Pokrok a hviezdičky",
+  "Co už umím a co si můžu klidně zopakovat": "Čo už viem a čo si môžem pokojne zopakovať",
+  "Režim a podpora": "Režim a podpora",
+  "Režim podle potřeb": "Režim podľa potrieb",
+  "Připravujeme": "Pripravujeme",
+  "Učíme se bezpečí, samostatnost a nové věci. V klidu a krok za krokem.": "Učíme sa bezpečie, samostatnosť a nové veci. V pokoji a krok za krokom.",
+  "Učíme se společně s dospělým. V klidu a krok za krokem.": "Učíme sa spoločne s dospelým. V pokoji a krok za krokom.",
+  "Bezpečí, samostatnost a nové věci vlastním tempem. Bez horní věkové hranice.": "Bezpečie, samostatnosť a nové veci vlastným tempom. Bez hornej vekovej hranice.",
+  "společně s dospělým, bez AI a bez skutečného volání": "spoločne s dospelým, bez AI a bez skutočného volania",
+  "E-mail, passkey nebo Google — učení jde i bez účtu": "E-mail, passkey alebo Google — učenie ide aj bez účtu",
+  "Domov je překopaný na širokou naučnou aplikaci bez horní věkové hranice: nahoře je pokračování učení podle režimu profilu, pak bezpečí a pomoc, naučné moduly a osm vzdělávacích světů, moje věci a režim podle potřeb. Vzhled navazuje na původního Sama, karty a spodní navigaci": "Domov je prekopaný na širokú náučnú aplikáciu bez hornej vekovej hranice: hore je pokračovanie učenia podľa režimu profilu, potom bezpečie a pomoc, náučné moduly a osem vzdelávacích svetov, moje veci a režim podľa potrieb. Vzhľad nadväzuje na pôvodného Sama, karty a spodnú navigáciu",
   "Situace k tréninku": "Situácie na tréning",
   "Vyber, co se stalo, a trénuj krok za krokem": "Vyber, čo sa stalo, a trénuj krok za krokom",
   "Omalovánky": "Omaľovánky",
@@ -668,7 +738,7 @@ export const PHRASES_SK: Record<string, string> = {
     "Ak máte APK 1.18.7 z minulosti nainštalované, odporúčame namiesto neho používať webovú verziu alebo PWA.",
   "Vývoj Android aplikace (APK) je dočasně pozastavený a poslední APK 1.18.7 jsme kvůli známým vážným vadám stáhli — ke stažení zatím není.":
     "Vývoj Android aplikácie (APK) je dočasne pozastavený a posledné APK 1.18.7 sme kvôli známym vážnym vadám stiahli — na stiahnutie zatiaľ nie je.",
-  "Dvě cesty, jak trénovat": "Dve cesty, ako trénovať",
+  "Tři cesty, jak trénovat": "Tri cesty, ako trénovať",
   "Na ní si vyberete jednu ze dvou cest:": "Na nej si vyberiete jednu z dvoch ciest:",
   "Aplikace pro Android (APK) zatím není ke stažení — poslední verze 1.18.7 má známé vážné vady, proto jsme ji stáhli. Na Androidu používejte webovou verzi nebo PWA.":
     "Aplikácia pre Android (APK) zatiaľ nie je na stiahnutie — posledná verzia 1.18.7 má známe vážne vady, preto sme ju stiahli. Na Androide používajte webovú verziu alebo PWA.",
@@ -745,6 +815,19 @@ export const PHRASES_SK: Record<string, string> = {
     "Skutočné volanie z aplikácie (Je to skutočné) je pripravené, ale zatiaľ vôbec neaktívne — dieťa ho neuvidí a aplikácia žiadne skutočné číslo nevytočí",
   "Školní režim zatím neexistuje — bezplatná partnerská licence ho jen připravuje a opravňuje":
     "Školský režim zatiaľ neexistuje — bezplatná partnerská licencia ho len pripravuje a oprávňuje",
+  // QA C-20261214-03: režim učení Školní existuje, chybí školní správa.
+  "Režim učení „Školní“ v profilech existuje; školní správa tříd a žáků zatím neexistuje — bezplatná partnerská licence ji jen připravuje a opravňuje":
+    "Režim učenia „Školský“ v profiloch existuje; školská správa tried a žiakov zatiaľ neexistuje — bezplatná partnerská licencia ju len pripravuje a oprávňuje",
+  "školní správa tříd a žáků (zatím se připravuje)": "školská správa tried a žiakov (zatiaľ sa pripravuje)",
+  "Bez licence máte všechny základní funkce zdarma. Licence je jen pro školy, školky, kroužky a partnery, kteří dostanou funkce navíc (například tiskové balíčky; školní správu tříd a žáků licence zatím jen připravuje a zapne se, až bude hotová a globálně povolená). Všechny edice jsou zdarma. Znění licencí čeká na právní revizi.":
+    "Bez licencie máte všetky základné funkcie zadarmo. Licencia je len pre školy, škôlky, krúžky a partnerov, ktorí dostanú funkcie navyše (napríklad tlačové balíčky; školskú správu tried a žiakov licencia zatiaľ len pripravuje a zapne sa, až bude hotová a globálne povolená). Všetky edície sú zadarmo. Znenie licencií čaká na právnu revíziu.",
+  "Právě používáš Android aplikaci Bezpečně se Samem — stejný trénink jako na webu, jen v aplikaci v tomto zařízení. Stačí začít tlačítkem Začít trénovat nahoře.":
+    "Práve používaš Android aplikáciu Bezpečne so Samom — rovnaký tréning ako na webe, len v aplikácii v tomto zariadení. Stačí začať tlačidlom Začať trénovať hore.",
+  "Změna je v úpravě profilu za PINem rodiče.": "Zmena je v úprave profilu za PINom rodiča.",
+  "Řekl/a jsi, jestli je v domě ještě někdo.": "Povedal/a si, či je v dome ešte niekto.",
+  "Řekl jsi, jestli je v domě ještě někdo.": "Povedal si, či je v dome ešte niekto.",
+  "Řekla jsi, jestli je v domě ještě někdo.": "Povedala si, či je v dome ešte niekto.",
+  "Řekli jste, jestli je v domě ještě někdo.": "Povedali ste, či je v dome ešte niekto.",
   "Android aplikace (APK 1.18.7) je kvůli známým vážným vadám stažená a ke stažení zatím není.":
     "Android aplikácia (APK 1.18.7) je kvôli známym vážnym vadám stiahnutá a na stiahnutie zatiaľ nie je.",
   "Klíč instalace (Synthesis Control)": "Kľúč inštalácie (Synthesis Control)",
@@ -1046,6 +1129,10 @@ export const PHRASES_SK: Record<string, string> = {
     "Tréning volania tiesňových liniek pre deti — pokojne, bez zhonu a bez známok.",
   "Výchozí jazyk aplikace": "Predvolený jazyk aplikácie",
   "Celá aplikace po slovensky": "Celá aplikácia po slovensky",
+  // Popisek volby slovenštiny je v komponentě už slovensky; bez
+  // téhle identity ho slovník slov („slovensky" → „po slovensky")
+  // přeložil podruhé na „Celá aplikácia po po slovensky" (1.20.1 QA).
+  "Celá aplikácia po slovensky": "Celá aplikácia po slovensky",
   "Jazyk celé aplikace — obrazovky, scénáře, výuka, nápověda, podmínky i hlas dispečera.":
     "Jazyk celej aplikácie — obrazovky, scenáre, výučba, pomoc, podmienky aj hlas dispečera.",
   "Tísňová čísla 112, 150, 155 a 158 jsou v obou jazycích stejná.":
@@ -1558,6 +1645,11 @@ export function translateSk(text: string): string {
     if (hit) return applyCase(word, hit);
     return ruleTranslate(word);
   });
+  /* Pojistka (1.20.1 QA): slovník mění „slovensky" na „po
+     slovensky", takže text, který už „po slovensky" obsahuje
+     (hotový slovenský popisek), nesmí skončit jako „po po
+     slovensky". Zdvojené „po" se sjednotí na jedno. */
+  out = out.replace(/\b(po)\s+po\s+(slovensky|česky)\b/gi, "$1 $2");
   out = out.replace(/\uE000(\d+)\uE001/g, (_, index: string) => phraseHits[Number(index)]);
   if (TRANSLATE_CACHE.size >= TRANSLATE_CACHE_LIMIT) TRANSLATE_CACHE.clear();
   TRANSLATE_CACHE.set(text, out);

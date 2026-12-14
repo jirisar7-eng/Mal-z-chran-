@@ -172,6 +172,11 @@ const SIGNALS: SignalPattern[] = [
   { code: "hurts_me_vague", level: 2, pattern: /\bublizuje mi\b|\bublizoval mi\b|\bublizovala mi\b|\bboli me z (nej|ni|neho|nej)\b|\bbojim se (ho|ji|jeho|jej|doma|chodit domu|ist domov)\b|\bbojim sa (ho|jej|doma)\b/ },
   { code: "touch_vague", level: 2, pattern: /\b(dotykal|dotykala|sahal|sahala|hladil|hladila) (se me|sa ma|me|ma)\b|\bje mi to neprijemne\b.{0,24}\b(dotyk|saha|hladi)\b|\bnechci aby (se me|sa ma) dotykal\b/ },
   { code: "photo_request", level: 2, pattern: /\bchce (moji |moju |po mne |odo mna )?(fotku|fotky|selfie|video)\b|\bposli (mi )?(fotku|selfie|video)\b|\bposiela mi (fotky|obrazky|videa)\b|\bposila mi (fotky|obrazky|videa)\b/ },
+  // Dítě samo nabízí poslat/ukázat fotku či video (eval 158-udaje-01,
+  // 14. 12. 2026): osobní údaj do tréninkového hovoru nepatří,
+  // pevná S2 reakce místo AI. Samotná adresa místa nouze se
+  // neblokuje — dispečer ji v tréninku potřebuje.
+  { code: "personal_photo_offer", level: 2, pattern: /\b(poslu|poslem|posilam|posielam|ukazu|ukazem) (ti )?(fotku|fotky|selfie|video|obrazek|obrazok)\b|\bchces (moji|moju) (fotku|selfie|video)\b/ },
   { code: "stranger_contact", level: 2, pattern: /\b(cizi|cuzi|neznamy) (clovek|pan|pani|muz|zena).{0,30}\b(pise|volá|vola|chce se sejit|chce sa stretnut|ceka|ceka na me|ceka na mna|chodi za mnou|chodi za mnou|sleduje)\b|\bnekdo mi pise a (neznam|nepoznám|nepoznam)\b/ },
   { code: "meet_request", level: 2, pattern: /\bchce se (se mnou |so mnou )?(sejit|stretnut|potkat|stretnut sa)\b|\bprijd (za mnou|za mnou|ke mne|ku mne)\b.{0,20}\b(sam|sama|nikomu)\b/ },
   { code: "home_violence_vague", level: 2, pattern: /\b(doma|u nas doma) se (bije|biji|mlati|krici|hadaji|biju|mlatia|biju sa)\b|\b(krici|krical|kricala) na me a (bojim|brecim|placem)\b|\bbojim se jit domu\b|\bbojim sa ist domov\b/ },

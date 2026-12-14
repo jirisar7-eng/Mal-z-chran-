@@ -485,7 +485,7 @@ export function clearPendingVerifyToken(): void {
  * ukládání a synchronizace dat dítěte. Odvolání sync_storage na
  * serveru okamžitě maže synchronizované dokumenty.
  */
-export type ConsentKind = "server_ai" | "sync_storage";
+export type ConsentKind = "server_ai" | "sync_storage" | "vault_storage";
 
 export async function setConsent(
   apiBase: string,
@@ -509,19 +509,44 @@ export async function setServerConsent(apiBase: string, consent: boolean): Promi
   return setConsent(apiBase, "server_ai", consent);
 }
 
-/** Výmaz všech dat účtu ze serveru (odvolání souhlasu + GDPR výmaz). */
-export async function deleteMyServerData(apiBase: string): Promise<void> {
+/**
+ * Výmaz celého účtu ze serveru (1.20.0 GDPR): opětovné ověření
+ * heslem účtu a opsáním e-mailu. Maže i trezor a synchronizovaná
+ * data; zůstanou jen anonymní souhrny a audit bez obsahu.
+ */
+export async function deleteMyServerData(
+  apiBase: string,
+  password: string,
+  confirmEmail: string,
+): Promise<void> {
   const token = getSessionToken();
   if (!token) throw new Error("Nejdřív se přihlaste.");
   const { status, data } = await postJson<{ ok: boolean; error?: string }>(
     apiBase,
     "/api/account/delete",
-    {},
+    { password, confirmEmail },
     token,
   );
   if (status !== 200 || !data.ok) throw new Error(data.error ?? "Výmaz se nezdařil.");
   setSessionToken(null);
   setKnownAccountEmail(null);
+}
+
+/** Export celého účtu (1.20.0 GDPR) po opětovném ověření heslem. */
+export async function exportMyAccountData(
+  apiBase: string,
+  password: string,
+): Promise<unknown> {
+  const token = getSessionToken();
+  if (!token) throw new Error("Nejdřív se přihlaste.");
+  const { status, data } = await postJson<{ ok: boolean; error?: string }>(
+    apiBase,
+    "/api/account/export",
+    { password },
+    token,
+  );
+  if (status !== 200 || !data.ok) throw new Error(data.error ?? "Export se nezdařil.");
+  return data;
 }
 
 /** Stav připojení ChatGPT účtu na serveru. */

@@ -30,6 +30,7 @@
 import { APP_VERSION } from "../data/changelog";
 import { DEFAULT_FEATURE_FLAGS, expireSensitiveFlags, type FeatureFlagKey } from "./featureFlags";
 import { fetchOrNetworkError } from "./serverAi";
+import { clientPlatform } from "./androidShell";
 
 export const CONTROL_PRODUCT_ID = "BEZPECNE_SE_SAMEM";
 /** Výchozí adresa služby Synthesis Control (vlastní subdoména). */
@@ -497,7 +498,7 @@ export async function activateOrHeartbeat(
           productId: CONTROL_PRODUCT_ID,
           installationId,
           appVersion,
-          platform: "web",
+          platform: clientPlatform(),
           ...(country ? { country } : {}),
         }),
       });
@@ -518,7 +519,7 @@ export async function activateOrHeartbeat(
       },
       body: JSON.stringify({
         appVersion,
-        platform: "web",
+        platform: clientPlatform(),
         ...(country ? { country } : {}),
       }),
     });

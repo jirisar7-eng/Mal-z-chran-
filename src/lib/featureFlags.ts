@@ -9,7 +9,18 @@
  */
 import { fetchOrNetworkError, getSessionToken } from "./serverAi";
 
-export type FeatureFlagKey = "safetyExit" | "freeCall" | "serverAi" | "sync" | "feedback" | "registration";
+export type FeatureFlagKey =
+  | "safetyExit"
+  | "freeCall"
+  | "serverAi"
+  | "sync"
+  | "feedback"
+  | "registration"
+  // Plná synchronizace 1.20.0: E2E trezor a rozšířené dokumenty
+  // (coloring/ui_state). Citlivé, výchozí vypnuté, fail closed —
+  // bez čerstvého ověření ze serveru/Controlu se nezapnou.
+  | "vault"
+  | "extendedSync";
 
 export interface FeatureFlag {
   key: FeatureFlagKey;
@@ -33,7 +44,7 @@ export interface FeatureFlagAuditEntry {
 
 // Volný hovor je citlivý (P0 14. 12. 2026): bez čerstvého
 // ověření ze serveru/Controlu je vypnutý, stejně jako serverAi.
-export const SENSITIVE_FEATURE_KEYS: FeatureFlagKey[] = ["safetyExit", "freeCall", "serverAi", "registration"];
+export const SENSITIVE_FEATURE_KEYS: FeatureFlagKey[] = ["safetyExit", "freeCall", "serverAi", "registration", "vault", "extendedSync"];
 
 /**
  * Jednotná hláška vypnuté funkce (1.19.3, Jiří 13. 12. 2026):
@@ -59,6 +70,9 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   sync: true,
   feedback: true,
   registration: false,
+  // Trezor a rozšířená synchronizace fail-closed (1.20.0).
+  vault: false,
+  extendedSync: false,
 };
 
 export interface FeatureResolverMeta {
@@ -98,7 +112,9 @@ export function initialFeatureFlags(
   cached: Record<FeatureFlagKey, boolean>,
   control: Record<FeatureFlagKey, boolean> | null,
 ): Record<FeatureFlagKey, boolean> {
-  return { ...mergeFeatureFlags(cached, control), freeCall: false };
+  // Stejně jako volný hovor: trezor ani rozšířená synchronizace se
+  // při startu neaktivují z mezipaměti, až čerstvou odpovědí serveru.
+  return { ...mergeFeatureFlags(cached, control), freeCall: false, vault: false, extendedSync: false };
 }
 
 const CACHE_KEY = "mz_feature_flags";

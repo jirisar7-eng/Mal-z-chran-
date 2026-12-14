@@ -75,6 +75,9 @@ export interface ThemeSettings {
   /** null = vestavěná paleta podle režimu; jinak vlastní barvy. */
   custom: CustomColors | null;
   textSize: TextSize;
+  /** Automatický tematický vzhled podle světa a režimu (1.20.0);
+   *  chybí u starých dat = zapnutý, vlastní barvy mají přednost. */
+  autoThematic?: boolean;
 }
 
 export const DEFAULT_THEME: ThemeSettings = {
@@ -83,6 +86,7 @@ export const DEFAULT_THEME: ThemeSettings = {
   uiScale: UI_SCALE_DEFAULT,
   custom: null,
   textSize: "normal",
+  autoThematic: true,
 };
 
 /** Design tokeny 1.18.0 — jediný zdroj pravdy pro paletu (návrh schválený Jiřím 10. 12. 2026). */
@@ -139,6 +143,17 @@ export const LIGHT_COLORS: Record<string, string> = {
   sunSoft: "#FEF3D3",
   lilac: "#6A5FB8",
   lilacSoft: "#EBE8FA",
+  iconFire: "#B94A2E",
+  iconWater: "#1D6FB8",
+  iconHealth: "#0E7A55",
+  iconDanger: "#B4233A",
+  iconWarning: "#9A6200",
+  iconNature: "#3E6B34",
+  iconSafety: "#14594C",
+  iconPeople: "#6A5FB8",
+  iconHome: "#8A5A2B",
+  iconTech: "#5B5BD6",
+  iconNeutral: "#4E655E",
   onBlue: "#FFFFFF",
   onBlueDark: "#FFFFFF",
   onAccent: "#18332E",
@@ -175,6 +190,17 @@ export const DARK_COLORS: Record<string, string> = {
   sunSoft: "#453A1A",
   lilac: "#B8AEE8",
   lilacSoft: "#37325A",
+  iconFire: "#F09A7E",
+  iconWater: "#8FC1E3",
+  iconHealth: "#7CE8C3",
+  iconDanger: "#F5A09A",
+  iconWarning: "#F6C945",
+  iconNature: "#A7D98B",
+  iconSafety: "#9BE0CB",
+  iconPeople: "#C4B8FF",
+  iconHome: "#E8B27D",
+  iconTech: "#B8B8FF",
+  iconNeutral: "#BCD6CD",
   onBlue: "#0A1F18",
   onBlueDark: "#0A1F18",
   onAccent: "#241A00",
@@ -400,7 +426,7 @@ export function normalizeTheme(t?: Partial<ThemeSettings> | null): ThemeSettings
       }
     : null;
   const colorScheme = isColorSchemeId(t.colorScheme) ? t.colorScheme : null;
-  return { mode, colorScheme, uiScale, custom, textSize };
+  return { mode, colorScheme, uiScale, custom, textSize, autoThematic: t.autoThematic !== false };
 }
 
 /** Systémové nastavení tmavého režimu (pro mode "system"). */
@@ -512,6 +538,17 @@ export const COLOR_VAR_NAMES = [
   "sunSoft",
   "lilac",
   "lilacSoft",
+  "iconFire",
+  "iconWater",
+  "iconHealth",
+  "iconDanger",
+  "iconWarning",
+  "iconNature",
+  "iconSafety",
+  "iconPeople",
+  "iconHome",
+  "iconTech",
+  "iconNeutral",
   "onBlue",
   "onBlueDark",
   "onAccent",
@@ -528,6 +565,24 @@ export function varName(key: string): string {
  * vestavěnou paletu režimu; s vlastními barvami odvodí jemné varianty
  * z pěti zvolených barev (světlé plochy, ohraničení, tlumený text).
  */
+
+const ICON_TOKEN_KEYS = ["iconFire","iconWater","iconHealth","iconDanger","iconWarning","iconNature","iconSafety","iconPeople","iconHome","iconTech","iconNeutral"] as const;
+
+/** Tematické barvy ikon přizpůsobí skutečným plochám provedení/vlastních barev.
+ *  Grafická ikona musí mít aspoň 3:1 vůči pozadí, kartě i jemné ploše;
+ *  při slabém kontrastu se posune k barvě textu, odstín zůstává tematický. */
+function iconTokens(base: Record<string,string>, surfaces: string[], ink: string): Record<string,string> {
+  const out: Record<string,string> = {};
+  for (const key of ICON_TOKEN_KEYS) {
+    let color = base[key];
+    for (let step = 1; step <= 20 && surfaces.some((surface) => contrastRatio(color, surface) < 3); step += 1) {
+      color = mix(base[key], ink, step / 20);
+    }
+    out[key] = color;
+  }
+  return out;
+}
+
 export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Record<string, string> {
   const base = mode === "dark" ? DARK_COLORS : LIGHT_COLORS;
   if (!theme.custom) {
@@ -568,6 +623,7 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
       sunSoft: base.sunSoft,
       lilac: base.lilac,
       lilacSoft: base.lilacSoft,
+      ...iconTokens(base, [k.bg, k.surface, oled ? mix(k.surface, k.ink, 0.08) : dark ? mix(k.surface, k.ink, 0.12) : mix(k.surface, k.bg, 0.55)], k.ink),
       onBlue: bestInkFor(k.primary),
       onBlueDark: bestInkFor(blueDark),
       onAccent: bestInkFor(k.accent),
@@ -603,6 +659,7 @@ export function resolveColors(theme: ThemeSettings, mode: "light" | "dark"): Rec
     lilacSoft: base.lilacSoft,
     // Text na barevné ploše podle skutečné barvy plochy (1.18.20),
     // aby popisek tlačítka byl čitelný i s vlastními barvami.
+    ...iconTokens(base, [c.bg, c.surface, mix(c.surface, c.ink, 0.07)], c.ink),
     onBlue: bestInkFor(c.primary),
     onBlueDark: bestInkFor(mix(c.primary, c.ink, 0.4)),
     onAccent: bestInkFor(c.accent),

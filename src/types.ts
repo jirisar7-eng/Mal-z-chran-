@@ -168,6 +168,8 @@ export interface ChildProfile {
   avatar: AvatarId;
   /** Typ profilu (1.7.0) — kluk / holka / dospělý; když chybí, neutrální oslovení. */
   audience?: Audience;
+  /** Režim podle potřeb (1.20.0): předškolní/školní/jednoduchý/dospělý/senior. */
+  learningMode?: "preschool" | "school" | "simple" | "adult" | "senior";
   street: string;
   houseNumber: string;
   city: string;
@@ -306,6 +308,8 @@ export interface Settings {
   autoUpdate?: boolean;
   /** Vánoční vzhled; chybí = automaticky zapnutý v prosinci. */
   christmasTheme?: boolean;
+  /** Obrázky u otázek naučných modulů (1.20.1); chybí = vlastní generované offline. */
+  activityImageSource?: "generated" | "arasaac" | "none";
 }
 
 export interface ScenarioProgress {
@@ -325,7 +329,7 @@ export type Screen =
   | { name: "more" }
   | { name: "changelog" }
   | { name: "help"; section?: "gemini-key" | "groq-key" | "cloudflare-key" | "openrouter-key" | "custom-endpoint" | "providers-table" | "server-ai" | "privacy" }
-  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates" }
+  | { name: "settings"; section?: "ai" | "address" | "appearance" | "sound" | "privacy" | "topics" | "account" | "voice" | "language" | "updates" | "permissions" }
   | { name: "whichNumber" }
   | { name: "songs"; returnTo?: "home" | "more" }
   | { name: "coloring"; returnTo?: "home" | "train" | "more" }
@@ -334,10 +338,10 @@ export type Screen =
   | { name: "custom" }
   | { name: "customEditor"; existing: Scenario | null }
   | { name: "dial"; scenario: Scenario }
-  | { name: "call"; scenario: Scenario; dialedNumber?: string }
+  | { name: "call"; scenario: Scenario; dialedNumber?: string; wrongNumberAttempts?: number }
   | { name: "freeCall" }
   | { name: "callLogs" }
-  | { name: "score"; scenario: Scenario; results: StepResult[]; newlyUnlocked: BadgeId[] }
+  | { name: "score"; scenario: Scenario; results: StepResult[]; newlyUnlocked: BadgeId[]; wrongNumberAttempts?: number }
   | { name: "crisisCard"; returnTo: Screen }
   | { name: "parents" }
   | { name: "profiles"; mode?: "child" | "parent" }
@@ -354,7 +358,8 @@ export type Screen =
   | { name: "decisionStories" }
   | { name: "decisionDetail"; storyId: string }
   | { name: "socialStories" }
-  | { name: "socialDetail"; storyId: string };
+  | { name: "socialDetail"; storyId: string }
+  | { name: "learning"; moduleId?: string };
 
 export interface StepResult {
   ok: boolean;

@@ -129,6 +129,7 @@ export const DEFAULT_SETTINGS: Settings = {
   musicTrack: "dream",
   /** Hlasitost písniček (1.18.8) — výchozí tiše 25 %. */
   musicVolume: 0.25,
+  activityImageSource: "generated",
 };
 
 export function loadSettings(): Settings {

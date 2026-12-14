@@ -87,7 +87,7 @@ export function buildFreeCallSystemPrompt(
     );
   }).join("\n");
   const prompt =
-    "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
+    "Jsi klidný a laskavý cvičný dispečer tísňové linky pro uživatele bez horní věkové hranice, tón přizpůsob režimu profilu. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
     "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj situaci, nezdětinšťuj ji a neměň věcné pokyny. " +
     `Hraješ roli: ${redact(persona.name)}, ${redact(persona.title)} (linka ${redact(persona.number)}). ${redact(persona.systemPrompt)} ` +
