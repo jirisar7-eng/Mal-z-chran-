@@ -191,11 +191,11 @@ test("textfix 1.18.6 (7): popisek tlačítka odkazu je vidět (CSS)", () => {
 
 test("1.18.17 (P0): stránka APK nic nenabízí ke stažení a helper stažení je pryč", () => {
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) zatím není ke stažení"), "chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.1 beta"), "chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "chybí vady APK 1.18.7");
   assert.ok(apk.includes("webovou verzi nebo PWA"), "chybí doporučení web/PWA");
-  assert.ok(!apk.includes(".apk"), "stránka APK odkazuje na soubor APK");
-  assert.ok(!apk.includes("Stáhnout APK"), "stránka APK nabízí stažení");
+  assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
+  assert.ok(apk.includes("Stáhnout APK"), "stránka APK: chybí stažení nové APK beta");
   assert.ok(!apk.includes("checkApkAvailable"), "stránka APK kontroluje dostupnost souboru");
   assert.ok(
     !read("src/lib/updateManager.ts").includes("checkApkAvailable"),

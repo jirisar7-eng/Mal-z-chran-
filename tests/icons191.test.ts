@@ -32,3 +32,35 @@ test("navigace, kategorie a piktogramy sjednocené, bez textových ?/!", () => {
   assert.ok(read("src/components/MenuIcons.tsx").includes("fillOpacity"));
   assert.ok(read("src/components/CategoryIcon.tsx").includes("15.5 8.5l-2 5"), "Jiné = kompas");
 });
+
+test("jednotná sada ilustrací, avatarů a odznaků (1.20.0)", () => {
+  for (const dir of ["illustrations", "avatars", "badges"]) {
+    const files = readdirSync(join(root, "public", dir)).filter((f) => f.endsWith(".svg"));
+    assert.ok(files.length >= 6, `${dir}: málo souborů`);
+    for (const f of files) {
+      const svg = readFileSync(join(root, "public", dir, f), "utf8");
+      assert.match(svg, /role="img"/, `${dir}/${f}: chybí role img`);
+      assert.match(svg, /aria-label="[^"]+"/, `${dir}/${f}: chybí aria-label`);
+      assert.ok(svg.includes("#1E4E7E"), `${dir}/${f}: mimo paletu Sama`);
+      assert.ok(!svg.includes("<animate"), `${dir}/${f}: animace/blikání zakázáno`);
+    }
+  }
+  assert.equal(readdirSync(join(root, "public", "illustrations")).filter((f) => f.endsWith(".svg")).length, 27);
+});
+
+test("žádné obrázkové emoji jako ikony v komponentách (1.20.0)", () => {
+  const emoji = /[\u{1F300}-\u{1FAFF}]/u;
+  const walk = (dir: string): string[] =>
+    readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".tsx") ? [join(dir, e.name)] : [],
+    );
+  for (const f of walk("src/components")) {
+    assert.ok(!emoji.test(readFileSync(join(root, f), "utf8")), `${f}: obrázkové emoji`);
+  }
+  const topic = read("src/components/TopicIcons.tsx");
+  for (const id of ["prvni-veta", "bezpecny-domov", "emoce-hranice-pomoc", "pocitani-a-tvary", "rocni-obdobi-a-pocasi", "cas-a-denni-plan", "bezpecnost-a-pomoc", "komunikace-a-porozumeni", "digitalni-svet-a-media"]) {
+    assert.ok(topic.includes(id), `TopicIcons: chybí ${id}`);
+  }
+  assert.ok(read("src/components/LearningModules.tsx").includes("ModuleIcon"));
+  assert.ok(read("src/components/HomeScreen.tsx").includes("WorldIcon"));
+});

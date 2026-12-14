@@ -213,7 +213,7 @@ test("1.18.2: pípnutí z 1.18.1 zůstává — číselník pípne před přecho
   const callBody = dialer.slice(dialer.indexOf("const call = ()"));
   assert.ok(callBody.includes("playDialBeep()"), "Dialer: call() nevolá playDialBeep()");
   assert.ok(
-    callBody.indexOf("playDialBeep()") < callBody.indexOf("onCall(dialed)"),
+    callBody.indexOf("playDialBeep()") < callBody.indexOf("onCall(dialed, wrongNumberAttempts)"),
     "Dialer: pípnutí musí zaznít před onCall()",
   );
 });

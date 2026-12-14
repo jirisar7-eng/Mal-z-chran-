@@ -20,9 +20,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.19.4");
-  assert.equal(APP_VERSION_LABEL, "1.19.4 beta");
-  assert.ok(read("package.json").includes('"version": "1.19.4"'));
+  assert.equal(APP_VERSION, "1.20.1");
+  assert.equal(APP_VERSION_LABEL, "1.20.1 beta");
+  assert.ok(read("package.json").includes('"version": "1.20.1"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -78,12 +78,12 @@ test("žádné absolutní tvrzení o datech v textech aplikace", () => {
 
 test("1.18.17: APK nedostupná — obrazovka varuje před vadami 1.18.7, bez stažení", () => {
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) zatím není ke stažení"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.1 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
-  assert.ok(!apk.includes(".apk"), "DownloadApkScreen: pořád odkazuje na soubor APK");
-  assert.ok(!apk.includes("Stáhnout APK"), "DownloadApkScreen: pořád nabízí stažení APK");
-  assert.ok(apk.includes("Ve slovenštině se aplikace může zaseknout"), "chybí vada slovenštiny");
-  assert.ok(apk.includes("AI dispečer v ní může spadnout"), "chybí vada AI dispečera");
+  assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
+  assert.ok(apk.includes("Stáhnout APK"), "DownloadApkScreen: chybí stažení nové APK beta");
+  assert.ok(apk.includes("ve slovenštině se mohla zaseknout"), "chybí vada slovenštiny");
+  assert.ok(apk.includes("AI dispečer v ní mohl spadnout"), "chybí vada AI dispečera");
 });
 
 test("přístupnost: aria-live v hovoru, fokus po změně obrazovky, reduced-motion", () => {

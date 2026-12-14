@@ -112,7 +112,7 @@ test("serverová AI a sync: řádky zešednou, ale zůstanou klikací kvůli pr�
   assert.ok(consent.includes("FEATURE_DISABLED_MESSAGE"));
   // Nový souhlas nejde udělit, odvolání (serverConsent=true) jde.
   assert.ok(consent.includes("disabled={!getSessionToken() || (!serverAiEnabled && !serverConsent)}"));
-  assert.ok(consent.includes("Smazat účet a data ze serveru"));
+  assert.ok(consent.includes("Export celého účtu a smazání účtu"));
 
   const sync = read("src/components/settings/account/SettingsAccountSync.tsx");
   assert.ok(sync.includes("feature-disabled-banner"));
@@ -137,15 +137,15 @@ test("obrazovky vypnutého volného hovoru a podnětů mají jednotnou hlášku"
   assert.ok(flags.includes("safetyExit: false"));
 });
 
-test("verze 1.19.4 a changelog CZ+SK", () => {
+test("verze 1.20.1 a changelog CZ+SK", () => {
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('APP_VERSION = "1.19.4"'));
-  assert.ok(changelog.includes('version: "1.19.4 beta"'));
+  assert.ok(changelog.includes('APP_VERSION = "1.20.1"'));
+  assert.ok(changelog.includes('version: "1.20.1 beta"'));
   const entry = changelog.match(/version: "1\.19\.4 beta",\s+date: "[^"]+",\s+changes: \[\s+"([^"]+)"/)?.[1] ?? "";
-  assert.ok(entry.includes("dočasně vypnutý"), "changelog 1.19.4 chybí zmínka o vypnutí volného hovoru");
+  assert.ok(entry.includes("dočasně vypnutý"), "changelog 1.20.0 chybí zmínka o vypnutí volného hovoru");
   const sk = translateSk(entry);
-  assert.ok(sk.includes("dočasne vypnutý"), "slovenský changelog 1.19.4 není přeložený");
+  assert.ok(sk.includes("dočasne vypnutý"), "slovenský changelog 1.20.0 není přeložený");
   assert.ok(!sk.includes("dočasně vypnutý"));
-  assert.ok(read("CHANGELOG.md").includes("## 1.19.4 beta"));
-  assert.ok(read("README.md").includes("Stav platforem (1.19.4)"));
+  assert.ok(read("CHANGELOG.md").includes("## 1.20.1 beta"));
+  assert.ok(read("README.md").includes("Stav platforem (1.20.1)"));
 });

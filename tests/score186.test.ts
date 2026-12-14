@@ -156,6 +156,9 @@ test("1.18.6 hodnocení (bod 2d): „co se stalo / kde jsi“ jen jednou, nadpis
   assert.ok(!html.includes("✅ Co se povedlo"), "nadpis „Co se povedlo“ pořád nese ✅");
   assert.ok(!html.includes("💡 Na čem příště"), "nadpis „Na čem příště“ pořád nese 💡");
   // Sekce pořád funguje: ostatní dovednosti se ukazují.
-  assert.ok(html.includes("jak je na tom člověk"), "zvládnutá dovednost „ověřil dech“ v „Co se povedlo“ chybí");
+  // QA C-20261214-03: u požáru krok stav zjišťuje, jestli je
+  // v domě ještě někdo — generické „jak je na tom člověk" tam nepatří.
+  assert.ok(html.includes("jestli je v domě ještě někdo"), "dovednost stavu požáru v „Co se povedlo“ chybí");
+  assert.ok(!html.includes("jak je na tom člověk"), "generický popisek u požáru zůstal");
   assert.ok(html.includes("jméno a věk"), "nezvládnutá dovednost v „Na čem zapracovat“ chybí");
 });

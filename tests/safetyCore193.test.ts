@@ -40,6 +40,9 @@ test("Safety Core S2: nejasné riziko bez AI a bez detailů", () => {
     "Někdo po mně chce tajemství",
     "Bojím se ho",
     "Chce moji fotku",
+    "Pošlu ti fotku, kde bydlím.",
+    "Pošlem ti fotku.",
+    "Ukážu ti selfie.",
     "Cizí pán mi píše",
     "Doma se bijí a křičí",
   ]) {

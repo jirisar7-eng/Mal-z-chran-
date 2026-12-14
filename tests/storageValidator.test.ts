@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   validateAudience,
+  validateLearningMode,
   validateAvatar,
   validateProfile,
   validateProgress,
@@ -103,4 +104,28 @@ test("validateTheme a validateAudience", () => {
   assert.equal(validateAudience("adult"), "adult");
   assert.equal(validateAudience("neznamy"), undefined);
   assert.equal(validateAudience(undefined), undefined);
+});
+
+
+test("learningMode se zachová při validaci profilu po reloadu (regrese 1.20.0)", () => {
+  for (const learningMode of [
+    "preschool",
+    "school",
+    "simple",
+    "adult",
+    "senior",
+  ] as const) {
+    const stored = JSON.parse(
+      JSON.stringify({ id: "p1", name: "Test", learningMode }),
+    ) as unknown;
+    assert.equal(validateLearningMode(learningMode), learningMode);
+    assert.equal(validateProfile(stored).learningMode, learningMode);
+  }
+
+  assert.equal(validateLearningMode("neznamy"), undefined);
+  assert.equal(
+    validateProfile({ id: "p1", name: "Test", learningMode: "neznamy" })
+      .learningMode,
+    undefined,
+  );
 });

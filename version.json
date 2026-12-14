@@ -1,5 +1,5 @@
 {
-  "version": "1.19.4",
-  "versionCode": 23,
-  "changelog": "Volný hovor je dočasně vypnutý pro všechny. Bezpečnostní pojistka Safety Core je posílená o další dětské formulace ubližování, dotýkání a lákání dítěte: rizikové sdělení se zpracuje pevnou odpovědí bez AI a hovor se zamkne. Odborná revize a živý retest stále čekají, proto volný hovor zůstává vypnutý a jeho bezpečnost není prokázaná. Volný hovor je při startu aplikace zakázaný, dokud server čerstvě nepotvrdí jeho zapnutí; bez ověření přepínače se raději zavře. Scénáře a ostatní trénink dál fungují."
+  "version": "1.20.1",
+  "versionCode": 12005,
+  "changelog": "Opravy z QA na tabletu: ikona APK ve všech hustotách, Další v modulu nad spodní navigací a obnovení rozpracovaného kroku, špatné číslo se počítá do hodnocení, karta Režim vede za PIN, neoříznutá hero ilustrace, landing uvnitř APK bez volby web/PWA/APK, texty školní správy sladěné CZ+SK. Dál platí opravy z auditu APK a volný hovor vypnutý do odborné revize a živého retestu. Odborná revize stále čeká."
 }

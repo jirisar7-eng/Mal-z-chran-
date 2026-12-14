@@ -63,7 +63,7 @@ test("1.15.5: landing má hero, dvě vizuální karty a jen krátké upoutávky"
   assert.ok(landing.includes("landing-web.svg"), "landing: karta webu nemá obrázek");
   assert.ok(landing.includes("landing-pwa.svg"), "landing: karta PWA nemá obrázek");
   assert.ok(!landing.includes("landing-apk.svg"), "landing: APK karta se vrátila do popředí");
-  assert.ok(landing.includes("dočasně pozastavený"), "landing: chybí poznámka o pozastavení APK");
+  assert.ok(landing.includes("beta/testovací"), "landing: chybí poznámka o pozastavení APK");
   assert.ok(landing.includes("choice-card"), "landing: karty cest nejsou choice-card");
   // Žádná dlouhá zeď textu přímo na landingu — plné texty jsou
   // v LandingInfo.tsx na vlastních krátkých stránkách.
@@ -128,11 +128,11 @@ test("1.18.17: version.json v kořeni repa je vydání 1.18.17 bez apkUrl (APK s
   // apkUrl chybí (Android pak nabídne jen web) a versionCode zůstává
   // 23 = poslední APK, aby nainstalovaná 1.18.7 nehlásila aktualizaci.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.19.4", "version.json: verze není 1.18.17");
-  assert.equal(v.versionCode, 23, "version.json: versionCode není 23");
+  assert.equal(v.version, "1.20.1", "version.json: verze není 1.18.17");
+  assert.equal(v.versionCode, 12005, "version.json: versionCode není 12005");
   assert.equal(v.apkUrl, undefined, "version.json: apkUrl musí chybět");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes("APK) zatím není ke stažení"), "obrazovka APK: chybí nedostupnost");
-  assert.ok(!screen.includes(".apk"), "obrazovka APK: pořád odkazuje na soubor APK");
+  assert.ok(screen.includes("APK) 1.20.1 beta"), "obrazovka APK: chybí nedostupnost");
+  assert.ok(!screen.includes("1.18.7.apk") && screen.includes("checkApkUpdate"), "obrazovka APK: stažení jen přes serverové apkUrl");
 });

@@ -82,7 +82,7 @@ test("1.18.6/1.18.8 odznaky: dítěti se štítek revize nezobrazuje", () => {
   assert.ok(call.includes("totalSteps = scenario.steps.length + 1"), "CallScreen: proužek není vytočení + otázky");
 });
 
-test("1.18.6/1.19.4 nápověda: volný hovor dočasně vypnutý a větvené scénáře", () => {
+test("1.18.6/1.20.0 nápověda: volný hovor dočasně vypnutý a větvené scénáře", () => {
   const help = read("src/components/help/HelpTraining.tsx");
   assert.ok(help.includes("Volný hovor s AI dispečerem"), "HelpTraining: chybí volný hovor");
   assert.ok(help.includes("Volný hovor je v této verzi dočasně vypnutý"), "HelpTraining: chybí vypnutí volného hovoru");
@@ -128,23 +128,23 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
 });
 
 test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)", () => {
-  assert.equal(APP_VERSION, "1.19.4");
-  assert.equal(APP_VERSION_LABEL, "1.19.4 beta");
+  assert.equal(APP_VERSION, "1.20.1");
+  assert.equal(APP_VERSION_LABEL, "1.20.1 beta");
   assert.ok(CHANGELOG.some((e) => e.version === "1.18.6 beta"), "changelog.ts: chybí záznam 1.18.6 beta");
   const entry = CHANGELOG.find((e) => e.version === "1.18.6 beta");
   assert.equal(entry?.date, "2026-12-11");
   assert.ok(entry && entry.changes.length >= 5, "changelog.ts: záznam 1.18.6 má málo položek");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.19.4");
+  assert.equal(pkg.version, "1.20.1");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.19.4");
-  assert.equal(versionJson.versionCode, 23);
+  assert.equal(versionJson.version, "1.20.1");
+  assert.equal(versionJson.versionCode, 12005);
   assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) zatím není ke stažení"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.1 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
-  assert.ok(!apk.includes(".apk"), "DownloadApkScreen: pořád odkazuje na soubor APK");
-  assert.ok(!apk.includes("Stáhnout APK"), "DownloadApkScreen: pořád nabízí stažení APK");
+  assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
+  assert.ok(apk.includes("Stáhnout APK"), "DownloadApkScreen: chybí stažení nové APK beta");
   const terms = read("src/components/TermsScreen.tsx");
   assert.ok(terms.includes("APP_VERSION_LABEL"), "TermsScreen: chybí verze 1.18.6 beta");
   const md = read("CHANGELOG.md");

@@ -23,14 +23,14 @@ const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 test("1.18.1: domov je landing z navrhu - hero se Samem + 3 karty dovnitr aplikace", () => {
   const home = read("src/components/HomeScreen.tsx");
   assert.ok(home.includes("Ahoj! Já jsem Sam."), "domov: chybi Ahoj! Ja jsem Sam.");
-  assert.ok(home.includes("Naučím tě, jak zavolat pomoc."), "domov: chybi text hrdiny");
+  assert.ok(home.includes("Učíme se bezpečí, samostatnost a nové věci."), "domov: chybi text hrdiny");
   assert.ok(home.includes("V klidu a krok za krokem."), "domov: chybi V klidu a krok za krokem.");
   assert.ok(home.includes("DOMOV"), "domov: chybi odznak DOMOV (P2 přejmenování)");
   for (const [title, sub] of [
     ["Zavolat dispečerovi", "Volný hovor s AI dispečerem"],
     ["Situace k tréninku", "Vyber, co se stalo, a trénuj krok za krokem"],
     ["Můj tahák", "Moje adresa a důležitá čísla"],
-    ["Moje hvězdičky", "Co už umím"],
+    ["Pokrok a hvězdičky", "Co už umím"],
   ]) {
     assert.ok(home.includes(title), `domov: chybi karta ${title}`);
     assert.ok(home.includes(sub), `domov: chybi podtext ${sub}`);
@@ -54,7 +54,7 @@ test("1.18.1: na domove neni volba platforem ani Zacit trenovat", () => {
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
     "Poslední APK 1.18.7 ke stažení",
-    "Proč APK zatím není ke stažení",
+    "O Android aplikaci (APK) 1.20.1 beta",
     "Začít trénovat",
   ]) {
     assert.ok(!home.includes(stale), `domov: nepatri sem ${stale}`);
@@ -95,8 +95,8 @@ test("1.18.1: karty domova vedou na spravne cile", () => {
     "domov: Moje hvezdicky nevede na odznaky",
   );
   assert.ok(
-    !homeBlock.includes('name: "profiles"'),
-    "domov: karta Moje hvezdicky pořád vede na profily",
+    homeBlock.includes('name: "profiles"'),
+    "domov: režim podle potřeb nevede na profily",
   );
 });
 
@@ -105,7 +105,7 @@ test("1.18.1: vstupni stranka si volbu platforem porad nechava (jen pro nove nav
   for (const choice of [
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
-    "Proč APK zatím není ke stažení",
+    "O Android aplikaci (APK) 1.20.1 beta",
   ]) {
     assert.ok(landing.includes(choice), `vstupni stranka: chybi volba ${choice}`);
   }

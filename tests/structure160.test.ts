@@ -86,7 +86,7 @@ test("1.16.0: nastavení AI má výběr poskytovatele a serverovou sekci", () =>
   assert.ok(!settings.includes("Připojit ChatGPT účet"), "SettingsAi: připojení ChatGPT pořád v AI stránce");
   const consent = read("src/components/settings/account/SettingsAccountConsent.tsx");
   assert.ok(consent.includes("Souhlasím se serverovou cestou AI dispečera"), "SettingsAccount: chybí souhlas");
-  assert.ok(consent.includes("Smazat účet a data ze serveru"), "SettingsAccount: chybí výmaz účtu");
+  assert.ok(consent.includes("Export celého účtu a smazání účtu"), "SettingsAccount: chybí odkaz na výmaz účtu");
   const chatgpt = read("src/components/settings/account/SettingsAccountChatgpt.tsx");
   assert.ok(chatgpt.includes("Připojit ChatGPT účet"), "SettingsAccount: chybí připojení ChatGPT");
   assert.ok(chatgpt.includes("Odpojit ChatGPT účet"), "SettingsAccount: chybí odpojení ChatGPT");
@@ -156,7 +156,7 @@ test("1.18.6: backend zrcadlo 1.18.6 — moduly, endpointy a zrcadlo v PWA backe
   assert.ok(chatgpt.includes("chatgpt.tokens.use.direct"), "chatgpt.mjs: chybí scope plan usage");
   const pkg = JSON.parse(read("backend/package.json")) as { version: string };
   // Backend zrcadlo má vlastní verzi (1.18.8 web ji nemění).
-  assert.equal(pkg.version, "1.19.4");
+  assert.equal(pkg.version, "1.20.1");
   const env = read("backend/.env.example");
   for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "NVIDIA_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "CHATGPT_REDIRECT_URI", "CHATGPT_TOKEN_KEY"]) {
     assert.ok(env.includes(name), `.env.example: chybí ${name}`);

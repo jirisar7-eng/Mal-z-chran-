@@ -45,8 +45,8 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["icons/*.png"],
       manifest: {
-        name: "Bezpečně se Samem",
-        short_name: "Se Samem",
+        name: "Bezpečně se Samem (web)",
+        short_name: "Se Samem Web",
         description:
           "Trénink volání tísňových linek pro děti — jen simulace, nikam se doopravdy nevolá.",
         lang: "cs",
@@ -87,10 +87,11 @@ export default defineConfig({
         // Celý app shell (JS, CSS, HTML, ikony, manifest) se precachuje,
         // takže aplikace funguje offline po první návštěvě.
         // webp: ilustrace „Najdi nebezpečí" (spot) musí být offline (PWA-003).
+        // mp4: loop animace loading Sama (1.20.1, celkem ~0,85 MB) offline.
         // png: 39 omalovánek (public/omalovanky, celkem 668 kB, 1.18.22)
         // je v precache schválně — vybarvování má fungovat i offline;
         // písničky (mp3) v precache nejsou, viz runtimeCaching níže.
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,mp4,webmanifest}"],
         cleanupOutdatedCaches: true,
         // Písničky (1.18.8) nejsou v precache instalace — ukládají se
         // runtime cache-first po prvním přehrání, nebo najednou

@@ -58,12 +58,13 @@ test("OLED: pravé černé pozadí #000, výběr zapne tmavý režim, AA", () =>
   assert.equal(translateSk("Černá OLED"), "Čierna OLED");
 });
 
-test("Domov: cesty dítě/rodič, záložka Domov, velké dětské karty", () => {
+test("Domov: široké učení bez horní hranice, záložka Domov, velké karty", () => {
   const home = read("src/components/HomeScreen.tsx");
-  for (const needle of ["Pro dítě", "Pro rodiče", "Situace k tréninku", "Omalovánky", "Více pro rodiče", "home-kid-cards", "home-parent-cards"]) {
+  for (const needle of ["Pokračovat v učení", "Bezpečí a pomoc", "Naučné moduly a světy", "Moje věci", "Režim podle potřeb", "Situace k tréninku", "Omalovánky", "Více pro rodiče", "home-kid-cards", "home-parent-cards"]) {
     assert.ok(home.includes(needle), `Domov: chybí ${needle}`);
   }
   assert.ok(!home.includes("Trénovat podle scénáře"), "starý název karty zůstal");
+  assert.ok(!home.includes(">Pro dítě<"), "dětské vymezení Domova zůstalo");
   const nav = read("src/components/BottomNav.tsx");
   assert.match(nav, /label: "Domov"/);
   const css = read("src/styles.css");
