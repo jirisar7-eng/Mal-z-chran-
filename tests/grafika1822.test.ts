@@ -47,9 +47,8 @@ test("karty Požár a Někdo nereaguje mají nové ilustrace", () => {
 
 test("Domov má pruh se Samem a alt text", () => {
   const src = read("src/components/HomeScreen.tsx");
-  assert.ok(src.includes("images/domov-pruh.webp"));
-  assert.ok(src.includes("home-banner"));
-  assert.ok(src.includes('alt="Sam před hasičskou stanicí'));
+  assert.ok(!src.includes("images/domov-pruh.webp"));
+  assert.ok(!src.includes("home-banner"));
 });
 
 test("nadpisy bez emoji", () => {

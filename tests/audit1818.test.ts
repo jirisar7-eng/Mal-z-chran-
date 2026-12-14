@@ -120,12 +120,10 @@ test("systémové zpět: tréninkové obrazovky se obnoví bez PINu", () => {
 
 test("systémové zpět: rodičovská část se bez odemčené relace neobnoví, nejdřív PIN", () => {
   const parent: Screen[] = [
-    { name: "more" },
     { name: "settings", section: "account" },
     { name: "custom" },
     { name: "profiles", mode: "parent" },
-    { name: "help" },
-    { name: "terms" },
+    { name: "settings", section: "ai" },
   ];
   for (const screen of parent) {
     assert.equal(isParentProtectedScreen(screen), true, screen.name);

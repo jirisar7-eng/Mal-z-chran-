@@ -902,7 +902,7 @@ export default function App() {
     if (tab === "training") setScreen({ name: "home" });
     else if (tab === "crisisCard") setScreen({ name: "crisisCard", returnTo: { name: "home" } });
     else if (tab === "profiles") setScreen({ name: "profiles", mode: "child" });
-    else goParent({ name: "more" });
+    else setScreen({ name: "more" });
   };
 
   const handleSaveSettings = (next: Settings) => {
@@ -1242,7 +1242,7 @@ export default function App() {
             saveEntryChoice("web");
             goParent({ name: "settings", section: "ai" });
           }}
-          onTerms={() => goParent({ name: "terms" })}
+          onTerms={() => setScreen({ name: "terms" })}
           onPrivacy={() => goParent({ name: "help", section: "privacy" })}
           onParents={() => {
             saveEntryChoice("web");
@@ -1273,7 +1273,7 @@ export default function App() {
           onSongs={() => setScreen({ name: "songs" })}
           onColoring={() => setScreen({ name: "coloring", returnTo: "home" })}
           onAccount={() => goParent({ name: "settings", section: "account" })}
-          onMore={() => goParent({ name: "more" })}
+          onMore={() => setScreen({ name: "more" })}
           onAddress={() => setScreen({ name: "address" })}
           onSpotDanger={() => setScreen({ name: "spotDanger" })}
           onDecisionStories={() => setScreen({ name: "decisionStories" })}
@@ -1324,7 +1324,7 @@ export default function App() {
           accountStatus={getSessionToken() ? "Přihlášený" : "Nepřihlášený"}
           accountDetail={
             getSessionToken()
-              ? `${getKnownAccountEmail() ?? ""}${settings.ai?.accountEmailVerified ? " · e-mail ověřený" : ""}`.replace(/^ · /, "")
+              ? (isSessionUnlocked() ? `${getKnownAccountEmail() ?? ""}${settings.ai?.accountEmailVerified ? " · e-mail ověřený" : ""}`.replace(/^ · /, "") : "Za PINem rodiče")
               : "Trénink funguje i bez účtu"
           }
           profileCount={profiles.profiles.length}
@@ -1340,28 +1340,35 @@ export default function App() {
           onParents={() => goParent({ name: "parents" })}
           onCallLogs={() => goParent({ name: "callLogs" })}
           onCustom={() => goParent({ name: "custom" })}
-          onAppearance={() => goParent({ name: "settings", section: "appearance" })}
-          onSound={() => goParent({ name: "settings", section: "sound" })}
-          onLanguage={() => goParent({ name: "settings", section: "language" })}
+          onAppearance={() => setScreen({ name: "settings", section: "appearance" })}
+          onSound={() => setScreen({ name: "settings", section: "sound" })}
+          onLanguage={() => setScreen({ name: "settings", section: "language" })}
           onAiSettings={() => goParent({ name: "settings", section: "ai" })}
           onAddress={() => goParent({ name: "settings", section: "address" })}
           onPin={() => setPinScreen({ mode: "change", pending: { name: "more" } })}
           onTopics={() => goParent({ name: "settings", section: "topics" })}
-          onVoice={() => goParent({ name: "settings", section: "voice" })}
+          onVoice={() => setScreen({ name: "settings", section: "voice" })}
           onPrivacy={() => goParent({ name: "settings", section: "privacy" })}
           onPermissions={() => goParent({ name: "settings", section: "permissions" })}
-          onUpdates={() => goParent({ name: "settings", section: "updates" })}
-          onHelp={() => goParent({ name: "help" })}
+          onUpdates={() => setScreen({ name: "settings", section: "updates" })}
+          onHelp={() => setScreen({ name: "help" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
-          onTerms={() => goParent({ name: "terms" })}
-          onChangelog={() => goParent({ name: "changelog" })}
-          onFeedback={() => goParent({ name: "feedback" })}
+          onTerms={() => setScreen({ name: "terms" })}
+          onChangelog={() => setScreen({ name: "changelog" })}
+          onFeedback={() => setScreen({ name: "feedback" })}
           feedbackEnabled={featureFlags.feedback}
-          onStats={() => goParent({ name: "stats" })}
-          onContact={() => goParent({ name: "contact" })}
+          onStats={() => setScreen({ name: "stats" })}
+          onContact={() => setScreen({ name: "contact" })}
           onLanding={() => setScreen({ name: "landing" })}
           onSongs={() => setScreen({ name: "songs", returnTo: "more" })}
           onColoring={() => setScreen({ name: "coloring", returnTo: "more" })}
+          onLearning={() => setScreen({ name: "learning" })}
+          onBadges={() => setScreen({ name: "badges" })}
+          onAddressQuiz={() => setScreen({ name: "address" })}
+          onSpotDanger={() => setScreen({ name: "spotDanger" })}
+          onDecisionStories={() => setScreen({ name: "decisionStories" })}
+          onSocialStories={() => setScreen({ name: "socialStories" })}
+          onWhichNumber={() => setScreen({ name: "whichNumber" })}
         />
       )}
       {screen.name === "profiles" && (
@@ -1423,7 +1430,8 @@ export default function App() {
       {screen.name === "contact" && <ContactScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "changelog" && <ChangelogScreen onBack={goHome} />}
       {screen.name === "help" && (
-        <HelpScreen onBack={goHome} onChangelog={() => goParent({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section} onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => goParent({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} onShowGuide={() => setGuideOpen(true)} />
+        <HelpScreen onBack={goHome} onChangelog={() => setScreen({ name: "changelog" })} onDownloadApk={() => goParent({ name: "downloadApk" })} onSupport={() => goParent({ name: "support" })} initialSection={screen.section}
+          onAiSettings={() => goParent({ name: "settings", section: "ai" })} onTerms={() => setScreen({ name: "terms" })} onShowIntro={() => setIntroRevisit(true)} onShowGuide={() => setGuideOpen(true)} />
       )}
       {screen.name === "terms" && <TermsScreen onBack={goHome} language={settings.language} />}
       {screen.name === "settings" && (
@@ -1436,12 +1444,13 @@ export default function App() {
           onProfiles={() => goParent({ name: "profiles", mode: "parent" })}
           onPinChange={() => setPinScreen({ mode: "change", pending: { name: "settings" } })}
           initialSection={screen.section}
+          publicEntry={["appearance","sound","voice","language","updates"].includes(screen.section ?? "") && !isSessionUnlocked()}
           onCustom={() => goParent({ name: "custom" })}
-          onChangelog={() => goParent({ name: "changelog" })}
+          onChangelog={() => setScreen({ name: "changelog" })}
           onAppHelp={() => goParent({ name: "help" })}
-          onTerms={() => goParent({ name: "terms" })}
+          onTerms={() => setScreen({ name: "terms" })}
           onSupport={() => goParent({ name: "support" })}
-          onContact={() => goParent({ name: "contact" })}
+          onContact={() => setScreen({ name: "contact" })}
           onCallLogs={() => goParent({ name: "callLogs" })}
         />
       )}

@@ -20,10 +20,10 @@ const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 
 test("1.18.4 trénink: kvíz ani odznaky nejsou ve Více", () => {
   const more = read("src/components/MoreScreen.tsx");
-  assert.ok(!more.includes("Nauč se svou adresu"), "Více: kvíz „Nauč se svou adresu“ tu pořád je");
+  assert.ok(more.includes("Nauč se svou adresu"), "Více: chybí přesunutý kvíz adresy");
   assert.ok(!more.includes("Moje odznaky"), "Více: „Moje odznaky“ tu pořád jsou");
   assert.ok(more.includes("Adresa a tahák"), "Více: chybí Adresa a tahák (UX 1.18.23, název jako cílová stránka)");
-  assert.ok(!more.includes("onBadges"), "Více: onBadges tu pořád je");
+  assert.ok(more.includes("onBadges"), "Více: chybí přesunutý pokrok");
   // Ve Více zůstaly věci pro rodiče.
   for (const item of ["AI dispečer", "Přehled pokroku"]) {
     assert.ok(more.includes(item), `Více: chybí rodičovská položka „${item}“`);

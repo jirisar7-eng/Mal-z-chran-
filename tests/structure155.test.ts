@@ -128,11 +128,11 @@ test("1.18.17: version.json v kořeni repa je vydání 1.18.17 bez apkUrl (APK s
   // apkUrl chybí (Android pak nabídne jen web) a versionCode zůstává
   // 23 = poslední APK, aby nainstalovaná 1.18.7 nehlásila aktualizaci.
   const v = JSON.parse(read("version.json"));
-  assert.equal(v.version, "1.20.1", "version.json: verze není 1.18.17");
-  assert.equal(v.versionCode, 12005, "version.json: versionCode není 12005");
+  assert.equal(v.version, "1.20.2", "version.json: verze není 1.18.17");
+  assert.equal(v.versionCode, 12006, "version.json: versionCode není 12006");
   assert.equal(v.apkUrl, undefined, "version.json: apkUrl musí chybět");
   assert.ok(typeof v.changelog === "string" && v.changelog.length > 0, "version.json: chybí changelog");
   const screen = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(screen.includes("APK) 1.20.1 beta"), "obrazovka APK: chybí nedostupnost");
+  assert.ok(screen.includes("APK) 1.20.2 beta"), "obrazovka APK: chybí nedostupnost");
   assert.ok(!screen.includes("1.18.7.apk") && screen.includes("checkApkUpdate"), "obrazovka APK: stažení jen přes serverové apkUrl");
 });

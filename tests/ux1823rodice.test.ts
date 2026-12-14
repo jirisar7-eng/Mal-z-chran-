@@ -33,7 +33,7 @@ test("UX 1.18.23: Více vede na všechna témata nastavení a názvy sedí s cí
     assert.ok(!more.includes(`title: "${old}"`), `Více: starý matoucí název „${old}“ tu pořád je`);
   }
   const app = read("src/App.tsx");
-  for (const section of ["topics", "voice", "privacy", "updates"]) {
+  for (const section of ["topics", "privacy"]) {
     assert.ok(
       app.includes(`on${section[0].toUpperCase()}${section.slice(1)}={() => goParent({ name: "settings", section: "${section}" })}`),
       `App: Více nevede na sekci ${section}`,

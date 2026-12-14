@@ -56,14 +56,14 @@ export const PHRASES_SK: Record<string, string> = {
   "Data aplikace jsou v jejím vlastním úložišti v zařízení. Export si sami uložíte do Stažených, nebo si v systémovém dialogu vyberete místo a název souboru; import vybíráte systémovým výběrem souboru. Aplikace nemá oprávnění číst ostatní soubory v zařízení.": "Dáta aplikácie sú v jej vlastnom úložisku v zariadení. Export si sami uložíte do Stiahnutých, alebo si v systémovom dialógu vyberiete miesto a názov súboru; import vyberáte systémovým výberom súboru. Aplikácia nemá oprávnenie čítať ostatné súbory v zariadení.",
   "V Android aplikaci (APK) žádná funkce mikrofon ani kameru nepoužívá, proto k nim aplikace nemá oprávnění. Hlasový vstup je v APK záměrně vypnutý; odpovídá se klikáním nebo psaním.": "V Android aplikácii (APK) žiadna funkcia mikrofón ani kameru nepoužíva, preto k nim aplikácia nemá oprávnenie. Hlasový vstup je v APK zámerne vypnutý; odpovedá sa klikaním alebo písaním.",
   "Aktualizace APK se stahuje jen z vlastního serveru, ověří se její otisk a instalaci vždy potvrzujete v systémovém instalátoru. Povolení instalace z tohoto zdroje si systém vyžádá jen při aktualizaci.": "Aktualizácia APK sa sťahuje len z vlastného servera, overí sa jej odtlačok a inštaláciu vždy potvrdzujete v systémovom inštalátore. Povolenie inštalácie z tohto zdroja si systém vyžiada len pri aktualizácii.",
-  // APK 1.20.1 beta (obal nad stejnou aplikací), hlas a přihlášení v APK.
-  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.": "Android aplikácia (APK) 1.20.1 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA. Stará APK 1.18.7 je pre známe vážne vady stiahnutá a nepoužívajte ju.",
-  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA, jen zabalená pro Android.": "Android aplikácia (APK) 1.20.1 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA, len zabalená pre Android.",
-  "Aplikace pro Android (APK) 1.20.1 beta": "Aplikácia pre Android (APK) 1.20.1 beta",
-  "O Android aplikaci (APK) 1.20.1 beta": "O Android aplikácii (APK) 1.20.1 beta",
+  // APK 1.20.2 beta (obal nad stejnou aplikací), hlas a přihlášení v APK.
+  "Android aplikace (APK) 1.20.2 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.": "Android aplikácia (APK) 1.20.2 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA. Stará APK 1.18.7 je pre známe vážne vady stiahnutá a nepoužívajte ju.",
+  "Android aplikace (APK) 1.20.2 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA, jen zabalená pro Android.": "Android aplikácia (APK) 1.20.2 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA, len zabalená pre Android.",
+  "Aplikace pro Android (APK) 1.20.2 beta": "Aplikácia pre Android (APK) 1.20.2 beta",
+  "O Android aplikaci (APK) 1.20.2 beta": "O Android aplikácii (APK) 1.20.2 beta",
   "Stará APK 1.18.7 je stažená": "Stará APK 1.18.7 je stiahnutá",
   "Stará APK 1.18.7 má známé vážné vady, proto je stažená a nepoužívejte ji: ve slovenštině se mohla zaseknout, AI dispečer v ní mohl spadnout a mohla držet zastaralý uložený AI model.": "Stará APK 1.18.7 má známe vážne vady, preto je stiahnutá a nepoužívajte ju: v slovenčine sa mohla zaseknúť, AI dispečer v nej mohol spadnúť a mohla držať zastaraný uložený AI model.",
-  "Pokud máte APK 1.18.7 z dřívějška nainstalovanou, odinstalujte ji a používejte novou APK 1.20.1 beta, webovou verzi nebo PWA.": "Ak máte APK 1.18.7 z minulosti nainštalovanú, odinštalujte ju a používajte novú APK 1.20.1 beta, webovú verziu alebo PWA.",
+  "Pokud máte APK 1.18.7 z dřívějška nainstalovanou, odinstalujte ji a používejte novou APK 1.20.2 beta, webovou verzi nebo PWA.": "Ak máte APK 1.18.7 z minulosti nainštalovanú, odinštalujte ju a používajte novú APK 1.20.2 beta, webovú verziu alebo PWA.",
   "Co v APK zatím nefunguje": "Čo v APK zatiaľ nefunguje",
   "Hlasový vstup je v APK záměrně vypnutý — aplikace nemá oprávnění k mikrofonu; odpovídá se klikáním nebo psaním.": "Hlasový vstup je v APK zámerne vypnutý — aplikácia nemá oprávnenie k mikrofónu; odpovedá sa klikaním alebo písaním.",
   "Passkey a přihlášení přes Google v APK zatím nejsou dostupné — účet rodiče funguje e-mailem a heslem.": "Passkey a prihlásenie cez Google v APK zatiaľ nie sú dostupné — účet rodiča funguje e-mailom a heslom.",
@@ -75,7 +75,7 @@ export const PHRASES_SK: Record<string, string> = {
   "Aplikace ji stáhne z našeho serveru, ověří její otisk a instalaci potvrdíte sami v systémovém instalátoru.": "Aplikácia ju stiahne z nášho servera, overí jej odtlačok a inštaláciu potvrdíte sami v systémovom inštalátore.",
   "Stáhnout aktualizaci": "Stiahnuť aktualizáciu",
   "Stáhnout APK": "Stiahnuť APK",
-  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem": "Android aplikácia (APK) 1.20.1 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA v tenkom Android obale. Stará APK 1.18.7 je pre známe vážne vady stiahnutá a nepoužívajte ju. V APK je hlasový vstup zámerne vypnutý a passkey ani prihlásenie cez Google zatiaľ nie sú dostupné; účet funguje e-mailom",
+  "Android aplikace (APK) 1.20.2 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem": "Android aplikácia (APK) 1.20.2 je pripravená ako beta/testovacia verzia — rovnaká aplikácia ako web a PWA v tenkom Android obale. Stará APK 1.18.7 je pre známe vážne vady stiahnutá a nepoužívajte ju. V APK je hlasový vstup zámerne vypnutý a passkey ani prihlásenie cez Google zatiaľ nie sú dostupné; účet funguje e-mailom",
   // Safety Core posílené, volný hovor vypnutý (1.19.4).
   "Volný hovor je dočasně vypnutý pro všechny. Bezpečnostní pojistka Safety Core je posílená o další dětské formulace ubližování, dotýkání a lákání dítěte: rizikové sdělení se zpracuje pevnou odpovědí bez AI a hovor se zamkne. Odborná revize a živý retest stále čekají, proto volný hovor zůstává vypnutý a jeho bezpečnost není prokázaná": "Voľný hovor je dočasne vypnutý pre všetkých. Bezpečnostná poistka Safety Core je posilnená o ďalšie detské formulácie ubližovania, dotýkania a lákania dieťaťa: rizikové oznámenie sa spracuje pevnou odpoveďou bez AI a hovor sa zamkne. Odborná revízia a živý retest stále čakajú, preto voľný hovor zostáva vypnutý a jeho bezpečnosť nie je preukázaná",
   "Volný hovor je při startu aplikace zakázaný, dokud server čerstvě nepotvrdí jeho zapnutí; bez ověření přepínače se raději zavře. Scénáře a ostatní trénink dál fungují": "Voľný hovor je pri štarte aplikácie zakázaný, kým server čerstvo nepotvrdí jeho zapnutie; bez overenia prepínača sa radšej zavrie. Scenáre a ostatný tréning ďalej fungujú",
@@ -431,6 +431,7 @@ export const PHRASES_SK: Record<string, string> = {
   // Záznamy hovorů pro rodiče (1.18.22).
   "Záznamy hovorů": "Záznamy hovorov",
   "Otázky a odpovědi z hovorů v tomto zařízení — pro nahlášení chyby": "Otázky a odpovede z hovorov v tomto zariadení — na nahlásenie chyby",
+  "Otázky a odpovědi z tohoto zařízení": "Otázky a odpovede z tohto zariadenia",
   "Co dispečer a dítě v hovoru řekli — jen v tomto zařízení, pro nahlášení chyby": "Čo dispečer a dieťa v hovore povedali — len v tomto zariadení, na nahlásenie chyby",
   "Obrázky": "Obrázky",
   "Blíž": "Bližšie",
@@ -524,9 +525,11 @@ export const PHRASES_SK: Record<string, string> = {
   "Naučné moduly a světy": "Náučné moduly a svety",
   "Všechny naučné moduly": "Všetky náučné moduly",
   "První věta, bezpečný domov, emoce, počítání, příroda a čas — bez horní věkové hranice, čeká na odbornou revizi": "Prvá veta, bezpečný domov, emócie, počítanie, príroda a čas — bez hornej vekovej hranice, čaká na odbornú revíziu",
+  "První věta, domov, emoce, počítání, příroda a čas": "Prvá veta, domov, emócie, počítanie, príroda a čas",
   "Moje věci": "Moje veci",
   "Pokrok a hvězdičky": "Pokrok a hviezdičky",
   "Co už umím a co si můžu klidně zopakovat": "Čo už viem a čo si môžem pokojne zopakovať",
+  "Hvězdičky a klidné opakování": "Hviezdičky a pokojné opakovanie",
   "Režim a podpora": "Režim a podpora",
   "Režim podle potřeb": "Režim podľa potrieb",
   "Připravujeme": "Pripravujeme",
@@ -538,6 +541,7 @@ export const PHRASES_SK: Record<string, string> = {
   "Domov je překopaný na širokou naučnou aplikaci bez horní věkové hranice: nahoře je pokračování učení podle režimu profilu, pak bezpečí a pomoc, naučné moduly a osm vzdělávacích světů, moje věci a režim podle potřeb. Vzhled navazuje na původního Sama, karty a spodní navigaci": "Domov je prekopaný na širokú náučnú aplikáciu bez hornej vekovej hranice: hore je pokračovanie učenia podľa režimu profilu, potom bezpečie a pomoc, náučné moduly a osem vzdelávacích svetov, moje veci a režim podľa potrieb. Vzhľad nadväzuje na pôvodného Sama, karty a spodnú navigáciu",
   "Situace k tréninku": "Situácie na tréning",
   "Vyber, co se stalo, a trénuj krok za krokem": "Vyber, čo sa stalo, a trénuj krok za krokom",
+  "Trénuj krok za krokem": "Trénuj krok za krokom",
   "Omalovánky": "Omaľovánky",
   "Vybarvi si Sama, hasiče, sanitku a další obrázky": "Vyfarbi si Sama, hasičov, sanitku a ďalšie obrázky",
   "Více pro rodiče": "Viac pre rodičov",
@@ -1557,6 +1561,15 @@ export const WORDS_SK: Record<string, string> = {
   svoji: "svoji",
   nebezpečí: "nebezpečenstvo", nebezpečí_: "nebezpečenstva",
   ubližuje_: "ubližuje", právě_: "práve", teď_: "teraz",
+  "Další učení, písničky, nápověda a nastavení": "Ďalšie učenie, pesničky, pomoc a nastavenia",
+  "Další učení, nápověda a nastavení": "Ďalšie učenie, pomoc a nastavenia",
+  "Učení a zábava": "Učenie a zábava",
+  "Pro rodiče — za PINem": "Pre rodičov — za PINom",
+  "Další učení, nápověda a nastavení. Citlivé věci pro rodiče jsou za PINem.": "Ďalšie učenie, pomoc a nastavenia. Citlivé veci pre rodičov sú za PINom.",
+  "Vyber kategorii — nastavení není rozbalené celé najednou.": "Vyber kategóriu — nastavenia nie sú rozbalené celé naraz.",
+  "Zvuk a jazyk": "Zvuk a jazyk",
+  "Za PINem rodiče": "Za PINom rodiča",
+
 };
 
 function applyCase(source: string, translated: string): string {

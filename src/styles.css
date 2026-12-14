@@ -1902,3 +1902,75 @@ main, header, footer, .topbar, .footer { position: relative; z-index: 1; }
 /* Barevné tematické ikony scénářů: barva jen přes tokeny motivu. */
 .thematic-icon { flex-shrink: 0; }
 @media (forced-colors: active) { .thematic-icon { color: CanvasText !important; } }
+
+/* Kompaktní rozcestník Nastavení (kategorie nejsou rozbalené). */
+.settings-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.settings-category { min-height: 56px; padding: 12px; border: var(--ui-border, 1px) solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.settings-category.active { background: var(--blue-soft); border-color: var(--blue); }
+@media (min-width: 720px) { .settings-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* --- Layout Domov/Více: jednotné karty, rytmus a clearance ---
+   Domov používá jen jeden typ karty (.path-card: dlaždice ikony
+   48 px, ikona 26 px, padding 12/14, radius 18, mezera 8 px);
+   dřív se míchaly .path-card a .menu-row s jinou ikonou, radiusem
+   i odsazením. Sekce drží jeden rytmus: nadpis 18 px, 8 px pod
+   ním karty, 16 px nad další sekcí. Hero nemá horní akcentní
+   proužek (inset stín světa), který vypadal jako oříznutý vršek
+   karty — rámuje ho celý jemný rámeček. Více seskupuje řádky do
+   jedné karty na skupinu s oddělovači místo 31 samostatných
+   karet s mezerami; ikony mají jednotnou dlaždici 36 px. */
+.home-top { margin: 0 0 8px; min-height: 32px; }
+.home-hero { padding: 10px 14px; margin: 0; border: 1px solid var(--border); border-radius: 20px; box-shadow: none; }
+:root[data-learning-world] .home-hero,
+:root[data-learning-world] .home-continue-card { box-shadow: none; }
+.home-hero svg { flex-shrink: 0; display: block; }
+.home-hero-text { min-width: 0; }
+.home-hero h2 { font-size: 21px; line-height: 1.2; }
+.home-hero p { font-size: 16px; line-height: 1.35; }
+.home-section { margin-top: 14px; }
+.home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.home-section-head .home-section-title { margin-bottom: 0; }
+.home-section-meta { color: var(--muted); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.home-section-more { margin-top: 8px; }
+.home-section-title { font-size: 18px; line-height: 1.25; margin: 0 0 6px; }
+.home-cards { gap: 8px; margin-bottom: 0; }
+.home-screen .path-card { min-height: 76px; padding: 10px 14px; gap: 12px; border-radius: 18px; box-shadow: var(--shadow-sm); }
+.home-screen .path-card .path-ico { width: 48px; height: 48px; border-radius: 14px; }
+.home-screen .path-card .path-text { font-size: 18px; line-height: 1.25; }
+.home-screen .path-card .path-sub { font-size: 17px; line-height: 1.35; margin-top: 2px; }
+.home-screen .path-card .chev { font-size: 24px; flex-shrink: 0; }
+.home-screen .home-continue-card { min-height: 84px; }
+.home-screen .home-continue-card .path-text { font-size: 19px; }
+.home-note { margin: 16px 0 0; font-size: 15px; line-height: 1.4; }
+/* Vánoční girlanda (30 px) + 10 px vzduchu; dřív 48 px tlačilo
+   hero dolů a nahoře zůstával prázdný pruh. */
+body.christmas { padding-top: calc(40px + env(safe-area-inset-top, 0px)); }
+@media (min-width: 600px) {
+  .home-cards { display: grid; grid-template-columns: 1fr 1fr; }
+  .home-cards .path-card:only-child { grid-column: 1 / -1; }
+}
+.more-head h2 { margin-bottom: 4px; }
+.more-head .sub { margin-bottom: 12px; }
+.more-search { margin: 0 0 12px; }
+.more-search input { min-height: 48px; padding: 8px 12px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.more-search button { min-width: 48px; min-height: 48px; border: 1px solid var(--border); }
+.more-group { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.more-screen .menu-row { min-height: 48px; margin-bottom: 0; padding: 6px 12px; gap: 10px; border: none; border-radius: 0; box-shadow: none; background: transparent; }
+.more-group .menu-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+.more-screen .menu-row:active { background: var(--surface-soft); }
+.more-screen .menu-row.more-account { background: var(--blue-soft); }
+.more-screen .menu-row .menu-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--blue-soft); }
+.more-screen .menu-row.more-account .menu-ico { background: var(--surface); }
+.more-screen .menu-row .menu-text { line-height: 1.3; }
+.more-screen .menu-row .menu-sub { font-size: var(--ui-font, 15px); line-height: 1.35; }
+.more-screen .menu-row .chev { font-size: 20px; flex-shrink: 0; }
+.more-screen .more-value { font-size: var(--ui-font, 15px); max-width: 42%; overflow-wrap: anywhere; }
+.more-screen .menu-title { font-size: 15px; margin: 14px 0 6px; }
+.more-screen .menu-version { padding: 2px 4px; }
+.more-screen .menu-version:first-of-type { margin-top: 16px; }
+@media (min-width: 900px) {
+  .more-groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: start; }
+}
+/* Spodní navigace: stejný rytmus ikona/popisek, žádný růst výšky. */
+.bottom-nav button { gap: 3px; padding: 6px 4px 5px; line-height: 1.25; }
+.home-top .train-badge { padding: 4px 10px; }

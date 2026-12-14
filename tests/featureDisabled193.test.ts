@@ -58,7 +58,7 @@ test("Domov a Další trénink: vypnutý volný hovor zešedne, nenastavená AI 
   // Nenastavená AI rodičem: hint a cesta do nastavení zůstávají.
   assert.ok(home.includes("onClick={aiReady ? onFreeCall : onAiSettings}"));
   assert.ok(home.includes("aiHint.replace"));
-  assert.ok(home.includes("freeCallEnabled={freeCallEnabled}"));
+  assert.ok(home.includes("featureDisabledClassName(freeCallEnabled)"));
   const section = read("src/components/MoreTrainingSection.tsx");
   assert.ok(section.includes("freeCallEnabled: boolean"));
   assert.ok(section.includes("featureDisabledClassName(freeCallEnabled)"));
@@ -137,15 +137,15 @@ test("obrazovky vypnutého volného hovoru a podnětů mají jednotnou hlášku"
   assert.ok(flags.includes("safetyExit: false"));
 });
 
-test("verze 1.20.1 a changelog CZ+SK", () => {
+test("verze 1.20.2 a changelog CZ+SK", () => {
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('APP_VERSION = "1.20.1"'));
-  assert.ok(changelog.includes('version: "1.20.1 beta"'));
+  assert.ok(changelog.includes('APP_VERSION = "1.20.2"'));
+  assert.ok(changelog.includes('version: "1.20.2 beta"'));
   const entry = changelog.match(/version: "1\.19\.4 beta",\s+date: "[^"]+",\s+changes: \[\s+"([^"]+)"/)?.[1] ?? "";
   assert.ok(entry.includes("dočasně vypnutý"), "changelog 1.20.0 chybí zmínka o vypnutí volného hovoru");
   const sk = translateSk(entry);
   assert.ok(sk.includes("dočasne vypnutý"), "slovenský changelog 1.20.0 není přeložený");
   assert.ok(!sk.includes("dočasně vypnutý"));
-  assert.ok(read("CHANGELOG.md").includes("## 1.20.1 beta"));
-  assert.ok(read("README.md").includes("Stav platforem (1.20.1)"));
+  assert.ok(read("CHANGELOG.md").includes("## 1.20.2 beta"));
+  assert.ok(read("README.md").includes("Stav platforem (1.20.2)"));
 });

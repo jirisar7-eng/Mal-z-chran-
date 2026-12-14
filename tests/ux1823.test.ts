@@ -12,7 +12,7 @@ test("UX 1.19.2: Další trénink je sekce na Domově, Situace bez záložek", (
   assert.ok(!list.includes("expandedMore"), "sbalená sekce pod scénáři zůstala");
   assert.ok(list.includes("Vyber, co se stalo:"));
   const home = read("src/components/HomeScreen.tsx");
-  assert.ok(home.includes("MoreTrainingSection"), "sekce chybí na Domově");
+  assert.ok(!home.includes("MoreTrainingSection"), "Další trénink přesunutý z Domova do Více");
   assert.ok(read("src/components/MoreTrainingSection.tsx").includes("Další trénink"));
 });
 

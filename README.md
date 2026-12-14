@@ -70,7 +70,7 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - **Slovenština** — nastavení jazyka čeština/slovenština pro celou
   aplikaci; překlad zatím neprošel revizí rodilým mluvčím a u podmínek
   rozhoduje české znění.
-- **Android / APK 1.20.1 beta** (versionCode 12004): tenký WebView
+- **Android / APK 1.20.2 beta** (versionCode 12006): tenký WebView
   obal nad stejnou aplikací jako web/PWA (`bezpecne-se-samem-android`).
   Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívá se.
   V APK je hlasový vstup záměrně vypnutý a passkey/Google přihlášení
@@ -137,7 +137,7 @@ src/
     SettingsScreen.tsx nastavení pro rodiče
     AddressQuiz.tsx   kvíz na adresu
     CustomList.tsx / CustomEditor.tsx  vlastní situace rodičů
-    DownloadApkScreen.tsx stránka „APK 1.20.1 beta" (obal nad stejnou aplikací)
+    DownloadApkScreen.tsx stránka „APK 1.20.2 beta" (obal nad stejnou aplikací)
     ...
 ```
 
@@ -208,7 +208,7 @@ a sjednocení verze popisuje `REPRODUKOVATELNY-BUILD.md`.
 
 ## Postup vydání
 
-1. Změny se pushují na GitHub do repozitáře `jirisar7-eng/Mal-z-chran-`
+1. Změny se pushují na GitHub do repozitáře `jirisar7-eng/bezpecne-se-samem`
    (snapshot push přes GitHub API, bez lokálního Git repozitáře; na main
    s kontrolou diffu před pushem — samostatná pracovní větev v tomto
    prostředí technicky nejde).
@@ -227,10 +227,10 @@ a sjednocení verze popisuje `REPRODUKOVATELNY-BUILD.md`.
    soubor než kořenové `version.json` (verze + changelog vydání);
    sloučení by rozbilo externí čtenáře kořenového souboru.
 
-## Stav platforem (1.20.1)
+## Stav platforem (1.20.2)
 
-- **Web, PWA, plain web i Android APK 1.20.1 beta** (versionCode
-  12004) jsou jedna platforma — stejný obsah a chování, liší se jen
+- **Web, PWA, plain web i Android APK 1.20.2 beta** (versionCode
+  12006) jsou jedna platforma — stejný obsah a chování, liší se jen
   rozložení. APK je tenký WebView obal nad stejnou aplikací
   (`bezpecne-se-samem-android`), ne starý nativní kód.
 - **Stará APK 1.18.7 je stažená a nepoužívá se.** Známé vážné vady

@@ -49,7 +49,7 @@ test("editor 1.18.22: celostránkový, flood fill, guma, zpět/vpřed, tisk, PNG
   }
   assert.match(readFileSync("src/App.tsx", "utf8"), /ColoringScreen/);
   assert.match(readFileSync("src/components/MoreScreen.tsx", "utf8"), /Vybarvování se Samem/);
-  assert.match(readFileSync("src/components/HomeScreen.tsx", "utf8"), /Omalovánky/);
+  assert.match(readFileSync("src/components/MoreScreen.tsx", "utf8"), /Vybarvování/);
   const css = readFileSync("src/styles.css", "utf8");
   assert.match(css, /\.coloring-editor \{[^}]*position: fixed/);
   assert.match(css, /@media \(orientation: landscape\), \(min-width: 700px\)/);

@@ -1,5 +1,5 @@
 {
-  "version": "1.20.1",
-  "versionCode": 12005,
-  "changelog": "Opravy z QA na tabletu: ikona APK ve všech hustotách, Další v modulu nad spodní navigací a obnovení rozpracovaného kroku, špatné číslo se počítá do hodnocení, karta Režim vede za PIN, neoříznutá hero ilustrace, landing uvnitř APK bez volby web/PWA/APK, texty školní správy sladěné CZ+SK. Dál platí opravy z auditu APK a volný hovor vypnutý do odborné revize a živého retestu. Odborná revize stále čeká."
+  "version": "1.20.2",
+  "versionCode": 12006,
+  "changelog": "Přehlednější ovládání: Domov je kratší, v sekci Více jsou běžné věci dostupné bez PINu (citlivé dál chrání PIN) a Nastavení je kompaktní rozcestník místo rozbaleného seznamu. Volný hovor zůstává vypnutý do odborné revize a živého retestu. Odborná revize stále čeká."
 }

@@ -139,7 +139,7 @@ test("QA P3: karta Režim vede za PIN, hero bez ořezu, landing v APK bez voleb"
   assert.match(homeWiring, /onProfiles=\{\(\) => goParent\(\{ name: "profiles", mode: "parent" \}\)\}/);
   const home = read("src/components/HomeScreen.tsx");
   assert.ok(!home.includes("height: 88"), "hero nesmí mít inline ořez 88px");
-  assert.match(home, /Změna je v úpravě profilu za PINem rodiče/);
+  assert.match(home, /Více/);
   const css = read("src/styles.css");
   assert.match(css, /\.home-banner \{ width: min\(100%, 480px\)/);
   const landing = read("src/components/LandingScreen.tsx");

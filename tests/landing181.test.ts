@@ -28,9 +28,9 @@ test("1.18.1: domov je landing z navrhu - hero se Samem + 3 karty dovnitr aplika
   assert.ok(home.includes("DOMOV"), "domov: chybi odznak DOMOV (P2 přejmenování)");
   for (const [title, sub] of [
     ["Zavolat dispečerovi", "Volný hovor s AI dispečerem"],
-    ["Situace k tréninku", "Vyber, co se stalo, a trénuj krok za krokem"],
+    ["Situace k tréninku", "Trénuj krok za krokem"],
     ["Můj tahák", "Moje adresa a důležitá čísla"],
-    ["Pokrok a hvězdičky", "Co už umím"],
+    ["Pokrok a hvězdičky", "Hvězdičky a klidné opakování"],
   ]) {
     assert.ok(home.includes(title), `domov: chybi karta ${title}`);
     assert.ok(home.includes(sub), `domov: chybi podtext ${sub}`);
@@ -54,7 +54,7 @@ test("1.18.1: na domove neni volba platforem ani Zacit trenovat", () => {
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
     "Poslední APK 1.18.7 ke stažení",
-    "O Android aplikaci (APK) 1.20.1 beta",
+    "O Android aplikaci (APK) 1.20.2 beta",
     "Začít trénovat",
   ]) {
     assert.ok(!home.includes(stale), `domov: nepatri sem ${stale}`);
@@ -105,7 +105,7 @@ test("1.18.1: vstupni stranka si volbu platforem porad nechava (jen pro nove nav
   for (const choice of [
     "Učit se přímo na webu",
     "Nainstalovat jako aplikaci (PWA)",
-    "O Android aplikaci (APK) 1.20.1 beta",
+    "O Android aplikaci (APK) 1.20.2 beta",
   ]) {
     assert.ok(landing.includes(choice), `vstupni stranka: chybi volba ${choice}`);
   }

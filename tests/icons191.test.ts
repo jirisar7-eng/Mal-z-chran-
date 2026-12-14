@@ -62,5 +62,5 @@ test("žádné obrázkové emoji jako ikony v komponentách (1.20.0)", () => {
     assert.ok(topic.includes(id), `TopicIcons: chybí ${id}`);
   }
   assert.ok(read("src/components/LearningModules.tsx").includes("ModuleIcon"));
-  assert.ok(read("src/components/HomeScreen.tsx").includes("WorldIcon"));
+  assert.ok(read("src/components/TopicIcons.tsx").includes("WorldIcon"));
 });

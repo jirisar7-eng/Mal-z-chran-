@@ -43,13 +43,13 @@ test("health odpoví ok", async () => {
   assert.equal(body.ok, true);
 });
 
-test("version vrátí aktuální vydání pro automatické aktualizace APK 1.20.1 beta", async () => {
+test("version vrátí aktuální vydání pro automatické aktualizace APK 1.20.2 beta", async () => {
   const { status, body } = await req("/api/version");
   assert.equal(status, 200);
   // package.json backendu nese verzi poslední APK pro kontrolu
   // aktualizací v Androidu, ne verzi webového vydání.
-  assert.equal(body.version, "1.20.1");
-  assert.equal(body.versionCode, 12005);
+  assert.equal(body.version, "1.20.2");
+  assert.equal(body.versionCode, 12006);
   // Bez nasazeného souboru v download adresáři se APK nenabízí;
   // s ním apkUrl míří na /download/bezpecne-se-samem.apk a nese
   // SHA-256 ze souboru (test-apk-download.mjs).

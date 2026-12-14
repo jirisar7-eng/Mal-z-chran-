@@ -45,7 +45,7 @@ test("editor: jedna řada barev, nástroje s popiskem, vlastní barva a tisk pod
 test("záznamy hovorů: nahoře ve Více i odkaz z AI dispečera", () => {
   const more = read("src/components/MoreScreen.tsx");
   assert.ok(more.indexOf("Záznamy hovorů") < more.indexOf("visible.map"), "záznamy před skupinami");
-  assert.match(more, /Otázky a odpovědi z hovorů v tomto zařízení/);
+  assert.match(more, /Otázky a odpovědi z tohoto zařízení/);
   const ai = read("src/components/settings/SettingsAi.tsx");
   assert.match(ai, /onCallLogs/);
   assert.match(ai, /Co dispečer a dítě v hovoru řekli/);

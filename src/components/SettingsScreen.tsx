@@ -56,6 +56,8 @@ interface Props {
   onContact?: () => void;
   /** Otevře záznamy hovorů pro rodiče (1.18.23 odkaz z AI dispečera). */
   onCallLogs?: () => void;
+  /** Veřejný vstup (vzhled/zvuk/jazyk/aktualizace): zpět neotevře celý hub za PINem. */
+  publicEntry?: boolean;
 }
 
 /** Podstránky nastavení — každá právě jedno téma (1.15.5, 1.18.6). */
@@ -85,9 +87,10 @@ type SettingsPage = "ai" | "address" | "appearance" | "sound" | "privacy" | "top
  * - Verze, nápověda, podmínky, podpora a kontakt (dřív ve Více)
  *   → oddíl Aplikace (odkazy ven z nastavení, nic se nemazalo)
  */
-export default function SettingsScreen({ settings, onSave, onSettingsChange, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact, onCallLogs }: Props) {
+export default function SettingsScreen({ settings, onSave, onSettingsChange, onBack, onHelp, onProfiles, onPinChange, initialSection, onCustom, onChangelog, onAppHelp, onTerms, onSupport, onContact, onCallLogs, publicEntry }: Props) {
   const [page, setPage] = useState<SettingsPage | null>(initialSection ?? null);
-  const backToHub = () => setPage(null);
+  const [category, setCategory] = useState<string | null>(null);
+  const backToHub = () => (publicEntry ? onBack() : setPage(null));
 
   if (page === "ai") {
     return <SettingsAi settings={settings} onSave={onSave} onBack={backToHub} onHelp={onHelp} onCallLogs={onCallLogs} />;
@@ -125,10 +128,22 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
 
   return (
     <div>
-      <h2>Nastavení pro rodiče</h2>
-      <p className="sub">Vyber téma — každé má vlastní krátkou stránku.</p>
+      <h2>Nastavení</h2>
+      <p className="sub">Vyber kategorii — nastavení není rozbalené celé najednou.</p>
+      <div className="settings-categories" role="list">
+        {[
+          ["vyuka", "Výuka"], ["ai", "Volání a AI"], ["zvuk", "Zvuk a jazyk"],
+          ["vzhled", "Klid a vzhled"], ["rodina", "Dítě a rodina"],
+          ["data", "Data a soukromí"], ["aplikace", "Aplikace"],
+        ].map(([id, label]) => (
+          <button key={id} type="button" className={`settings-category${category === id ? " active" : ""}`}
+            aria-expanded={category === id} onClick={() => setCategory(category === id ? null : id)}>
+            {label}<span aria-hidden="true">{" ›"}</span>
+          </button>
+        ))}
+      </div>
 
-      <h3 className="section-title">Výuka</h3>
+      {category === "vyuka" && (<><h3 className="section-title">Výuka</h3>
       <button type="button" className="menu-row" onClick={() => setPage("topics")}>
         <span className="menu-ico" aria-hidden="true"><IconBook size={22} /></span>
         <span className="menu-text">
@@ -148,7 +163,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         </button>
       )}
 
-      <h3 className="section-title">Volání a AI</h3>
+      </>)}
+      {category === "ai" && (<><h3 className="section-title">Volání a AI</h3>
       <button type="button" className="menu-row" onClick={() => setPage("ai")}>
         <span className="menu-ico" aria-hidden="true"><IconRobot size={22} /></span>
         <span className="menu-text">
@@ -158,7 +174,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Zvuk a hovor</h3>
+      </>)}
+      {category === "zvuk" && (<><h3 className="section-title">Zvuk a hovor</h3>
       <button type="button" className="menu-row" onClick={() => setPage("sound")}>
         <span className="menu-ico" aria-hidden="true"><IconSound size={22} /></span>
         <span className="menu-text">
@@ -185,7 +202,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Klid a vzhled</h3>
+      </>)}
+      {category === "vzhled" && (<><h3 className="section-title">Klid a vzhled</h3>
       <div className="menu-row">
         <span className="menu-ico" aria-hidden="true"><IconCalm size={22} /></span>
         <span className="menu-text">
@@ -210,7 +228,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Dítě a rodina</h3>
+      </>)}
+      {category === "rodina" && (<><h3 className="section-title">Dítě a rodina</h3>
       <button type="button" className="menu-row" onClick={onProfiles}>
         <span className="menu-ico" aria-hidden="true"><IconFamily size={22} /></span>
         <span className="menu-text">
@@ -228,7 +247,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Rodič a účet</h3>
+      </>)}
+      {category === "rodina" && (<><h3 className="section-title">Rodič a účet</h3>
       <button type="button" className="menu-row" onClick={onPinChange}>
         <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
         <span className="menu-text">
@@ -246,7 +266,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Data a soukromí</h3>
+      </>)}
+      {category === "data" && (<><h3 className="section-title">Data a soukromí</h3>
       <button type="button" className="menu-row" onClick={() => setPage("privacy")}>
         <span className="menu-ico" aria-hidden="true"><IconLock size={22} /></span>
         <span className="menu-text">
@@ -264,7 +285,8 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         <span className="chev" aria-hidden="true">›</span>
       </button>
 
-      <h3 className="section-title">Aplikace</h3>
+      </>)}
+      {category === "aplikace" && (<><h3 className="section-title">Aplikace</h3>
       <button type="button" className="menu-row" onClick={() => setPage("updates")}>
         <span className="menu-ico" aria-hidden="true"><IconGear size={22} /></span>
         <span className="menu-text">
@@ -324,6 +346,7 @@ export default function SettingsScreen({ settings, onSave, onSettingsChange, onB
         </button>
       )}
 
+      </>)}
       <button className="btn ghost" onClick={onBack}>
         ← Zpět
       </button>

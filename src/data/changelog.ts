@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.20.1";
+export const APP_VERSION = "1.20.2";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.20.1 beta";
+export const APP_VERSION_LABEL = "1.20.2 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.20.2 beta",
+    date: "2026-12-14",
+    changes: [
+      "Domov je kratší a přehlednější a rozložení obrazovek je opravené, aby se hlavní věci vešly bez zbytečného posouvání",
+      "V sekci Více jsou běžné věci dostupné bez PINu; citlivé věci dál chrání rodičovský PIN",
+      "Nastavení je kompaktní rozcestník podle témat místo rozbaleného seznamu, každé téma má vlastní stránku",
+      "Volný hovor zůstává dočasně vypnutý do odborné revize a živého retestu; jeho bezpečnost není prokázaná. Scénáře a ostatní trénink dál fungují",
+      "Android aplikace (APK) 1.20.2 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA v tenkém Android obalu. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. V APK je hlasový vstup záměrně vypnutý a passkey ani přihlášení přes Google zatím nejsou dostupné; účet funguje e-mailem",
+    ],
+  },
   {
     version: "1.20.1 beta",
     date: "2026-12-14",

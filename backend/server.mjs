@@ -242,7 +242,7 @@ loadEnv();
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const APP_VERSION = pkg.version;
 const APP_VERSION_CODE = Number(pkg.versionCode ?? 0);
-// APK 1.20.1 beta je tenký obal nad stejnou aplikací; stará vadná
+// APK 1.20.2 beta je tenký obal nad stejnou aplikací; stará vadná
 // 1.18.7 je stažená. Aktuální APK se servíruje z vlastního serveru
 // na /download/bezpecne-se-samem.apk ze samostatného download
 // adresáře mimo dist (APK_DOWNLOAD_DIR). Verze, versionCode,

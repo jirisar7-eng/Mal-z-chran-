@@ -24,7 +24,7 @@ const read = (p: string) => readFileSync(join(root as string, p), "utf8");
 test("Více: karta účtu, vyhledávání, 4 skupiny podle návrhu", () => {
   const more = read("src/components/MoreScreen.tsx");
   for (const needle of [
-    "Hledat v nastavení", "Účet rodiče", "Dítě a trénink", "Nastavení",
+    "Hledat v nastavení", "Účet rodiče", "Učení a zábava", "Pro rodiče — za PINem", "Nastavení",
     "Pomoc a informace", "Komunita", "Profily dětí", "Přehled pokroku",
     "Vzhled a barvy", "Zvuk a hovor", "Hlas předčítání", "Jazyk", "AI dispečer",
     "Adresa a tahák", "Rodičovský PIN", "Soukromí a data", "Aktualizace", "Témata výuky", "Linka bezpečí", "116 111",
@@ -33,7 +33,7 @@ test("Více: karta účtu, vyhledávání, 4 skupiny podle návrhu", () => {
   ]) assert.ok(more.includes(needle), `Více: chybí ${needle}`);
   const app = read("src/App.tsx");
   // Rodičovská část za PINem: Více i její položky přes goParent.
-  assert.match(app, /else goParent\(\{ name: "more" \}\)/);
+  assert.match(app, /else setScreen\(\{ name: "more" \}\)/);
   assert.match(app, /onProfiles=\{\(\) => goParent\(\{ name: "profiles", mode: "parent" \}\)\}/);
   assert.match(app, /accountStatus=\{getSessionToken\(\)/);
 });
@@ -60,7 +60,7 @@ test("OLED: pravé černé pozadí #000, výběr zapne tmavý režim, AA", () =>
 
 test("Domov: široké učení bez horní hranice, záložka Domov, velké karty", () => {
   const home = read("src/components/HomeScreen.tsx");
-  for (const needle of ["Pokračovat v učení", "Bezpečí a pomoc", "Naučné moduly a světy", "Moje věci", "Režim podle potřeb", "Situace k tréninku", "Omalovánky", "Více pro rodiče", "home-kid-cards", "home-parent-cards"]) {
+  for (const needle of ["Pokračovat v učení", "Bezpečí a pomoc", "Naučné moduly a světy", "Moje věci", "Situace k tréninku", "Více", "home-kid-cards"]) {
     assert.ok(home.includes(needle), `Domov: chybí ${needle}`);
   }
   assert.ok(!home.includes("Trénovat podle scénáře"), "starý název karty zůstal");

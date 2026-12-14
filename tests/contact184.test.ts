@@ -146,8 +146,8 @@ test("1.18.4 kontakt: položka je ve Více a obrazovka je za rodičovským PINem
   assert.ok(more.includes("onContact"), "Více: chybí onContact");
   const app = read("src/App.tsx");
   assert.ok(
-    app.includes('onContact={() => goParent({ name: "contact" })}'),
-    "App: Kontakt nejde přes goParent (PIN)",
+    app.includes('onContact={() => setScreen({ name: "contact" })}'),
+    "App: Kontakt bez PINu",
   );
   assert.ok(app.includes('screen.name === "contact"'), "App: chybí routování obrazovky contact");
   assert.ok(app.includes("ContactScreen"), "App: chybí import ContactScreen");

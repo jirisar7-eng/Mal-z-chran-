@@ -40,9 +40,6 @@ const SCREEN_NAMES = new Set([
   "installPwa",
   "home",
   "train",
-  "more",
-  "changelog",
-  "help",
   "settings",
   "whichNumber",
   "songs",
@@ -59,12 +56,6 @@ const SCREEN_NAMES = new Set([
   "parents",
   "profiles",
   "badges",
-  "downloadApk",
-  "support",
-  "stats",
-  "feedback",
-  "contact",
-  "terms",
   "profileEditor",
   "spotDanger",
   "spotDangerDetail",
@@ -80,24 +71,17 @@ const SCREEN_NAMES = new Set([
  * (seznam, číselník, hovor, hodnocení) chráněné nejsou.
  */
 const PARENT_PROTECTED = new Set([
-  "more",
   "settings",
   "custom",
   "customEditor",
   "parents",
-  "stats",
-  "feedback",
-  "contact",
-  "help",
-  "terms",
-  "changelog",
-  "support",
-  "downloadApk",
   "profileEditor",
 ]);
 
 export function isParentProtectedScreen(screen: Screen): boolean {
   if (screen.name === "profiles") return screen.mode === "parent";
+  if (screen.name === "settings")
+    return !["appearance", "sound", "voice", "language", "updates"].includes(screen.section ?? "");
   return PARENT_PROTECTED.has(screen.name);
 }
 

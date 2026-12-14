@@ -1,5 +1,12 @@
 # Bezpečně se Samem — seznam změn
 
+## 1.20.2 beta — 2026-12-14
+
+- Domov je kratší a přehlednější a rozložení obrazovek je opravené, aby se hlavní věci vešly bez zbytečného posouvání.
+- V sekci Více jsou běžné věci dostupné bez PINu; citlivé věci dál chrání rodičovský PIN.
+- Nastavení je kompaktní rozcestník podle témat místo rozbaleného seznamu, každé téma má vlastní stránku.
+- Android aplikace (APK) 1.20.2 beta (versionCode 12006) je stejná aplikace jako web a PWA v tenkém Android obalu; stará APK 1.18.7 je stažená. Volný hovor zůstává vypnutý do odborné revize a živého retestu. Odborná revize stále čeká.
+
 ## 1.20.1 beta — 2026-12-14
 
 - Při zapnutí aplikace se střídá Sam v pěti podobách (základní, hasič, policista, zdravotník, operátor) jako decentní loading s jednotnou lištou; mimo klidný režim jako krátká loop animace, v klidném režimu a při omezeném pohybu statický obrázek. Obrázky i animace fungují offline.

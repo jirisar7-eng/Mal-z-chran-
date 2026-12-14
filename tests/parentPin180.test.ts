@@ -197,7 +197,7 @@ test("1.18.0 PIN: App zamyká sekci Více, trénink a tahák jedou bez PINu", ()
   assert.ok(app.includes("isPinSet"), "App: nečte, zda je PIN nastavený");
   assert.ok(app.includes("isSessionUnlocked"), "App: nečte odemčení relace");
   assert.ok(app.includes("ParentPinScreen"), "App: nevykresluje obrazovku PINu");
-  assert.ok(app.includes('else goParent({ name: "more" })'), "App: Více nejde přes PIN bránu");
+  assert.ok(app.includes('setScreen({ name: "more" })'), "Více bez PINu, citlivé položky za PINem");
   // Trénink a tahák: přímý setScreen, bez goParent:
   assert.ok(app.includes('if (tab === "training") setScreen({ name: "home" })'), "App: trénink není bez PINu");
   assert.ok(app.includes('else if (tab === "crisisCard") setScreen({ name: "crisisCard"'), "App: tahák není bez PINu");

@@ -1,21 +1,14 @@
 import SamMascot from "./SamMascot";
-import { WorldIcon } from "./TopicIcons";
-import { assetUrl } from "../lib/assetUrl";
 import {
   IconBook,
   IconCard,
-  IconMusic,
-  IconPalette,
-  IconPerson,
   IconPhone,
   IconShield,
   IconStar,
   IconTarget,
 } from "./MenuIcons";
-import MoreTrainingSection from "./MoreTrainingSection";
 import { FEATURE_DISABLED_MESSAGE, featureDisabledClassName } from "../lib/featureFlags";
 import { LEARNING_MODULES } from "../data/learningModules";
-import { TOPIC_WORLDS } from "../data/topicCatalog";
 import {
   LEARNING_MODE_CONFIGS,
   loadLearningProgress,
@@ -61,14 +54,6 @@ interface Props {
   onLearning: (moduleId?: string) => void;
 }
 
-/** Moduly 1.20.0 nesou starší id světů; Domov je mapuje na katalog. */
-const MODULE_WORLD_TO_CATALOG: Record<string, string> = {
-  "bezpecnost-a-pomoc": "bezpecnost-a-pomoc",
-  "emoce-a-vztahy": "emoce-vztahy-a-hranice",
-  "matematika-a-logika": "poznani",
-  priroda: "venku-doprava-a-priroda",
-  "zivotni-dovednosti": "domov-a-samostatnost",
-};
 
 export default function HomeScreen(props: Props) {
   const {
@@ -84,17 +69,7 @@ export default function HomeScreen(props: Props) {
     freeCallEnabled,
     onFreeCall,
     onAiSettings,
-    onSongs,
-    onColoring,
-    onAccount,
     onMore,
-    onProfiles,
-    onAddress,
-    onSpotDanger,
-    onDecisionStories,
-    onSocialStories,
-    onWhichNumber,
-    onLinkaBezpeci,
     onLearning,
   } = props;
   const modeConfig = LEARNING_MODE_CONFIGS[learningMode];
@@ -120,54 +95,55 @@ export default function HomeScreen(props: Props) {
       </div>
 
       <div className="home-hero">
-        <SamMascot width={72} />
-        <div>
+        <SamMascot width={64} />
+        <div className="home-hero-text">
           <h2>Ahoj! Já jsem Sam.</h2>
           <p>{heroText}</p>
         </div>
       </div>
 
-      <img
-        className="home-banner"
-        src={assetUrl("images/domov-pruh.webp")}
-        alt="Sam před hasičskou stanicí, nemocnicí a policejní stanicí"
-        width="1200"
-        height="800"
-      />
 
-      <h3 className="home-section-title">Pokračovat v učení</h3>
+      <section className="home-section" aria-label="Pokračovat v učení">
+        <div className="home-section-head">
+          <h3 className="home-section-title">Pokračovat v učení</h3>
+          <span className="home-section-meta">
+            {profileName ? `${profileName} · ` : ""}
+            {localized(modeConfig.label, language)}
+          </span>
+        </div>
+        <div className="path-cards home-cards home-learning-cards home-kid-cards">
       {continueModule && (
         <button
           type="button"
           className="path-card home-continue-card"
           onClick={() => onLearning(continueModule.id)}
         >
-          <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-            <IconBook size={30} />
+          <span className="path-ico" style={{ background: "var(--surface)" }} aria-hidden="true">
+            <IconBook size={26} />
           </span>
           <span className="path-text">
             <span data-no-translate>{localized(continueModule.title, language)}</span>
             <small className="path-sub">
               <span data-no-translate>{localized(continueModule.subtitle, language)}</span>
-              {" · "}
-              {profileName ? `Profil ${profileName} · ` : ""}
-              {localized(modeConfig.label, language)}
               {modeConfig.withAdult ? " · společně s dospělým, bez AI a bez skutečného volání" : ""}
             </small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
       )}
+        </div>
+      </section>
 
-      <h3 className="home-section-title">Bezpečí a pomoc</h3>
-      <div className="path-cards home-learning-cards home-kid-cards">
+      <section className="home-section" aria-label="Bezpečí a pomoc">
+        <h3 className="home-section-title">Bezpečí a pomoc</h3>
+        <div className="path-cards home-cards home-learning-cards home-kid-cards">
         <button type="button" className="path-card" onClick={onTrain}>
           <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
-            <IconShield size={30} />
+            <IconShield size={26} />
           </span>
           <span className="path-text">
             Situace k tréninku
-            <small className="path-sub">Vyber, co se stalo, a trénuj krok za krokem</small>
+            <small className="path-sub">Trénuj krok za krokem</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
@@ -180,7 +156,7 @@ export default function HomeScreen(props: Props) {
           onClick={aiReady ? onFreeCall : onAiSettings}
         >
           <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-            <IconPhone size={30} />
+            <IconPhone size={26} />
           </span>
           <span className="path-text">
             Zavolat dispečerovi
@@ -197,53 +173,30 @@ export default function HomeScreen(props: Props) {
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
-      </div>
+        </div>
+      </section>
 
-      <h3 className="home-section-title">Naučné moduly a světy</h3>
-      <button type="button" className="menu-row" onClick={() => onLearning()}>
-        <span className="menu-ico" aria-hidden="true"><IconBook size={24} /></span>
-        <span className="menu-text">
-          Všechny naučné moduly
-          <small className="menu-sub">
-            První věta, bezpečný domov, emoce, počítání, příroda a čas — bez horní věkové hranice, čeká na odbornou revizi
-          </small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </button>
-      <div className="home-worlds" aria-label="Vzdělávací světy">
-        {TOPIC_WORLDS.map((world) => {
-          const worldModules = modules.filter(
-            (module) => module.world && MODULE_WORLD_TO_CATALOG[module.world] === world.id,
-          );
-          const first = worldModules[0];
-          return (
-            <button
-              key={world.id}
-              type="button"
-              className="home-world-card"
-              disabled={!first}
-              aria-disabled={!first || undefined}
-              onClick={first ? () => onLearning(first.id) : undefined}
-            >
-              <span className="home-world-icon" aria-hidden="true"><WorldIcon id={world.id} size={32} /></span>
-              <span className="home-world-title" data-no-translate>
-                {localized(world.title, language)}
-              </span>
-              <small>
-                {first
-                  ? `${worldModules.length} ${worldModules.length === 1 ? "modul" : "moduly"}`
-                  : "Připravujeme"}
-              </small>
-            </button>
-          );
-        })}
-      </div>
+      <section className="home-section" aria-label="Naučné moduly a světy">
+        <div className="path-cards home-cards home-learning-cards home-kid-cards">
+          <button type="button" className="path-card" onClick={() => onLearning()}>
+            <span className="path-ico" style={{ background: "var(--lilac-soft)" }} aria-hidden="true">
+              <IconBook size={26} />
+            </span>
+            <span className="path-text">
+              Všechny naučné moduly
+              <small className="path-sub">První věta, domov, emoce, počítání, příroda a čas</small>
+            </span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
 
-      <h3 className="home-section-title">Moje věci</h3>
-      <div className="path-cards home-learning-cards home-kid-cards">
+      <section className="home-section" aria-label="Moje věci">
+        <h3 className="home-section-title">Moje věci</h3>
+        <div className="path-cards home-cards home-learning-cards home-kid-cards">
         <button type="button" className="path-card" onClick={onCrisisCard}>
           <span className="path-ico" style={{ background: "var(--sun-soft)" }} aria-hidden="true">
-            <IconCard size={30} />
+            <IconCard size={26} />
           </span>
           <span className="path-text">
             Můj tahák
@@ -253,88 +206,31 @@ export default function HomeScreen(props: Props) {
         </button>
         <button type="button" className="path-card" onClick={onBadges}>
           <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
-            <IconStar size={30} />
+            <IconStar size={26} />
           </span>
           <span className="path-text">
             Pokrok a hvězdičky
-            <small className="path-sub">Co už umím a co si můžu klidně zopakovat</small>
+            <small className="path-sub">Hvězdičky a klidné opakování</small>
           </span>
           <span className="chev" aria-hidden="true">›</span>
         </button>
-        <button type="button" className="path-card" onClick={onSongs}>
-          <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-            <IconMusic size={30} />
-          </span>
-          <span className="path-text">
-            Písničky se Samem
-            <small className="path-sub">Písničky o důležitých číslech</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-        <button type="button" className="path-card" onClick={onColoring}>
-          <span className="path-ico" style={{ background: "var(--lilac-soft)" }} aria-hidden="true">
-            <IconPalette size={30} />
-          </span>
-          <span className="path-text">
-            Omalovánky
-            <small className="path-sub">Vybarvi Sama a záchranáře</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-      </div>
+        </div>
+      </section>
 
-      <MoreTrainingSection
-        aiReady={aiReady}
-        freeCallEnabled={freeCallEnabled}
-        aiHint={aiHint}
-        onFreeCall={onFreeCall}
-        onAiSettings={onAiSettings}
-        onAddress={onAddress}
-        onSpotDanger={onSpotDanger}
-        onDecisionStories={onDecisionStories}
-        onSocialStories={onSocialStories}
-        onWhichNumber={onWhichNumber}
-        onLinkaBezpeci={onLinkaBezpeci}
-      />
-
-      <h3 className="home-section-title">Režim a podpora</h3>
-      <div className="path-cards home-parent-cards">
-        <button type="button" className="path-card" onClick={onProfiles}>
-          <span className="path-ico" style={{ background: "var(--sky-soft)" }} aria-hidden="true">
-            <IconPerson size={26} />
-          </span>
-          <span className="path-text">
-            Režim podle potřeb
-            <small className="path-sub">
-              <span data-no-translate>{localized(modeConfig.label, language)}</span>
-              {" — "}
-              <span data-no-translate>{localized(modeConfig.description, language)}</span>
-              {" Změna je v úpravě profilu za PINem rodiče."}
-            </small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-        <button type="button" className="path-card account-card" onClick={onAccount}>
-          <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
-            <IconPerson size={26} />
-          </span>
-          <span className="path-text">
-            Účet rodiče — přihlášení a registrace
-            <small className="path-sub">E-mail, passkey nebo Google — učení jde i bez účtu</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-        <button type="button" className="path-card" onClick={onMore}>
-          <span className="path-ico" style={{ background: "var(--sun-soft)" }} aria-hidden="true">
-            <IconTarget size={26} />
-          </span>
-          <span className="path-text">
-            Více pro rodiče
-            <small className="path-sub">Nastavení a nápověda — za PINem</small>
-          </span>
-          <span className="chev" aria-hidden="true">›</span>
-        </button>
-      </div>
+      <section className="home-section home-section-more" aria-label="Více">
+        <div className="path-cards home-cards home-learning-cards home-kid-cards">
+          <button type="button" className="path-card" onClick={onMore}>
+            <span className="path-ico" style={{ background: "var(--blue-soft)" }} aria-hidden="true">
+              <IconTarget size={26} />
+            </span>
+            <span className="path-text">
+              Více
+              <small className="path-sub">Další učení, nápověda a nastavení</small>
+            </span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
       <p className="home-note">Tohle je jen cvičení. Skutečná pomoc se volá na 112.</p>
     </div>
   );

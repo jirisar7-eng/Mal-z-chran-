@@ -8,9 +8,9 @@ test("Domov 1.20.0: pokračování, bezpečnost, světy, moje věci, režim", ()
   const home = read("src/components/HomeScreen.tsx");
   for (const needle of [
     "Pokračovat v učení", "Bezpečí a pomoc", "Naučné moduly a světy",
-    "TOPIC_WORLDS", "Moje věci", "Můj tahák", "Pokrok a hvězdičky",
-    "Písničky se Samem", "Režim podle potřeb", "home-hero",
-    "domov-pruh.webp", "SamMascot", "recommendNextActivity",
+    "Všechny naučné moduly", "Moje věci", "Můj tahák", "Pokrok a hvězdičky",
+    "Více", "home-hero",
+    "SamMascot", "recommendNextActivity",
   ]) assert.ok(home.includes(needle), `Domov: chybí ${needle}`);
   assert.ok(!home.includes(">Pro dítě<"));
   assert.ok(!home.includes("6–12"));

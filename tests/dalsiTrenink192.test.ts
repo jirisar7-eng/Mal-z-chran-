@@ -69,7 +69,7 @@ test("vánoční dekorace nepřekrývá nadpis a mřížka je responzivní", () 
 
 test("Další trénink je sekce na Domově, záložka v Situacích není", () => {
   const home = read("src/components/HomeScreen.tsx");
-  assert.ok(home.includes("MoreTrainingSection"));
+  assert.ok(!home.includes("MoreTrainingSection"));
   assert.ok(home.includes("onWhichNumber") && home.includes("onLinkaBezpeci"));
   const scenarios = read("src/components/ScenarioList.tsx");
   assert.ok(!scenarios.includes('role="tablist"'), "záložky v Situacích zrušené");

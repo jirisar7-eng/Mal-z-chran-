@@ -45,7 +45,7 @@ function TermsAbout() {
         používání aplikace Bezpečně se Samem — webové verze a verze PWA
         (dále společně jen „Aplikace&quot;) a webové prezentace na
         adrese zachranar.tatovacesta.cz (dále jen „Web&quot;). Android
-        aplikace (APK) 1.20.1 je připravená jako beta/testovací verze
+        aplikace (APK) 1.20.2 je připravená jako beta/testovací verze
         a je to stejná aplikace jako web a PWA. Stará APK 1.18.7 má
         známé vážné vady, proto je stažená a nepoužívejte ji; pokud ji
         máte z dřívějška nainstalovanou, platí pro ni tyto Podmínky
@@ -87,7 +87,7 @@ function TermsAbout() {
       </p>
       <p>
         2.3. Zdrojový kód Aplikace je veřejně dostupný v repozitáři
-        jirisar7-eng/Mal-z-chran- na GitHubu.
+        jirisar7-eng/bezpecne-se-samem na GitHubu.
       </p>
     <h3 id="bod-12">12. Duševní vlastnictví</h3>
       <p>

@@ -20,9 +20,9 @@ assert.ok(root, "kořen projektu s src/data/changelog.ts nenalezen");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("verze je 1.18.6 beta všude, kde se ukazuje", () => {
-  assert.equal(APP_VERSION, "1.20.1");
-  assert.equal(APP_VERSION_LABEL, "1.20.1 beta");
-  assert.ok(read("package.json").includes('"version": "1.20.1"'));
+  assert.equal(APP_VERSION, "1.20.2");
+  assert.equal(APP_VERSION_LABEL, "1.20.2 beta");
+  assert.ok(read("package.json").includes('"version": "1.20.2"'));
   const changelog = read("src/data/changelog.ts");
   assert.ok(changelog.includes('version: "1.18.6 beta"'));
   assert.ok(changelog.includes('version: "1.18.5 beta"'), "historie 1.18.5 zůstává v changelogu");
@@ -51,7 +51,7 @@ test("podmínky jsou napojené z nápovědy, menu Více i patičky", () => {
   const app = read("src/App.tsx");
   assert.ok(app.includes('screen.name === "terms"'), "App routuje obrazovku terms");
   assert.ok(app.includes("TermsScreen"), "App importuje TermsScreen");
-  assert.ok(app.includes('goParent({ name: "terms" })'), "odkazy vedou na terms (za PINem)");
+  assert.ok(app.includes('setScreen({ name: "terms" })'), "odkazy vedou na terms (bez PINu)");
   assert.ok(read("src/components/HelpScreen.tsx").includes("onTerms"), "nápověda má odkaz");
   assert.ok(read("src/components/MoreScreen.tsx").includes("Podmínky užití"), "menu Více má odkaz");
   assert.ok(read("src/types.ts").includes('{ name: "terms" }'), "Screen zná terms");
@@ -78,7 +78,7 @@ test("žádné absolutní tvrzení o datech v textech aplikace", () => {
 
 test("1.18.17: APK nedostupná — obrazovka varuje před vadami 1.18.7, bez stažení", () => {
   const apk = read("src/components/DownloadApkScreen.tsx");
-  assert.ok(apk.includes("APK) 1.20.1 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
+  assert.ok(apk.includes("APK) 1.20.2 beta"), "DownloadApkScreen: chybí upozornění o nedostupnosti");
   assert.ok(apk.includes("známé vážné vady"), "DownloadApkScreen: chybí vady APK 1.18.7");
   assert.ok(!apk.includes("1.18.7.apk") && apk.includes("checkApkUpdate"), "DownloadApkScreen: stažení jen přes serverové apkUrl, stará APK se nenabízí");
   assert.ok(apk.includes("Stáhnout APK"), "DownloadApkScreen: chybí stažení nové APK beta");
