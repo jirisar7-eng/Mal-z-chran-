@@ -54,7 +54,10 @@ test("1.18.7 scénáře: 23 celkem, pevné číslování 1–23, horních 5 a 18
       assert.ok(step.options.length >= 2 && step.options.length <= 3, `${s.id}: krok nemá 2–3 odpovědi`);
     }
     assert.ok(s.illustration, `${s.id}: chybí ilustrace`);
-    assert.ok(existsSync(join(root as string, "public", s.illustration as string)), `${s.id}: ilustrace neexistuje`);
+    // SVG ilustrace jsou v repu; webp binárky v CI bez binárek chybí.
+    if (process.env.MZ_CI_BEZ_BINAREK !== "1" || (s.illustration as string).endsWith(".svg")) {
+      assert.ok(existsSync(join(root as string, "public", s.illustration as string)), `${s.id}: ilustrace neexistuje`);
+    }
     if ((s.illustration as string).endsWith(".svg")) {
       const svg = read(join("public", s.illustration as string));
       assert.ok(svg.includes('viewBox="0 0 240 180"'), `${s.id}: ilustrace nemá viewBox 240×180`);
@@ -89,7 +92,9 @@ test("1.18.7 Kdy volat které číslo: dlaždice odpovídají scénářům a lin
   const covered = new Set<string>();
   for (const section of NUMBER_SECTIONS) {
     for (const tile of section.tiles) {
-      assert.ok(existsSync(join(root as string, "public", tile.illustration)), `dlaždice ${tile.label}: chybí ilustrace`);
+      if (process.env.MZ_CI_BEZ_BINAREK !== "1" || tile.illustration.endsWith(".svg")) {
+        assert.ok(existsSync(join(root as string, "public", tile.illustration)), `dlaždice ${tile.label}: chybí ilustrace`);
+      }
       if (tile.scenarioId) {
         const scenario = SCENARIOS.find((s) => s.id === tile.scenarioId);
         assert.ok(scenario, `dlaždice ${tile.label}: neznámý scénář`);

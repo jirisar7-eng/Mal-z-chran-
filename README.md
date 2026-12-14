@@ -60,8 +60,11 @@ Vývoj probíhá s pomocí umělé inteligence — Muse (Sofie), ChatGPT a Googl
 - **Účet rodiče (volitelný):** registrace e-mailem s ověřením adresy,
   passkey, Google přihlášení (je-li na serveru nastavené), role
   user/admin (RBAC). Děti účet nemají — jsou to profily pod rodičem.
-  Aplikace funguje i bez účtu, jen lokálně; **synchronizace dat
-  dítěte mezi zařízeními zatím neexistuje** (viz níže).
+  Aplikace funguje i bez účtu, jen lokálně. **Synchronizace mezi
+  zařízeními existuje (od 1.18.22) jako opt-in:** přihlášený rodič
+  s ověřeným e-mailem ji musí výslovně zapnout souhlasem
+  `sync_storage`; bez účtu nebo bez souhlasu se nic na server
+  neodesílá a data zůstávají jen v zařízení (viz „Soukromí").
 - **Písničky se Samem a vybarvování** — vlastní písničky programu
   (stažitelné pro offline poslech) a omalovánky.
 - **Slovenština** — nastavení jazyka čeština/slovenština pro celou
@@ -143,7 +146,7 @@ Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).
 
 | Data | Kam tečou | Kdy |
 | --- | --- | --- |
-| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | Jen localStorage v tomto prohlížeči na tomto zařízení | Vždy; na server se neodesílají a **nesynchronizují se** — účet rodiče synchronizaci nezapíná (souhlas podle bodu 9.8 podmínek se jen zaznamená, synchronizace zatím neexistuje; nálezy KOD-005/ROD-310) |
+| Pokrok, hvězdičky, odznaky, nastavení, profily, vlastní situace, krizová karta | localStorage v tomto prohlížeči; při zapnuté synchronizaci navíc backend (SQLite na serveru, dokumenty `profiles`/`progress`/`badges`/`custom_scenarios`/`settings`) | Lokálně vždy. Na server **jen** když je rodič přihlášený s ověřeným e-mailem a udělil souhlas `sync_storage` (opt-in, výchozí vypnuto); nikdy AI klíče, rodičovský PIN, session ani aktivní profil. Odvolání souhlasu sync dokumenty ze serveru okamžitě maže, export je přes `GET /api/sync/export` |
 | API klíč rodiče (BYOAI) | Jen localStorage, v hlavičce zvolenému poskytovateli AI | Jen když rodič zapne AI dispečera |
 | Historie hovoru (otázky a odpovědi dítěte) | Zvolenému poskytovateli AI (přímo, nebo přes serverovou cestu backendu), **po redakci osobních údajů** (AI Privacy Guard) | Jen když je AI dispečer zapnutý |
 | Jméno, telefon a e-mail dítěte | Nikam — k poskytovateli AI se neposílají | Nikdy |
@@ -152,15 +155,18 @@ Vygenerují se lokálně příkazem `python3 scripts/gen-icons.py` (PIL).
 | Předčítání (TTS) | Jen Web Speech API v zařízení | Když je předčítání zapnuté |
 | Anonymní statistiky (typ události, id situace, verze aplikace) | Na backend (SQLite na serveru), retence nejvýš 2 roky | Jen když je rodič zapne v nastavení (**výchozí vypnuto**, opt-in od 1.18.8); po vypnutí se neodešle nic |
 | Podnět rodiče (text, nepovinný kontakt) | Na backend | Jen když ho rodič sám odešle. **Bez souhlasu se zveřejněním (`publishConsent=false`, výchozí) je podnět soukromý a nikdy se veřejně neukáže**; veřejně jen podnět se souhlasem a po schválení administrátorem, vždy bez kontaktu. Schválený nejvýš 1 rok, zamítnutý do 30 dnů, kontakt se po vyřízení smaže |
-| Účet rodiče (e-mail, hash hesla, passkey, souhlasy) | Na backend (SQLite na serveru) | Jen když si rodič účet založí; ověření e-mailu a reset hesla chodí přes SMTP serveru. Účet **nezapíná synchronizaci** dat dítěte |
+| Účet rodiče (e-mail, hash hesla, passkey, souhlasy) | Na backend (SQLite na serveru) | Jen když si rodič účet založí; ověření e-mailu a reset hesla chodí přes SMTP serveru. Samotný účet synchronizaci nezapíná — zapne ji až samostatný souhlas `sync_storage` (řádek výše) |
 
-Žádné reklamy a **žádná synchronizace dat** — ani mezi zařízeními,
-ani s Android aplikací; data dítěte zůstávají v zařízení, dokud
-synchronizace se souhlasem zákonného zástupce nevznikne (zatím
-neexistuje, nálezy KOD-005/ROD-310; případný text v UI tvrdící opak
-je známý rozpor, ne popis funkce). Backend (statistiky, podněty,
-tickety, účty rodičů s RBAC a ověřením e-mailu, SMTP, serverová
-cesta AI) je ve složce `backend/` — podrobně `backend/README.md`.
+Žádné reklamy. **Synchronizace dat mezi zařízeními existuje od
+1.18.22, ale je opt-in:** výchozí stav je jen v zařízení; na server
+se profily vč. krizové karty, pokrok, odznaky, vlastní situace
+a nastavení (bez citlivých klíčů) ukládají až po přihlášení rodiče
+s ověřeným e-mailem a jeho souhlasu `sync_storage`. Odvolání
+souhlasu dokumenty ze serveru maže a smazání účtu maže i je.
+S Android aplikací se nesynchronizuje (Android je zmrazený).
+Backend (statistiky, podněty, tickety, účty rodičů s RBAC
+a ověřením e-mailu, synchronizace, SMTP, serverová cesta AI) je
+ve složce `backend/` — podrobně `backend/README.md`.
 Podrobně viz `DESIGN.md` a podmínky užití v aplikaci.
 
 ## Požadavky a build

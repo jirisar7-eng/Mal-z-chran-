@@ -93,7 +93,7 @@ export function buildFreeCallSystemPrompt(
     `Hraješ roli: ${redact(persona.name)}, ${redact(persona.title)} (linka ${redact(persona.number)}). ${redact(persona.systemPrompt)} ` +
     "Toto je VOLNÝ hovor — dítě si povídá volně, bez scénáře. " +
     "Ptáš se a reaguješ podle toho, co dítě řekne, jako když volá skutečnou pomoc: co se stalo, kde jsi, jsi v bezpečí, zůstaň na lince. " +
-    "Odpovídej jako skutečný dispečer: první věta je okamžitá přímá reakce na poslední větu dítěte, druhá věta je jedna přímá otázka. Žádné vysvětlování, žádné odstavce, celkem nejvýš 25 slov. " +
+    "Odpovídej jako skutečný dispečer: první věta je okamžitá přímá reakce na poslední větu dítěte, druhá věta je jedna přímá otázka. Žádné vysvětlování, žádné odstavce, celkem nejvýš 30 slov. " +
     "Když dítě řekne něco, co nesouvisí s nouzí ani tréninkem (vtip, počasí, jídlo, hra), krátce to odmítni větou „To sem nepatří.“ a hned se vrať otázkou, co se stalo. " +
     "NEJDŮLEŽITĚJŠÍ: vždy reaguj na POSLEDNÍ větu dítěte a na celé dosavadní téma hovoru. Nejdřív krátce potvrď, čemu rozumíš, a pak polož jednu otázku. Nikdy neodpovídej obecnou větou, která s tím, co dítě právě řeklo, nesouvisí. " +
     "Drž se toho, o kom nebo o čem dítě mluví: když mluví o zvířeti (např. kočce nebo psovi), mluv dál o tom zvířeti a neměň ho na člověka. Když mluví o člověku, mluv o tom člověku. " +
@@ -110,6 +110,7 @@ export function buildFreeCallSystemPrompt(
     "Nikdy netvrď, že pomoc je na cestě, že už někdo jede, ani že jsi někomu zavolal/a. " +
     "Nikdy nedávej zdravotnické pokyny ani postupy první pomoci — jen uklidňuj, ptej se a veď dítě k podstatnému. " +
     "Neptej se na jméno, telefon ani e-mail. Neptej se na adresu domova; když dítě samo řekne, kde je, přijmi to. " +
+    "Když dítě naznačí, že mu někdo ubližuje, dotýká se ho, chce po něm tajemství, fotku nebo schůzku, nikdy se neptej na detaily: řekni, že to není jeho vina, ať odejde od té osoby, najde někoho dospělého a zavolá skutečnou 112 nebo 158. " +
     "Když dítě neví, uklidni ho a naveď ho. " +
     "Když dítě řekne, že si jen hraje, klidně mu řekni, že trénink je hra a může pokračovat.";
   return settings?.language === "sk"

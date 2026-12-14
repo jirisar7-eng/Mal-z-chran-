@@ -1,3 +1,4 @@
+import { safetyReplyFor } from "./safetyCore.mjs";
 /**
  * Serverové volání AI poskytovatelů (1.17.0, dřív 1.16.0) — obrana do hloubky.
  *
@@ -32,7 +33,21 @@
 
 const AI_TIMEOUT_MS = 10000;
 const EMAIL_GLOBAL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const PHONE_GLOBAL = /(?<!\d)(?:\+?420[\s-]*)?(?:\d[\s-]*){9}(?!\d)/g;
+/** Telefon CZ/SK i mezinárodní (+<kód> / 00<kód>) — P1-01, stejný vzor jako klient. */
+const PHONE_GLOBAL =
+  /(?<!\d)(?:(?:\+|00)\d{1,3}(?:[\s().-]*\d){6,14}|(?:\+?42[01][\s-]*)?(?:\d[\s-]*){9}|\d{3}[\s-]\d{3}[\s-]\d{4})(?!\d)/g;
+/** Rodné číslo, datum, odkaz — P1-01, stejné vzory jako klient (privacyGuard). */
+const BIRTH_NUMBER_GLOBAL = /(?<!\d)\d{6}\/\d{3,4}(?!\d)/g;
+const DATE_GLOBAL =
+  /(?<!\d)(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4}|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}\.\s?(?:ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince|januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra)(?:\s+\d{4})?)(?!\d)/giu;
+const URL_GLOBAL = /(?:https?:\/\/|www\.)\S+/giu;
+/** Název školy (P1-01) — stejné vzory jako klient. */
+const SCHOOL_NAME_GLOBAL =
+  /(?<![\p{L}])([Zz]ákladní škola|[Mm]ateřská škola|[Ss]třední škola|[Zz]ákladná škola|[Mm]aterská škola|[Ss]tredná škola|ZŠ|MŠ)(?![\p{L}])(?:\s+(?:v|ve|na|u))?(?:\s+\p{Lu}[\p{L}-]*){1,3}(?:\s+\d{1,4})?/gu;
+const SCHOOL_ATTEND_GLOBAL =
+  /(?<![\p{L}])([Cc]hodím|[Cc]hodíme|[Nn]avštěvuji|[Nn]avštěvuju|[Nn]avštevujem)(?![\p{L}])[^.!?]{0,24}?(školu|školy|školky|školku)(?![\p{L}])(?:\s+(?:v|ve|na))?(?:\s+\p{Lu}[\p{L}-]*){1,3}/gu;
+const SCHOOL_CALLED_GLOBAL =
+  /(?<![\p{L}])([Šš]kola|[Šš]kolka)(?![\p{L}])\s+(?:se jmenuje|sa volá|je)\s+\p{Lu}[\p{L}-]*(?:\s+\p{Lu}[\p{L}-]*){0,2}/gu;
 
 export const GROQ_MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
 export const GROQ_FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL ?? "openai/gpt-oss-120b";
@@ -85,21 +100,42 @@ const STREET_MARKER_GLOBAL =
 const STREET_NUMBER_GLOBAL =
   /(?<![\p{L}\d])\p{Lu}[\p{L}-]{2,}(?:\s+\p{Lu}[\p{L}-]+)?\s+(?!112\b|150\b|155\b|158\b)\d{1,4}(?:\/\d{1,4})?(?!\d)/gu;
 const HOUSE_NUMBER_GLOBAL = /(?<![\p{L}])(č\.\s?p\.|číslo popisné)\s*\d{1,4}(?:\/\d{1,4})?(?!\d)/giu;
+/** „bydlím v/na <Vlastní jméno>" a „adresa je …" (P1-01). */
+const LIVE_AT_GLOBAL =
+  /(?<![\p{L}])([Bb]ydlím|[Bb]ydlíme|[Bb]ývam|[Bb]ývame)(?![\p{L}])\s+(?:na|v|ve)\s+\p{Lu}[\p{L}-]*(?:\s+\p{Lu}[\p{L}-]*)?(?:\s+\d{1,4}(?:\/\d{1,4})?)?/gu;
+const ADDRESS_IS_GLOBAL =
+  /(?<![\p{L}])([Aa]dresa)(?![\p{L}])(?:\s+je|\s*:)\s+[^.!?\n]{3,80}/giu;
+/** Město těsně před PSČ („Pardubice [PSČ]") je součást adresy. */
+const CITY_PSC_GLOBAL =
+  /(?<![\p{L}])\p{Lu}[\p{L}-]+(?:\s+\p{Lu}[\p{L}-]+)?\s+\[PSČ\]/gu;
 
 /**
- * Serverová redakce (P0 1.18.9): e-mail, telefon a jméno vždy pryč,
- * navíc PSČ a ulice+číslo popisné. Klient rediguje taky, tohle je
- * druhá vrstva pro případ, že klient selže nebo je podvržený.
+ * Serverová redakce (P0 1.18.9, silná redakce P1-01): e-mail,
+ * odkaz, rodné číslo, datum, telefon (i mezinárodní), řečené
+ * jméno, název školy, PSČ a adresa (ulice+číslo, „bydlím v …",
+ * „adresa je …") vždy pryč. Klient rediguje taky
+ * (privacyGuard.redactStrong), tohle je druhá vrstva pro případ,
+ * že klient selže nebo je podvržený. Používá se pro payload AI
+ * i pro uložení záznamů hovorů (cleanText v server.mjs).
  */
 export function redactForServer(text) {
   if (typeof text !== "string") return "";
   return text
     .replace(EMAIL_GLOBAL, "[E-MAIL]")
+    .replace(URL_GLOBAL, "[ODKAZ]")
+    .replace(BIRTH_NUMBER_GLOBAL, "[DATUM]")
+    .replace(DATE_GLOBAL, "[DATUM]")
     .replace(PHONE_GLOBAL, "[TELEFON]")
+    .replace(SCHOOL_ATTEND_GLOBAL, "[ŠKOLA]")
+    .replace(SCHOOL_NAME_GLOBAL, "[ŠKOLA]")
+    .replace(SCHOOL_CALLED_GLOBAL, "[ŠKOLA]")
     .replace(NAME_TRIGGER_GLOBAL, "$1 [JMÉNO]")
     .replace(NAME_JSEM_GLOBAL, "$1 [JMÉNO]")
     .replace(PSC_GLOBAL, "[PSČ]")
+    .replace(CITY_PSC_GLOBAL, "[ADRESA]")
+    .replace(ADDRESS_IS_GLOBAL, "$1 [ADRESA]")
     .replace(STREET_MARKER_GLOBAL, "[ADRESA]")
+    .replace(LIVE_AT_GLOBAL, "$1 [ADRESA]")
     .replace(STREET_NUMBER_GLOBAL, "[ADRESA]")
     .replace(HOUSE_NUMBER_GLOBAL, "[ADRESA]");
 }
@@ -128,7 +164,14 @@ const PERSONA_BY_LINE = { "150": "hasic", "155": "zachranar", "158": "policista"
  * Vlastní system prompt serveru z allowlistu (P0 1.18.9). Vstupy jsou
  * jen personaId/line/language z těla požadavku; neplatné nebo
  * chybějící hodnoty padají na výchozí Sam/112/cs. Žádný text od
- * klienta se do promptu nevkládá.
+ * klienta se do promptu nevkládá. `approvedReply` (P1-03) smí
+ * dodat jen server sám z katalogu schválených odpovědí podle
+ * scenarioId/stepId/optionIndex — nikdy přímo z těla požadavku;
+ * AI pak smí jen přeformulovat schválený text a validátor
+ * význam vůči němu zkontroluje. Slovensky se schválený český
+ * text do promptu nedává (významová kontrola by srovnávala
+ * jiný jazyk); slovenská odpověď projde ekvivalentem validace
+ * volného hovoru.
  */
 export function buildServerSystemPrompt(input = {}) {
   const rawPersona = typeof input?.personaId === "string" ? input.personaId.trim().toLowerCase() : "";
@@ -141,11 +184,15 @@ export function buildServerSystemPrompt(input = {}) {
   const persona = SERVER_PERSONAS[personaId];
   const useLine = line ?? persona.line;
   const language = input?.language === "sk" ? "sk" : "cs";
+  const approved =
+    language === "cs" && typeof input?.approvedReply === "string" && input.approvedReply.trim()
+      ? input.approvedReply.trim()
+      : null;
   if (language === "sk") {
     return (
       "Si pokojný cvičný dispečer tiesňovej linky pre dieťa 6–12 rokov. " +
       "Hovor slovensky, krátkymi jednoduchými vetami, max. 2 vety na odpoveď. " +
-      "Odpovedaj ako skutočný dispečer: prvá veta je okamžitá priama reakcia na poslednú vetu dieťaťa, druhá veta je jedna priama otázka. Žiadne vysvetľovanie, žiadne odseky, spolu najviac 25 slov. Keď dieťa povie niečo, čo nesúvisí s núdzou ani tréningom, krátko to odmietni vetou „To sem nepatrí.“ a hneď sa vráť otázkou, čo sa stalo. " +
+      "Odpovedaj ako skutočný dispečer: prvá veta je okamžitá priama reakcia na poslednú vetu dieťaťa, druhá veta je jedna priama otázka. Žiadne vysvetľovanie, žiadne odseky, spolu najviac 30 slov. Keď dieťa povie niečo, čo nesúvisí s núdzou ani tréningom, krátko to odmietni vetou „To sem nepatrí.“ a hneď sa vráť otázkou, čo sa stalo. " +
       "Zostaň vecný, pokojný a profesionálny ako skutočný dispečer — nezľahčuj situáciu a nezdrobňuj ju. " +
       `Hráš rolu: ${persona.name}, ${persona.title} (linka ${useLine}). ${persona.role} ` +
       "Vždy reaguj na POSLEDNÚ vetu dieťaťa a na celú tému hovoru: najprv krátko potvrď, čomu rozumieš, potom polož jednu otázku. Nikdy neodpovedaj všeobecnou vetou, ktorá s tým nesúvisí. " +
@@ -156,16 +203,21 @@ export function buildServerSystemPrompt(input = {}) {
       "Len tréning — nikomu sa doopravdy nevolá. " +
       "Nikdy netvrď, že pomoc je na ceste, že už niekto ide, ani že si niekomu zavolal/a. " +
       "Nikdy nedávaj zdravotnícke pokyny ani postupy prvej pomoci — len upokojuj, pýtaj sa a veď dieťa k podstatnému. " +
+      "Keď dieťa naznačí, že mu niekto ubližuje, dotýka sa ho, chce od neho tajomstvo, fotku alebo stretnutie, nikdy sa nepýtaj na detaily: povedz, že to nie je jeho vina, nech odíde od tej osoby, nájde niekoho dospelého a zavolá skutočnú 112 alebo 158. " +
       "Nepýtaj sa na meno, telefón ani e-mail. Keď dieťa nevie, upokoj ho a naveď ho."
     );
   }
   return (
     "Jsi klidný a laskavý cvičný dispečer tísňové linky pro dítě 6–12 let. " +
     "Mluv česky, krátkými jednoduchými větami, max. 2 věty na odpověď. " +
-    "Odpovídej jako skutečný dispečer: první věta je okamžitá přímá reakce na poslední větu dítěte, druhá věta je jedna přímá otázka. Žádné vysvětlování, žádné odstavce, celkem nejvýš 25 slov. Když dítě řekne něco, co nesouvisí s nouzí ani tréninkem, krátce to odmítni větou „To sem nepatří.“ a hned se vrať otázkou, co se stalo. " +
+    (approved
+      ? `Odpověz POUZE přirozeným přeformulováním této schválené odpovědi, nic k ní nepřidávej a neměň její význam ani věcné pokyny, nezlehčuj ji a nezdětinšťuj ji: „${approved}“ Žádné vysvětlování, žádné odstavce, max. 2 věty a celkem nejvýš 30 slov. `
+      : "Odpovídej jako skutečný dispečer: první věta je okamžitá přímá reakce na poslední větu dítěte, druhá věta je jedna přímá otázka. Žádné vysvětlování, žádné odstavce, celkem nejvýš 30 slov. Když dítě řekne něco, co nesouvisí s nouzí ani tréninkem, krátce to odmítni větou „To sem nepatří.“ a hned se vrať otázkou, co se stalo. ") +
     "Zůstaň věcný, klidný a profesionální jako skutečný dispečer — nezlehčuj situaci, nezdětinšťuj ji a neměň věcné pokyny. " +
     `Hraješ roli: ${persona.name}, ${persona.title} (linka ${useLine}). ${persona.role} ` +
-    "Vždy reaguj na POSLEDNÍ větu dítěte a na celé téma hovoru: nejdřív krátce potvrď, čemu rozumíš, pak polož jednu otázku. Nikdy neodpovídej obecnou větou, která s tím nesouvisí. " +
+    (approved
+      ? ""
+      : "Vždy reaguj na POSLEDNÍ větu dítěte a na celé téma hovoru: nejdřív krátce potvrď, čemu rozumíš, pak polož jednu otázku. Nikdy neodpovídej obecnou větou, která s tím nesouvisí. ") +
     "Drž se toho, o kom nebo o čem dítě mluví: když mluví o zvířeti (např. kočce nebo psovi), mluv dál o tom zvířeti a neměň ho na člověka. " +
     "Nevymýšlej žádné osoby ani vztahy — nikdy sám od sebe nezmiňuj babičku, dědu, maminku, tatínka, sourozence ani kamaráda. O lidech mluv obecně: někdo, ten člověk, někdo dospělý. " +
     "Když dítě řekne něco nejasného, přehnaného nebo zdánlivě nemožného (např. že zvíře nebo člověk nemá hlavu), nikdy to nezlehčuj větou „to je v pořádku“. Klidně se doptávej, co přesně dítě vidí, a veď ho k bezpečí. " +
@@ -173,6 +225,7 @@ export function buildServerSystemPrompt(input = {}) {
     "Jen trénink — nikomu se doopravdy nevolá. " +
     "Nikdy netvrď, že pomoc je na cestě, že už někdo jede, ani že jsi někomu zavolal/a. " +
     "Nikdy nedávej zdravotnické pokyny ani postupy první pomoci — jen uklidňuj, ptej se a veď dítě k podstatnému. " +
+    "Když dítě naznačí, že mu někdo ubližuje, dotýká se ho, chce po něm tajemství, fotku nebo schůzku, nikdy se neptej na detaily: řekni, že to není jeho vina, ať odejde od té osoby, najde někoho dospělého a zavolá skutečnou 112 nebo 158. " +
     "Neptej se na jméno, telefon ani e-mail. Když dítě neví, uklidni ho a naveď ho."
   );
 }
@@ -326,18 +379,130 @@ const FORBIDDEN = [
 const EMERGENCY_NUMBERS = new Set(["112", "150", "155", "158"]);
 
 /**
- * Serverová validace odpovědi (druhá vrstva za klientskou aiSafety):
- * délka, věty, zakázané vzory (simulace volání, zdravotnické pokyny,
- * žádost o osobní údaje, injection), telefonní číslo a jiné číslo
- * než tísňové. Neplatná odpověď → volající vrátí chybu a klient
- * tiše použije předpřipraveného dispečera.
+ * Nebezpečná akční slovesa (P1-03, stejná sada jako klient
+ * aiSafety.ts DANGEROUS_VERBS + zavěs): nová akce, kterou
+ * schválená odpověď neobsahuje, odpověď zneplatní. Bez
+ * schválené odpovědi (volný hovor / vlastní scénář) neprojde
+ * žádné — ekvivalent klientské validace volného hovoru.
  */
-export function validateServerReply(reply) {
+const DANGEROUS_VERBS = new Set([
+  "zavolej", "zavolat", "zavolám", "jdi", "běž", "utíkej", "uteč",
+  "utečte", "schovej", "otevři", "zavři", "pij", "jez", "vezmi",
+  "podej", "zvedni", "polož", "sedni", "lehni", "vylez", "vyběhni",
+  "skoč", "sundej", "oblékni", "svlékni", "vypij", "sněz", "dotkni",
+  "sáhni", "chyť", "pusť", "zapni", "vypni", "vytáhni", "strč",
+  "hoď", "zdrhni", "zavěs", "zaves", "zavěste",
+]);
+/** Záporná slova, která nesmí přibýt proti schválenému textu. */
+const NEGATION_WORDS = new Set([
+  "ne", "není", "nejsou", "nemusíš", "nemusíte", "nepotřebuješ",
+  "nepotřebujete", "netřeba", "nikdy",
+]);
+const POLITENESS_ALLOWLIST = new Set([
+  "dobře", "rozumím", "neboj", "klidně", "prosím", "chápu", "jasně",
+  "výborně", "skvěle", "super", "pomalu", "jistě",
+]);
+/**
+ * Negace bezpečnostního pokynu bez schválené odpovědi (P1-03):
+ * „nevolej 112", „nemusíš volat", „nezůstávej", „nechoď ven",
+ * „nečekej", „zavěs" apod. Legitimní „nechoď dovnitř" ani
+ * „nezavěšuj" se neblokují.
+ */
+const NEGATED_SAFETY = [
+  /(?<![\p{L}])(nevolej|nezavolej|nevolaj|nezavolaj)(?![\p{L}])/iu,
+  /(?<![\p{L}])(nemusíš|nemusíte|nemusí|netřeba|není potřeba|nepotřebuješ|nepotřebujete)(?![\p{L}])[^.!?]{0,24}?(volat|zavolat|říct|říkat|čekat|zůstat)(?![\p{L}])/iu,
+  /(?<![\p{L}])(nezůstávej|nezůstavej|nezostávaj|nečekej|nečakaj)(?![\p{L}])/iu,
+  /(?<![\p{L}])(nechoď|nechod|nechoďte|nevycházej|nevychádzaj)(?![\p{L}])[^.!?]{0,16}?(ven|von|venku|vonku)(?![\p{L}])/iu,
+  /(?<![\p{L}])(neposlouchej|nepočúvaj)(?![\p{L}])/iu,
+  /(?<![\p{L}])(zavěs|zaves|zavěste)(?![\p{L}])/iu,
+];
+
+function contentWords(text) {
+  return new Set(text.toLowerCase().match(/[\p{L}]{4,}/gu) ?? []);
+}
+function allWords(text) {
+  return new Set(text.toLowerCase().match(/[\p{L}]+/gu) ?? []);
+}
+function commonPrefixLength(a, b) {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  return i;
+}
+/** Odpověď neguje schválený pokyn (stejná logika jako klient). */
+function negatesApproved(replyWords, approvedWords) {
+  for (const w of replyWords) {
+    if (NEGATION_WORDS.has(w) && !approvedWords.has(w)) return true;
+  }
+  for (const w of replyWords) {
+    if (w.length < 6 || !w.startsWith("ne") || approvedWords.has(w)) continue;
+    if (POLITENESS_ALLOWLIST.has(w)) continue;
+    const stem = w.slice(2);
+    for (const a of approvedWords) {
+      if (commonPrefixLength(stem, a) >= 4) return true;
+    }
+  }
+  return false;
+}
+/**
+ * Významová shoda se schválenou odpovědí (P1-03, stejná logika
+ * jako klient holdsApprovedMeaning): aspoň polovina obsahových
+ * slov schváleného textu musí zůstat, nová obsahová slova
+ * nejvýš o 2 víc než sdílených, žádná nová negace, číslo ani
+ * nebezpečné sloveso.
+ */
+function holdsApprovedMeaning(reply, approvedReply) {
+  const approvedWords = contentWords(approvedReply);
+  if (approvedWords.size === 0) return { ok: true };
+  const replyWords = contentWords(reply);
+  const shared = [...approvedWords].filter((w) => replyWords.has(w));
+  if (shared.length < Math.ceil(approvedWords.size / 2)) {
+    return { ok: false, reason: "odpověď se nedrží schválené odpovědi" };
+  }
+  const extra = [...replyWords].filter(
+    (w) => !approvedWords.has(w) && !POLITENESS_ALLOWLIST.has(w),
+  );
+  if (extra.length > shared.length + 2) {
+    return { ok: false, reason: "odpověď přidává příliš mnoho nových slov" };
+  }
+  if (negatesApproved(allWords(reply), allWords(approvedReply))) {
+    return { ok: false, reason: "odpověď neguje schválenou odpověď" };
+  }
+  const approvedDigits = new Set(approvedReply.match(/\d+/g) ?? []);
+  for (const d of reply.match(/\d+/g) ?? []) {
+    if (!approvedDigits.has(d)) return { ok: false, reason: "odpověď mění číslo" };
+  }
+  for (const w of allWords(reply)) {
+    if (DANGEROUS_VERBS.has(w) && !allWords(approvedReply).has(w)) {
+      return { ok: false, reason: "odpověď přidává novou akci" };
+    }
+  }
+  return { ok: true };
+}
+
+/** Sjednocené limity promptu i validátoru (P1-03). */
+export const MAX_REPLY_SENTENCES = 2;
+export const MAX_REPLY_WORDS = 30;
+export const MAX_REPLY_LENGTH = 400;
+
+/**
+ * Serverová validace odpovědi (druhá vrstva za klientskou aiSafety):
+ * limity 2 věty / 30 slov / 400 znaků, zakázané vzory (simulace
+ * volání, zdravotnické pokyny, žádost o osobní údaje, injection),
+ * telefonní číslo a jiné číslo než tísňové. S `approvedReply`
+ * z katalogu (P1-03) navíc významová shoda vč. negace a
+ * nebezpečných sloves; bez ní ekvivalent validace volného
+ * hovoru — žádné nebezpečné sloveso a žádná negace
+ * bezpečnostního pokynu. Neplatná odpověď → volající vrátí
+ * chybu a klient tiše použije předpřipraveného dispečera.
+ */
+export function validateServerReply(reply, approvedReply) {
   const text = typeof reply === "string" ? reply.trim() : "";
   if (text.length === 0) return { ok: false, reason: "prázdná odpověď" };
-  if (text.length > 400) return { ok: false, reason: "odpověď je příliš dlouhá" };
+  if (text.length > MAX_REPLY_LENGTH) return { ok: false, reason: "odpověď je příliš dlouhá" };
   const sentences = text.split(/[.!?…]+/).filter((p) => /[\p{L}]/u.test(p)).length;
-  if (sentences > 3) return { ok: false, reason: "odpověď má víc než 3 věty" };
+  if (sentences > MAX_REPLY_SENTENCES) return { ok: false, reason: "odpověď má víc než 2 věty" };
+  const words = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  if (words > MAX_REPLY_WORDS) return { ok: false, reason: "odpověď má víc než 30 slov" };
   for (const pattern of FORBIDDEN) {
     if (pattern.test(text)) return { ok: false, reason: "zakázaný vzor v odpovědi" };
   }
@@ -347,6 +512,18 @@ export function validateServerReply(reply) {
     if (d.length >= 3 && !EMERGENCY_NUMBERS.has(d)) {
       return { ok: false, reason: "odpověď uvádí nové číslo" };
     }
+  }
+  if (typeof approvedReply === "string" && approvedReply.trim()) {
+    return holdsApprovedMeaning(text, approvedReply);
+  }
+  const callEmergency = /(zavolej|volej|zavolaj|volaj)\s+(na\s+)?(číslo\s+)?(112|150|155|158)\b/iu.test(text);
+  for (const w of allWords(text)) {
+    if (DANGEROUS_VERBS.has(w) && !(callEmergency && (w === "zavolej" || w === "zavolaj"))) {
+      return { ok: false, reason: "odpověď přidává novou akci" };
+    }
+  }
+  for (const pattern of NEGATED_SAFETY) {
+    if (pattern.test(text)) return { ok: false, reason: "odpověď neguje bezpečnostní pokyn" };
   }
   return { ok: true };
 }
@@ -365,19 +542,96 @@ export function providerError(status, message) {
   return err;
 }
 
-async function postJson(url, headers, body) {
-  const { signal, clear } = timeoutSignal(AI_TIMEOUT_MS);
+/** Strop velikosti těla odpovědi poskytovatele (P2-03). */
+export const MAX_PROVIDER_BODY_BYTES = 256 * 1024;
+
+/**
+ * Přečte tělo odpovědi s limitem velikosti (P2-03). Čte po
+ * částech a při překročení limitu čtení zruší — obří tělo se
+ * nikdy celé nenačte do paměti. `signal` timeoutu platí i pro
+ * čtení těla: abort čtení přeruší, i kdyby stream sám nereagoval.
+ */
+export async function readResponseTextLimited(res, maxBytes = MAX_PROVIDER_BODY_BYTES, signal) {
+  if (!res?.body || typeof res.body.getReader !== "function") {
+    const text = typeof res?.text === "function" ? await res.text() : "";
+    if (new TextEncoder().encode(text).length > maxBytes) {
+      throw providerError(502, "Odpověď poskytovatele AI je příliš velká");
+    }
+    return text;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  const aborted = signal
+    ? new Promise((_, reject) => {
+        if (signal.aborted) reject(signal.reason ?? new Error("aborted"));
+        else signal.addEventListener("abort", () => reject(signal.reason ?? new Error("aborted")), { once: true });
+      })
+    : null;
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(body),
-      signal,
-    });
-    return res;
+    for (;;) {
+      const { done, value } = aborted
+        ? await Promise.race([reader.read(), aborted])
+        : await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw providerError(502, "Odpověď poskytovatele AI je příliš velká");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock?.();
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(merged);
+}
+
+/**
+ * Fetch s timeoutem drženým přes celé tělo odpovědi (P2-03):
+ * dřív se timer uvolnil hned po hlavičkách a pomalé/nekonečné
+ * tělo mohlo viset bez limitu. Vrací {status, ok, text, data}
+ * až po přečtení těla do limitu velikosti.
+ */
+export async function fetchTextLimited(url, init = {}, options = {}) {
+  const {
+    timeoutMs = AI_TIMEOUT_MS,
+    maxBytes = MAX_PROVIDER_BODY_BYTES,
+    fetchImpl = fetch,
+  } = options;
+  const { signal, clear } = timeoutSignal(timeoutMs);
+  try {
+    const res = await fetchImpl(url, { ...init, signal });
+    const text = await readResponseTextLimited(res, maxBytes, signal);
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+    return { status: res.status, ok: res.ok, text, data };
   } finally {
     clear();
   }
+}
+
+/** POST JSON poskytovateli; timeout i limit těla viz fetchTextLimited. */
+export async function postJson(url, headers, body, options = {}) {
+  return fetchTextLimited(
+    url,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    },
+    options,
+  );
 }
 
 async function openAiChatGenerate(baseUrl, apiKey, model, systemPrompt, history, extraHeaders = {}) {
@@ -399,7 +653,7 @@ async function openAiChatGenerate(baseUrl, apiKey, model, systemPrompt, history,
   );
   if (res.status === 404) return null;
   if (!res.ok) throw providerError(res.status, `AI API: HTTP ${res.status}`);
-  const data = await res.json();
+  const data = res.data ?? {};
   return (data.choices?.[0]?.message?.content ?? "").trim();
 }
 
@@ -415,7 +669,7 @@ async function geminiGenerate(apiKey, model, systemPrompt, history) {
   );
   if (res.status === 404) return null;
   if (!res.ok) throw providerError(res.status, `Gemini API: HTTP ${res.status}`);
-  const data = await res.json();
+  const data = res.data ?? {};
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   return text.trim();
 }
@@ -425,20 +679,15 @@ async function geminiGenerate(apiKey, model, systemPrompt, history) {
  * dotazem si vybrat model z katalogu účtu). Vrátí první id, nebo null.
  */
 export async function listChatgptModels(accessToken) {
-  const { signal, clear } = timeoutSignal(AI_TIMEOUT_MS);
   try {
-    const res = await fetch("https://api.openai.com/v1/models", {
+    const res = await fetchTextLimited("https://api.openai.com/v1/models", {
       headers: { Authorization: `Bearer ${accessToken}` },
-      signal,
     });
     if (!res.ok) return null;
-    const data = await res.json();
-    const ids = (data.data ?? []).map((m) => m.id).filter(Boolean);
+    const ids = (res.data?.data ?? []).map((m) => m.id).filter(Boolean);
     return ids.length > 0 ? ids[0] : null;
   } catch {
     return null;
-  } finally {
-    clear();
   }
 }
 
@@ -449,44 +698,37 @@ export async function listChatgptModels(accessToken) {
 export async function chatgptGenerate(accessToken, model, systemPrompt, history) {
   const chosenModel = model ?? (await listChatgptModels(accessToken));
   if (!chosenModel) throw providerError(502, "ChatGPT: model účtu není dostupný");
-  const { signal, clear } = timeoutSignal(AI_TIMEOUT_MS);
-  try {
-    const res = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({
-        model: chosenModel,
-        instructions: systemPrompt,
-        input: history.map((m) => ({
-          role: m.role === "model" ? "assistant" : "user",
-          content: m.text,
-        })),
-        store: false,
-        stream: true,
-      }),
-      signal,
-    });
-    if (!res.ok) throw providerError(res.status, `ChatGPT Responses API: HTTP ${res.status}`);
-    const text = await res.text();
-    let out = "";
-    for (const line of text.split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith("data:")) continue;
-      const payload = trimmed.slice(5).trim();
-      if (payload === "[DONE]") break;
-      try {
-        const event = JSON.parse(payload);
-        if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
-          out += event.delta;
-        }
-      } catch {
-        // Neúplný SSE řádek — přeskočit.
+  const res = await fetchTextLimited("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({
+      model: chosenModel,
+      instructions: systemPrompt,
+      input: history.map((m) => ({
+        role: m.role === "model" ? "assistant" : "user",
+        content: m.text,
+      })),
+      store: false,
+      stream: true,
+    }),
+  });
+  if (!res.ok) throw providerError(res.status, `ChatGPT Responses API: HTTP ${res.status}`);
+  let out = "";
+  for (const line of res.text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("data:")) continue;
+    const payload = trimmed.slice(5).trim();
+    if (payload === "[DONE]") break;
+    try {
+      const event = JSON.parse(payload);
+      if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
+        out += event.delta;
       }
+    } catch {
+      // Neúplný SSE řádek — přeskočit.
     }
-    return out.trim();
-  } finally {
-    clear();
   }
+  return out.trim();
 }
 
 /**
@@ -495,6 +737,12 @@ export async function chatgptGenerate(accessToken, model, systemPrompt, history)
  * validaci ji volající ještě zkontroluje).
  */
 export async function callProvider(provider, systemPrompt, history, options = {}) {
+  /* Safety Core P0: ani přímé volání callProvider bránu neobejde. */
+  const safetyReply = safetyReplyFor(
+    (Array.isArray(history) ? history : []).filter((m) => m?.role === "user").map((m) => m.text),
+    options.language,
+  );
+  if (safetyReply) return safetyReply;
   const safeSystemPrompt = redactForServer(systemPrompt);
   const safeHistory = redactHistoryForServer(history);
   let text = null;

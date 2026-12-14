@@ -57,6 +57,7 @@
 import { redactHistory } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
 import type { ChatMessage } from "./ai";
+import { safetyReplyFor } from "./safetyCore";
 
 const SESSION_KEY = "mz_server_session";
 
@@ -606,6 +607,17 @@ export interface ServerAiContext {
   personaId?: string;
   line?: string;
   language?: "cs" | "sk";
+  /**
+   * Scénářový krok (P1-03): jen ID vestavěného scénáře, kroku
+   * a index odpovědi. Schválenou odpověď si server najde ve
+   * svém katalogu a význam odpovědi AI vůči ní zvaliduje —
+   * text schválené odpovědi klient neposílá (nešel by věřit).
+   * Vlastní scénář ani volný hovor ID neposílají; server pak
+   * validuje ekvivalentem volného hovoru.
+   */
+  scenarioId?: string;
+  stepId?: string;
+  optionIndex?: number;
 }
 
 export async function askAiSmart(
@@ -615,6 +627,13 @@ export async function askAiSmart(
   privacy?: PrivacySettings,
   context?: ServerAiContext,
 ): Promise<string> {
+  /* Safety Core P0: brána před oběma cestami. S1–S4 vrací pevný
+     text a AI (server ani přímá cesta) se vůbec nevolá. */
+  const safetyReply = safetyReplyFor(
+    history.filter((m) => m.role === "user").map((m) => m.text),
+    context?.language ?? privacy?.language,
+  );
+  if (safetyReply) return safetyReply;
   if (isServerAiReady(ai)) {
     try {
       return await askServerAi(
@@ -669,6 +688,9 @@ export async function askServerAi(
       personaId: context.personaId,
       line: context.line,
       language: context.language ?? privacy?.language,
+      scenarioId: context.scenarioId,
+      stepId: context.stepId,
+      optionIndex: context.optionIndex,
       history: safeHistory,
     },
     token,

@@ -34,7 +34,7 @@ test("bez souhlasu 400, se souhlasem uloží anonymizovaně", async () => {
   const detail = await req(`/api/admin/call-log-reports/${ok.body.id}`, { headers: admin });
   const text = JSON.stringify(detail.body.report.logs);
   assert.ok(!text.includes("Tajné") && !text.includes("606") && !text.includes("a@b.cz"), text);
-  assert.ok(text.includes("[telefon]") && text.includes("[e-mail]"));
+  assert.ok(text.includes("[TELEFON]") && text.includes("[E-MAIL]"));
   const del = await req(`/api/admin/call-log-reports/${ok.body.id}`, { method: "DELETE", headers: admin });
   assert.equal(del.status, 200);
   assert.equal((await req("/api/admin/call-log-reports", { headers: admin })).body.reports.length, 0);

@@ -1,8 +1,12 @@
 # Bezpečně se Samem — seznam změn
 
-## 1.19.3 beta — 2026-12-13
+## 1.19.3 beta — 2026-12-14
 
 - Vypnuté funkce jsou teď vidět hned: když správce dočasně vypne volný hovor, podněty, registraci, serverovou AI nebo synchronizaci, příslušná karta, řádek nebo tlačítko zešedne a hned u něj stojí, že je funkce dočasně vypnutá kvůli údržbě. Dřív se to uživatel dozvěděl až po kliknutí. Výmaz účtu, odvolání souhlasu a export dat zůstávají dostupné i při vypnuté funkci
+
+- Zabezpečení a spolehlivost po nezávislém auditu kódu: přísnější anonymizace a kratší uchování odeslaných záznamů hovorů, bezpečnější obnova databáze, limity a časové limity serverové AI i přes tělo odpovědi a produkční pojistka přepínačů funkcí, která při chybějící konfiguraci citlivé funkce raději zavře
+
+- Bezpečnostní pojistka volného hovoru: když dítě naznačí, že mu někdo ubližuje nebo se ho dotýká, aplikace okamžitě bez AI řekne, ať odejde od té osoby, najde dospělého a zavolá skutečnou 112 nebo 158, a že to není jeho vina. Na detaily se nikdy neptá
 
 ## 1.19.2 beta — 2026-12-13
 

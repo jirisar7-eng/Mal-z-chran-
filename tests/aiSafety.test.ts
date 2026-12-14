@@ -89,7 +89,7 @@ test("prázdná a příliš dlouhá odpověď neprojde", () => {
   );
 });
 
-test("víc než 3 věty neprojde", () => {
+test("víc než 2 věty neprojde", () => {
   assert.equal(
     validateAiReply(
       "Dobře. Pomoc je na cestě. Zůstaň klidný. Počkej tu.",

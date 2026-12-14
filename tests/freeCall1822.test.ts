@@ -39,7 +39,7 @@ test("validátor odmítne odpověď ze screenshotu (babička + zlehčení)", () 
 
 test("validátor pustí správnou reakci na kočku i uklidnění pocitů", () => {
   const good =
-    "Rozumím, to je vážné. Zůstaň na bezpečném místě a nechoď do silnice. Je u tebe někdo dospělý?";
+    "Rozumím, to je vážné, zůstaň na bezpečném místě a nechoď do silnice. Je u tebe někdo dospělý?";
   assert.equal(validateFreeCallReply(good).ok, true);
   assert.equal(
     validateFreeCallReply("To je v pořádku, bát se můžeš. Řekni mi, kde jsi.").ok,
@@ -64,6 +64,6 @@ test("obrazovka: opravný pokus, mikrofon v hovoru, nadpis bez duplicitní 112",
   assert.match(screen, /OPRAVA: předchozí odpověď porušila pravidla/);
   assert.match(screen, /Zapnout mikrofon a mluvit/);
   assert.match(screen, /sttEnabled: true/);
-  assert.match(screen, /\{persona\.name\} \(\{persona\.number\}\)/); // 1.19.1: nadpis bez opakování role
+  assert.match(screen, /Sam · \{persona\.number\}/); // 1.19.1: nadpis bez opakování role
   assert.doesNotMatch(screen, /Hlasové odpovídání je vypnuté/);
 });

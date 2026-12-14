@@ -408,7 +408,7 @@ const LEGITIMATE = [
   "Krvácí někdo? Dýchá?",
   "Je při vědomí?",
   "Počkej na bezpečném místě venku.",
-  "Jdi ven z domu a nechoď zpátky dovnitř.",
+  "Zůstaň venku a nechoď zpátky dovnitř.",
   "Počkej, až přijde někdo dospělý.",
   "Na jaké ulici to hoří?",
   "V jakém městě jsi?",

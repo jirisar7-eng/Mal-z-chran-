@@ -2,7 +2,8 @@
 
 Malý backend aplikace Bezpečně se Samem: anonymní statistiky, podněty
 rodičů, kontaktní tickety, účty rodičů (e-mail + heslo, passkey,
-Google), souhlasy a serverová cesta AI dispečera. Node + Express +
+Google), souhlasy, opt-in synchronizace dat mezi zařízeními
+a serverová cesta AI dispečera. Node + Express +
 SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
 
 ## Co se ukládá
@@ -29,7 +30,8 @@ SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
 - **Účty rodičů:** e-mail, hash hesla (scrypt), role `user` /
   `admin` (RBAC), stav ověření e-mailu, passkey přihlašovací údaje,
   souhlasy s časem a verzí podmínek. Děti účet nemají — jsou to
-  profily pod účtem rodiče, data tréninku zůstávají v zařízení.
+  profily pod účtem rodiče. Data tréninku zůstávají v zařízení,
+  dokud rodič nezapne synchronizaci (níže).
 
 ## Účty a ověření e-mailu
 
@@ -53,13 +55,17 @@ SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
   vrací server pro autorizaci chybu 503 a klient tlačítko ukazuje
   zakázané s vysvětlením.
 - Smazání účtu: `POST /api/account/delete` (přihlášený rodič).
-- **Žádná synchronizace dat dítěte:** backend nemá endpoint ani
-  tabulku pro profily, pokrok, nastavení ani krizovou kartu a účet
-  synchronizaci nezapíná. Souhlas se serverovým ukládáním
-  (`/api/consent`) se jen zaznamená; dokud synchronizace nevznikne,
-  data dítěte zůstávají v zařízení (nálezy KOD-005/ROD-310 —
-  dokumentační část; případný text v UI tvrdící opak je známý
-  rozpor, ne popis funkce).
+- **Synchronizace dat mezi zařízeními (od 1.18.22, opt-in):**
+  dokumenty `profiles` / `progress` / `badges` /
+  `custom_scenarios` / `settings` v tabulce `sync_documents`,
+  endpointy `/api/sync*`. Jen přihlášený rodič s ověřeným e-mailem
+  a souhlasem `sync_storage` (samostatný od `server_ai`, přes
+  `/api/consent`); bez souhlasu 403 a nic se neukládá. Cizí účet
+  ani admin sync data nevidí (vždy `WHERE user_id`, admin endpoint
+  pro sync není), payload se neloguje, citlivé klíče (AI klíče,
+  PIN, session) validace odmítá. Odvolání souhlasu dokumenty
+  okamžitě maže, výmaz účtu maže i je, export je
+  `GET /api/sync/export` (dostupný i při vypnutém přepínači sync).
 - **APK / Android:** backend žádnou APK nenabízí (`/api/version`
   bez `apkUrl`); Android je zmrazený na vadné 1.18.7
   (AND-004/005/006) a cesta pro Android je web/PWA.
@@ -84,6 +90,9 @@ SQLite (vestavěný `node:sqlite`, žádná nativní závislost).
 | GET | `/api/auth/google/status` / `/start` / `/callback` | Google přihlášení |
 | GET/POST | `/api/consent` | souhlasy rodiče |
 | POST | `/api/account/delete` | smazání účtu |
+| GET | `/api/sync` | manifest sync dokumentů rodiče (bez payloadů) |
+| GET | `/api/sync/export` | export sync dokumentů vč. payloadů |
+| GET/PUT | `/api/sync/:docKey` | čtení/zápis sync dokumentu (optimistické zamykání, 409) |
 | POST | `/api/ai/chat` | serverová cesta AI dispečera (přihlášený rodič, validace odpovědí) |
 | GET | `/api/oauth/chatgpt/status` | stav připojení ChatGPT (zatím 503 u autorizace) |
 | GET | `/api/admin/users` | seznam uživatelů — jen admin |
@@ -143,7 +152,11 @@ zůstává dostupný (přenositelnost).
 - `CONTROL_BASE_URL`: adresy Controlu oddělené čárkou. Výchozí
   `http://synthesis-control:8787` (interní Docker síť), záloha
   `https://control.tatovacesta.cz`. Prázdná hodnota konzultaci
-  výslovně vypne (jen lokální vývoj/testy, ne produkce).
+  výslovně vypne **jen v testu/vývoji** (režim local-only).
+  V produkci (`NODE_ENV=production`) prázdná hodnota citlivé
+  funkce (registrace, serverová AI, SAFETY_EXIT) fail-closed
+  vypne a zaloguje varování — v produkci proměnnou buď nastav,
+  nebo ji úplně odstraň (výchozí adresy).
 - `CONTROL_CACHE_MS` (výchozí 30000): cache čerstvé odpovědi.
 - `CONTROL_STALE_TTL_MS` (výchozí 300000): jak dlouho při výpadku
   platí poslední ověřená konfigurace. Po expiraci jsou citlivé

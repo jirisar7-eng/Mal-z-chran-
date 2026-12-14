@@ -7,7 +7,7 @@ import {
   validateScenarios,
 } from "../src/lib/scenarioValidator";
 
-test("všech 10 vestavěných scénářů projde bez chyb", () => {
+test("všech 23 vestavěných scénářů projde bez chyb", () => {
   assert.equal(SCENARIOS.length, 23);
   assert.deepEqual(validateScenarios(SCENARIOS), []);
 });

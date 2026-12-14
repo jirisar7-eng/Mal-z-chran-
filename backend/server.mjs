@@ -124,9 +124,12 @@ import {
 import {
   buildServerSystemPrompt,
   callProvider,
+  redactForServer,
   redactHistoryForServer,
   validateServerReply,
 } from "./server/aiServer.mjs";
+import { approvedReplyFor } from "./server/scenarioCatalog.mjs";
+import { evaluateSafetyCore, SAFETY_FAIL_CLOSED_REPLY } from "./server/safetyCore.mjs";
 import {
   createChatgptTables,
   deleteChatgptTokens,
@@ -169,6 +172,7 @@ import {
   setConsent,
   validateSyncPayload,
 } from "./server/sync.mjs";
+import { rateLimitHit } from "./server/rateLimit.mjs";
 import {
   createFeatureFlagTables,
   getFeatureFlags,
@@ -176,6 +180,7 @@ import {
   isFeatureEnabledEffective,
   resolveFeatureFlags,
   resolverAdminMeta,
+  warnIfProductionWithoutControl,
   listFeatureFlags,
   setFeatureFlag,
 } from "./server/featureFlags.mjs";
@@ -497,7 +502,8 @@ export function uniqueVisitorsSummary(database = db, now = new Date(), secret = 
  * Retence (1.15.4) — jak dlouho se co uchovává, pak se maže:
  * - schválený podnět: 365 dnů od odeslání,
  * - zamítnutý podnět: 30 dnů od odeslání,
- * - anonymní událost: 730 dnů (2 roky) od vzniku.
+ * - anonymní událost: 730 dnů (2 roky) od vzniku,
+ * - hlášení záznamů hovorů: 180 dnů od odeslání (P1-02).
  * Čekající podněty (pending) se automaticky nemažou — rozhoduje o nich
  * člověk. Kontakt se maže hned při vyřízení podnětu (viz approve/reject).
  */
@@ -505,6 +511,7 @@ export const RETENTION_DAYS = {
   feedbackApproved: 365,
   feedbackRejected: 30,
   events: 730,
+  callLogReports: 180,
 };
 
 /** Smaže prošlé záznamy podle retence; vrátí počty smazaných. */
@@ -568,16 +575,43 @@ export function purgeExpired(database = db, now = new Date()) {
           .run(iso(RETENTION_DAYS.events)).changes,
       )
     : 0;
+  // P1-02: hlášení záznamů hovorů se mažou po 180 dnech tady,
+  // ne jen při dalším POST — jinak by při žádném dalším odeslání
+  // zůstala v DB navždy. Tabulka nemusí v izolovaném testu existovat.
+  const callLogExists = database
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'call_log_reports'")
+    .get();
+  const callLogReports = callLogExists
+    ? Number(
+        database
+          .prepare("DELETE FROM call_log_reports WHERE created_at < ?")
+          .run(iso(RETENTION_DAYS.callLogReports)).changes,
+      )
+    : 0;
   return {
     feedbackApproved: Number(approved.changes),
     feedbackRejected: Number(rejected.changes),
     events: Number(events.changes),
+    callLogReports,
     ...expired,
   };
 }
 
-// Retence se vymáhá při každém startu serveru (1.15.4).
+// Retence se vymáhá při každém startu serveru (1.15.4) a pak
+// pravidelně každých 6 hodin (P1-02) — dlouho běžící server bez
+// restartu ani POST záznamů nesmí držet prošlá data. Timer je
+// unref, takže sám nedrží proces (testy) naživu.
+export const PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 purgeExpired();
+const purgeTimer = setInterval(() => {
+  try {
+    purgeExpired();
+  } catch {
+    // Selhání jednoho běhu retence nesmí shodit server;
+    // další běh za 6 hodin to zkusí znovu.
+  }
+}, PURGE_INTERVAL_MS);
+purgeTimer.unref?.();
 
 export const EVENT_TYPES = ["visit", "training_started", "training_completed", "apk_download"];
 export const SCENARIO_IDS = [
@@ -683,19 +717,15 @@ function isValidTicket(body) {
  * `hits` je Map jen v paměti procesu — IP se nikam neukládá,
  * neloguje a po restartu je pryč. Je to jediné zpracování IP
  * u návštěv bez souhlasu s unikátním připojením (1.18.21).
+ * Prošlé klíče se mažou a odmítnutý požadavek se do seznamu
+ * nepřidává (server/rateLimit.mjs).
  */
 const WRITE_LIMIT = 30;
-const WINDOW_MS = 60_000;
 const hits = new Map();
 function makeRateLimit(limit, bucket) {
   return (req, res, next) => {
     const ip = req.ip ?? "unknown";
-    const now = Date.now();
-    const key = bucket + ":" + ip;
-    const list = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-    list.push(now);
-    hits.set(key, list);
-    if (list.length > limit) {
+    if (!rateLimitHit(hits, bucket + ":" + ip, limit)) {
       return res.status(429).json({ ok: false, error: "Příliš mnoho požadavků, zkuste to za chvíli." });
     }
     next();
@@ -703,11 +733,7 @@ function makeRateLimit(limit, bucket) {
 }
 function rateLimit(req, res, next) {
   const ip = req.ip ?? "unknown";
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  list.push(now);
-  hits.set(ip, list);
-  if (list.length > WRITE_LIMIT) {
+  if (!rateLimitHit(hits, ip, WRITE_LIMIT)) {
     return res.status(429).json({ ok: false, error: "Příliš mnoho požadavků, zkuste to za chvíli." });
   }
   next();
@@ -717,11 +743,7 @@ function rateLimit(req, res, next) {
 const AI_LIMIT = 20;
 const aiHits = new Map();
 function aiRateLimit(userId, res) {
-  const now = Date.now();
-  const list = (aiHits.get(userId) ?? []).filter((t) => now - t < WINDOW_MS);
-  list.push(now);
-  aiHits.set(userId, list);
-  if (list.length > AI_LIMIT) {
+  if (!rateLimitHit(aiHits, userId, AI_LIMIT)) {
     res.status(429).json({ ok: false, error: "Příliš mnoho dotazů na AI, zkuste to za chvíli." });
     return false;
   }
@@ -832,6 +854,24 @@ function isValidAiChat(body) {
     if (typeof m.text !== "string" || m.text.length > 1000) {
       return "Neplatná zpráva v historii.";
     }
+  }
+  // P1-03: volitelné ID scénářového kroku pro katalog schválených
+  // odpovědí. Neznámé ID není chyba (vlastní scénář / starý
+  // klient) — server pak validuje ekvivalentem volného hovoru;
+  // tvar ale musí být bezpečný řetězec / malé celé číslo.
+  for (const key of ["scenarioId", "stepId"]) {
+    if (
+      body[key] !== undefined &&
+      (typeof body[key] !== "string" || body[key].length > 64 || !/^[a-z0-9-]+$/.test(body[key]))
+    ) {
+      return "Neplatné id scénáře nebo kroku.";
+    }
+  }
+  if (
+    body.optionIndex !== undefined &&
+    (!Number.isInteger(body.optionIndex) || body.optionIndex < 0 || body.optionIndex > 10)
+  ) {
+    return "Neplatný index odpovědi.";
   }
   return null;
 }
@@ -1082,9 +1122,13 @@ export function createApp() {
   /**
    * Odeslání záznamů hovorů k vylepšení odpovědí (1.19.1).
    * Jen s výslovným souhlasem rodiče (consent === true) z aplikace
-   * za PINem. Server anonymizaci zopakuje: profilová pole zahodí,
-   * časy zkrátí na den a v textech skryje e-mail a telefon.
-   * Retence nejvýš 180 dnů, výpis jen administrátorovi.
+   * za PINem. Server anonymizaci zopakuje silnou redakcí
+   * (P1-01, redactForServer): profilová pole zahodí, časy zkrátí
+   * na den, v textech i názvu scénáře skryje adresu, PSČ, školu,
+   * datum, jméno a mezinárodní telefony a vlastní scénář uloží
+   * bez názvu i bez ID (jen vestavěný drží veřejné ID katalogu).
+   * Retence nejvýš 180 dnů (purgeExpired + interval, P1-02),
+   * výpis jen administrátorovi.
    */
   app.post("/api/call-log-reports", rateLimit, (req, res) => {
     const body = req.body ?? {};
@@ -1094,9 +1138,7 @@ export function createApp() {
     if (!Array.isArray(body.logs) || body.logs.length === 0 || body.logs.length > 30) {
       return res.status(400).json({ ok: false, error: "Záznamy musí být seznam 1 až 30 hovorů." });
     }
-    const cleanText = (t) => String(t ?? "").slice(0, 2000)
-      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[e-mail]")
-      .replace(/(\+420\s?)?(\d{3}\s?){2}\d{3}/g, "[telefon]");
+    const cleanText = (t) => redactForServer(String(t ?? "").slice(0, 2000));
     let totalEntries = 0;
     const logs = [];
     for (const log of body.logs) {
@@ -1107,15 +1149,23 @@ export function createApp() {
       if (totalEntries > 2000) {
         return res.status(400).json({ ok: false, error: "Záznamy jsou moc velké." });
       }
+      const builtinScenario =
+        log.kind !== "free" &&
+        typeof log.scenarioId === "string" &&
+        SCENARIO_IDS.includes(log.scenarioId);
       logs.push({
         kind: log.kind === "free" ? "free" : "scenario",
-        scenarioId: typeof log.scenarioId === "string" ? log.scenarioId.slice(0, 80) : undefined,
-        scenarioTitle: typeof log.scenarioTitle === "string" ? cleanText(log.scenarioTitle).slice(0, 120) : undefined,
+        // Vlastní scénář bez ID i bez názvu (P1-01).
+        scenarioId: builtinScenario ? log.scenarioId : undefined,
+        scenarioTitle:
+          builtinScenario && typeof log.scenarioTitle === "string"
+            ? cleanText(log.scenarioTitle).slice(0, 120)
+            : undefined,
         line: ["112", "150", "155", "158"].includes(String(log.line)) ? String(log.line) : "112",
         personaName: cleanText(log.personaName).slice(0, 60),
         day: /^\d{4}-\d{2}-\d{2}/.test(String(log.day ?? log.startedAt ?? "")) ? String(log.day ?? log.startedAt).slice(0, 10) : null,
-        provider: typeof log.provider === "string" ? log.provider.slice(0, 40) : undefined,
-        model: typeof log.model === "string" ? log.model.slice(0, 80) : undefined,
+        provider: typeof log.provider === "string" ? cleanText(log.provider).slice(0, 40) : undefined,
+        model: typeof log.model === "string" ? cleanText(log.model).slice(0, 80) : undefined,
         route: ["server", "direct", "prepared"].includes(log.route) ? log.route : undefined,
         entries: log.entries.slice(0, 200).map((e) => ({
           role: e?.role === "child" ? "child" : "dispatcher",
@@ -1124,7 +1174,7 @@ export function createApp() {
         })),
       });
     }
-    db.prepare("DELETE FROM call_log_reports WHERE created_at < datetime('now', '-180 days')").run();
+    purgeExpired();
     const result = db.prepare(
       "INSERT INTO call_log_reports (app_version, language, log_count, logs_json) VALUES (?, ?, ?, ?)",
     ).run(
@@ -2223,12 +2273,36 @@ export function createApp() {
     if (error) return res.status(400).json({ ok: false, error });
     // P0 1.18.9: prompt staví server z allowlistu; klientský
     // systemPrompt (když ho starý klient pošle) se ignoruje.
+    // P1-03: schválenou odpověď si server najde v katalogu podle
+    // ID kroku (klient text neposílá) a význam odpovědi AI vůči
+    // ní zvaliduje. Slovensky se význam nekontroluje (katalog je
+    // český) — platí ekvivalent validace volného hovoru.
+    const approvedReply =
+      req.body.language === "sk"
+        ? null
+        : approvedReplyFor(req.body.scenarioId, req.body.stepId, req.body.optionIndex);
     const systemPrompt = buildServerSystemPrompt({
       personaId: req.body.personaId,
       line: req.body.line,
       language: req.body.language,
+      approvedReply,
     });
     const history = redactHistoryForServer(req.body.history);
+    /* Safety Core P0: deterministická brána před poskytovatelem.
+       S1–S4 = pevná odpověď, AI se nevolá, kvóta se nečerpá,
+       obsah se neloguje. Fail closed při chybě vyhodnocení. */
+    let safetyVerdict = null;
+    try {
+      const childMessages = history.filter((m) => m.role === "user").map((m) => m.text);
+      safetyVerdict = childMessages.some((m) => m.trim())
+        ? evaluateSafetyCore(childMessages, req.body.language)
+        : { action: "allow", reply: null, state: "S0" };
+    } catch {
+      return res.json({ ok: true, reply: SAFETY_FAIL_CLOSED_REPLY, safetyState: "S2" });
+    }
+    if (safetyVerdict.action !== "allow") {
+      return res.json({ ok: true, reply: safetyVerdict.reply, safetyState: safetyVerdict.state });
+    }
     let accessToken = null;
     if (req.body.provider === "chatgpt") {
       const tokens = getChatgptTokens(db, req.user.id, CHATGPT_TOKEN_KEY);
@@ -2250,7 +2324,7 @@ export function createApp() {
       const reply = await callProvider(req.body.provider, systemPrompt, history, {
         chatgptAccessToken: accessToken,
       });
-      const check = validateServerReply(reply);
+      const check = validateServerReply(reply, approvedReply);
       if (!check.ok) {
         return res.status(502).json({ ok: false, error: "Odpověď AI neprošla kontrolou." });
       }
@@ -2408,6 +2482,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`Databáze: ${join(DATA_DIR, "maly-zachranar.db")}`);
     console.log(`Správa podnětů: ${ADMIN_TOKEN ? "zapnutá (ADMIN_TOKEN nastavený)" : "VYPNUTÁ — nastav ADMIN_TOKEN v .env"}`);
     for (const warning of mailConfig.warnings) console.warn(`Varování: ${warning}`);
+    warnIfProductionWithoutControl();
     if (!isValidChatgptTokenKey(CHATGPT_TOKEN_KEY)) {
       // SEC-061: varování bez hodnoty klíče.
       console.warn(

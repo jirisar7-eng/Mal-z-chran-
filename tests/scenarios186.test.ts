@@ -11,7 +11,7 @@ import { APP_VERSION, APP_VERSION_LABEL, CHANGELOG } from "../src/data/changelog
 /**
  * Rozšíření scénářů, odznaky a verzování (1.18.6).
  *
- * Každý z 10 scénářů má 7 kroků (původní 4 + 3 nové z části B,
+ * Každý z 23 scénářů má hlavní cestu 7 fází (historicky 1.18.6: 10 scénářů,
  * vložené za krok 1, 2 a 3, v původním pořadí). Nové kroky mají
  * max. 3 odpovědi a jen stávající tagy dovedností. 21 nových kroků
  * (B01, B02, B03, B05, B07, B08, B09) čeká na odborné schválení

@@ -290,6 +290,11 @@ export default function CallScreen({ scenario, dialedNumber, settings, profile, 
         personaId: persona.id,
         line: lineNumber,
         language: settings.language,
+        // P1-03: server si schválenou odpověď najde v katalogu
+        // podle ID a zvaliduje význam; vlastní scénář ID nemá.
+        ...(scenario.custom || !step.id
+          ? {}
+          : { scenarioId: scenario.id, stepId: step.id, optionIndex }),
       })
         .then((replyText) => {
           if (seq !== callSeqRef.current || !aliveRef.current) return;

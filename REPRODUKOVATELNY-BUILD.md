@@ -1,4 +1,4 @@
-# Reprodukovatelný build — Bezpečně se Samem 1.18.21
+# Reprodukovatelný build — Bezpečně se Samem 1.19.3
 
 Stav po auditu 1.18.20 (nálezy KOD-011, DOC-001/002/003). Tento dokument
 popisuje, co jde postavit z čistého repozitáře, co v repu chybí a jak
@@ -11,12 +11,15 @@ Repozitář `jirisar7-eng/Mal-z-chran-` obsahuje PWA strom (kořen),
 včetně `backend/` a textové části `prezentace/`. Snapshot push přes
 GitHub API neumí binární soubory, proto v repu **nejsou**:
 
-- **154 binárních souborů** — přesný seznam je v
-  `binarni-soubory-mimo-repo.txt` (22 mp3 písniček = 11 v `public/audio`
-  + 11 v `prezentace/audio`, 54 webp, 64 png včetně 39 omalovánek v `public/omalovanky`, 10 PDF tiskových listů,
-  3 jpg, 1 ico). Audit 1.18.20 uváděl „111 chybějících souborů";
-  po přepočtu 13. 12. 2026 je to 154 binárních + `.github/workflows/
-  test.yml` + 1 testovací soubor 1.18.21 + `tsconfig.tsbuildinfo`.
+- **173 binárních souborů** — přesný seznam je v
+  `binarni-soubory-mimo-repo.txt` (30 mp3 = 15 v `public/audio`
+  + 15 v `prezentace/audio`, 55 webp, 64 png včetně 39 omalovánek
+  v `public/omalovanky`, 20 PDF tiskových listů = 10 CZ
+  v `prezentace/tisk` + 10 SK v `prezentace/sk/tisk`, 3 jpg, 1 ico;
+  prezentace 87 + public 86). Seznam je regenerovaný z disku
+  13. 12. 2026; dřívější seznam uváděl 163 a chybělo v něm 10 SK PDF,
+  starší přepočty (154, auditních 111) už neplatí. Kromě binárek
+  v repu chybí i `.github/workflows/test.yml` (viz níže).
 - plain strom (`maly-zachranar/`) a Android strom — vůbec; plain je
   paritní kopie PWA, Android je zmrazený na 1.18.7 (AND-004/005/006)
   a APK se nenabízí.
@@ -46,8 +49,18 @@ npm --prefix backend test
 
 `MZ_CI_BEZ_BINAREK=1` přeskočí **jen** kontroly existence binárních
 souborů: webp obrázků „Najdi nebezpečí" (`tests/spot1810.test.ts`,
-`tests/p1audit189.test.ts`) a mp3 písniček (`tests/songs188.test.ts`),
-vždy s jasnou poznámkou v logu; všechny ostatní testy běží celé.
+`tests/p1audit189.test.ts`), mp3 písniček (`tests/songs188.test.ts`),
+grafiky a Cesty pokroku (`tests/grafika1822.test.ts`,
+`tests/journey1822.test.ts`), omalovánek
+(`tests/omalovanky1822.test.ts`), SK PDF
+(`tests/prezentaceWeb.test.ts`), PWA ikon
+(`tests/pwaIdentity1822.test.ts`) a webp ilustrací scénářů/dlaždic
+(`tests/version187.test.ts`; SVG ilustrace v repu jsou a kontrolují
+se dál), vždy s jasnou poznámkou v logu; všechny ostatní testy běží
+celé. Ověřeno simulací čistého repa bez 173 binárek 13. 12. 2026
+(P1-05) — před opravou 6 testovacích souborů bez tohoto přeskočení
+padalo, po opravě 103/104 OK (zbývající klikací test
+`scenarios1824` je flaky i bez změn).
 Test `aiProviders170` v CI čte backend z kopie `backend/` uvnitř
 stromu a kontrolu interního DEPLOY dokumentu (jen lokálně, mimo
 repo) přeskočí s poznámkou. Testy používající jsdom mají jsdom
@@ -70,6 +83,7 @@ PWA ikony (`public/icons/*.png`, 4 soubory) jdou vygenerovat lokálně:
    - `dist/app/qr-platba.png` → `public/qr-platba.png`
    - `dist/images/**` → `prezentace/images/`
    - `dist/tisk/*.pdf` → `prezentace/tisk/`
+   - `dist/sk/tisk/*.pdf` → `prezentace/sk/tisk/`
    - `dist/audio/*.mp3` → `prezentace/audio/`
    - favicony/ikony/og-image z `dist/` → `prezentace/`
    - `public/icons/*.png` v balíčku jako zdroj nejsou — vygeneruj

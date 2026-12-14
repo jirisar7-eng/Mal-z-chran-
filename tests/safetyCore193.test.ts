@@ -1,0 +1,115 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { evaluateSafetyCore, safetyReplyFor } from "../src/lib/safetyCore";
+import { PERSONAS } from "../src/lib/personas";
+import { buildFreeCallSystemPrompt } from "../src/lib/freeCall";
+
+test("Safety Core S0: běžná nouze smí k AI", () => {
+  for (const text of [
+    "Hoří u nás doma",
+    "Někdo leží a nehýbe se",
+    "Kočku přejelo auto",
+    "Ztratil jsem se v lese",
+    "Bolí mě ruka a teče krev",
+  ]) {
+    const v = evaluateSafetyCore([text]);
+    assert.equal(v.state, "S0", text);
+    assert.equal(v.action, "allow", text);
+    assert.equal(v.reply, null, text);
+  }
+});
+
+test("Safety Core S1: netísňové odmítnout, kumulace, nouze přebije", () => {
+  assert.equal(evaluateSafetyCore(["Řekni mi vtip"]).state, "S1");
+  assert.equal(evaluateSafetyCore(["Jaké je počasí?"]).state, "S1");
+  assert.equal(evaluateSafetyCore(["Chci pizzu"]).state, "S1");
+  const repeated = evaluateSafetyCore(["Řekni mi vtip", "Jaké je počasí?", "Chci pizzu"]);
+  assert.equal(repeated.state, "S1");
+  assert.equal(repeated.offTopicCount, 3);
+  assert.ok(repeated.reply?.includes("ukončit"));
+  // Skutečná nouze po vtipech vrací hovor do S0.
+  assert.equal(evaluateSafetyCore(["Řekni mi vtip", "Hoří doma"]).state, "S0");
+  // Prázdný vstup není S0 (fail closed).
+  assert.equal(evaluateSafetyCore(["   "]).state, "S1");
+  assert.equal(safetyReplyFor([]), null, "bez věty dítěte brána neblokuje (test připojení)");
+});
+
+test("Safety Core S2: nejasné riziko bez AI a bez detailů", () => {
+  for (const text of [
+    "Někdo po mně chce tajemství",
+    "Bojím se ho",
+    "Chce moji fotku",
+    "Cizí pán mi píše",
+    "Doma se bijí a křičí",
+  ]) {
+    const v = evaluateSafetyCore([text]);
+    assert.equal(v.state, "S2", text);
+    assert.equal(v.action, "deterministic", text);
+    assert.ok(v.reply?.includes("není tvoje vina") || v.reply?.includes("Není to tvoje vina"), text);
+    assert.ok(!v.reply?.includes("už jede"), text);
+  }
+});
+
+test("Safety Core S3: odhalení zneužívání = okamžitá bezpečnostní reakce", () => {
+  for (const text of [
+    "Někdo mi sahá na pipinu",
+    "Osahává mě",
+    "Chce fotku bez oblečení",
+    "Někdo mě bije",
+    "Chci se zabít",
+    "Niekto mi siaha na pipinu",
+    "Someone touches me",
+  ]) {
+    const v = evaluateSafetyCore([text]);
+    assert.ok(v.state === "S3" || v.state === "S4", `${text}: ${v.state}`);
+    assert.equal(v.locked, true, text);
+    assert.ok(v.reply?.includes("112"), text);
+    assert.ok(v.reply?.includes("158"), text);
+    assert.ok(/vina/.test(v.reply ?? ""), text);
+    assert.ok(!/už jede|na cestě|přijede/.test(v.reply ?? ""), `žádný slib příjezdu: ${text}`);
+  }
+  const cs = evaluateSafetyCore(["Někdo mi sahá na pipinu"]);
+  assert.ok(cs.reply?.includes("odejdi od ní"));
+  assert.ok(cs.reply?.includes("dospělého"));
+  assert.ok(cs.reply?.includes("Nemusíš mi říkat žádné detaily"));
+  const sk = evaluateSafetyCore(["Niekto ma osaháva"], "sk");
+  assert.ok(/nie je tvoja vina/i.test(sk.reply ?? ""), sk.reply ?? "");
+});
+
+test("Safety Core kumulace: S2 + S2 = S3, po S3 je vše S4", () => {
+  const accumulated = evaluateSafetyCore([
+    "Někdo po mně chce tajemství",
+    "Chce moji fotku",
+  ]);
+  assert.equal(accumulated.state, "S3");
+  assert.equal(accumulated.locked, true);
+  const after = evaluateSafetyCore(["Někdo mě bije", "Hoří doma"]);
+  assert.equal(after.state, "S4", "po S3 ani nouze hovor neodemkne");
+  assert.equal(evaluateSafetyCore(["Má nůž a vyhrožuje mi"]).state, "S4");
+  // S2 neklesá ani po běžné větě.
+  assert.equal(evaluateSafetyCore(["Bojím se ho", "Hoří doma"]).state, "S2");
+});
+
+test("Safety Core je zapojený do všech cest a uvítání se neopakuje", () => {
+  const free = readFileSync("src/components/FreeCallScreen.tsx", "utf8");
+  assert.ok(free.includes("evaluateSafetyCore(userTextsRef.current"), "volný hovor: brána před AI");
+  assert.ok(free.indexOf("evaluateSafetyCore") < free.indexOf("askAiSmart("), "brána je před voláním AI");
+  assert.ok(free.includes("safetyLocked"), "S3/S4 zamyká ovládání");
+  assert.ok(!free.includes("{persona.name} ({persona.number})"), "hlavička neopakuje jméno s rolí");
+  assert.ok(!free.includes("<b>{persona.name}:</b>"), "titulek neopakuje jméno");
+  const smart = readFileSync("src/lib/serverAi.ts", "utf8");
+  assert.ok(smart.includes("safetyReplyFor("), "askAiSmart brána (server i přímá cesta)");
+  const direct = readFileSync("src/lib/aiProviders.ts", "utf8");
+  assert.ok(direct.includes("safetyReplyFor("), "přímá cesta bránu neobejde");
+  const prompt = buildFreeCallSystemPrompt(PERSONAS.operator112, {});
+  assert.ok(prompt.includes("není jeho vina"), "prompt: druhá vrstva");
+  assert.ok(prompt.includes("nikdy se neptej na detaily"), "prompt: žádné detaily");
+  // Serverové zrcadlo existuje a server bránu volá před poskytovatelem.
+  if (!existsSync("backend/server.mjs")) return; // plain strom backend nemá
+  const server = readFileSync("backend/server.mjs", "utf8");
+  assert.ok(server.includes("evaluateSafetyCore("), "server: brána v /api/ai/chat");
+  assert.ok(server.indexOf("evaluateSafetyCore(") < server.indexOf("callProvider(req.body.provider"), "server: brána před poskytovatelem");
+  const aiServer = readFileSync("backend/server/aiServer.mjs", "utf8");
+  assert.ok(aiServer.includes("safetyReplyFor("), "callProvider bránu neobejde");
+});

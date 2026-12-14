@@ -78,7 +78,11 @@ export function setFeatureFlag(db, key, enabled, actor, confirm = false, expecte
  * Env CONTROL_BASE_URL adresy přepíše (jedna, nebo více
  * oddělených čárkou v pořadí zkoušení); prázdná hodnota
  * konzultaci výslovně vypne (lokální vývoj/testy bez Controlu,
- * režim "local-only" — v produkci se nenastavuje).
+ * režim "local-only"). V produkci (NODE_ENV=production) prázdná
+ * hodnota local-only NEZNAMENÁ: citlivé funkce jsou fail-closed
+ * vypnuté a při startu / prvním vyhodnocení se zaloguje varování,
+ * aby omylem prázdná proměnná tiše neotevřela registraci ani
+ * serverovou AI bez dohledu Controlu.
  *
  * Výpadek Controlu (fail-closed pro citlivé, QA-001):
  * - odpověď se přijme, jen když je úplná (všechny známé klíče
@@ -126,8 +130,26 @@ function sourceKind(base) {
   return "custom";
 }
 let resolverState = { verified: null, lastAttemptAt: 0, lastError: null, inflight: null };
+let productionWithoutControlWarned = false;
 export function resetControlFlagsCache() {
   resolverState = { verified: null, lastAttemptAt: 0, lastError: null, inflight: null };
+  productionWithoutControlWarned = false;
+}
+/** Produkce bez adres Controlu (prázdné CONTROL_BASE_URL). */
+export function isProductionWithoutControl(env = process.env) {
+  return env.NODE_ENV === "production" && controlBaseUrls(env).length === 0;
+}
+/** Jednorázové varování do logu; vrací true, když varovalo. */
+export function warnIfProductionWithoutControl(env = process.env) {
+  if (productionWithoutControlWarned || !isProductionWithoutControl(env)) return false;
+  productionWithoutControlWarned = true;
+  console.warn(
+    "[control] VAROVÁNÍ: NODE_ENV=production a CONTROL_BASE_URL je prázdné — " +
+    "Synthesis Control se nekonzultuje a citlivé funkce (registrace, serverová AI, " +
+    "SAFETY_EXIT) jsou vypnuté (fail-closed). Nastav CONTROL_BASE_URL, nebo proměnnou " +
+    "úplně odstraň (výchozí adresy); prázdná hodnota patří jen do testů a vývoje.",
+  );
+  return true;
 }
 function parseControlFlags(data) {
   if (!data || typeof data !== "object" || data.ok !== true) return null;
@@ -191,6 +213,20 @@ export async function resolveFeatureFlags(db, options) {
   const cacheMs = controlCacheMs();
   const ttlMs = controlStaleTtlMs();
   if (!bases.length) {
+    if (isProductionWithoutControl()) {
+      warnIfProductionWithoutControl();
+      const flags = {};
+      for (const f of FEATURE_FLAGS) flags[f.key] = f.sensitive ? false : local[f.key];
+      flags.safetyExit = false;
+      return {
+        flags,
+        resolver: {
+          mode: "fail-closed", source: null, verifiedAt: null,
+          ageSeconds: null, stale: false,
+          cacheSeconds: Math.round(cacheMs / 1000), ttlSeconds: Math.round(ttlMs / 1000),
+        },
+      };
+    }
     return {
       flags: { ...local, safetyExit: false },
       resolver: {

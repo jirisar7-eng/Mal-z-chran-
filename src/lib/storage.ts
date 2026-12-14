@@ -30,10 +30,32 @@ export function loadCustomScenarios(): Scenario[] {
     if (!Array.isArray(parsed)) return [];
     // Vlastní scénáře od rodičů projdou stejnou validací jako vestavěné
     // (1.10.1): neplatný scénář se přeskočí, aplikace nespadne.
-    return parsed.filter(
-      (s): s is Scenario =>
-        !!s && typeof s === "object" && (s as Scenario).custom === true && validateScenario(s).length === 0,
-    );
+    // Izolace per záznam (P2-02): jeden poškozený záznam nesmí
+    // zahodit ostatní; duplicitní id vyhrává první záznam a
+    // numberName se normalizuje z čísla (P2-01), uložené hodnotě
+    // se nevěří.
+    const out: Scenario[] = [];
+    const seen = new Set<string>();
+    for (const record of parsed.slice(0, 512)) {
+      try {
+        if (
+          !record ||
+          typeof record !== "object" ||
+          Array.isArray(record) ||
+          (record as Scenario).custom !== true ||
+          validateScenario(record).length !== 0
+        ) {
+          continue;
+        }
+        const scenario = record as Scenario;
+        if (seen.has(scenario.id)) continue;
+        seen.add(scenario.id);
+        out.push({ ...scenario, numberName: numberName(scenario.number) });
+      } catch {
+        // Poškozený záznam se přeskočí.
+      }
+    }
+    return out;
   } catch {
     return [];
   }
@@ -42,7 +64,11 @@ export function loadCustomScenarios(): Scenario[] {
 export function saveCustomScenarios(list: Scenario[]): void {
   try {
     const prevRaw = localStorage.getItem(CUSTOM_KEY);
-    const prev = prevRaw ? (JSON.parse(prevRaw) as Scenario[]) : [];
+    const prevParsed = prevRaw ? (JSON.parse(prevRaw) as unknown) : [];
+    const prev = (Array.isArray(prevParsed) ? prevParsed : []).filter(
+      (s): s is Scenario =>
+        !!s && typeof s === "object" && typeof (s as Scenario).id === "string",
+    );
     const prevById = new Map(prev.map((s) => [s.id, s]));
     const stamped = list.map((s) => {
       const before = prevById.get(s.id);

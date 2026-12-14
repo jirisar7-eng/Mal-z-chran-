@@ -1,7 +1,8 @@
 # Synchronizace a jednotná ID Synthesis
 
-Verze 1.18.22, stav LOCAL_TESTED. Nic z toho není nasazené, dokud
-Jiří neschválí konkrétní verzi.
+Implementováno od 1.18.22, součást aktuálního vydání 1.19.3.
+Synchronizace je opt-in (souhlas `sync_storage`); bez něj data
+zůstávají jen v zařízení.
 
 ## ID schéma
 
@@ -65,5 +66,4 @@ stejně jako `SYN-RULEBOOK-ROOT` v Notionu.
   403, cizí uživatel dokumenty nevidí, admin sync data nečte,
   payload nikdy do logů.
 
-Právní revize podmínek stále čeká; produkční migrace proběhne až
-s nasazením schválené verze.
+Právní revize podmínek stále čeká.

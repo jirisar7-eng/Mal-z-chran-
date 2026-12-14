@@ -5,12 +5,12 @@ import { appendCallLog, finishCallLog, startCallLog } from "../lib/callLog";
 import type { ChatMessage } from "../lib/ai";
 import { askAiSmart, isServerAiReady } from "../lib/serverAi";
 import { validateFreeCallReply } from "../lib/aiSafety";
+import { evaluateSafetyCore, SAFETY_FAIL_CLOSED_REPLY } from "../lib/safetyCore";
 import {
   buildFreeCallSystemPrompt,
   FREE_CALL_FALLBACK_REPLY,
   FREE_CALL_TRAINING_NOTE,
   instantAck,
-  nonEmergencyReply,
   summarizeFreeCall,
 } from "../lib/freeCall";
 import { PERSONAS } from "../lib/personas";
@@ -65,6 +65,8 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
   const [showTyping, setShowTyping] = useState(false);
   const [micError, setMicError] = useState("");
   const [summary, setSummary] = useState<string[]>([]);
+  /** Safety Core S3/S4: hovor zamčený, AI už nikdy, jen ukončit. */
+  const [safetyLocked, setSafetyLocked] = useState(false);
 
   /** Přepínač hlasu dispečera (1.18.2): mění nastavení a platí dál. */
   const toggleVoice = () => {
@@ -160,11 +162,29 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     setState("answering");
     setInput("");
     setChildLine(text);
+    if (logIdRef.current) appendCallLog(logIdRef.current, "child", text);
+    userTextsRef.current.push(text);
+    /* Safety Core P0: deterministická pojistka PŘED AI. S1–S4
+       odpovídá pevný text a AI se vůbec nevolá (ani přímou, ani
+       serverovou cestou); S3/S4 hovor zamkne. Citlivá věta (S2+)
+       se do AI historie vůbec nedostane. Fail closed: chyba
+       vyhodnocení = pevná bezpečná věta, nikdy AI. */
+    let verdict;
+    try {
+      verdict = evaluateSafetyCore(userTextsRef.current, settings.language);
+    } catch {
+      verdict = null;
+    }
+    if (!verdict || verdict.action !== "allow") {
+      const reply = verdict?.reply ?? SAFETY_FAIL_CLOSED_REPLY;
+      if (verdict?.locked) setSafetyLocked(true);
+      if (logIdRef.current) appendCallLog(logIdRef.current, "dispatcher", reply, "fallback");
+      speakLine(reply);
+      return;
+    }
     /* Okamžitá reakce jako u skutečného dispečera (1.19.1):
        potvrzení se ukáže hned, ještě než AI odpoví. */
     setDispatcherLine(instantAck(settings.language));
-    if (logIdRef.current) appendCallLog(logIdRef.current, "child", text);
-    userTextsRef.current.push(text);
     historyRef.current.push({ role: "user", text: redactForAI(text, aiPrivacy) });
 
     const deliver = (replyText: string, source: "ai" | "fallback" = "ai") => {
@@ -173,14 +193,6 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       historyRef.current.push({ role: "model", text: redactForAI(replyText, aiPrivacy) });
       speakLine(replyText);
     };
-
-    /* Jasně netísňová věta: krátké odmítnutí a návrat k tréninku
-       hned, bez čekání na AI (1.19.1). */
-    const declined = nonEmergencyReply(text, settings.language);
-    if (declined) {
-      deliver(declined, "fallback");
-      return;
-    }
 
     const ai = settings.ai;
     if (isAiReady(ai) || isServerAiReady(ai)) {
@@ -257,9 +269,9 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
     state === "listening"
       ? "Poslouchám… mluv nahlas."
       : state === "answering"
-        ? `${persona.name} přemýšlí…`
+        ? "Poslouchám tě…"
         : state === "speaking"
-          ? `${persona.name} mluví…`
+          ? "Mluvím…"
           : "Stiskni mikrofon a mluv.";
 
   if (state === "ended") {
@@ -309,7 +321,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
         />
         <div>
           <div className="phone-name" style={{ marginTop: 0 }}>
-            {persona.name} ({persona.number})
+            Sam · {persona.number}
           </div>
           <div className="phone-state" aria-live="polite">
             {stateText}
@@ -321,7 +333,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
       <div className="phone-captions" aria-live="polite" aria-label="Titulky hovoru">
         {dispatcherLine && (
           <p className="caption disp">
-            <b>{persona.name}:</b> {dispatcherLine}{" "}
+            {dispatcherLine}{" "}
             <button
               type="button"
               className="read-btn"
@@ -353,7 +365,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
               type="button"
               className="mic-btn"
               onClick={startListening}
-              disabled={state === "answering"}
+              disabled={state === "answering" || safetyLocked}
               aria-label="Mluvit s dispečerem"
               style={{ flex: "1 1 0", minWidth: 0 }}
             >
@@ -369,7 +381,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
               onSettingsChange({ ...settings, sttEnabled: true });
               void startListening();
             }}
-            disabled={state === "answering"}
+            disabled={state === "answering" || safetyLocked}
             aria-label="Zapnout mikrofon a mluvit s dispečerem" style={{ flex: "1 1 0", minWidth: 0 }}
           >
             <IconMic size={40} />
@@ -404,7 +416,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
             placeholder="Napiš dispečerovi, co se stalo…"
             aria-label="Zpráva dispečerovi"
             autoComplete="off"
-            disabled={state === "answering" || state === "listening"}
+            disabled={state === "answering" || state === "listening" || safetyLocked}
             style={{ flex: 1, minHeight: 56, fontSize: 17 }}
           />
           <button
@@ -412,7 +424,7 @@ export default function FreeCallScreen({ settings, profile, onEnd, onSettingsCha
             className="btn blue"
             style={{ width: "auto", minHeight: 56, marginTop: 0, padding: "8px 16px" }}
             onClick={() => send(input)}
-            disabled={state === "answering" || input.trim().length === 0}
+            disabled={state === "answering" || safetyLocked || input.trim().length === 0}
           >
             Odeslat
           </button>

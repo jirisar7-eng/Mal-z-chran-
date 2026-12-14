@@ -358,7 +358,7 @@ test("volný hovor 13. 12. 2026: vymyšlená babička a zlehčení neprojdou", a
   );
   assert.equal(
     validateServerReply(
-      "Rozumím, to je vážné. Zůstaň na bezpečném místě a nechoď do silnice. Je u tebe někdo dospělý?",
+      "Rozumím, to je vážné, zůstaň na bezpečném místě a nechoď do silnice. Je u tebe někdo dospělý?",
     ).ok,
     true,
   );

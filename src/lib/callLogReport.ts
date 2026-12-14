@@ -5,15 +5,20 @@
  * - Jen výslovná akce rodiče za PINem (sekce Více → Záznamy
  *   hovorů) s náhledem a zaškrtnutým souhlasem; samo se nikdy
  *   nic neposílá a souhlas platí jen pro jedno odeslání.
- * - Anonymizace před odesláním: jméno ani ID profilu se
- *   neposílají, přesné časy se zkracují na den a v textech se
- *   rediguje jméno profilu, telefon, e-mail a adresa
- *   (lib/privacyGuard). Server anonymizaci zopakuje.
+ * - Anonymizace před odesláním (P1-01, silná redakce): jméno
+ *   ani ID profilu se neposílají, přesné časy se zkracují na
+ *   den a v textech i názvu scénáře se rediguje jméno profilu,
+ *   adresa, PSČ, škola, datum a mezinárodní telefony
+ *   (lib/privacyGuard redactStrong — adresa vždy, bez výjimky
+ *   pro AI). Vlastní scénář rodiče se posílá bez názvu i bez
+ *   ID: název může nést osobní údaj a ID je identifikátor
+ *   z tohoto zařízení; vestavěný scénář drží jen své veřejné
+ *   ID z katalogu. Server anonymizaci zopakuje.
  * - Účel je jen vylepšení odpovědí dispečera; záznamy vidí
  *   jen administrátor a mažou se nejpozději po 180 dnech.
  */
 import type { CallLog } from "./callLog";
-import { redactForAI } from "./privacyGuard";
+import { redactStrong } from "./privacyGuard";
 import { apiBase } from "./stats";
 import { APP_VERSION } from "../data/changelog";
 
@@ -31,30 +36,50 @@ export interface AnonymizedCallLog {
   entries: { role: "dispatcher" | "child"; text: string; source?: string }[];
 }
 
+/** Veřejná ID vestavěných scénářů (katalog src/data/scenarios). */
+const BUILTIN_SCENARIO_IDS = new Set([
+  "pozar", "uraz", "bezvedomi", "ztraceny", "nehoda", "cizinec",
+  "popalenina", "krvaceni", "plyn", "rodic-nedoma", "alergie",
+  "bourka", "cizinec-odvoz", "dite-samo-doma", "dusi-se",
+  "kousnuti", "otrava", "porezani", "sikana", "topi-se",
+  "vloupani", "zachvat", "zlomenina",
+]);
+
 export function anonymizeCallLogs(logs: CallLog[]): AnonymizedCallLog[] {
-  return logs.map((log) => ({
-    kind: log.kind,
-    scenarioId: log.scenarioId,
-    scenarioTitle: log.scenarioTitle,
-    line: log.line,
-    personaName: log.personaName,
-    day: log.startedAt.slice(0, 10),
-    provider: log.provider,
-    model: log.model,
-    route: log.route,
-    entries: log.entries.map((e) => ({
-      role: e.role,
-      text: redactForAI(e.text, { childName: log.profileName }),
-      source: e.source,
-    })),
-  }));
+  return logs.map((log) => {
+    const builtin =
+      log.kind === "scenario" &&
+      typeof log.scenarioId === "string" &&
+      BUILTIN_SCENARIO_IDS.has(log.scenarioId);
+    const settings = { childName: log.profileName };
+    return {
+      kind: log.kind,
+      // Vlastní scénář: bez ID i bez názvu (P1-01).
+      scenarioId: builtin ? log.scenarioId : undefined,
+      scenarioTitle:
+        builtin && log.scenarioTitle
+          ? redactStrong(log.scenarioTitle, settings)
+          : undefined,
+      line: log.line,
+      personaName: redactStrong(log.personaName, settings),
+      day: log.startedAt.slice(0, 10),
+      provider: log.provider,
+      model: log.model,
+      route: log.route,
+      entries: log.entries.map((e) => ({
+        role: e.role,
+        text: redactStrong(e.text, settings),
+        source: e.source,
+      })),
+    };
+  });
 }
 
 export function callLogReportPreview(logs: CallLog[]): string {
   return anonymizeCallLogs(logs)
     .map((log) =>
       [
-        `${log.day} · ${log.kind === "free" ? "volný hovor" : (log.scenarioTitle ?? "scénář")} · linka ${log.line} · ${log.personaName}`,
+        `${log.day} · ${log.kind === "free" ? "volný hovor" : (log.scenarioTitle ?? "vlastní scénář")} · linka ${log.line} · ${log.personaName}`,
         ...log.entries.map((e) => `${e.role === "dispatcher" ? log.personaName : "Dítě"}: ${e.text}`),
       ].join("\n"),
     )

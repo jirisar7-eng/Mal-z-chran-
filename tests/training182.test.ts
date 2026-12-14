@@ -186,7 +186,7 @@ test("1.18.2 (od 1.18.6: 7 otázek): proužek kroků — vytočení + otázky, p
   assert.ok(css.includes(".call-progress i { height: 8px;"), "styles.css: dílky proužku nemají 8 px");
 });
 
-test("1.18.2: poslední krok každého z 10 scénářů má přesně 3 odpovědi", () => {
+test("1.18.2: poslední krok každého z 23 scénářů má přesně 3 odpovědi", () => {
   assert.equal(SCENARIOS.length, 23);
   for (const s of SCENARIOS) {
     const last = s.steps[s.steps.length - 1];

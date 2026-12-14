@@ -36,6 +36,8 @@ export function speechLang(language: AppLanguage | undefined): string {
 export const PHRASES_SK: Record<string, string> = {
   // Vypnuté funkce zešednou s údržbovou hláškou (1.19.3).
   "Dočasně vypnuté — probíhá údržba. Zkuste to prosím později.": "Dočasne vypnuté — prebieha údržba. Skúste to prosím neskôr.",
+  "Bezpečnostní pojistka volného hovoru: když dítě naznačí, že mu někdo ubližuje nebo se ho dotýká, aplikace okamžitě bez AI řekne, ať odejde od té osoby, najde dospělého a zavolá skutečnou 112 nebo 158, a že to není jeho vina. Na detaily se nikdy neptá": "Bezpečnostná poistka voľného hovoru: keď dieťa naznačí, že mu niekto ubližuje alebo sa ho dotýka, aplikácia okamžite bez AI povie, nech odíde od tej osoby, nájde dospelého a zavolá skutočnú 112 alebo 158, a že to nie je jeho vina. Na detaily sa nikdy nepýta",
+  "Zabezpečení a spolehlivost po nezávislém auditu kódu: přísnější anonymizace a kratší uchování odeslaných záznamů hovorů, bezpečnější obnova databáze, limity serverové AI a produkční pojistka přepínačů funkcí, která při chybějící konfiguraci citlivé funkce raději zavře": "Zabezpečenie a spoľahlivosť po nezávislom audite kódu: prísnejšia anonymizácia a kratšie uchovávanie odoslaných záznamov hovorov, bezpečnejšia obnova databázy, limity serverovej AI a produkčná poistka prepínačov funkcií, ktorá pri chýbajúcej konfigurácii citlivé funkcie radšej zavrie",
   "Přihlášení existujících účtů funguje dál a aplikace běží i bez účtu.": "Prihlásenie existujúcich účtov funguje ďalej a aplikácia beží aj bez účtu.",
   "Scénáře a trénink dál fungují.": "Scenáre a tréning ďalej fungujú.",
   "Souhlas a výmaz účtu zůstávají dostupné.": "Súhlas a výmaz účtu zostávajú dostupné.",

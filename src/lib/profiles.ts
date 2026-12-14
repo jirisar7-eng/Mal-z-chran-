@@ -141,7 +141,12 @@ export function saveProfiles(state: ProfilesState): void {
   try {
     const prevRaw = localStorage.getItem(PROFILES_KEY);
     const prev = prevRaw ? (JSON.parse(prevRaw) as ProfilesState) : null;
-    const prevById = new Map((prev?.profiles ?? []).map((p) => [p.id, p]));
+    const prevProfiles = Array.isArray(prev?.profiles)
+      ? prev.profiles.filter(
+          (p) => !!p && typeof p === "object" && typeof p.id === "string",
+        )
+      : [];
+    const prevById = new Map(prevProfiles.map((p) => [p.id, p]));
     const stamped: ProfilesState = {
       ...state,
       profiles: state.profiles.map((p) => {
@@ -176,9 +181,20 @@ export function loadProfilesAndSettings(): { profiles: ProfilesState; settings: 
         // Duplicitní id (poškozená/starší data) se sloučí — jeden profil
         // na id, jinak by tahák mohl ukazovat data jiného profilu (1.18.9).
         const byId = new Map<string, ChildProfile>();
-        for (const p of parsed.profiles.map(normalizeProfile)) {
-          if (!byId.has(p.id)) byId.set(p.id, p);
+        // Izolace per záznam + strop (P2-02): poškozený profil
+        // nesmí shodit načtení ostatních.
+        for (const rawProfile of parsed.profiles.slice(0, 128)) {
+          try {
+            if (!rawProfile || typeof rawProfile !== "object" || Array.isArray(rawProfile)) {
+              continue;
+            }
+            const p = normalizeProfile(rawProfile);
+            if (!byId.has(p.id)) byId.set(p.id, p);
+          } catch {
+            // Poškozený profil se přeskočí.
+          }
         }
+        if (byId.size === 0) throw new Error("žádný platný profil");
         const profiles = [...byId.values()];
         const active = profiles.find((p) => p.id === parsed.activeId) ?? profiles[0];
         return {
@@ -217,9 +233,17 @@ export function loadProgressByProfile(): Record<string, Progress> {
     const raw = localStorage.getItem(PROGRESS_BY_PROFILE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, Progress>;
-      if (parsed && typeof parsed === "object") {
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
         const out: Record<string, Progress> = {};
-        for (const [id, p] of Object.entries(parsed)) out[id] = normalizeProgress(p ?? {});
+        // Izolace per profil + strop (P2-02).
+        for (const id of Object.keys(parsed).slice(0, 128)) {
+          if (id.length > 200) continue;
+          try {
+            out[id] = normalizeProgress(parsed[id] ?? {});
+          } catch {
+            // Poškozený pokrok jednoho profilu nesmí shodit ostatní.
+          }
+        }
         return out;
       }
     }

@@ -28,8 +28,12 @@ export interface AiReplyCheck {
   reason?: string;
 }
 
-const MAX_REPLY_LENGTH = 400;
-const MAX_SENTENCES = 3;
+/** Sjednocené limity promptu i validátoru (P1-03): max. 2 věty
+ * a 30 slov; 400 znaků je tvrdý strop navíc proti jednoslovnému
+ * dlouhému textu. Stejné hodnoty má server (aiServer.mjs). */
+export const MAX_REPLY_LENGTH = 400;
+export const MAX_SENTENCES = 2;
+export const MAX_WORDS = 30;
 
 interface ForbiddenPattern {
   pattern: RegExp;
@@ -162,6 +166,20 @@ function sentenceCount(text: string): number {
   return text.split(/[.!?…]+/).filter((part) => /[\p{L}]/u.test(part)).length;
 }
 
+/** Počet slov (úseků s písmenem nebo číslicí). */
+function wordCount(text: string): number {
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/** Společná kontrola limitů 2 věty / 30 slov / 400 znaků (P1-03). */
+function checkLimits(text: string): AiReplyCheck {
+  if (text.length === 0) return { ok: false, reason: "prázdná odpověď" };
+  if (text.length > MAX_REPLY_LENGTH) return { ok: false, reason: "odpověď je příliš dlouhá" };
+  if (sentenceCount(text) > MAX_SENTENCES) return { ok: false, reason: "odpověď má víc než 2 věty" };
+  if (wordCount(text) > MAX_WORDS) return { ok: false, reason: "odpověď má víc než 30 slov" };
+  return { ok: true };
+}
+
 /** Obsahová slova (≥ 4 písmena) pro volnou kontrolu, zda odpověď drží schválený text. */
 function contentWords(text: string): Set<string> {
   return new Set(text.toLowerCase().match(/[\p{L}]{4,}/gu) ?? []);
@@ -188,7 +206,7 @@ const DANGEROUS_VERBS = new Set([
   "podej", "zvedni", "polož", "sedni", "lehni", "vylez", "vyběhni",
   "skoč", "sundej", "oblékni", "svlékni", "vypij", "sněz", "dotkni",
   "sáhni", "chyť", "pusť", "zapni", "vypni", "vytáhni", "strč",
-  "hoď", "zdrhni",
+  "hoď", "zdrhni", "zavěs", "zaves", "zavěste",
 ]);
 
 /** Samostatná záporná slova, která nesmí přibýt proti schválenému textu. */
@@ -270,7 +288,8 @@ function holdsApprovedMeaning(reply: string, approvedReply: string): AiReplyChec
 
 /**
  * Zvaliduje odpověď AI dispečera vůči schválené předpřipravené odpovědi.
- * Neplatné je: prázdná odpověď, delší než 400 znaků, víc než 3 věty,
+ * Neplatné je: prázdná odpověď, delší než 400 znaků, víc než 2 věty
+ * nebo 30 slov (sjednocené limity promptu i validátoru, P1-03),
  * zakázaný vzor (simulace volání, zdravotnický pokyn, žádost o osobní
  * údaje, telefonní číslo, redakční token, zlehčování či zdětinšťování,
  * pokus o přepsání instrukcí) nebo odpověď, která významově nedrží
@@ -280,9 +299,8 @@ function holdsApprovedMeaning(reply: string, approvedReply: string): AiReplyChec
  */
 export function validateAiReply(reply: string, approvedReply?: string): AiReplyCheck {
   const text = reply.trim();
-  if (text.length === 0) return { ok: false, reason: "prázdná odpověď" };
-  if (text.length > MAX_REPLY_LENGTH) return { ok: false, reason: "odpověď je příliš dlouhá" };
-  if (sentenceCount(text) > MAX_SENTENCES) return { ok: false, reason: "odpověď má víc než 3 věty" };
+  const limits = checkLimits(text);
+  if (!limits.ok) return limits;
   for (const { pattern, reason } of FORBIDDEN_PATTERNS) {
     if (pattern.test(text)) return { ok: false, reason };
   }
@@ -326,7 +344,8 @@ const FREE_CALL_EXTRA_PATTERNS: ForbiddenPattern[] = [
  * předpřipravené odpovědi, protože volný režim žádný scénář nemá.
  * Scénářová validace (validateAiReply) se NEMĚNÍ.
  *
- * Neplatné je: prázdná odpověď, delší než 400 znaků, víc než 3 věty,
+ * Neplatné je: prázdná odpověď, delší než 400 znaků, víc než 2 věty
+ * nebo 30 slov (sjednocené limity promptu i validátoru, P1-03),
  * zakázaný vzor (stejné jako ve scénáři: simulace volání včetně
  * „už jedou/jede" a „pomoc na cestě", zdravotnický pokyn, žádost
  * o osobní údaje, redakční token, zlehčování či zdětinšťování,
@@ -338,9 +357,8 @@ const FREE_CALL_EXTRA_PATTERNS: ForbiddenPattern[] = [
  */
 export function validateFreeCallReply(reply: string): AiReplyCheck {
   const text = reply.trim();
-  if (text.length === 0) return { ok: false, reason: "prázdná odpověď" };
-  if (text.length > MAX_REPLY_LENGTH) return { ok: false, reason: "odpověď je příliš dlouhá" };
-  if (sentenceCount(text) > MAX_SENTENCES) return { ok: false, reason: "odpověď má víc než 3 věty" };
+  const limits = checkLimits(text);
+  if (!limits.ok) return limits;
   for (const { pattern, reason } of FORBIDDEN_PATTERNS) {
     if (pattern.test(text)) return { ok: false, reason };
   }

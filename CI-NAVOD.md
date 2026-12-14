@@ -1,4 +1,4 @@
-# CI — návod na ruční přidání workflow (aktualizováno 1.18.21)
+# CI — návod na ruční přidání workflow (aktualizováno 1.19.3, P1-05)
 
 > Workflow `.github/workflows/test.yml` je připravený **jen lokálně**
 > v tomto projektu. GitHub App, kterou Sofie používá k pushování,
@@ -14,7 +14,7 @@ backend používá `node:sqlite`):
 1. Aplikace: `npm ci`, `node scripts/kontrola-verze.mjs`,
    `npx tsc -b`, `npm test` (testy v `tests/*.test.ts`),
    `npm run build`. Repozitář neobsahuje binární soubory
-   (108 mimo repo, viz `REPRODUKOVATELNY-BUILD.md`), proto workflow
+   (173 mimo repo, viz `REPRODUKOVATELNY-BUILD.md`), proto workflow
    nastavuje `MZ_CI_BEZ_BINAREK=1` — kontrola existence obrázků
    „Najdi nebezpečí" a mp3 písniček se v CI přeskočí s jasnou poznámkou v logu,
    ostatní testy běží celé.
@@ -37,6 +37,24 @@ každé verzi (parita s PWA stromem).
 6. Ověření: záložka **Actions** → první běh „Testy a build" musí
    být zelený. Když je červený, otevři log — většinou jde o chybu
    v testu nebo v buildu, ne o workflow samotné.
+
+## Ověření 13. 12. 2026 večer (P1-05)
+
+Workflow lokálně existuje a je shodný na obou místech
+(`.github/workflows/test.yml` v PWA stromu a
+`ci-workflow/.github/workflows/test.yml`); YAML je platné, joby
+`aplikace` a `backend`, triggery push/PR do `main`, oprávnění jen
+`contents: read`, secrets žádné. Kroky odkazují na existující
+skripty (`scripts/kontrola-verze.mjs`, `npm test`, backend testy
+vč. nových). Simulace čistého repa bez 173 binárních souborů
+s `MZ_CI_BEZ_BINAREK=1`: před opravou padalo 6 testovacích souborů
+na existenci binárek, po opravě přeskočení 103/104 souborů OK;
+zbývající `scenarios1824.test.ts` klikací test je flaky
+(„začátek hovoru", v simulaci střídavě pass/fail i bez změn
+v tom souboru) — když první CI běh spadne jen na něm, je to
+známá nestabilita, ne workflow (viz `REPRODUKOVATELNY-BUILD.md`). **Nic se nepushovalo** —
+workflow přidá Jiří ráno ručně přes GitHub web podle návodu výše;
+do té doby CI neběží.
 
 ## Pozor
 

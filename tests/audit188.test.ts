@@ -92,7 +92,7 @@ test("1.18.8 volný hovor jako telefonní hovor, ne chat", () => {
   assert.ok(!free.includes("bubble"), "chatové bubliny zůstaly");
   assert.ok(!free.includes("píše…"), "chatový indikátor psaní zůstal");
   // Stavy hovoru: poslouchám / přemýšlí / mluví.
-  assert.ok(free.includes("Poslouchám") && free.includes("přemýšlí") && free.includes("mluví"));
+  assert.ok(free.includes("Poslouchám") && free.includes("Poslouchám tě") && free.includes("Mluvím"));
   // Mikrofon přes Web Speech API v jazyce aplikace, vysvětlení zálohy.
   assert.ok(free.includes("listenOnce") && free.includes("speechLang(settings.language)"));
   assert.ok(free.includes("hlasový vstup neumí"), "chybí vysvětlení bez STT");

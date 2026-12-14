@@ -3,6 +3,7 @@ import ScenarioIcon from "./ScenarioIcon";
 import { useEffect, useRef, useState } from "react";
 import SafetyTeachingCard from "./SafetyTeachingCard";
 import { dialedWrongNumber } from "../lib/addressing";
+import { numberName } from "../lib/storage";
 import { playDialBeep } from "../lib/beep";
 import type { Audience, Scenario } from "../types";
 
@@ -59,7 +60,7 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
     if (EMERGENCY_NUMBERS.includes(dialed)) {
       setHint({
         bad: true,
-        text: dialedWrongNumber(audience, dialed, scenario.number, scenario.numberName),
+        text: dialedWrongNumber(audience, dialed, scenario.number, numberName(scenario.number)),
       });
     } else {
       setHint({
@@ -118,7 +119,9 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
       </div>
       {hint && (
         <div className={`hint${hint.bad ? " bad" : ""}`} style={{ marginBottom: 10, fontSize: 17 }}>
-          <span dangerouslySetInnerHTML={{ __html: hint.text }} />
+          {/* Hint je prostý text (P2-01): nikdy jako HTML,
+              název linky se normalizuje z čísla, ne z uložených dat. */}
+          <span>{hint.text}</span>
         </div>
       )}
       <div className="pad" style={{ gap: 8 }}>

@@ -68,6 +68,7 @@ import { aiTestResultFromError } from "./aiConnection";
 import type { AiTestResult } from "./aiConnection";
 import { redactForAI, redactHistory } from "./privacyGuard";
 import type { PrivacySettings } from "./privacyGuard";
+import { safetyReplyFor } from "./safetyCore";
 
 export {
   CLOUDFLARE_FALLBACK_MODEL,
@@ -348,6 +349,12 @@ export async function askAi(
   history: ChatMessage[],
   privacy?: PrivacySettings,
 ): Promise<string> {
+  /* Safety Core P0: přímá cesta bránu neobejde. */
+  const safetyReply = safetyReplyFor(
+    history.filter((m) => m.role === "user").map((m) => m.text),
+    privacy?.language,
+  );
+  if (safetyReply) return safetyReply;
   const provider: AiProvider = ai.provider ?? "off";
   const key = keyForProvider(ai);
   const model = modelForProvider(ai);

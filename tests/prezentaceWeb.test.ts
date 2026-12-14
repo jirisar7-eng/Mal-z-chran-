@@ -115,7 +115,9 @@ test("prezentace: SK tisková PDF jsou slovenská (1.18.21, dřív WEB-SK-747)",
     assert.ok(html.includes('<html lang="sk">'), `${name}: není lang=sk`);
     assert.ok(html.includes("Bezpečne so Samom"), `${name}: není slovenská značka`);
     assert.ok(!html.includes("Bezpečně se Samem"), `${name}: česká značka`);
-    assert.ok(existsSync(join(prez, "sk", "tisk", `${name}.pdf`)), `${name}: chybí PDF`);
+    if (process.env.MZ_CI_BEZ_BINAREK !== "1") {
+      assert.ok(existsSync(join(prez, "sk", "tisk", `${name}.pdf`)), `${name}: chybí PDF`);
+    }
   }
   // og:title tiskových stránek CZ+SK a přiznání českých písní.
   assert.ok(read("tisk.html").includes('og:title" content="Tisknutelné listy — Bezpečně se Samem"'));

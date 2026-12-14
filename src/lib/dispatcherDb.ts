@@ -14,7 +14,8 @@
  * testem tests/freeCall186.test.ts. Tři reakce z návrhu se musely
  * přeformulovat (víc než 3 věty): D02 „Spadl.", D03 a D07
  * „Někdo je nemocný." — dvě otázky spojené pomlčkou do jedné věty,
- * význam stejný. Validátor se neměnil.
+ * význam stejný. P1-03 sjednotil limit na 2 věty / 30 slov, takže
+ * reakce se třemi větami jsou sloučené do dvou, význam stejný.
  *
  * Témata s `needsReview: true` (10) čekají na odborné schválení
  * (zdraví / požární bezpečnost) a nesou odznak „Čeká na odborné
@@ -67,7 +68,7 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
     reactions: [
       { child: "Hoří v kuchyni.", reply: "Dobře, rozumím. Jsi teď venku?" },
       { child: "Nevím, kde jsem.", reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe." },
-      { child: "Někdo je uvnitř.", reply: "Dobře, že jsi to řekl/a. Ty už dovnitř nechoď. Zůstaň venku." },
+      { child: "Někdo je uvnitř.", reply: "Dobře, že jsi to řekl/a, dovnitř už nechoď. Zůstaň venku." },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
       { child: "Jsem venku.", reply: "Výborně. Zůstaň venku a nechoď dovnitř." },
     ],
@@ -143,10 +144,10 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
       "Zůstaneš, kde jsi, dokud někoho neuvidíš?",
     ],
     reactions: [
-      { child: "Ztratil jsem se.", reply: "Dobře, rozumím. Kde jsi? Co vidíš kolem sebe?" },
+      { child: "Ztratil jsem se.", reply: "Dobře, rozumím. Kde jsi a co vidíš kolem sebe?" },
       { child: "Nevím.", reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe." },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
-      { child: "Nemůžu najít nikoho známého.", reply: "Dobře. A kde jsi? Co vidíš kolem sebe?" },
+      { child: "Nemůžu najít nikoho známého.", reply: "Dobře. Kde jsi a co vidíš kolem sebe?" },
       { child: "Jsem v lese.", reply: "Dobře. Zůstaň, kde jsi, a rozhlédni se." },
     ],
   },
@@ -172,8 +173,8 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
       { child: "Srazilo se auto s kolem.", reply: "Dobře, rozumím. Je někdo zraněný?" },
       { child: "Nevím.", reply: "To nevadí. Podívej se kolem sebe a řekni mi, co vidíš." },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
-      { child: "Stala se nehoda.", reply: "Dobře. A co se stalo přesně? Je někdo zraněný?" },
-      { child: "Cyklista leží na silnici.", reply: "Dobře. Jsi v bezpečí? Jsi na chodníku?" },
+      { child: "Stala se nehoda.", reply: "Dobře. Co se stalo přesně a je někdo zraněný?" },
+      { child: "Cyklista leží na silnici.", reply: "Dobře. Jsi v bezpečí na chodníku?" },
     ],
   },
   {
@@ -196,9 +197,9 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
     ],
     reactions: [
       { child: "Někdo cizí zvoní u dveří.", reply: "Dobře, rozumím. Jsi doma sám/sama?" },
-      { child: "Nevím.", reply: "To nevadí. Jsi doma sám/sama? Zvoní někdo u dveří?" },
+      { child: "Nevím.", reply: "To nevadí. Jsi doma sám/sama a zvoní někdo u dveří?" },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
-      { child: "Někdo zvoní.", reply: "Dobře. A znáš toho člověka? Jsi doma sám/sama?" },
+      { child: "Někdo zvoní.", reply: "Dobře. Znáš toho člověka a jsi doma sám/sama?" },
       { child: "Už nezvoní.", reply: "Dobře. Zůstaň v bytě a zůstaň na lince." },
     ],
   },
@@ -274,9 +275,9 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
     ],
     reactions: [
       { child: "V kuchyni je cítit plyn.", reply: "Dobře, rozumím. Jsi venku?" },
-      { child: "Nevím.", reply: "To nevadí. Jsi venku? Cítíš v kuchyni divný zápach?" },
+      { child: "Nevím.", reply: "To nevadí. Jsi venku a cítíš v kuchyni divný zápach?" },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
-      { child: "Něco tu smrdí.", reply: "Dobře. A co to je za zápach? Je to jako plyn ze sporáku?" },
+      { child: "Něco tu smrdí.", reply: "Dobře. Co to je za zápach, je to jako plyn ze sporáku?" },
       { child: "Jsem venku.", reply: "Výborně. Zůstaň venku a nechoď dovnitř." },
     ],
   },
@@ -302,7 +303,7 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
       { child: "Praskla trubka a teče voda.", reply: "Dobře, rozumím. Teče voda hodně?" },
       { child: "Nevím.", reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš." },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
-      { child: "Něco se rozbilo.", reply: "Dobře. A co se rozbilo? Teče někde voda?" },
+      { child: "Něco se rozbilo.", reply: "Dobře. Co se rozbilo a teče někde voda?" },
       { child: "Jsem doma sám/sama.", reply: "Dobře. Zůstaň, kde jsi, a zůstaň na lince." },
     ],
   },
@@ -326,10 +327,10 @@ export const DISPATCHER_TOPICS: DispatcherTopic[] = [
     ],
     reactions: [
       { child: "Nevím, co se stalo.", reply: "To nevadí. Rozhlédni se a řekni mi, co vidíš kolem sebe." },
-      { child: "Asi nic.", reply: "Dobře. Jsi v pořádku? Je u tebe někdo?" },
+      { child: "Asi nic.", reply: "Dobře. Jsi v pořádku a je u tebe někdo?" },
       { child: "Bojím se.", reply: "To je v pořádku, bát se můžeš. Jsi statečný/á, že ses ozval/a." },
-      { child: "Slyším vodu.", reply: "Dobře. Kde ta voda teče? Jsi v suchu?" },
-      { child: "Chci si jen hrát.", reply: "Dobře. Trénink je hra a můžeš pokračovat. Řekni mi, co vidíš kolem sebe." },
+      { child: "Slyším vodu.", reply: "Dobře. Kde ta voda teče a jsi v suchu?" },
+      { child: "Chci si jen hrát.", reply: "Dobře, trénink je hra a můžeš pokračovat. Řekni mi, co vidíš kolem sebe." },
     ],
   },
   {

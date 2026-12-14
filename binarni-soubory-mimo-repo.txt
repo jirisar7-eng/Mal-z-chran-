@@ -1,12 +1,15 @@
-# Binární soubory mimo repozitář — Bezpečně se Samem 1.18.22
+# Binární soubory mimo repozitář — Bezpečně se Samem 1.19.3
 # Snapshot push do GitHubu binární soubory neumí, proto v repu nejsou.
-# Počet: 162 (115 do 1.18.22 grafiky + 39 omalovánek 1.18.22;
-# audit 1.18.20 uváděl 111 chybějících souborů celkem;
-# z toho 108 binárních + workflow + test + tsbuildinfo — viz
-# REPRODUKOVATELNY-BUILD.md). Cesty jsou relativní ke kořeni stromu
+# Počet: 173 (30 mp3 = 15 v public/audio + 15 v prezentace/audio,
+# 64 png vč. 39 omalovánek v public/omalovanky, 55 webp,
+# 20 PDF tiskových listů = 10 CZ v prezentace/tisk + 10 SK
+# v prezentace/sk/tisk, 3 jpg, 1 ico; prezentace 87 + public 86).
+# Seznam regenerovaný z disku 13. 12. 2026 (P3); dřív uváděl 163
+# a chybělo v něm 10 SK PDF. Cesty jsou relativní ke kořeni stromu
 # maly-zachranar-pwa (kořen repozitáře). Jak je získat: z Release /
 # nasazovacího balíčku dané verze (dist/app/audio = public/audio,
 # dist/images apod. = prezentace/images, dist/tisk = prezentace/tisk,
+# dist/sk/tisk = prezentace/sk/tisk,
 # dist/app/images/spot = public/images/spot,
 # dist/app/omalovanky = public/omalovanky); PWA ikony public/icons
 # jdou vygenerovat: python3 scripts/gen-icons.py (PIL).
@@ -19,15 +22,15 @@ prezentace/audio/hymna-3-242.mp3
 prezentace/audio/hymna-4-312.mp3
 prezentace/audio/jsme-tu-s-tebou-1-247.mp3
 prezentace/audio/jsme-tu-s-tebou-2-259.mp3
+prezentace/audio/kdy-volat-kdy-ne-1-052.mp3
+prezentace/audio/kdy-volat-kdy-ne-2-054.mp3
 prezentace/audio/klidne-misto-1-304.mp3
 prezentace/audio/klidne-misto-2-304.mp3
+prezentace/audio/klidny-hlas-1-158.mp3
+prezentace/audio/klidny-hlas-2-210.mp3
 prezentace/audio/pochod-1-118.mp3
 prezentace/audio/pochod-2-118.mp3
 prezentace/audio/znelka-027.mp3
-prezentace/audio/kdy-volat-kdy-ne-2-054.mp3
-prezentace/audio/kdy-volat-kdy-ne-1-052.mp3
-prezentace/audio/klidny-hlas-2-210.mp3
-prezentace/audio/klidny-hlas-1-158.mp3
 prezentace/favicon-16x16.png
 prezentace/favicon-32x32.png
 prezentace/favicon.ico
@@ -77,6 +80,16 @@ prezentace/images/tisk-nahledy/sam-vanoce-stromecek.png
 prezentace/maskable-192x192.png
 prezentace/maskable-512x512.png
 prezentace/og-image.png
+prezentace/sk/tisk/sam-co-reknu-dispecerovi.pdf
+prezentace/sk/tisk/sam-kdy-jit-do-bezpeci.pdf
+prezentace/sk/tisk/sam-omalovanka.pdf
+prezentace/sk/tisk/sam-tahak-k-vyplneni.pdf
+prezentace/sk/tisk/sam-tisnova-cisla.pdf
+prezentace/sk/tisk/sam-vanoce-darky.pdf
+prezentace/sk/tisk/sam-vanoce-hvezda.pdf
+prezentace/sk/tisk/sam-vanoce-sanky.pdf
+prezentace/sk/tisk/sam-vanoce-snehulak.pdf
+prezentace/sk/tisk/sam-vanoce-stromecek.pdf
 prezentace/tisk/sam-co-reknu-dispecerovi.pdf
 prezentace/tisk/sam-kdy-jit-do-bezpeci.pdf
 prezentace/tisk/sam-omalovanka.pdf
@@ -93,19 +106,27 @@ public/audio/hymna-3-242.mp3
 public/audio/hymna-4-312.mp3
 public/audio/jsme-tu-s-tebou-1-247.mp3
 public/audio/jsme-tu-s-tebou-2-259.mp3
+public/audio/kdy-volat-kdy-ne-1-052.mp3
+public/audio/kdy-volat-kdy-ne-2-054.mp3
 public/audio/klidne-misto-1-304.mp3
 public/audio/klidne-misto-2-304.mp3
+public/audio/klidny-hlas-1-158.mp3
+public/audio/klidny-hlas-2-210.mp3
 public/audio/pochod-1-118.mp3
 public/audio/pochod-2-118.mp3
 public/audio/znelka-027.mp3
-public/audio/kdy-volat-kdy-ne-2-054.mp3
-public/audio/kdy-volat-kdy-ne-1-052.mp3
-public/audio/klidny-hlas-2-210.mp3
-public/audio/klidny-hlas-1-158.mp3
 public/icons/apple-touch-icon.png
 public/icons/icon-192.png
 public/icons/icon-512-maskable.png
 public/icons/icon-512.png
+public/images/cesta-pokroku-den.webp
+public/images/cesta-pokroku-noc.webp
+public/images/domov-pruh.webp
+public/images/sam-cely.webp
+public/images/sam-cesta.webp
+public/images/sam-operator.webp
+public/images/scenar-nereaguje.webp
+public/images/scenar-pozar.webp
 public/images/spot/scenar-alergie.webp
 public/images/spot/scenar-bourka.webp
 public/images/spot/scenar-cizinec-odvoz.webp
@@ -125,21 +146,12 @@ public/images/spot/scenar-tonuti.webp
 public/images/spot/scenar-zahrada.webp
 public/images/spot/scenar-zlomenina.webp
 public/images/spot/scenar-ztraceny.webp
-public/qr-platba.png
-public/images/cesta-pokroku-den.webp
-public/images/cesta-pokroku-noc.webp
-public/images/sam-cely.webp
-public/images/sam-cesta.webp
-public/images/sam-operator.webp
-public/images/scenar-pozar.webp
-public/images/scenar-nereaguje.webp
-public/images/domov-pruh.webp
 public/omalovanky/autobus.png
 public/omalovanky/darky.png
 public/omalovanky/detektor.png
 public/omalovanky/dum.png
-public/omalovanky/hasic.png
 public/omalovanky/hasic-helma.png
+public/omalovanky/hasic.png
 public/omalovanky/hasici-dum.png
 public/omalovanky/hasici-pristroj.png
 public/omalovanky/hasicske-auto.png
@@ -173,3 +185,4 @@ public/omalovanky/stromek.png
 public/omalovanky/telefon112.png
 public/omalovanky/zdravotnice.png
 public/omalovanky/zvonek.png
+public/qr-platba.png
