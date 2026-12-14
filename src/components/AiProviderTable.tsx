@@ -61,7 +61,7 @@ export default function AiProviderTable() {
               </td>
               <td>
                 <b>{trainingShort(p.training)}</b>
-                {p.training === "no" ? " 🙂" : p.training === "yes" ? " ⚠️" : " ❓"}
+                {p.training === "no" ? " (netrénuje)" : p.training === "yes" ? " (trénuje)" : " (neznámo)"}
               </td>
               <td>{productionShort(p.production)}</td>
               <td>{p.limits}</td>

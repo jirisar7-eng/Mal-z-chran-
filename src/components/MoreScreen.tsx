@@ -41,6 +41,7 @@ interface Props {
   onTopics: () => void;
   onVoice: () => void;
   onPrivacy: () => void;
+  onPermissions: () => void;
   onUpdates: () => void;
   onHelp: () => void;
   onLinkaBezpeci: () => void;
@@ -101,6 +102,7 @@ export default function MoreScreen(props: Props) {
         { id: "address", title: "Adresa a tahák", keywords: "adresa tahak krizova karta jmeno bydliste", icon: <IconHome size={22} />, onClick: props.onAddress },
         { id: "pin", title: "Rodičovský PIN", keywords: "pin rodice rodicovsky zamek zmenit heslo", icon: <IconLock size={22} />, onClick: props.onPin },
         { id: "privacy", title: "Soukromí a data", keywords: "soukromi data smazat vsechna data vymazat unikátní pripojeni otisk ip cookies souhlas", icon: <IconShield size={22} />, onClick: props.onPrivacy },
+        { id: "permissions", title: "Oprávnění zařízení", keywords: "opravneni poloha gps notifikace uloziste soubory mikrofon kamera souhlas", icon: <IconShield size={22} />, onClick: props.onPermissions },
         { id: "updates", title: "Aktualizace", keywords: "aktualizace nova verze zkontrolovat automaticke", icon: <IconGear size={22} />, onClick: props.onUpdates },
       ],
     },

@@ -153,11 +153,21 @@ export default function InstallPwaScreen({ onBack, onWeb }: Props) {
       <details className="song-lyrics" style={{ borderTop: "1px solid var(--border)" }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Máte na ploše víc ikon „Se Samem"?</summary>
       <p>
-        Dřívější verze a zástupce z webu mohly vytvořit víc ikon. Správná
-        ikona otevře rovnou aplikaci s Domovem, bez adresního řádku
-        prohlížeče. Ikona, která otevře úvodní stránku webu, je jen
-        zástupce webu a starou aplikaci „Malý záchranář" (APK) už
-        nepoužívejte.
+        Ikony se teď liší vzhledem i názvem: světlá ikona s odznakem WEB
+        a názvem „Se Samem Web" je webová aplikace (PWA), tmavá ikona
+        s odznakem APK a názvem „Se Samem APK" je Android aplikace.
+        Obě jsou v pořádku. Dřívější verze a zástupce z webu mohly
+        vytvořit víc ikon bez odznaku — správná ikona otevře rovnou
+        aplikaci s Domovem, bez adresního řádku prohlížeče; ikona,
+        která otevře úvodní stránku webu, je jen zástupce webu
+        a starou aplikaci „Malý záchranář" (APK) už nepoužívejte.
+      </p>
+      <p>
+        Stará ikona jen s názvem „Se Samem“ a obrázkem 112 bez
+        odznaku WEB je pozůstatek starší instalace — prohlížeč ji
+        sám nepřejmenuje ani nepřekreslí. Odeberte ji a aplikaci
+        nainstalujte znovu podle návodu výše; nová ikona se jmenuje
+        „Se Samem Web“ a má světlé pozadí s odznakem WEB.
       </p>
       <ol>
         <li>Otevřete ikony jednu po druhé a nechte si tu, která otevře aplikaci a kde vidíte své profily.</li>

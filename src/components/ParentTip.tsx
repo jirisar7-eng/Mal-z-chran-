@@ -7,7 +7,7 @@ import { tipForDate } from "../data/parentTips";
 export default function ParentTip() {
   return (
     <div className="hint">
-      💡 <b>Tip na dnešek pro rodiče</b>
+      <b>Tip na dnešek pro rodiče</b>
       <div style={{ marginTop: 4 }}>{tipForDate()}</div>
     </div>
   );

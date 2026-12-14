@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Telefon a srdce">
-  <!-- Telefon a srdce — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<rect x="92" y="30" width="56" height="110" rx="14" fill="#18332E"/><rect x="102" y="44" width="36" height="72" rx="6" fill="#FFFFFF"/><path d="M120 102 C104 88 98 78 104 68 C110 60 120 64 120 72 C120 64 130 60 136 68 C142 78 136 88 120 102 Z" fill="#C23B4E"/><circle cx="56" cy="58" r="16" fill="#F2C49B"/><path d="M40 54 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M56 74 L56 110 M56 86 L36 102 M56 86 L76 102 M56 110 L40 142 M56 110 L72 142" fill="none" stroke="#1F7A68" stroke-width="10"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Telefon a srdce — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M66 44 h26 l8 26 -16 12 a58 58 0 0 0 28 28 l12-16 26 8 v26 a12 12 0 0 1-12 12 A92 92 0 0 1 54 56 a12 12 0 0 1 12-12z" fill="#1F7A68"/>
+        <path d="M168 118 C150 96 122 108 122 130 C122 150 146 160 168 180 C190 160 214 150 214 130 C214 108 186 96 168 118Z" fill="#D64545" transform="translate(-18 -34) scale(0.92)"/>
   </g>
 </svg>

@@ -4,6 +4,7 @@ import {
   type ColoringPage,
 } from "../data/coloring";
 import { assetUrl } from "../lib/assetUrl";
+import { isAndroidShell, printCurrentPage, saveBlobDownload } from "../lib/androidShell";
 import { buildBarrierMask, findFillSeed, floodFillRegion, hexToRgb } from "../lib/coloringFill";
 
 /**
@@ -261,6 +262,12 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
 
   const printImage = (src: string, label: string) => {
     if (!page) return;
+    if (isAndroidShell()) {
+      // WebView neumí window.open; tiskne se aktuální obrazovka
+      // přes Android PrintManager (vybarvená omalovánka je na ní vidět).
+      if (!printCurrentPage()) setStatus("Tisk se nepodařilo otevřít.");
+      return;
+    }
     const w = window.open("", "_blank");
     if (!w) { setStatus("Tisk se nepodařilo otevřít — prohlížeč zablokoval nové okno."); return; }
     w.document.write(
@@ -280,10 +287,9 @@ export default function ColoringScreen({ onBack }: { onBack: () => void }) {
   const savePng = () => {
     const canvas = canvasRef.current;
     if (!canvas || !page) return;
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = `omalovanka-${page.id}.png`;
-    a.click();
+    canvas.toBlob((blob) => {
+      if (blob) void saveBlobDownload(blob, `omalovanka-${page.id}.png`);
+    }, "image/png");
     setStatus("Obrázek je uložený jako PNG. Rozdělaná omalovánka se ukládá i do tohoto zařízení.");
   };
 

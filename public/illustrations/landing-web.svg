@@ -1,25 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Učit se přímo na webu — okno prohlížeče s tréninkem">
-  <!-- Landing: učit se na webu. Plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <!-- Učit se přímo na webu — okno prohlížeče s tréninkem — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
   <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- okno prohlížeče -->
-    <rect x="30" y="34" width="180" height="118" rx="12" fill="#FFFFFF"/>
-    <path d="M30 58 L210 58" fill="none"/>
-    <circle cx="48" cy="46" r="5" fill="#D64545" stroke="none"/>
-    <circle cx="66" cy="46" r="5" fill="#E9A13B" stroke="none"/>
-    <circle cx="84" cy="46" r="5" fill="#2E7D4F" stroke="none"/>
-    <!-- dispečer Sam -->
-    <circle cx="120" cy="98" r="16" fill="#FFD9B3"/>
-    <path d="M104 98 A16 16 0 0 1 136 98 L136 94 A16 12 0 0 0 104 94 Z" fill="#2B6CB0" stroke="none"/>
-    <circle cx="114" cy="98" r="2.5" fill="#1F2E3D" stroke="none"/>
-    <circle cx="126" cy="98" r="2.5" fill="#1F2E3D" stroke="none"/>
-    <path d="M116 106 Q120 109 124 106" fill="none" stroke-width="3"/>
-    <path d="M104 128 L104 138 Q104 142 110 142 L130 142 Q136 142 136 138 L136 128 Q136 122 128 122 L112 122 Q104 122 104 128 Z" fill="#2B6CB0"/>
-    <!-- bublina s otázkou -->
-    <rect x="146" y="72" width="48" height="26" rx="10" fill="#FDEADB" stroke="#C2410C" stroke-width="3"/>
-    <path d="M158 98 L156 108 L166 98" fill="#FDEADB" stroke="#C2410C" stroke-width="3"/>
-    <path d="M156 85 h6 M168 85 h6 M180 85 h6" stroke="#C2410C" stroke-width="3"/>
-    <!-- řádky textu -->
-    <path d="M48 130 h28 M48 142 h20" stroke="#7FB3D9" stroke-width="4"/>
+        <rect x="28" y="30" width="184" height="124" rx="16" fill="#FFFFFF"/>
+        <path d="M28 62 L212 62" stroke-width="6" fill="none"/>
+        <circle cx="48" cy="46" r="6" fill="#D64545" stroke="none"/><circle cx="70" cy="46" r="6" fill="#E9A13B" stroke="none"/><circle cx="92" cy="46" r="6" fill="#1F7A68" stroke="none"/>
+        
+    <circle cx="120" cy="94" r="13.94" fill="#FFD9B3"/>
+    <path d="M106.06 90.72 A13.94 13.94 0 0 1 133.94 90.72 Z" fill="#1E4E7E"/>
+    <circle cx="115.08" cy="96.46" r="1.804" fill="#1E4E7E" stroke="none"/>
+    <circle cx="124.92" cy="96.46" r="1.804" fill="#1E4E7E" stroke="none"/>
+    <path d="M115.08 101.38 Q120 105.48 124.92 101.38" fill="none" stroke-width="2.46"/>
+    <path d="M103.6 136.64 Q103.6 113.68 120 113.68 Q136.4 113.68 136.4 136.64 Z" fill="#2B6CB0"/>
+    <path d="M105.24 121.88 L95.4 133.36 M134.76 121.88 L144.6 133.36" fill="none" stroke-width="5.739999999999999"/>
+        <rect x="82" y="132" width="76" height="24" rx="12" fill="#1F7A68"/>
+        <text x="120" y="150" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle" stroke="none">WEB</text>
   </g>
 </svg>

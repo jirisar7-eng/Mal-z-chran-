@@ -20,9 +20,9 @@ function base(size: number, children: ReactNode, filled = false) {
       height={size}
       viewBox="0 0 24 24"
       fill="currentColor"
-      fillOpacity={filled ? 1 : 0.14}
+      fillOpacity={filled ? 1 : 0.22}
       stroke={filled ? "none" : "currentColor"}
-      strokeWidth="1.9"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -334,6 +334,46 @@ export function IconBranch({ size = 22 }: Props) {
       <circle cx="6" cy="5" r="2.4" />
       <circle cx="18" cy="7" r="2.4" />
       <path d="M6 16.6V7.4M6 12c5 0 6.5-1.2 9.6-2.8" />
+    </>,
+  );
+}
+
+export function IconBulb({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z" />
+      <path d="M9.5 19h5M10.5 21.5h3" />
+    </>,
+  );
+}
+
+export function IconCheckCircle({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12.5l2.7 2.7L16.5 9" />
+    </>,
+  );
+}
+
+export function IconTrash({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" />
+      <path d="M10 11v5M14 11v5" />
+    </>,
+  );
+}
+
+export function IconChat({ size = 22 }: Props) {
+  return base(
+    size,
+    <>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" />
+      <path d="M8 8h8M8 11.5h5" />
     </>,
   );
 }

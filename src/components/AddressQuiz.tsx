@@ -146,7 +146,7 @@ export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
           Jdu na to!
         </button>
         <button className="btn ghost" onClick={() => setPhase("drill")}>
-          🗣️ Procvičit, co řeknu dispečerovi
+          Procvičit, co řeknu dispečerovi
         </button>
         <button className="btn ghost" onClick={onBack}>
           ← Zpět
@@ -160,7 +160,7 @@ export default function AddressQuiz({ settings, onBack, onPerfect }: Props) {
       <div className="card">
         <h2><IconHome size={24} /> Nauč se svou adresu</h2>
         <div className="big-addr">
-          {score === parts.length ? "🎉 Umíš to celou!" : "👍 Dobrá práce!"}
+          {score === parts.length ? "Umíš to celou!" : "Dobrá práce!"}
         </div>
         <p className="sub">
           Správně: {score} ze {parts.length}. Zkus si to zopakovat zítra — ať ji

@@ -1,34 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Ztratil jsem se">
-  <!-- Ztratil jsem se — dítě s mapou a kompasem na křižovatce. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <!-- Ztratil jsem se — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
   <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- domy -->
-    <path d="M22 70 L46 48 L70 70 L70 108 L22 108 Z" fill="#FFFFFF"/>
-    <path d="M18 72 L46 46 L74 72" fill="none" stroke-width="6"/>
-    <rect x="40" y="82" width="12" height="26" rx="4" fill="#2B6CB0"/>
-    <path d="M170 60 L194 40 L218 60 L218 108 L170 108 Z" fill="#FFFFFF"/>
-    <path d="M166 62 L194 38 L222 62" fill="none" stroke-width="6"/>
-    <rect x="188" y="82" width="12" height="26" rx="4" fill="#E9A13B"/>
-    <!-- křižovatka -->
-    <path d="M8 128 L232 128 M120 108 L120 172" fill="none" stroke="#FFFFFF" stroke-width="16"/>
-    <path d="M8 140 L232 140" fill="none" stroke="#1E4E7E" stroke-width="3" stroke-dasharray="10 8"/>
-    <!-- rozcestník -->
-    <path d="M128 60 L128 128" fill="none" stroke-width="6"/>
-    <rect x="128" y="62" width="44" height="14" rx="7" fill="#2B6CB0"/>
-    <rect x="128" y="82" width="36" height="14" rx="7" fill="#E9A13B"/>
-    <!-- dítě s mapou -->
-    <circle cx="84" cy="96" r="18" fill="#FFD9B3"/>
-    <circle cx="78" cy="96" r="3" fill="#1F2E3D" stroke="none"/>
-    <circle cx="90" cy="96" r="3" fill="#1F2E3D" stroke="none"/>
-    <path d="M80 104 Q84 108 88 104" fill="none" stroke-width="4"/>
-    <path d="M70 114 L70 142 Q70 150 78 150 L92 150 L92 122 Q92 114 84 114 Z" fill="#2B6CB0"/>
-    <!-- mapa v rukou -->
-    <rect x="58" y="118" width="44" height="30" rx="6" fill="#FFFFFF" transform="rotate(-8 80 133)"/>
-    <path d="M66 128 L78 138 L90 126" fill="none" stroke="#E9A13B" stroke-width="4"/>
-    <!-- kompas na zemi -->
-    <circle cx="108" cy="156" r="12" fill="#FFFFFF"/>
-    <path d="M108 146 L112 156 L108 166 L104 156 Z" fill="#D64545" stroke="none"/>
-    <!-- zem -->
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+        <path d="M120 24 L120 158" stroke="#8FA6B8" stroke-width="12" fill="none"/>
+        <path d="M120 38 L196 38 L184 56 L196 74 L120 74Z" fill="#1F7A68"/>
+        <path d="M120 84 L52 84 L64 100 L52 116 L120 116Z" fill="#E9A13B"/>
+        <text x="152" y="64" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle" stroke="none">?</text>
+        
+    <circle cx="196" cy="116" r="12.24" fill="#FFD9B3"/>
+    <path d="M183.76 113.12 A12.24 12.24 0 0 1 208.24 113.12 Z" fill="#1E4E7E"/>
+    <circle cx="191.68" cy="118.16" r="1.584" fill="#1E4E7E" stroke="none"/>
+    <circle cx="200.32" cy="118.16" r="1.584" fill="#1E4E7E" stroke="none"/>
+    <path d="M191.68 122.48 Q196 126.08 200.32 122.48" fill="none" stroke-width="2.16"/>
+    <path d="M181.6 153.44 Q181.6 133.28 196 133.28 Q210.4 133.28 210.4 153.44 Z" fill="#2B6CB0"/>
+    <path d="M183.04 140.48 L174.4 150.56 M208.96 140.48 L217.6 150.56" fill="none" stroke-width="5.04"/>
   </g>
 </svg>

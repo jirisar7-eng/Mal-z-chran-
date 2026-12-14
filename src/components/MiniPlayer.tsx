@@ -9,6 +9,7 @@ import {
   subscribeMusic,
 } from "../lib/music";
 import type { Screen } from "../types";
+import { IconMusic } from "./MenuIcons";
 
 interface Props {
   screenName: Screen["name"];
@@ -35,7 +36,7 @@ export default function MiniPlayer({ screenName }: Props) {
   return (
     <div className="mini-player" role="region" aria-label="Právě hraje">
       <span className="mini-player-note" aria-hidden="true">
-        🎵
+        <IconMusic size={22} />
       </span>
       <span className="mini-player-title">
         {song.title}

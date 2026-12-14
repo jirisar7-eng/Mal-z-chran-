@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import StepsBar from "./components/StepsBar";
+import LearningModules from "./components/LearningModules";
 import AddressQuiz from "./components/AddressQuiz";
 import BadgesScreen from "./components/BadgesScreen";
 import CallScreen from "./components/CallScreen";
@@ -13,6 +14,7 @@ import CustomEditor from "./components/CustomEditor";
 import CustomList from "./components/CustomList";
 import Dialer from "./components/Dialer";
 import DownloadApkScreen from "./components/DownloadApkScreen";
+import { androidVersionCode, checkApkUpdate, downloadAndInstallApkUpdate, isAndroidShell, openExternalHttps, type ApkUpdate } from "./lib/androidShell";
 import InstallPwaScreen from "./components/InstallPwaScreen";
 import LandingScreen from "./components/LandingScreen";
 import HomeScreen from "./components/HomeScreen";
@@ -114,6 +116,8 @@ import { markUserInteracted, syncBackgroundMusic } from "./lib/music";
 import { resolveChristmasTheme } from "./lib/christmas";
 import { applySlovakToDom } from "./lib/i18n";
 import { applyTheme, colorSchemeById, DEFAULT_THEME } from "./lib/theme";
+import { resolveThematicTheme, thematicWorldFromModuleWorld, type ThematicWorldId } from "./lib/thematicTheme";
+import { LEARNING_MODULES } from "./data/learningModules";
 import {
   evaluateBadges,
   grantBadge,
@@ -157,6 +161,7 @@ export default function App() {
      níže, takže tokeny z ?reset=/#overeni= se do historie nikdy
      nedostanou. Obnovení z popstate jde přes setScreenRaw, aby
      se historie při zpět znovu nepřepisovala. */
+  const [activeLearningModuleId, setActiveLearningModuleId] = useState<string | null>(null);
   const screenRef = useRef(screen);
   useEffect(() => {
     screenRef.current = screen;
@@ -431,6 +436,33 @@ export default function App() {
   const showUpdateBanner =
     updateDecision === "banner" ||
     (updateApplyBlocked && updateAvailable && !updateOverlayOpen && screen.name === "home");
+  /* Aktualizace APK (1.20.0): jen v Android obalu. Vlastní
+     versionCode z nativního bridge se porovná se serverovým
+     /api/version (lokální version.json z APK se nepoužívá);
+     nabídka jen s adresou /download a SHA-256 ze serverových
+     metadat; nativní obal soubor ověří a instalaci potvrdí
+     uživatel v systémovém instalátoru. Banner jen na domově. */
+  const [apkUpdate, setApkUpdate] = useState<ApkUpdate | null>(null);
+  const [apkUpdateDismissed, setApkUpdateDismissed] = useState(false);
+  useEffect(() => {
+    if (!isAndroidShell() || typeof fetch !== "function") return;
+    const code = androidVersionCode();
+    if (code === null) return;
+    let alive = true;
+    const check = () => {
+      void checkApkUpdate(fetch, settings.ai?.apiBase ?? "", code).then((update) => {
+        if (alive && update) setApkUpdate(update);
+      });
+    };
+    check();
+    const timer = window.setInterval(check, UPDATE_CHECK_INTERVAL_MS);
+    window.addEventListener("online", check);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("online", check);
+    };
+  }, [settings.ai?.apiBase]);
   const updateApplyingRef = useRef(false);
   useEffect(() => {
     if (updateDecision !== "apply" || updateApplyingRef.current) return;
@@ -573,7 +605,38 @@ export default function App() {
      jako inline proměnné. Motiv patří aktivnímu profilu a přepne se s ním.
      Při režimu „podle systému" se poslouchá změna systému. */
   useEffect(() => {
-    const theme = settings.theme ?? DEFAULT_THEME;
+    const baseTheme = settings.theme ?? DEFAULT_THEME;
+    const learningMode = profile.learningMode ?? (profile.audience === "adult" ? "adult" : "school");
+    const moduleWorld = LEARNING_MODULES.find(
+      (module) => module.id === (screen.name === "learning" ? activeLearningModuleId ?? screen.moduleId : null),
+    )?.world;
+    const world: ThematicWorldId | null =
+      screen.name === "learning"
+        ? thematicWorldFromModuleWorld(moduleWorld) ?? "bezpecnost-a-pomoc"
+        : screen.name === "home" || screen.name === "train" || screen.name === "dial" ||
+            screen.name === "call" || screen.name === "freeCall" || screen.name === "whichNumber" ||
+            screen.name === "spotDanger"
+          ? "bezpecnost-a-pomoc"
+          : screen.name === "linkaBezpeci"
+            ? "komunikace-a-porozumeni"
+            : screen.name === "socialStories" || screen.name === "socialDetail"
+              ? "emoce-vztahy-a-hranice"
+              : screen.name === "crisisCard" || screen.name === "address"
+                ? "domov-a-samostatnost"
+                : screen.name === "decisionStories" || screen.name === "decisionDetail"
+                  ? "venku-doprava-a-priroda"
+                  : screen.name === "badges"
+                    ? "poznani"
+                    : screen.name === "songs" || screen.name === "coloring"
+                      ? "tvoreni-pohyb-a-zdravi"
+                      : null;
+    const theme = resolveThematicTheme(baseTheme, world, learningMode);
+    document.documentElement.dataset.learningMode = learningMode;
+    if (world && baseTheme.autoThematic !== false && !baseTheme.custom) {
+      document.documentElement.dataset.learningWorld = world;
+    } else {
+      delete document.documentElement.dataset.learningWorld;
+    }
     applyTheme(document.documentElement, theme);
     if (theme.mode !== "system" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -582,7 +645,7 @@ export default function App() {
     return () => {
       if (typeof mq.removeEventListener === "function") mq.removeEventListener("change", onChange);
     };
-  }, [settings.theme]);
+  }, [settings.theme, screen, profile.learningMode, profile.audience, activeLearningModuleId]);
 
   /** Aktivní krok pro StepsBar: číselník = 1, hovor = 2, hodnocení = 3.
       Jinde se StepsBar vůbec nevykresluje (2. průchod auditu, bod 2e) —
@@ -932,9 +995,13 @@ export default function App() {
   };
 
   /** Po ukončení hovoru spočítá hvězdičky a dovednosti, uloží pokrok, vyhodnotí odznaky a ukáže hodnocení. */
-  const handleFinishCall = (scenario: Scenario, results: StepResult[], usedRescue: boolean) => {
+  const handleFinishCall = (scenario: Scenario, results: StepResult[], usedRescue: boolean, wrongNumberAttempts = 0) => {
     stopVoice();
-    const badCount = results.filter((r) => !r.ok).length;
+    // Špatné číslo před správným je jedna chyba hodnocení
+    // (QA C-20261214-03, FAIL-3): bez ní by odznak „Bez chyby"
+    // i 3 hvězdičky lhali. Víc pokusů se netrestá víckrát.
+    const badCount =
+      results.filter((r) => !r.ok).length + (wrongNumberAttempts > 0 ? 1 : 0);
     const stars = badCount === 0 ? 3 : badCount === 1 ? 2 : 1;
     setLastStars(stars);
     const prev = progress[scenario.id] ?? { stars: 0, count: 0, skills: {} };
@@ -966,7 +1033,7 @@ export default function App() {
     }
     setNewlyUnlocked(newly);
     void recordTrainingCompleted(scenario.id);
-    setScreen({ name: "score", scenario, results, newlyUnlocked: newly });
+    setScreen({ name: "score", scenario, results, newlyUnlocked: newly, wrongNumberAttempts });
   };
 
   /** Kvíz na adresu bez chyby = odznak „Zná svou adresu" (1.8.0). */
@@ -1085,7 +1152,9 @@ export default function App() {
     );
   }
   return (
-    <div className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}${compactScreen ? " wrap-compact" : ""}`} ref={mainRef} tabIndex={-1}>
+    <>
+    <a className="skip-link" href="#obsah-aplikace">Přeskočit na obsah</a>
+    <main id="obsah-aplikace" className={`wrap${inTraining || screen.name === "score" ? " wrap-training" : ""}${compactScreen ? " wrap-compact" : ""}`} ref={mainRef} tabIndex={-1}>
       {savedNotice && (
         <div className="saved-toast" role="status">Uloženo ✓</div>
       )}
@@ -1107,6 +1176,35 @@ export default function App() {
               type="button"
               className="btn ghost small"
               onClick={dismissUpdateBanner}
+            >
+              Později
+            </button>
+          </div>
+        </div>
+      )}
+      {apkUpdate && !apkUpdateDismissed && screen.name === "home" && !updateOverlayOpen && (
+        <div className="card update-banner" role="status">
+          <p>
+            Je připravená nová verze Android aplikace {apkUpdate.version}. Aplikace
+            ji stáhne z našeho serveru, ověří její otisk a instalaci potvrdíte
+            sami v systémovém instalátoru.
+          </p>
+          <div className="update-banner-actions">
+            <button
+              type="button"
+              className="btn blue small"
+              onClick={() => {
+                if (!downloadAndInstallApkUpdate(apkUpdate, settings.language ?? "cs")) {
+                  openExternalHttps(apkUpdate.apkUrl);
+                }
+              }}
+            >
+              Stáhnout aktualizaci {apkUpdate.version}
+            </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => setApkUpdateDismissed(true)}
             >
               Později
             </button>
@@ -1160,6 +1258,10 @@ export default function App() {
       )}
       {screen.name === "home" && (
         <HomeScreen
+          profileId={profile.id}
+          profileName={profile.name}
+          learningMode={profile.learningMode ?? (profile.audience === "adult" ? "adult" : "school")}
+          language={settings.language ?? "cs"}
           onTrain={() => setScreen({ name: "train" })}
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "home" } })}
           onBadges={() => setScreen({ name: "badges" })}
@@ -1178,6 +1280,8 @@ export default function App() {
           onSocialStories={() => setScreen({ name: "socialStories" })}
           onWhichNumber={() => setScreen({ name: "whichNumber" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
+          onProfiles={() => goParent({ name: "profiles", mode: "parent" })}
+          onLearning={(moduleId) => setScreen({ name: "learning", moduleId })}
         />
       )}
       {screen.name === "train" && (
@@ -1245,6 +1349,7 @@ export default function App() {
           onTopics={() => goParent({ name: "settings", section: "topics" })}
           onVoice={() => goParent({ name: "settings", section: "voice" })}
           onPrivacy={() => goParent({ name: "settings", section: "privacy" })}
+          onPermissions={() => goParent({ name: "settings", section: "permissions" })}
           onUpdates={() => goParent({ name: "settings", section: "updates" })}
           onHelp={() => goParent({ name: "help" })}
           onLinkaBezpeci={() => setScreen({ name: "linkaBezpeci" })}
@@ -1303,7 +1408,7 @@ export default function App() {
           onCrisisCard={() => setScreen({ name: "crisisCard", returnTo: { name: "parents" } })}
         />
       )}
-      {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} />}
+      {screen.name === "downloadApk" && <DownloadApkScreen onBack={goHome} language={settings.language ?? "cs"} />}
       {screen.name === "support" && <SupportScreen onBack={goHome} />}
       {screen.name === "stats" && <StatsScreen onBack={() => setScreen({ name: "more" })} />}
       {screen.name === "callLogs" && <CallLogsScreen onBack={() => setScreen({ name: "more" })} />}
@@ -1379,6 +1484,17 @@ export default function App() {
           const story = SOCIAL_STORIES.find((x) => x.id === screen.storyId);
           return story ? <SocialStoryDetail story={story} onBack={() => setScreen({ name: "socialStories" })} /> : null;
         })()}
+      {screen.name === "learning" && (
+        <LearningModules
+          profileId={profile.id}
+          mode={profile.learningMode ?? (profile.audience === "adult" ? "adult" : "school")}
+          language={settings.language ?? "cs"}
+          initialModuleId={screen.moduleId}
+          onModuleChange={setActiveLearningModuleId}
+          imageSource={settings.activityImageSource ?? "generated"}
+          onBack={goHome}
+        />
+      )}
       {screen.name === "address" && (
         <AddressQuiz settings={settings} onBack={goHome} onPerfect={handleQuizPerfect} />
       )}
@@ -1403,9 +1519,9 @@ export default function App() {
         <Dialer
           scenario={screen.scenario}
           audience={profile.audience}
-          onCall={(dialedNumber) => {
+          onCall={(dialedNumber, wrongNumberAttempts) => {
             void recordTrainingStarted(screen.scenario.id);
-            setScreen({ name: "call", scenario: screen.scenario, dialedNumber });
+            setScreen({ name: "call", scenario: screen.scenario, dialedNumber, wrongNumberAttempts });
           }}
           onBack={goHome}
         />
@@ -1416,7 +1532,7 @@ export default function App() {
           dialedNumber={screen.dialedNumber}
           settings={settings}
           profile={profile}
-          onFinish={(results, usedRescue) => handleFinishCall(screen.scenario, results, usedRescue)}
+          onFinish={(results, usedRescue) => handleFinishCall(screen.scenario, results, usedRescue, screen.wrongNumberAttempts ?? 0)}
           onQuit={goHome}
           onSettingsChange={handleSettingsChange}
         />
@@ -1438,6 +1554,7 @@ export default function App() {
           profile={profile}
           results={screen.results}
           stars={lastStars}
+          wrongNumberAttempts={screen.wrongNumberAttempts ?? 0}
           newlyUnlocked={screen.newlyUnlocked ?? newlyUnlocked}
           onRetry={() => setScreen({ name: "dial", scenario: screen.scenario })}
           onOther={() => setScreen({ name: "train" })}
@@ -1470,6 +1587,7 @@ export default function App() {
           </button>
         </div>
       )}
-    </div>
+    </main>
+    </>
   );
 }

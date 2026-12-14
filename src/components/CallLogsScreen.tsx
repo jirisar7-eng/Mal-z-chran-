@@ -9,6 +9,7 @@ import {
   type CallLog,
 } from "../lib/callLog";
 import { callLogReportPreview, sendCallLogReport } from "../lib/callLogReport";
+import { saveBlobDownload } from "../lib/androidShell";
 
 /**
  * Záznamy hovorů pro rodiče (1.18.22): otázky dispečera a
@@ -38,12 +39,7 @@ function downloadLog(log: CallLog) {
   const blob = new Blob([exportCallLogText(log)], {
     type: "text/plain;charset=utf-8",
   });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `zaznam-hovoru-${log.startedAt.slice(0, 10)}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
+  void saveBlobDownload(blob, `zaznam-hovoru-${log.startedAt.slice(0, 10)}.txt`);
 }
 
 export default function CallLogsScreen({ onBack }: Props) {

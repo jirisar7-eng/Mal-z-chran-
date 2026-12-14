@@ -11,7 +11,9 @@ interface Props {
   scenario: Scenario;
   /** Typ profilu (1.7.0) — oslovení ve zprávě o špatném čísle. */
   audience?: Audience;
-  onCall: (dialedNumber: string) => void;
+  /** wrongNumberAttempts = kolikrát předtím vytočil jiné číslo
+   * (počítá se do hodnocení, QA C-20261214-03 FAIL-3). */
+  onCall: (dialedNumber: string, wrongNumberAttempts: number) => void;
   onBack: () => void;
 }
 
@@ -29,6 +31,7 @@ const EMERGENCY_NUMBERS = ["112", "150", "155", "158"];
 
 export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
   const [dialed, setDialed] = useState("");
+  const [wrongNumberAttempts, setWrongNumberAttempts] = useState(0);
   const [hint, setHint] = useState<{ bad: boolean; text: string } | null>(null);
   const callRef = useRef<HTMLButtonElement>(null);
 
@@ -54,9 +57,10 @@ export default function Dialer({ scenario, audience, onCall, onBack }: Props) {
       // Pípnutí po vytočení (1.18.1) — hraje vždy, je to součást
       // simulace hovoru, ne předčítání; klidný režim ho nevypíná.
       playDialBeep();
-      onCall(dialed);
+      onCall(dialed, wrongNumberAttempts);
       return;
     }
+    setWrongNumberAttempts((n) => n + 1);
     if (EMERGENCY_NUMBERS.includes(dialed)) {
       setHint({
         bad: true,

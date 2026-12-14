@@ -1,35 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Cizí člověk">
-  <!-- Cizí člověk — dveře, cizí postava venku, dítě uvnitř. Klidné, ne děsivé. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <!-- Cizí člověk — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
   <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- dům / zeď -->
-    <rect x="16" y="24" width="132" height="138" rx="12" fill="#FFFFFF"/>
-    <path d="M12 28 L82 12 L152 28" fill="none" stroke-width="6"/>
-    <!-- dveře -->
-    <rect x="56" y="70" width="56" height="92" rx="8" fill="#2B6CB0"/>
-    <circle cx="102" cy="118" r="4" fill="#E9A13B" stroke="none"/>
-    <path d="M56 70 L112 70 M56 96 L112 96" fill="none" stroke-width="4"/>
-    <!-- kukátko -->
-    <circle cx="84" cy="84" r="4" fill="#E9A13B" stroke="none"/>
-    <!-- dítě uvnitř, kouká škvírou -->
-    <circle cx="76" cy="120" r="14" fill="#FFD9B3"/>
-    <circle cx="72" cy="120" r="2" fill="#1F2E3D" stroke="none"/>
-    <circle cx="81" cy="120" r="2" fill="#1F2E3D" stroke="none"/>
-    <path d="M74 126 Q76 129 78 126" fill="none" stroke-width="3"/>
-    <!-- cizí člověk venku -->
-    <circle cx="188" cy="66" r="20" fill="#FFD9B3"/>
-    <path d="M168 66 A20 20 0 0 1 208 66 L208 58 A20 14 0 0 0 168 58 Z" fill="#1E4E7E" stroke="none"/>
-    <path d="M172 48 L204 48 L200 38 L176 38 Z" fill="#1E4E7E" stroke="none"/>
-    <circle cx="181" cy="66" r="3" fill="#1F2E3D" stroke="none"/>
-    <circle cx="195" cy="66" r="3" fill="#1F2E3D" stroke="none"/>
-    <path d="M184 74 Q188 77 192 74" fill="none" stroke-width="4"/>
-    <path d="M172 86 L172 138 Q172 146 180 146 L196 146 L196 94 Q196 86 188 86 Z" fill="#7FB3D9"/>
-    <!-- ruka cizince — zvoní -->
-    <path d="M172 102 L156 108" fill="none" stroke-width="8"/>
-    <circle cx="152" cy="110" r="7" fill="#E9A13B"/>
-    <!-- zvonek u dveří -->
-    <circle cx="120" cy="110" r="6" fill="#E9A13B"/>
-    <!-- zem -->
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+        
+    <circle cx="84" cy="70" r="20.4" fill="#FFD9B3"/>
+    <path d="M63.6 65.2 A20.4 20.4 0 0 1 104.4 65.2 Z" fill="#1E4E7E"/>
+    <circle cx="76.8" cy="73.6" r="2.64" fill="#1E4E7E" stroke="none"/>
+    <circle cx="91.2" cy="73.6" r="2.64" fill="#1E4E7E" stroke="none"/>
+    <path d="M76.8 80.8 Q84 86.8 91.2 80.8" fill="none" stroke-width="3.5999999999999996"/>
+    <path d="M60.0 132.4 Q60.0 98.8 84 98.8 Q108.0 98.8 108.0 132.4 Z" fill="#8FA6B8"/>
+    <path d="M62.400000000000006 110.8 L48.0 127.6 M105.6 110.8 L120.0 127.6" fill="none" stroke-width="8.4"/>
+        <rect x="64" y="66" width="40" height="13" rx="6" fill="#1E4E7E"/>
+        
+    <circle cx="176" cy="92" r="15.3" fill="#FFD9B3"/>
+    <path d="M160.7 88.4 A15.3 15.3 0 0 1 191.3 88.4 Z" fill="#1E4E7E"/>
+    <circle cx="170.6" cy="94.7" r="1.9800000000000002" fill="#1E4E7E" stroke="none"/>
+    <circle cx="181.4" cy="94.7" r="1.9800000000000002" fill="#1E4E7E" stroke="none"/>
+    <path d="M170.6 100.1 Q176 104.6 181.4 100.1" fill="none" stroke-width="2.7"/>
+    <path d="M158.0 138.8 Q158.0 113.6 176 113.6 Q194.0 113.6 194.0 138.8 Z" fill="#1F7A68"/>
+    <path d="M159.8 122.6 L149.0 135.2 M192.2 122.6 L203.0 135.2" fill="none" stroke-width="6.3"/>
+        <path d="M126 62 L146 62" stroke="#D64545" stroke-width="8" fill="none"/>
+        <circle cx="136" cy="62" r="17" fill="none" stroke="#D64545" stroke-width="7"/>
+        <path d="M124 50 L148 74" stroke="#D64545" stroke-width="7" fill="none"/>
   </g>
 </svg>

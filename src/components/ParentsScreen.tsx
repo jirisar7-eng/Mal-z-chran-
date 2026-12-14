@@ -85,7 +85,7 @@ export default function ParentsScreen({ scenarios, progress, profileName, onBack
           <h3>Na čem příště jemně zapracovat</h3>
           {practicing.map((s) => (
             <div key={s} className="check">
-              💡 {SKILL_LABELS[s]}{" "}
+              {SKILL_LABELS[s]}{" "}
               <span className="hint-text">
                 {skillTotals[s] === 0 ? "(zatím jsme to netrénovali)" : `(zatím ${skillTotals[s]}×)`}
               </span>

@@ -1,8 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Dítě mluví s dospělým u hřiště">
-  <!-- Dítě mluví s dospělým u hřiště — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="84" cy="40" r="16" fill="#F2C49B"/><path d="M68 36 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M84 56 L84 92 M84 68 L64 84 M84 68 L104 84 M84 92 L68 124 M84 92 L100 124" fill="none" stroke="#3E7FB8" stroke-width="10"/><circle cx="150" cy="58" r="16" fill="#F2C49B"/><path d="M134 54 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M150 74 L150 110 M150 86 L130 102 M150 86 L170 102 M150 110 L134 142 M150 110 L166 142" fill="none" stroke="#E9A820" stroke-width="10"/><path d="M104 66 q14 -10 26 -2" fill="none" stroke="#7FB3D9"/><circle cx="196" cy="140" r="18" fill="#FFFFFF"/><path d="M182 128 q14 12 28 0 M182 152 q14 -12 28 0" fill="none" stroke="#D96A4E"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Dítě mluví s dospělým u hřiště — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M120 22 L178 42 L178 92 C178 128 152 150 120 162 C88 150 62 128 62 92 L62 42Z" fill="#1F7A68"/>
+        <path d="M92 92 L112 114 L152 66" fill="none" stroke="#FFFFFF" stroke-width="13"/>
+        
+    <circle cx="42" cy="108" r="12.24" fill="#FFD9B3"/>
+    <path d="M29.759999999999998 105.12 A12.24 12.24 0 0 1 54.24 105.12 Z" fill="#1E4E7E"/>
+    <circle cx="37.68" cy="110.16" r="1.584" fill="#1E4E7E" stroke="none"/>
+    <circle cx="46.32" cy="110.16" r="1.584" fill="#1E4E7E" stroke="none"/>
+    <path d="M37.68 114.48 Q42 118.08 46.32 114.48" fill="none" stroke-width="2.16"/>
+    <path d="M27.6 145.44 Q27.6 125.28 42 125.28 Q56.4 125.28 56.4 145.44 Z" fill="#2B6CB0"/>
+    <path d="M29.04 132.48 L20.400000000000002 142.56 M54.96 132.48 L63.599999999999994 142.56" fill="none" stroke-width="5.04"/> 
+    <circle cx="202" cy="108" r="12.24" fill="#FFD9B3"/>
+    <path d="M189.76 105.12 A12.24 12.24 0 0 1 214.24 105.12 Z" fill="#1E4E7E"/>
+    <circle cx="197.68" cy="110.16" r="1.584" fill="#1E4E7E" stroke="none"/>
+    <circle cx="206.32" cy="110.16" r="1.584" fill="#1E4E7E" stroke="none"/>
+    <path d="M197.68 114.48 Q202 118.08 206.32 114.48" fill="none" stroke-width="2.16"/>
+    <path d="M187.6 145.44 Q187.6 125.28 202 125.28 Q216.4 125.28 216.4 145.44 Z" fill="#E9A13B"/>
+    <path d="M189.04 132.48 L180.4 142.56 M214.96 132.48 L223.6 142.56" fill="none" stroke-width="5.04"/>
   </g>
 </svg>

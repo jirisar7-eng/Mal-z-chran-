@@ -1,4 +1,5 @@
 import { assetUrl } from "../lib/assetUrl";
+import { isAndroidShell } from "../lib/androidShell";
 import { useState } from "react";
 import { APP_VERSION_LABEL } from "../data/changelog";
 import SamMascot from "./SamMascot";
@@ -33,6 +34,9 @@ type LandingDetail = "about" | "who" | "how" | "parents";
 
 export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSettings, onTerms, onPrivacy, onParents }: Props) {
   const [detail, setDetail] = useState<LandingDetail | null>(null);
+  // Uvnitř APK nedává volba web/PWA/APK smysl — aplikace už
+  // běží jako Android aplikace (QA C-20261214-03, P3).
+  const inApk = isAndroidShell();
   const backToLanding = () => setDetail(null);
 
   if (detail === "about") return <LandingAbout onBack={backToLanding} />;
@@ -78,6 +82,17 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
         Bezpečně se Samem je práce studia Synthesis, součást projektu Táta má právo.
       </p>
 
+      {inApk ? (
+        <>
+          <h2 className="section-title">Android aplikace (APK)</h2>
+          <p className="sub">
+            Právě používáš Android aplikaci Bezpečně se Samem — stejný
+            trénink jako na webu, jen v aplikaci v tomto zařízení.
+            Stačí začít tlačítkem Začít trénovat nahoře.
+          </p>
+        </>
+      ) : (
+        <>
       <h2 className="section-title">Jak chceš trénovat?</h2>
       <p className="sub">Vyber si jednu cestu — kdykoliv ji můžeš změnit.</p>
 
@@ -101,13 +116,14 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
       </div>
 
       <p className="hint-text" style={{ fontSize: 17 }}>
-        Vývoj Android aplikace (APK) je dočasně pozastavený a APK je
-        stažená. Aplikace pro iOS nebude — na Androidu i iPhonu
+        Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji. Aplikace pro iOS nebude — na iPhonu
         je webová verze nebo PWA.{" "}
         <button type="button" className="footer-link" onClick={onApk} style={{ fontSize: 17, minHeight: 56 }}>
-          Proč APK zatím není ke stažení
+          O Android aplikaci (APK) 1.20.1 beta
         </button>
       </p>
+        </>
+      )}
 
       <h3 className="menu-title">Zjistit víc</h3>
       <button type="button" className="menu-row" onClick={() => setDetail("about")}>
@@ -120,7 +136,7 @@ export default function LandingScreen({ onWeb, onPwa, onApk, onSupport, onAiSett
       <button type="button" className="menu-row" onClick={() => setDetail("who")}>
         <span className="menu-text">
           Pro koho je
-          <small className="menu-sub">Děti od 6 do 12 let, především s PAS a ADHD</small>
+          <small className="menu-sub">Pro každý věk bez horní hranice, především s ohledem na PAS a ADHD</small>
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </button>

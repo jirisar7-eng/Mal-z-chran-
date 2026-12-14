@@ -35,10 +35,10 @@ export const INTRO_WORKS: string[] = [
 /** Co nefunguje / není hotové / není ověřené — poctivě sem, ne do „funguje". */
 export const INTRO_NOT_WORKING: string[] = [
   "Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají.",
-  "Android aplikace (APK 1.18.7) jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA",
+  "Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.",
   "Obsah (zdraví, požární bezpečnost, výuková karta) čeká na odbornou revizi — není odborně schválený",
   "Skutečné volání z aplikace (Je to skutečné) je připravené, ale zatím vůbec neaktivní — dítě ho neuvidí a aplikace žádné skutečné číslo nevytočí",
-  "Školní režim zatím neexistuje — bezplatná partnerská licence ho jen připravuje a opravňuje",
+  "Režim učení „Školní“ v profilech existuje; školní správa tříd a žáků zatím neexistuje — bezplatná partnerská licence ji jen připravuje a opravňuje",
   "Reset hesla e-mailem funguje, jen když je na serveru nastavené odesílání e-mailů — aplikace po požadavku řekne, jestli odkaz odešel",
 ];
 
@@ -70,7 +70,7 @@ export default function IntroScreen({ mode, onDone }: Props) {
         <li>AI dispečer je jen trénink a nikdy netvrdí, že pomoc je na cestě.</li>
         <li>Aplikace nenahrazuje skutečné volání ani první pomoc — v krizi volejte 112.</li>
         <li>Synchronizace mezi zařízeními je vypnutá, dokud ji rodič nezapne v nastavení účtu — do té doby jsou data jen v tomto zařízení.</li>
-        <li>Android aplikace (APK 1.18.7) je kvůli známým vážným vadám stažená a ke stažení zatím není.</li>
+        <li>Android aplikace (APK) 1.20.1 je připravená jako beta/testovací verze — stejná aplikace jako web a PWA. Stará APK 1.18.7 je kvůli známým vážným vadám stažená a nepoužívejte ji.</li>
       </ul>
 
       <h3>Co funguje</h3>

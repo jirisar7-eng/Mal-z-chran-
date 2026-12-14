@@ -1,14 +1,13 @@
 Bezpečně se Samem — aplikace pro Android (APK)
 ==============================================
 
-APK se zatím nenabízí ke stažení: poslední vydaná verze 1.18.7 má
-známé vážné vady (ve slovenštině se může zaseknout, AI dispečer
-v ní může spadnout) a byla stažena z webu (1.18.17, nález P0
-auditu 1.18.16). Opravená APK zatím neexistuje — na Androidu
-používejte webovou verzi nebo PWA.
+Android aplikace (APK) 1.20.1 je připravená jako beta/testovací
+verze (versionCode 12005) — tenký obal nad stejnou aplikací jako
+web a PWA. Stará APK 1.18.7 má známé vážné vady, je stažená
+a nepoužívejte ji.
 
-Tento textový soubor je jen zástupný, aby v public/ nezůstal
-odkaz na stažení vadné APK. Až bude opravená APK, binární soubor
-se sem při vydání nakopíruje pod názvem s verzí (snapshot push
-binárky do Gitu nepřenese) a odkaz na stažení se vrátí do
-aplikace i na web.
+Binární soubor APK se do Gitu ani do dist balíčku nedává; při
+nasazení se kopíruje zvlášť do download adresáře serveru jako
+bezpecne-se-samem.apk a servíruje se na
+https://zachranar.tatovacesta.cz/download/bezpecne-se-samem.apk
+(metadata s verzí a SHA-256 na /download/metadata.json).

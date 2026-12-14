@@ -1,22 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Stáhnout APK pro Android — telefon se šipkou ke stažení">
-  <!-- Landing: stažení APK pro Android. Plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <!-- Stáhnout APK pro Android — telefon se šipkou ke stažení — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
   <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- telefon -->
-    <rect x="88" y="22" width="96" height="136" rx="16" fill="#FFFFFF"/>
-    <path d="M112 34 h48" stroke-width="6"/>
-    <!-- šipka stahování na displeji -->
-    <path d="M136 56 L136 96 M120 80 L136 96 L152 80" fill="none" stroke="#2B6CB0" stroke-width="7"/>
-    <path d="M116 112 h40" stroke="#2B6CB0" stroke-width="7"/>
-    <!-- balíček vedle -->
-    <path d="M36 96 L64 82 L92 96 L92 128 L64 142 L36 128 Z" fill="#FFFFFF"/>
-    <path d="M36 96 L64 110 L92 96 M64 110 L64 142" fill="none" stroke-width="4"/>
-    <path d="M64 82 L64 96" fill="none" stroke-width="4"/>
-    <!-- fajfka -->
-    <circle cx="196" cy="120" r="18" fill="#2E7D4F" stroke="none"/>
-    <path d="M188 120 l6 6 12 -12" fill="none" stroke="#FFFFFF" stroke-width="5"/>
-    <!-- hvězdičky -->
-    <path d="M52 44 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1 Z" fill="#E9A13B" stroke="none"/>
-    <path d="M196 44 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1 Z" fill="#E9A13B" stroke="none"/>
+        
+    <rect x="66.19999999999999" y="31.099999999999994" width="75.60000000000001" height="121.80000000000001" rx="14.700000000000001" fill="#1E4E7E"/>
+    <rect x="74.6" y="45.8" width="58.800000000000004" height="86.10000000000001" rx="8.4" fill="#FFFFFF"/>
+    <circle cx="104" cy="73.1" r="16.8" fill="#FFD9B3"/>
+    <path d="M87.2 68.9 A16.8 16.8 0 0 1 120.8 68.9 Z" fill="#2B6CB0"/>
+    <path d="M85.1 108.8 Q104 89.9 122.9 108.8 Z" fill="#2B6CB0"/>
+    <rect x="68.3" y="110.9" width="71.4" height="31.5" rx="15.75" fill="#E9A13B"/><text x="104" y="134.0" font-family="DejaVu Sans, sans-serif" font-size="21.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle" stroke="none">APK</text>
+        <circle cx="188" cy="58" r="27" fill="#1F7A68"/>
+        <path d="M188 42 L188 68 M176 58 L188 72 L200 58" fill="none" stroke="#FFFFFF" stroke-width="8"/>
   </g>
 </svg>

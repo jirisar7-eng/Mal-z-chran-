@@ -34,7 +34,7 @@ export function LandingWho({ onBack }: DetailProps) {
     <div className="card">
       <h2>Pro koho je</h2>
       <p>
-        Pro děti zhruba od 6 do 12 let — především pro děti s PAS a ADHD,
+        Pro každý věk bez horní hranice — předškolní děti s dospělým, školáci, dospělí i senioři, především s ohledem na PAS a ADHD,
         kterým vyhovuje klidné tempo, jedna otázka najednou a žádné časové
         limity. Trénink zvládnou i dospělí, kteří si chtějí postup
         připomenout.
@@ -92,7 +92,7 @@ export function LandingParents({ onBack, onAiSettings, onParents, onSupport }: P
         nácviku s dospělým — trénujte společně.
       </p>
       <p>
-        <b>🤖 AI dispečer — živé odpovědi dispečera (Groq a Cloudflare zdarma).</b>{" "}
+        <b>AI dispečer — živé odpovědi dispečera (Groq a Cloudflare zdarma).</b>{" "}
         Dispečer reaguje na to, co dítě opravdu řekne, místo
         předpřipravených textů. Výchozí Groq a Cloudflare jsou zdarma a netrénují.{" "}
         <button type="button" className="footer-link" onClick={onAiSettings}>

@@ -1,6 +1,7 @@
 import CrisisCardContent from "./CrisisCardContent";
 import { IconPrint, IconSpeak } from "./MenuIcons";
 import type { Settings } from "../types";
+import { printCurrentPage } from "../lib/androidShell";
 
 interface Props {
   settings: Settings;
@@ -23,7 +24,7 @@ export default function CrisisCardScreen({ settings, onBack, onPractice }: Props
       </button>
       <button
         className="btn ghost"
-        onClick={() => window.print()}
+        onClick={() => printCurrentPage()}
         aria-label="Vytisknout tahák na papír"
       >
         <IconPrint size={20} /> Vytisknout tahák
