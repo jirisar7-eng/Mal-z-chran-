@@ -1,33 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sam Záchranář, avatar">
-  <!-- Sam Záchranář — avatar (hlava + ramena), odvozený z maskota public/mascot.svg.
-       Plochý styl, tlusté obrysy #1E4E7E, paleta: modrá #2B6CB0 / #1E4E7E, světlá #E3EEF9, oranžová #E9A13B. -->
+  <!-- Sam Záchranář, avatar — jednotná sada avatarů v paletě Sama (1.20.0). -->
   <circle cx="100" cy="100" r="96" fill="#E3EEF9"/>
   <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <!-- ramena — modrá uniforma -->
-    <path d="M40 178 Q48 138 100 138 Q152 138 160 178 Q160 188 148 188 L52 188 Q40 188 40 178 Z" fill="#2B6CB0"/>
-    <!-- bílý kříž na uniformě -->
+    <path d="M38 182 Q46 138 100 138 Q154 138 162 182 Q162 192 150 192 L50 192 Q38 192 38 182Z" fill="#2B6CB0"/>
     <circle cx="100" cy="168" r="14" fill="#FFFFFF" stroke="none"/>
     <path d="M100 159 L100 177 M91 168 L109 168" fill="none" stroke="#D64545" stroke-width="6"/>
-    <!-- hlava -->
     <circle cx="100" cy="92" r="44" fill="#FFD9B3"/>
-    <!-- čepice dispečera -->
-    <path d="M58 84 A44 44 0 0 1 142 84 L142 76 A44 36 0 0 0 58 76 Z" fill="#2B6CB0"/>
-    <rect x="54" y="80" width="92" height="10" rx="5" fill="#1E4E7E" stroke="none"/>
-    <circle cx="100" cy="54" r="7" fill="#E9A13B"/>
-    <!-- sluchátka dispečera -->
-    <path d="M60 92 A44 44 0 0 1 140 92" fill="none" stroke-width="6"/>
-    <rect x="52" y="84" width="14" height="26" rx="7" fill="#2B6CB0"/>
-    <rect x="134" y="84" width="14" height="26" rx="7" fill="#2B6CB0"/>
-    <!-- mikrofon k ústům -->
-    <path d="M142 106 Q142 122 124 124" fill="none" stroke-width="4"/>
-    <circle cx="122" cy="124" r="5" fill="#1E4E7E" stroke="none"/>
-    <!-- oči -->
-    <circle cx="83" cy="92" r="5" fill="#1F2E3D" stroke="none"/>
-    <circle cx="117" cy="92" r="5" fill="#1F2E3D" stroke="none"/>
-    <!-- tváře -->
-    <circle cx="72" cy="106" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
-    <circle cx="128" cy="106" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
-    <!-- úsměv -->
-    <path d="M87 108 Q100 120 113 108" fill="none" stroke-width="5"/>
+    
+    <path d="M58 84 A44 44 0 0 1 142 84 L142 74 A44 34 0 0 0 58 74Z" fill="#2B6CB0"/>
+    <rect x="52" y="80" width="96" height="11" rx="5" fill="#1E4E7E" stroke="none"/>
+    <circle cx="100" cy="52" r="8" fill="#E9A13B"/><path d="M58 92 A44 44 0 0 1 142 92" fill="none" stroke-width="6"/><rect x="50" y="84" width="15" height="28" rx="7" fill="#2B6CB0"/><rect x="135" y="84" width="15" height="28" rx="7" fill="#2B6CB0"/><path d="M143 108 Q143 124 125 126" fill="none" stroke-width="4"/><circle cx="122" cy="126" r="5" fill="#1E4E7E" stroke="none"/>
+    <circle cx="84" cy="100" r="4.5" fill="#1E4E7E" stroke="none"/>
+    <circle cx="116" cy="100" r="4.5" fill="#1E4E7E" stroke="none"/>
+    <ellipse cx="70" cy="112" rx="8" ry="5" fill="#F4A88C" stroke="none"/>
+    <ellipse cx="130" cy="112" rx="8" ry="5" fill="#F4A88C" stroke="none"/>
+    <path d="M86 114 Q100 126 114 114" fill="none" stroke-width="5"/>
   </g>
 </svg>

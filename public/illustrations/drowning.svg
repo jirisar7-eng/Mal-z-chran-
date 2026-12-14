@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Člověk ve vodě u břehu">
-  <!-- Člověk ve vodě u břehu — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 118 Q60 104 120 118 T232 118 L232 172 L8 172 Z" fill="#7FB3D9"/><path d="M20 136 q16 -10 32 0 M90 148 q16 -10 32 0 M160 134 q16 -10 32 0" fill="none" stroke="#FFFFFF"/><circle cx="70" cy="40" r="16" fill="#F2C49B"/><path d="M54 36 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M70 56 L70 92 M70 68 L50 84 M70 68 L90 84 M70 92 L54 124 M70 92 L86 124" fill="none" stroke="#3E7FB8" stroke-width="10"/><circle cx="172" cy="112" r="22" fill="#FFFFFF"/><circle cx="172" cy="112" r="11" fill="#E3EEF9"/><path d="M156 96 l10 10 M188 96 l-10 10 M156 128 l10 -10 M188 128 l-10 -10" stroke="#D96A4E" stroke-width="7"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Člověk ve vodě u břehu — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="120" cy="62" r="24" fill="#FFD9B3"/>
+        <path d="M96 58 A24 24 0 0 1 144 58 Z" fill="#1E4E7E"/>
+        <path d="M84 108 Q66 84 84 66 M156 108 Q174 84 156 66" fill="none" stroke-width="11"/>
+        <path d="M8 116 C36 102 64 130 92 116 C120 102 148 130 176 116 C196 106 216 112 232 120 L232 172 L8 172 Z" fill="#2B6CB0" opacity="0.85"/>
+        <path d="M8 142 C36 130 64 154 92 142 C120 130 148 154 176 142 C196 134 216 140 232 146" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+        <circle cx="196" cy="70" r="24" fill="#FFFFFF"/><path d="M180 54 A24 24 0 0 1 212 54 L204 66 A14 14 0 0 0 188 66Z M180 86 A24 24 0 0 0 212 86 L204 74 A14 14 0 0 1 188 74Z" fill="#D64545"/>
   </g>
 </svg>

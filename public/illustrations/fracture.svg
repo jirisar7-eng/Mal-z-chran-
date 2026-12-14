@@ -1,8 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Člověk spadl ze žebříku">
-  <!-- Člověk spadl ze žebříku — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M170 24 L170 160 M202 24 L202 160 M170 52 L202 52 M170 84 L202 84 M170 116 L202 116" fill="none" stroke="#B07D4F" stroke-width="7"/><path d="M36 146 L112 146 M52 146 L44 124 M112 146 L128 128" fill="none" stroke="#3E7FB8" stroke-width="10"/><circle cx="40" cy="132" r="15" fill="#F2C49B"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Člověk spadl ze žebříku — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M52 24 L52 156 M96 24 L96 156 M52 52 L96 52 M52 84 L96 84 M52 116 L96 116" fill="none" stroke="#8FA6B8" stroke-width="9"/>
+        
+    <circle cx="162" cy="78" r="17.85" fill="#FFD9B3"/>
+    <path d="M144.15 73.8 A17.85 17.85 0 0 1 179.85 73.8 Z" fill="#1E4E7E"/>
+    <circle cx="155.7" cy="81.15" r="2.3100000000000005" fill="#1E4E7E" stroke="none"/>
+    <circle cx="168.3" cy="81.15" r="2.3100000000000005" fill="#1E4E7E" stroke="none"/>
+    <path d="M155.7 87.45 Q162 92.7 168.3 87.45" fill="none" stroke-width="3.1500000000000004"/>
+    <path d="M141.0 132.6 Q141.0 103.2 162 103.2 Q183.0 103.2 183.0 132.6 Z" fill="#2B6CB0"/>
+    <path d="M143.1 113.7 L130.5 128.4 M180.9 113.7 L193.5 128.4" fill="none" stroke-width="7.3500000000000005"/>
+        <path d="M138 140 L196 140" stroke="#D64545" stroke-width="8" fill="none"/>
+        <path d="M196 128 L208 140 L196 152" fill="none" stroke="#D64545" stroke-width="7"/>
   </g>
 </svg>

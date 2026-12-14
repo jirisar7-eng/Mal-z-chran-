@@ -1,8 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Auto u chodníku, dítě dál od auta">
-  <!-- Auto u chodníku, dítě dál od auta — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M92 118 L104 88 L168 88 L188 118 Z" fill="#D96A4E"/><rect x="82" y="114" width="118" height="26" rx="10" fill="#C23B4E"/><circle cx="112" cy="142" r="13" fill="#18332E"/><circle cx="172" cy="142" r="13" fill="#18332E"/><rect x="112" y="94" width="24" height="18" rx="4" fill="#BFE3F2"/><rect x="142" y="94" width="24" height="18" rx="4" fill="#BFE3F2"/><circle cx="46" cy="52" r="16" fill="#F2C49B"/><path d="M30 48 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M46 68 L46 104 M46 80 L26 96 M46 80 L66 96 M46 104 L30 136 M46 104 L62 136" fill="none" stroke="#1F7A68" stroke-width="10"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Auto u chodníku, dítě dál od auta — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        
+    <path d="M34 122 L48 88 Q52 78 66 78 L126 78 Q140 78 144 88 L158 122 Z" fill="#2B6CB0"/>
+    <rect x="26" y="118" width="140" height="26" rx="12" fill="#2B6CB0"/>
+    <rect x="60" y="84" width="30" height="24" rx="6" fill="#BFE3F2"/>
+    <rect x="102" y="84" width="30" height="24" rx="6" fill="#BFE3F2"/>
+    <circle cx="54" cy="146" r="13" fill="#1E4E7E"/><circle cx="138" cy="146" r="13" fill="#1E4E7E"/>
+    <circle cx="54" cy="146" r="5" fill="#FFFFFF" stroke="none"/><circle cx="138" cy="146" r="5" fill="#FFFFFF" stroke="none"/>
+    <circle cx="38" cy="128" r="6" fill="#FFE9A8" stroke="none"/><circle cx="154" cy="128" r="6" fill="#FFE9A8" stroke="none"/>
+        
+    <circle cx="204" cy="92" r="13.94" fill="#FFD9B3"/>
+    <path d="M190.06 88.72 A13.94 13.94 0 0 1 217.94 88.72 Z" fill="#1E4E7E"/>
+    <circle cx="199.08" cy="94.46" r="1.804" fill="#1E4E7E" stroke="none"/>
+    <circle cx="208.92" cy="94.46" r="1.804" fill="#1E4E7E" stroke="none"/>
+    <path d="M199.08 99.38 Q204 103.48 208.92 99.38" fill="none" stroke-width="2.46"/>
+    <path d="M187.6 134.64 Q187.6 111.68 204 111.68 Q220.4 111.68 220.4 134.64 Z" fill="#1F7A68"/>
+    <path d="M189.24 119.88 L179.4 131.36 M218.76 119.88 L228.6 131.36" fill="none" stroke-width="5.739999999999999"/>
+        <circle cx="176" cy="48" r="20" fill="#D64545"/>
+        <path d="M164 48 L188 48" stroke="#FFFFFF" stroke-width="8" fill="none"/>
   </g>
 </svg>

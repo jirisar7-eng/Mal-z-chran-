@@ -1,24 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Popálenina — ruka pod studenou vodou">
-  <!-- Popálenina — klidná, ne děsivá ilustrace. Plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E3EEF9"/>
+  <!-- Popálenina — ruka pod studenou vodou — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
   <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- kohoutek -->
-    <path d="M70 30 L70 52 Q70 62 82 62 L120 62" fill="none"/>
-    <rect x="58" y="22" width="24" height="12" rx="6" fill="#2B6CB0"/>
-    <path d="M120 62 L120 70" fill="none" stroke-width="6"/>
-    <!-- kapky vody -->
-    <path d="M112 82 Q106 92 112 98 Q118 92 112 82 Z" fill="#7FB3D9" stroke="none"/>
-    <path d="M128 78 Q122 88 128 94 Q134 88 128 78 Z" fill="#7FB3D9" stroke="none"/>
-    <path d="M120 96 Q114 106 120 112 Q126 106 120 96 Z" fill="#7FB3D9" stroke="none"/>
-    <!-- ruka pod vodou -->
-    <path d="M96 132 Q96 118 112 118 L148 118 Q162 118 162 132 L162 142 Q162 152 150 152 L106 152 Q96 152 96 142 Z" fill="#FFD9B3"/>
-    <!-- červené místo popáleniny -->
-    <circle cx="130" cy="134" r="9" fill="#D64545" stroke="none"/>
-    <!-- konvice vedle -->
-    <path d="M170 120 L170 150 L216 150 L216 120 Q216 112 206 112 L180 112 Q170 112 170 120 Z" fill="#FFFFFF"/>
-    <path d="M180 112 L180 104 L206 104" fill="none" stroke-width="4"/>
-    <path d="M216 128 L226 122" fill="none" stroke-width="4"/>
-    <!-- zem -->
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+        <path d="M70 30 L70 62 Q70 74 84 74 L150 74" fill="none" stroke="#8FA6B8" stroke-width="16"/>
+        <path d="M138 74 L138 92" stroke="#BFE3F2" stroke-width="10" fill="none"/>
+        <path d="M96 148 Q92 112 118 104 L168 92 Q182 90 182 104 Q182 128 150 140 L118 152 Q100 156 96 148Z" fill="#FFD9B3"/>
+        <circle cx="150" cy="112" r="13" fill="#D64545" opacity="0.55" stroke="none"/>
+        <path d="M138 96.68 C148.08 110.96 153.12 118.52 153.12 125.24 A15.12 15.12 0 1 1 122.88 125.24 C122.88 118.52 127.92 110.96 138 96.68 Z" fill="#2B6CB0"/><path d="M131.28 125.24 A7.56 7.56 0 0 0 137.16 132.8" fill="none" stroke="#FFFFFF" stroke-width="2.52"/>
   </g>
 </svg>

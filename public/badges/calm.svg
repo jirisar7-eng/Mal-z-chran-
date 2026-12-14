@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Odznak Klidná hlava">
-  <!-- Klidná hlava — srdce, klidné a přátelské. -->
-  <circle cx="32" cy="32" r="30" fill="#E3EEF9" stroke="#1E4E7E" stroke-width="3"/>
-  <path d="M32 48 C20 38 14 30 14 23 C14 17 19 13 24 13 C28 13 31 15.5 32 18 C33 15.5 36 13 40 13 C45 13 50 17 50 23 C50 30 44 38 32 48 Z" fill="#2B6CB0" stroke="#1E4E7E" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M24 26 Q28 30 32 26 Q36 30 40 26" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Odznak Klidná hlava — jednotná sada odznaků v paletě Sama (1.20.0). -->
+  <circle cx="32" cy="32" r="29" fill="#E3EEF9" stroke="#1E4E7E" stroke-width="3"/>
+  <g stroke="#1E4E7E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="30" r="17" fill="#FFD9B3"/><path d="M15 26 A17 17 0 0 1 49 26 Z" fill="#2B6CB0"/><circle cx="26" cy="32" r="2.4" fill="#1E4E7E" stroke="none"/><circle cx="38" cy="32" r="2.4" fill="#1E4E7E" stroke="none"/><path d="M26 40 Q32 45 38 40" fill="none" stroke-width="3"/><path d="M14 56 Q32 44 50 56" fill="none" stroke="#1F7A68" stroke-width="5"/></g>
 </svg>

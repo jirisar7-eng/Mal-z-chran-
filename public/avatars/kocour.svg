@@ -1,39 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Kocour Míca, avatar">
-  <!-- Kocour Míca — oranžový kocour s modrou čepicí záchranáře, přátelský.
-       Plochý styl, tlusté obrysy #1E4E7E, paleta: modrá #2B6CB0 / #1E4E7E, světlá #E3EEF9, oranžová #E9A13B, kočičí oranžová #F2A65A. -->
-  <circle cx="100" cy="100" r="96" fill="#E3EEF9"/>
+  <!-- Kocour Míca, avatar — jednotná sada avatarů v paletě Sama (1.20.0). -->
+  <circle cx="100" cy="100" r="96" fill="#FFF3D6"/>
   <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <!-- ramena — modrá uniforma -->
-    <path d="M40 178 Q48 138 100 138 Q152 138 160 178 Q160 188 148 188 L52 188 Q40 188 40 178 Z" fill="#2B6CB0"/>
-    <!-- bílý kříž na uniformě -->
-    <circle cx="100" cy="168" r="14" fill="#FFFFFF" stroke="none"/>
-    <path d="M100 159 L100 177 M91 168 L109 168" fill="none" stroke="#D64545" stroke-width="6"/>
-    <!-- uši -->
-    <path d="M64 66 L58 34 L88 52 Z" fill="#F2A65A"/>
-    <path d="M136 66 L142 34 L112 52 Z" fill="#F2A65A"/>
-    <path d="M68 58 L65 42 L80 52 Z" fill="#F5A3A3" stroke="none"/>
-    <path d="M132 58 L135 42 L120 52 Z" fill="#F5A3A3" stroke="none"/>
-    <!-- hlava -->
-    <circle cx="100" cy="94" r="44" fill="#F2A65A"/>
-    <!-- pruhy na čele -->
-    <path d="M88 56 L88 66 M100 52 L100 62 M112 56 L112 66" fill="none" stroke="#D98A2B" stroke-width="4"/>
-    <!-- modrá čepice záchranáře -->
-    <path d="M58 86 A44 44 0 0 1 142 86 L142 78 A44 36 0 0 0 58 78 Z" fill="#2B6CB0"/>
-    <rect x="54" y="82" width="92" height="10" rx="5" fill="#1E4E7E" stroke="none"/>
-    <circle cx="100" cy="56" r="7" fill="#E9A13B"/>
-    <!-- oči -->
-    <circle cx="83" cy="96" r="6" fill="#1F2E3D" stroke="none"/>
-    <circle cx="117" cy="96" r="6" fill="#1F2E3D" stroke="none"/>
-    <circle cx="85" cy="94" r="2" fill="#FFFFFF" stroke="none"/>
-    <circle cx="119" cy="94" r="2" fill="#FFFFFF" stroke="none"/>
-    <!-- čumák a fousky -->
-    <path d="M92 108 Q100 114 108 108" fill="none" stroke-width="4"/>
-    <path d="M94 114 Q100 122 106 114" fill="none" stroke-width="4"/>
-    <path d="M56 104 L72 108 M56 116 L72 112 M144 104 L128 108 M144 116 L128 112" fill="none" stroke-width="3"/>
-    <!-- tváře -->
-    <circle cx="70" cy="112" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
-    <circle cx="130" cy="112" r="7" fill="#F5A3A3" stroke="none" opacity="0.7"/>
-    <!-- úsměv -->
-    <path d="M88 118 Q100 128 112 118" fill="none" stroke-width="5"/>
+    <path d="M52 66 L44 26 L84 44 M148 66 L156 26 L116 44" fill="#E9A13B"/>
+    <circle cx="100" cy="104" r="58" fill="#E9A13B"/>
+    <path d="M70 58 L76 74 M100 50 L100 66 M130 58 L124 74" fill="none" stroke-width="6"/>
+    <circle cx="78" cy="100" r="6" fill="#1E4E7E" stroke="none"/>
+    <circle cx="122" cy="100" r="6" fill="#1E4E7E" stroke="none"/>
+    <path d="M92 118 L108 118 L100 128Z" fill="#D64545"/>
+    <path d="M100 128 Q100 140 86 140 M100 128 Q100 140 114 140" fill="none" stroke-width="4"/>
+    <path d="M28 112 L58 116 M30 132 L58 126 M172 112 L142 116 M170 132 L142 126" fill="none" stroke-width="4"/>
+    <circle cx="100" cy="172" r="13" fill="#1F7A68"/><path d="M100 163 L100 181 M91 172 L109 172" stroke="#FFFFFF" stroke-width="5" fill="none"/>
   </g>
 </svg>

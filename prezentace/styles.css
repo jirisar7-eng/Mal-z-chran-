@@ -379,3 +379,15 @@ h2[id] { scroll-margin-top: 76px; }
   .rozcestnik .card p { display: none; }
   .rozcestnik .card { padding: 10px 12px; }
 }
+
+/* Přístupnost 1.20.1: dekorace nikdy nad textem, vynucené barvy. */
+body.christmas::before, body.christmas::after { z-index: 0 !important; pointer-events: none; }
+main, header, footer, .topbar, .footer { position: relative; z-index: 1; }
+#obsah:focus { outline: none; }
+@media (forced-colors: active) {
+  body.christmas::before, body.christmas::after { display: none !important; }
+  * { box-shadow: none !important; text-shadow: none !important; }
+  a, button, input, select, textarea, [tabindex] { forced-color-adjust: auto; }
+  :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+  .card, .btn, button, input, select, textarea { border: 1px solid ButtonText !important; }
+}

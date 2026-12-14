@@ -1,8 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Červené skvrny na tváři">
-  <!-- Červené skvrny na tváři — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#FDEADB"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="95" cy="52" r="16" fill="#F2C49B"/><path d="M79 48 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M95 68 L95 104 M95 80 L75 96 M95 80 L115 96 M95 104 L79 136 M95 104 L111 136" fill="none" stroke="#3E7FB8" stroke-width="10"/><circle cx="86" cy="58" r="5" fill="#D96A4E" stroke="none"/><circle cx="104" cy="62" r="4" fill="#D96A4E" stroke="none"/><rect x="30" y="118" width="180" height="14" rx="6" fill="#FFFFFF"/><path d="M48 132 L48 160 M192 132 L192 160" fill="none"/><ellipse cx="168" cy="112" rx="28" ry="10" fill="#FFFFFF"/><circle cx="158" cy="106" r="7" fill="#E9A820"/><circle cx="176" cy="106" r="7" fill="#C23B4E"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Červené skvrny na tváři — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        
+    <circle cx="96" cy="68" r="22.950000000000003" fill="#FFD9B3"/>
+    <path d="M73.05 62.6 A22.950000000000003 22.950000000000003 0 0 1 118.95 62.6 Z" fill="#1E4E7E"/>
+    <circle cx="87.9" cy="72.05" r="2.9700000000000006" fill="#1E4E7E" stroke="none"/>
+    <circle cx="104.1" cy="72.05" r="2.9700000000000006" fill="#1E4E7E" stroke="none"/>
+    <path d="M87.9 80.15 Q96 86.9 104.1 80.15" fill="none" stroke-width="4.050000000000001"/>
+    <path d="M69.0 138.2 Q69.0 100.4 96 100.4 Q123.0 100.4 123.0 138.2 Z" fill="#2B6CB0"/>
+    <path d="M71.7 113.9 L55.5 132.8 M120.3 113.9 L136.5 132.8" fill="none" stroke-width="9.450000000000001"/>
+        <circle cx="78" cy="82" r="8" fill="#D64545" opacity="0.6" stroke="none"/>
+        <circle cx="114" cy="78" r="6" fill="#D64545" opacity="0.6" stroke="none"/>
+        <g fill="#E9A13B"><circle cx="186" cy="44" r="15"/><circle cx="162" cy="62" r="15"/><circle cx="210" cy="62" r="15"/><circle cx="172" cy="86" r="15"/><circle cx="200" cy="86" r="15"/></g>
+        <circle cx="186" cy="66" r="13" fill="#FFE9A8"/>
+        <path d="M186 96 L186 150" stroke="#7FB069" stroke-width="8" fill="none"/>
   </g>
 </svg>

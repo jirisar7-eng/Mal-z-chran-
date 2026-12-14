@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bezpečnosť a súkromie — Bezpečne so Samom</title>
-  <meta name="description" content="Osobné údaje zostávajú v zariadení, synchronizácia len so súhlasom rodiča, rodičovský PIN a čakanie obsahu na odborné schválenie. Ako Bezpečne so Samom chráni deti aj údaje.">
+  <meta name="description" content="Údaje dieťaťa sú predvolene len v zariadení; na server idú len so súhlasom rodiča alebo v anonymných súhrnoch podľa podmienok, synchronizácia len so súhlasom rodiča, rodičovský PIN a čakanie obsahu na odborné schválenie. Ako Bezpečne so Samom chráni deti aj údaje.">
 
   <!-- ikony a sdílení -->
   <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -20,14 +20,14 @@
   <meta property="og:locale" content="sk_SK">
   <meta property="og:site_name" content="Bezpečne so Samom">
   <meta property="og:title" content="Bezpečnosť a súkromie — Bezpečne so Samom">
-  <meta property="og:description" content="Osobné údaje zostávajú v zariadení, synchronizácia len so súhlasom rodiča, rodičovský PIN a čakanie obsahu na odborné schválenie. Ako Bezpečne so Samom chráni deti aj údaje.">
+  <meta property="og:description" content="Údaje dieťaťa sú predvolene len v zariadení; na server idú len so súhlasom rodiča alebo v anonymných súhrnoch podľa podmienok, synchronizácia len so súhlasom rodiča, rodičovský PIN a čakanie obsahu na odborné schválenie. Ako Bezpečne so Samom chráni deti aj údaje.">
   <meta property="og:url" content="https://zachranar.tatovacesta.cz/sk/bezpecnost-a-soukromi.html">
   <meta property="og:image" content="https://zachranar.tatovacesta.cz/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Bezpečnosť a súkromie — Bezpečne so Samom">
-  <meta name="twitter:description" content="Osobné údaje zostávajú v zariadení, synchronizácia len so súhlasom rodiča, rodičovský PIN a čakanie obsahu na odborné schválenie. Ako Bezpečne so Samom chráni deti aj údaje.">
+  <meta name="twitter:description" content="Údaje dieťaťa sú predvolene len v zariadení; na server idú len so súhlasom rodiča alebo v anonymných súhrnoch podľa podmienok, synchronizácia len so súhlasom rodiča, rodičovský PIN a čakanie obsahu na odborné schválenie. Ako Bezpečne so Samom chráni deti aj údaje.">
   <meta name="twitter:image" content="https://zachranar.tatovacesta.cz/og-image.png">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.19.4 beta</span>
+        <span class="brand-ver">web 1.20.1 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../bezpecnost-a-soukromi.html" data-lang="cs" hreflang="cs">CZ</a><a href="bezpecnost-a-soukromi.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
       <a class="account-btn" href="/app/?ucet=1&lang=sk">Prihlásiť / Registrácia</a>
@@ -89,7 +89,7 @@
       </nav>
     </div>
   </header>
-  <main id="obsah">
+  <main id="obsah" tabindex="-1">
     <section class="section">
       <div class="wrap narrow">
         <h1>Bezpečnosť a súkromie</h1>
@@ -107,6 +107,7 @@
           <li><strong>Rodičovský PIN</strong> chráni nastavenia a sekciu pre rodičov. Tréning ani krízová karta pod PINom nie sú — dieťa sa k nim dostane vždy.</li>
           <li><strong>Hlasový vstup je opt-in.</strong> Mikrofón sa zapne len po stlačení, prepis sa ukáže na potvrdenie a žiadna nahrávka sa neukladá.</li>
           <li><strong>Zdrojový kód je verejný</strong> pod licenciou MIT: <a href="https://github.com/jirisar7-eng/Mal-z-chran-">github.com/jirisar7-eng/Mal-z-chran-</a>.</li>
+          <li><strong>Oprávnenia zariadenia len na vyžiadanie.</strong> Android aplikácia žiada len o oprávnenia, ktoré konkrétna funkcia potrebuje: poloha len jednorazovo po zapnutí rodičom v nastaveniach Oprávnenia zariadenia (predvolene vypnutá, nikdy priebežné sledovanie, súradnice zostávajú v zariadení a na server sa neposielajú), notifikácie len pripomienky a aktualizácie po súhlase, úložisko aplikačné so systémovým výberom súboru bez čítania ostatných súborov, mikrofón a kamera v APK bez oprávnenia, pretože ich žiadna funkcia nepoužíva.</li>
         </ul>
         <div class="callout">
           <p><strong>Odborná revízia čaká.</strong> Zdravotnícke scenáre a tipy zatiaľ neboli odborne revidované a nie sú návodom na prvú pomoc ani schváleným obsahom. Informácia o revízii je pre rodičov v nápovede a nastaveniach aplikácie; dieťaťu sa odznak nezobrazuje. To isté platí pre požiarny obsah a slovenskú verziu podmienok.</p>
@@ -118,13 +119,13 @@
   </main>
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.19.4 beta.</p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.20.1 beta.</p>
       <p><a href="/app/?lang=sk">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
         <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>
       <p class="footer-note">Len tréning. Aplikácia nikam naozaj nevolá. Keď sa niečo stane naozaj, volaj 112.</p>
-    </div>
-  <p class="footer-note">Tiesňové čísla 112, 150, 155 a 158 platia aj na Slovensku. Linka bezpečí 116 111 je česká linka; na Slovensku na čísle 116 111 pôsobí Linka detskej istoty. Tlačiteľné listy na stiahnutie sú po slovensky.</p>
+      <p class="footer-note">Tiesňové
+    </div> čísla 112, 150, 155 a 158 platia aj na Slovensku. Česká Linka bezpečí má číslo 116 111; na Slovensku na čísle 116 111 pôsobí Linka detskej istoty. Tlačiteľné listy na stiahnutie sú po slovensky.</p>
   </footer>
   <script src="../script.js"></script>
 </body>

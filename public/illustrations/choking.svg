@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Člověk se dusí a kašle">
-  <!-- Člověk se dusí a kašle — klidná ilustrace 1.18.7, plochý styl, obrys #1E4E7E. -->
-  <rect x="8" y="8" width="224" height="164" rx="20" fill="#E2F2E8"/>
-  <g stroke="#1E4E7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="95" cy="52" r="16" fill="#F2C49B"/><path d="M79 48 a16 16 0 0 1 32 0 z" fill="#5B4636"/><path d="M95 68 L95 104 M95 80 L75 96 M95 80 L115 96 M95 104 L79 136 M95 104 L111 136" fill="none" stroke="#3E7FB8" stroke-width="10"/><rect x="30" y="118" width="180" height="14" rx="6" fill="#FFFFFF"/><path d="M48 132 L48 160 M192 132 L192 160" fill="none"/><rect x="150" y="92" width="26" height="26" rx="5" fill="#BFE3F2"/><path d="M128 70 q14 -8 22 2 M132 84 q14 -8 20 0" fill="none" stroke="#7FB3D9"/>
-    <path d="M8 162 L232 162" fill="none" stroke-width="4"/>
+  <!-- Člověk se dusí a kašle — jednotná sada ilustrací v paletě Sama (1.20.0), klidný plochý styl. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EFF6FC"/><stop offset="1" stop-color="#E3EEF9"/>
+  </linearGradient></defs>
+  <rect x="6" y="6" width="228" height="168" rx="22" fill="url(#bg)"/>
+  <circle cx="120" cy="88" r="66" fill="#FFFFFF" opacity="0.65"/>
+  <ellipse cx="120" cy="162" rx="86" ry="9" fill="#2B6CB0" opacity="0.16"/>
+  <g stroke="#1E4E7E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        
+    <circle cx="104" cy="66" r="22.1" fill="#FFD9B3"/>
+    <path d="M81.9 60.8 A22.1 22.1 0 0 1 126.1 60.8 Z" fill="#1E4E7E"/>
+    <circle cx="96.2" cy="69.9" r="2.8600000000000003" fill="#1E4E7E" stroke="none"/>
+    <circle cx="111.8" cy="69.9" r="2.8600000000000003" fill="#1E4E7E" stroke="none"/>
+    <path d="M96.2 77.7 Q104 84.2 111.8 77.7" fill="none" stroke-width="3.9000000000000004"/>
+    <path d="M78.0 133.60000000000002 Q78.0 97.2 104 97.2 Q130.0 97.2 130.0 133.60000000000002 Z" fill="#2B6CB0"/>
+    <path d="M80.6 110.2 L65.0 128.4 M127.4 110.2 L143.0 128.4" fill="none" stroke-width="9.1"/>
+        <path d="M150 44 C166 36 178 44 184 58 M146 70 C164 66 178 74 186 88" fill="none" stroke="#1F7A68" stroke-width="7"/>
+        <circle cx="192" cy="118" r="20" fill="#E9A13B"/><path d="M192 106 L192 124 M184 116 L192 126 L200 116" stroke="#FFFFFF" stroke-width="6" fill="none"/>
   </g>
 </svg>
