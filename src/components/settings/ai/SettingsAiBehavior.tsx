@@ -16,7 +16,7 @@ export default function SettingsAiBehavior({ onBack }: Props) {
         Jak AI dispečer vede hovor a co s daty dítěte dělá — a co nikdy.
       </p>
       <p className="hint-text">
-        <b>Volný hovor:</b> když je AI zapnutá a klíč vložený (nebo
+        <b>Volný hovor:</b> Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají. Když bude znovu povolený a AI zapnutá a klíč vložený (nebo
         serverová cesta s účtem a souhlasem), dítě si může z domova
         pustit volný hovor s AI dispečerem — povídá si volně, bez
         scénáře a bez hodnocení hvězdičkami. AI může chybovat: její

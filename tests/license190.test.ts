@@ -113,7 +113,7 @@ test("canUseFeature: vypnutý přepínač přebije licenci", () => {
   assert.equal(canUseFeature("freeCall", flagsOff, all, true), false);
   assert.equal(canUseFeature("safetyExit", flagsOff, all, true), false);
   // Základní funkce bez licence běží, když je přepínač zapnutý.
-  assert.equal(canUseFeature("freeCall", DEFAULT_FEATURE_FLAGS, COMMUNITY_ENTITLEMENTS, false), true);
+  assert.equal(canUseFeature("freeCall", { ...DEFAULT_FEATURE_FLAGS, freeCall: true }, COMMUNITY_ENTITLEMENTS, false), true);
 });
 
 test("canUseFeature: core vždy, funkce navíc jen s entitlementem", () => {

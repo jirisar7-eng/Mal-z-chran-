@@ -1,6 +1,6 @@
 # Synchronizace a jednotná ID Synthesis
 
-Implementováno od 1.18.22, součást aktuálního vydání 1.19.3.
+Implementováno od 1.18.22, součást aktuálního vydání 1.19.4.
 Synchronizace je opt-in (souhlas `sync_storage`); bez něj data
 zůstávají jen v zařízení.
 

@@ -19,8 +19,9 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
             <details className="song-lyrics" open style={{ borderTop: "1px solid var(--border)" }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Volný hovor s AI dispečerem</summary>
 
+      <p><strong>Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají.</strong></p>
       <p>
-        Hlavní režim tréninku je volný hovor — velká karta „Zavolat
+        Volný hovor je režim, ve kterém si dítě povídá volně — velká karta „Zavolat
         dispečerovi" na domově. Dítě si povídá s AI dispečerem volně,
         bez scénáře: píše nebo mluví a dispečer se ptá a reaguje podle
         toho, co dítě řekne, jako skutečný dispečer (co se stalo, kde
@@ -29,7 +30,7 @@ export default function HelpTraining({ hasCustomScenarios }: { hasCustomScenario
         říct. Pořád je to jen trénink — nikomu se doopravdy nevolá.
       </p>
       <p>
-        Volný hovor jde jen když je zapnutý AI dispečer a vložený klíč
+        Když bude znovu povolený, půjde jen když je zapnutý AI dispečer a vložený klíč
         (nebo běží serverová cesta s účtem a souhlasem) — bez AI se
         na domově nabídne zapnutí v nastavení. Scénáře níže fungují
         i bez AI, offline.

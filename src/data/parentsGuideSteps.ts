@@ -104,7 +104,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
       {
         label: "Proč to tak je",
-        text: "Živé odpovědi trénují věrněji, ale rozhodnutí, komu data z hovoru patří, zůstává na vás. AI nikdy netvrdí, že pomoc je na cestě. Jméno, telefon a e-mail dítěte se do AI nikdy neposílají; adresa z krizové karty jen když je AI zapnuté. Když je AI zapnutá, dítě si může pustit i volný hovor — povídá si volně, bez scénáře a bez hvězdiček.",
+        text: "Živé odpovědi trénují věrněji, ale rozhodnutí, komu data z hovoru patří, zůstává na vás. AI nikdy netvrdí, že pomoc je na cestě. Jméno, telefon a e-mail dítěte se do AI nikdy neposílají; adresa z krizové karty jen když je AI zapnuté. Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají.",
       },
     ],
     where: "Více → Nastavení → AI dispečer",

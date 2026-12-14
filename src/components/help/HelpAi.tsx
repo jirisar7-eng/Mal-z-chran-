@@ -63,8 +63,9 @@ export default function HelpAi({ onAiSettings }: Props) {
       <details className="song-lyrics" id="volny-hovor" style={{ borderTop: "1px solid var(--border)" }}>
         <summary style={{ display: "list-item", padding: "14px 0" }}>Volný hovor s AI dispečerem</summary>
 
+      <p><strong>Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají.</strong></p>
       <p>
-        Když je AI dispečer zapnutý a klíč vložený, dítě si může z domova
+        Když bude volný hovor znovu povolený a AI dispečer zapnutý a klíč vložený, dítě si může z domova
         pustit volný hovor — povídá si s dispečerem volně, bez scénáře,
         a dispečer se ptá podle toho, co dítě řekne. Hovor je jasně
         označený jako volný AI hovor, ne jako scénářový trénink, a

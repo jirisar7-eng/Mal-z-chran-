@@ -162,7 +162,7 @@ test("QA-005 pojistka: tutéž verzi neopakovat, novější projde, po cooldownu
   const now = 1_000_000_000;
   assert.equal(shouldApplyUpdateNow(null, "1.19.2", now), true);
   assert.equal(shouldApplyUpdateNow({ version: "1.19.2", at: now }, "1.19.2", now + 1000), false);
-  assert.equal(shouldApplyUpdateNow({ version: "1.19.2", at: now }, "1.19.3", now + 1000), true);
+  assert.equal(shouldApplyUpdateNow({ version: "1.19.3", at: now }, "1.19.4", now + 1000), true);
   assert.equal(
     shouldApplyUpdateNow({ version: "1.19.2", at: now }, "1.19.2", now + UPDATE_APPLY_COOLDOWN_MS),
     true,
@@ -179,8 +179,8 @@ test("QA-005 version.json: novější ano, stejná/neplatná/offline ne — funk
   const mk = (json: unknown, ok = true) =>
     (async () => ({ ok, json: async () => json })) as unknown as typeof fetch;
   assert.deepEqual(
-    await checkVersionJsonInfo(mk({ version: "1.19.3", build: "x" }), "1.19.2"),
-    { version: "1.19.3", build: "x" },
+    await checkVersionJsonInfo(mk({ version: "1.19.4", build: "x" }), "1.19.3"),
+    { version: "1.19.4", build: "x" },
   );
   assert.equal(await checkVersionJsonInfo(mk({ version: "1.19.2", build: "x" }), "1.19.2"), null);
   assert.equal(await checkVersionJsonInfo(mk({ version: "1.19.1", build: "x" }), "1.19.2"), null);

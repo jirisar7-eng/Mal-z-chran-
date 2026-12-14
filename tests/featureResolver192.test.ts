@@ -11,6 +11,7 @@ import {
   FEATURE_FLAGS_STALE_TTL_MS,
   cachedFeatureFlags,
   expireSensitiveFlags,
+  initialFeatureFlags,
   mergeFeatureFlags,
   normalizeFeatureFlags,
 } from "../src/lib/featureFlags";
@@ -41,7 +42,7 @@ test("výchozí hodnoty: citlivé funkce fail-closed, necitlivé zapnuté", () =
   assert.equal(DEFAULT_FEATURE_FLAGS.safetyExit, false);
   assert.equal(DEFAULT_FEATURE_FLAGS.serverAi, false);
   assert.equal(DEFAULT_FEATURE_FLAGS.registration, false);
-  assert.equal(DEFAULT_FEATURE_FLAGS.freeCall, true);
+  assert.equal(DEFAULT_FEATURE_FLAGS.freeCall, false, "volný hovor je citlivý: bez ověření vypnutý (P0)");
   assert.equal(DEFAULT_FEATURE_FLAGS.feedback, true);
   // Chybějící klíč v odpovědi citlivou funkci nezapne.
   const partial = normalizeFeatureFlags({ flags: { feedback: false } });
@@ -64,7 +65,7 @@ test("mezipaměť: v TTL platí, po TTL citlivé zavřené, kill switch drží",
   assert.equal(expired.registration, false);
   assert.equal(expired.serverAi, false);
   assert.equal(expired.feedback, false, "vypnutí se stářím nezruší");
-  assert.equal(expired.freeCall, true);
+  assert.equal(expired.freeCall, false, "po TTL se volný hovor zavře");
   // Stará mezipaměť bez času = neověřená.
   storage.setItem("mz_feature_flags", JSON.stringify({ flags: ALL_ON }));
   assert.equal(cachedFeatureFlags(T0).registration, false);
@@ -101,4 +102,12 @@ test("UI: hub nenabízí vypnutou registraci, admin ukazuje potvrzený a účinn
   assert.ok(admin.includes("Rozpor:"));
   assert.ok(admin.includes("feature_conflict"));
   assert.ok(admin.includes("Potvrzený stav synchronizován"));
+});
+
+test("počáteční stav: volný hovor zakázaný do ověření přepínačů (P0)", () => {
+  const allOn = { ...DEFAULT_FEATURE_FLAGS, freeCall: true, serverAi: true, registration: true };
+  assert.equal(initialFeatureFlags(allOn, allOn).freeCall, false, "ani čerstvá mezipaměť tlačítko neaktivuje");
+  assert.equal(initialFeatureFlags(allOn, null).freeCall, false);
+  const app = read("src/App.tsx");
+  assert.ok(app.includes("initialFeatureFlags(cachedFeatureFlags(), cachedControlFeatures())"), "App startuje z neověřeného stavu");
 });

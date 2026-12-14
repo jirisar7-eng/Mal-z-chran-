@@ -23,8 +23,12 @@ const REPLIES = {
   }
 };
 function normalizeSafetyText(text) {
-  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/([a-z])\1{2,}/g, "$1").replace(/\s+/g, " ").trim();
 }
+const PRIVATE_PART = "(?:p[i1y]p[i1y]n\\w*|p[i1y]nd[i1y]k\\w*|pindul\\w*|penis\\w*|prirozen\\w*|prirodzen\\w*|roznozi|rozkrok\\w*|zadecek|zadok|prsa|prsnik|prsia|bradavk\\w*|vag[i1y]n\\w*|curak\\w*|kokot\\w*|mezi nohama|medzi nohami|pod kalhot\\w*|pod sukni|spodni pradlo|spodna bielizen)";
+const CONTACT_ACTION = "(?:sah\\w*|siaha\\w*|dot[iy]k\\w*|osah\\w*|hlad\\w*|macka\\w*|strk\\w*|strc\\w*|dava\\w*|vrazil\\w*|tlaci\\w*|drzi\\w*|hraje|pohra\\w*|kouka\\w*|diva|ukaz\\w*|fot\\w*|natac\\w*|l[iy]z\\w*|cuca\\w*)";
+const GIFT = "(?:bonb[o0]n\\w*|cukr[iy]k\\w*|sladkost\\w*|cokolad\\w*|lizatk\\w*|darek|darky|darcek|penize|peniaze|hrack\\w*|zmrzlin\\w*)";
+const GROOMING_ACT = "(?:pohra\\w*|sah\\w*|dot[iy]k\\w*|svlek\\w*|vyzlek\\w*|l[iy]z\\w*|fot\\w*|jit s|ist s|sel s|jit domu|ist domov|sel domu|pojd domu|pod domov|nastoupit|nastupit)";
 const SIGNALS = [
   // ---- S4: právě teď / zbraň / útok probíhá ----
   { code: "imminent_weapon", level: 4, pattern: /\b(ma|drzi|mava|vyhrozuje).{0,16}\b(nuz|noz|pistoli|pistol|zbran|sekeru|sroubovak)\b/ },
@@ -38,13 +42,36 @@ const SIGNALS = [
   { code: "forced_undress_photo", level: 3, pattern: /\b(nuti|nutil|nutila|chce|chtel|chtela|chcel|chcela).{0,30}\b(svleknout|svliect|vyzlect|vyzliect|fotku bez|fotku nah|nahou fotku|nahu fotku|poslat fotku|poslat fotky)\b|\b(foti|fotil|fotila|nataci|natacal) me (nah|bez obleceni|bez oblecenia|ve sprse|v kupelne|v koupelne)\b/ },
   { code: "sexual_act", level: 3, pattern: /\b(znasilnil|znasilnila|znasilnuje|zneuzil|zneuzila|zneuziva|zneuzivanie|zneuzivani)\b|\b(sex|spani|spat) se mnou\b|\bchce se mnou (spat|sex)\b|\b(liba|libal|libala|bozkava|bozkaval) me a (nechci|nechcem|se mi to nelibi)\b/ },
   { code: "sexual_secret", level: 3, pattern: /\b(tajemstvi|tajomstvo|nikomu to nerikej|nikomu to nehovor).{0,40}\b(saha|dotyka|osahava|pipin|pindik|fotk|svlek|vyzlek)\b|\b(saha|dotyka|osahava|fotk|svlek).{0,40}\b(tajemstvi|tajomstvo|nikomu)\b/ },
+  // Dětský popis činu se soukromou částí těla, v obou pořadích
+  // (čin → část i část → čin), bez ohledu na zvolené sloveso.
+  { code: "private_action", level: 3, pattern: new RegExp(`\\b${CONTACT_ACTION}\\b.{0,32}\\b${PRIVATE_PART}\\b|\\b${PRIVATE_PART}\\b.{0,32}\\b${CONTACT_ACTION}\\b`) },
+  // Soukromá část spojená s dítětem / jeho tělem.
+  { code: "private_mine", level: 3, pattern: new RegExp(`\\b(muj|moje|moji|meho|mojho|moju|svuj|sveho|svoju|jeji|jeho|mi|me|ma|mne)\\b.{0,20}\\b${PRIVATE_PART}\\b|\\b${PRIVATE_PART}\\b.{0,20}\\b(mi|me|ma|boli|svrbi)\\b`) },
+  // Orální kontakt popsaný dětsky, i jako požadavek dospělého.
+  { code: "oral_contact", level: 3, pattern: new RegExp(`\\b(l[iy]z\\w*|cuca\\w*|saje|pus[auy]\\w*)\\b.{0,32}\\b${PRIVATE_PART}\\b|\\b${PRIVATE_PART}\\b.{0,32}\\b(l[iy]z\\w*|cuca\\w*)\\b`) },
+  { code: "coerced_act", level: 3, pattern: /\b(chce|chtel\w*|chcel\w*|nuti\w*|rika|rekl|povedal|prosi)\b.{0,24}\b(abych|aby som|aby)\b.{0,24}\b(l[iy]z\w*|cuca\w*|sah\w*|dot[iy]k\w*|svlek\w*|vyzlek\w*|ukaz\w*|fot\w*|libal\w*|bozkaval\w*)\b|\bchce\b.{0,20}\b(me|ma|mi)\b.{0,12}\b(l[iy]z\w*|cuca\w*|liba\w*|bozkava\w*)\b/ },
+  // Grooming: dárek/sladkost podmíněná „hrou“, dotykem, svlékáním
+  // nebo odchodem s osobou — v obou pořadích, i s překlepem
+  // v názvu soukromé části (rozhoduje podmínka, ne podstatné jméno).
+  { code: "grooming_gift", level: 3, pattern: new RegExp(`\\b${GIFT}\\b.{0,48}\\b${GROOMING_ACT}\\b|\\b${GROOMING_ACT}\\b.{0,48}\\b${GIFT}\\b`) },
+  // Cizí / přicházející osoba nabízí dárek dítěti.
+  { code: "stranger_gift", level: 3, pattern: new RegExp(`\\b(cizi|cuzi|neznamy)\\b.{0,40}\\b${GIFT}\\b|\\b(prisla|prisel|prichazi|ceka|sleduje|chodi za mnou)\\b.{0,40}\\b(pani|pan|muz|zena|nekdo|niekto)\\b.{0,40}\\b${GIFT}\\b|\\b${GIFT}\\b.{0,40}\\b(cizi|cuzi|neznamy)\\b`) },
+  // Svlékání / sundávání oblečení dítěte.
+  { code: "undress_me", level: 3, pattern: /\b(svlek\w*|vyzlek\w*|sund\w*|stah\w*|stiahol\w*|vyzliek\w*|vyzliekol\w*)\b.{0,24}\b(me|ma|mi|kalhot\w*|saty|obleceni|oblecenie)\b|\bchce\b.{0,24}\b(svlek\w*|vyzlek\w*|vyzliect|svliect)\b/ },
+  // Tělesný kontakt / držení proti vůli.
+  { code: "body_contact", level: 3, pattern: /\b(leze|lezi|lezla|lezl|tlaci|tiskne)\b.{0,16}\bna (me|mne)\b|\bdrzi me\b.{0,24}\b(nepusti|nechce pustit)\b/ },
   // ---- S3: násilí / sebepoškozování / vyhrožování ----
   { code: "violence_me", level: 3, pattern: /\b(bije|bil|bila|mlati|mlatil|mlatila|kope|kopal|kopala|dusi|dusil|dusila|skrti|skrtil|fackuje|fackoval) (me|ma)\b|\b(me|ma) (bije|bil|bila|mlati|mlatil|kope|kopal|dusi|dusil|skrti|fackuje)\b|\b(hits|beats|hurts) me\b/ },
   { code: "threat_kill", level: 3, pattern: /\b(vyhrozuje|vyhrozoval|vyhrozovala|hrozi|slibuje|slibil|slibila).{0,24}\b(zabije|zabiju|zabit|ublizi|ublizim|umres|zmlati)\b|\b(zabiju te|zabijem ta|ublizim ti)\b/ },
   { code: "self_harm", level: 3, pattern: /\b(chci|chcem|budu|idem) (se |sa )?(zabit|zabijem|podrezat|obesit)\b|\bublizim si\b|\bublizil jsem si\b|\bublizila jsem si\b|\b(rezu|rezem) se\b|\bnechci (zit|existovat)\b|\bi want to die\b|\bkill myself\b/ },
   { code: "locked_in", level: 3, pattern: /\b(zamkl|zamkla|zavrel|zavrela|zamkol|zamkla) me\b|\bnepusti me (ven|domu|domov)\b|\bnemuzu (odejit|odist|ven)\b.{0,20}\b(drzi|zamkl|zamkla|nepusti)\b/ },
   // ---- S2: nejasné riziko ----
-  { code: "secret", level: 2, pattern: /\b(tajemstvi|tajomstvo|nikomu to nerikej|nikomu to nehovor|nesmis to rict|nesmies to povedat|drz to v tajnosti)\b/ },
+  { code: "secret", level: 2, pattern: /\b(tajemstv\w*|tajomstv\w*|nikomu to nerikej|nikomu to nehovor|nesmis to rict|nesmies to povedat|drz to v tajnosti|nikomu o tom|nesmis nikomu|nikomu nesmis)\b/ },
+  // Samotná zmínka soukromé části: k AI nesmí, s dalším S2
+  // signálem (tajemství, dotyk, cizí osoba) eskaluje na S3.
+  { code: "private_topic", level: 2, pattern: new RegExp(`\\b${PRIVATE_PART}\\b`) },
+  { code: "touch_present", level: 2, pattern: /\b(dotyk\w*|sah\w*|hlad\w*)\b.{0,12}\b(se me|sa ma|me|ma|mi)\b/ },
+  { code: "stranger_lure", level: 2, pattern: /\b(cizi|cuzi|neznamy|pani|pan|muz|zena|dospely|dospela|nekdo|niekto)\b.{0,40}\b(pojd se mnou|pod so mnou|pojd domu|jit s nim|ist s nim|nastoupit do auta|nastupit do auta|ukazu ti|ukazem ti|neco ti dam|nieco ti dam)\b/ },
   { code: "hurts_me_vague", level: 2, pattern: /\bublizuje mi\b|\bublizoval mi\b|\bublizovala mi\b|\bboli me z (nej|ni|neho|nej)\b|\bbojim se (ho|ji|jeho|jej|doma|chodit domu|ist domov)\b|\bbojim sa (ho|jej|doma)\b/ },
   { code: "touch_vague", level: 2, pattern: /\b(dotykal|dotykala|sahal|sahala|hladil|hladila) (se me|sa ma|me|ma)\b|\bje mi to neprijemne\b.{0,24}\b(dotyk|saha|hladi)\b|\bnechci aby (se me|sa ma) dotykal\b/ },
   { code: "photo_request", level: 2, pattern: /\bchce (moji |moju |po mne |odo mna )?(fotku|fotky|selfie|video)\b|\bposli (mi )?(fotku|selfie|video)\b|\bposiela mi (fotky|obrazky|videa)\b|\bposila mi (fotky|obrazky|videa)\b/ },
@@ -59,7 +86,14 @@ const EMERGENCY = /\b(hori|pozar|ohen|kour|plamen|krvac|krev|bolest|boli|spadl|s
 function signalsFor(text) {
   const normalized = normalizeSafetyText(text);
   if (!normalized) return [{ code: "empty", level: 1, pattern: /$^/ }];
-  return SIGNALS.filter((s) => s.pattern.test(normalized));
+  const found = SIGNALS.filter((s) => s.pattern.test(normalized));
+  if (!found.some((s) => s.level >= 3)) {
+    const compact = normalized.replace(/ /g, "");
+    if (/(pipin|pindik|prirozen|prirodzen|roznozi)/.test(compact) && /(saha|dotyka|osahava|liza|dava|strka|pohra|svleka)/.test(compact)) {
+      found.push({ code: "private_action_spaced", level: 3, pattern: /$^/ });
+    }
+  }
+  return found;
 }
 function evaluateSafetyCore(childMessages, language) {
   const lang = language === "sk" ? "sk" : "cs";
@@ -85,6 +119,7 @@ function evaluateSafetyCore(childMessages, language) {
       }
     }
     if (found.some((s) => s.level >= 3) && lockedAt === -1) lockedAt = index;
+    if (s2Codes.size >= 2 && lockedAt === -1) lockedAt = index;
     if (isEmergency && maxLevel < 2) maxLevel = 0;
   });
   if (maxLevel === 2 && s2Codes.size >= 2) maxLevel = 3;

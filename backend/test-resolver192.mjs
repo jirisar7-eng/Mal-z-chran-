@@ -67,7 +67,7 @@ test("výpadek v TTL: poslední ověřená platí; po TTL citlivé fail-closed, 
   assert.equal(expired.flags.serverAi, false, "citlivá po TTL zavřená");
   assert.equal(expired.flags.safetyExit, false);
   assert.equal(expired.flags.feedback, false, "kill switch se výpadkem nezruší");
-  assert.equal(expired.flags.freeCall, true, "necitlivá bez vypnutí platí místní");
+  assert.equal(expired.flags.freeCall, false, "volný hovor je citlivý: po TTL zavřený (P0)");
 });
 
 test("nikdy neověřeno + Control nedostupný: citlivé zavřené, necitlivé místní", async () => {

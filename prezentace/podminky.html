@@ -43,7 +43,7 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="images/sam-mascot.svg" alt="Sam, maskot programu Bezpečně se Samem" width="44" height="42"></span>
         <span class="brand-name">Bezpečně se Samem</span>
-        <span class="brand-ver">web 1.19.3 beta</span>
+        <span class="brand-ver">web 1.19.4 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="podminky.html" data-lang="cs" class="active" aria-current="true">CZ</a><a href="sk/podminky.html" data-lang="sk" hreflang="sk">SK</a></div>
       <a class="account-btn" href="/app/?ucet=1&lang=cs">Přihlásit / Registrace</a>
@@ -75,7 +75,7 @@
       <div class="wrap narrow">
         <h1>Podmínky užití — Bezpečně se Samem</h1>
         <p class="section-lead">Přečtěte si prosím celé podmínky, než aplikaci pustíte dítěti. Jsou napsané srozumitelně, ale podrobně, jak to vyžadují právní předpisy České republiky a Evropské unie. Používáním aplikace nebo webu s nimi souhlasíte.</p>
-        <p>Poslední aktualizace: 13. prosince 2026. Verze aplikace: 1.19.3 beta.</p>
+        <p>Poslední aktualizace: 13. prosince 2026. Verze aplikace: 1.19.4 beta.</p>
         <p><strong>Stav tohoto textu:</strong> tyto Podmínky zatím <strong>neprošly odbornou právní revizí a nejsou právně schválené</strong> — čekají na kontrolu advokátem a na doplnění korespondenční adresy poskytovatele (viz bod 2.2). Text nenahrazuje právní poradenství.</p>
         <nav class="toc" aria-label="Obsah">
           <p class="toc-title"><strong>Obsah</strong></p>
@@ -150,7 +150,7 @@
         <p>8.2. Klíč pro přístup ke službě (API klíč) získává a vkládá rodič sám, klíč zůstává pouze v jeho zařízení a poskytovateli se neodesílá. Rodič odpovídá za to, že klíč získal a používá v souladu s podmínkami daného poskytovatele. U Groq ani OpenRouter neexistuje přihlášení přes účet (OAuth) — jen API klíč. Cloudflare místo jednoho klíče potřebuje ID účtu a API token. U OVHcloud klíč není potřeba vůbec (anonymní přístup). Vlastní endpoint (libovolný OpenAI-kompatibilní) zadává rodič sám: adresu, klíč a model.</p>
         <p>8.3. Před odesláním do služby se z hovoru automaticky odstraňují osobní údaje dítěte (jméno, telefon, e-mail) a nahrazují se zástupnými značkami. Tísňová čísla se neodstraňují. <strong>Adresa dítěte z krizové karty může být službě předána</strong>, a to pouze pokud rodič AI dispečera zapne — aby dispečer mohl trénink vést věrněji a kvalitněji (například aby dokázal navést dítě, jak adresu správně říct). Rodič může AI dispečera kdykoli vypnout nebo adresu z krizové karty smazat; bez zapnutého AI dispečera se adresa nikam neodesílá. Část hovoru včetně případně předané adresy může být zpracována poskytovatelem AI služby podle jeho vlastních podmínek a zásad ochrany soukromí — poskytovatel za zpracování poskytovatelem AI služby neodpovídá.</p>
         <p>8.4. Výstupy AI dispečera jsou generované strojově, mohou být nepřesné nebo neúplné a <strong>nejsou odborným doporučením</strong>. Rozhodující je vždy protokol Aplikace a pokyny skutečného dispečera. Při selhání, chybě nebo limitu služby Aplikace tiše přepne na předpřipraveného dispečera.</p>
-        <p>8.5. <strong>Volný hovor s AI dispečerem:</strong> vedle scénářového tréninku Aplikace nabízí i volný hovor, ve kterém si dítě s AI dispečerem povídá volně, bez scénáře a bez hodnocení hvězdičkami. Volný hovor je dostupný jen když rodič AI dispečera zapne a vloží klíč (nebo zapne serverovou cestu s účtem a souhlasem). Platí pro něj totéž co pro AI dispečera podle bodů 8.1–8.4: jde jen o trénink, AI může chybovat, její výstupy nejsou odborným doporučením a nikdy netvrdí, že pomoc je na cestě.</p>
+        <p>8.5. <strong>Volný hovor s AI dispečerem:</strong> vedle scénářového tréninku Aplikace může nabízet i volný hovor, ve kterém si dítě s AI dispečerem povídá volně, bez scénáře a bez hodnocení hvězdičkami. V této verzi je volný hovor dočasně vypnutý pro všechny. Když bude znovu povolený, bude dostupný jen když rodič AI dispečera zapne a vloží klíč (nebo zapne serverovou cestu s účtem a souhlasem). Platí pro něj totéž co pro AI dispečera podle bodů 8.1–8.4: jde jen o trénink, AI může chybovat, její výstupy nejsou odborným doporučením a nikdy netvrdí, že pomoc je na cestě.</p>
         <p>8.6. <strong>Serverová cesta:</strong> hovor může jít přes server poskytovatele místo přímo z telefonu. Server pak volá poskytovatele (primárně Groq nebo Cloudflare — netrénují; Gemini, NVIDIA nebo OpenRouter jen se souhlasem rodiče a s varováním, protože můžou trénovat na datech z hovoru, nebo to není ověřené) svým serverovým klíčem, Serverová cesta vyžaduje účet rodiče s ověřeným e-mailem a souhlas zákonného zástupce; bez nich neběží. Server hovor znovu zrediguje (včetně adresy z krizové karty, která se na serverové cestě AI nepředává) a zkontroluje odpověď, než ji vrátí. Připojení ChatGPT účtu zatím není dostupné — čeká na zpřístupnění od OpenAI, tlačítko v Aplikaci je zakázané a žádný ChatGPT účet se nepřipojuje. Claude přes účet nejde — jen přes API klíč, který tato verze nepřidává.</p>
         <p>8.7. <strong>Tabulka všech použitých modelů:</strong> Aplikace veřejně přiznává všechny poskytovatele a modely, které AI dispečer může použít, a u každého uvádí, zda trénuje na datech z hovoru, k čemu slouží a jaké má limity zdarma. Údaje platí k 10. prosinci 2026; poskytovatelé je můžou měnit. Stejná tabulka je i v nastavení AI a v nápovědě.</p>
         <div style="overflow-x: auto;">
@@ -234,7 +234,7 @@
 
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečně se Samem</strong> — práce studia Synthesis, součást projektu „Táta má právo". Webová verze 1.19.3 beta.</p>
+      <p><img class="footer-sam" src="images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečně se Samem</strong> — práce studia Synthesis, součást projektu „Táta má právo". Webová verze 1.19.4 beta.</p>
       <p><a href="/app/?lang=cs">Otevřít aplikaci</a> · <a href="stahnout.html">Stáhnout</a> · <a href="pisnicky.html">Písničky</a>
         <a href="tisk.html">Tisk</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmínky užití</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzoři: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>

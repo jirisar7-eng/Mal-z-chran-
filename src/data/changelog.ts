@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.19.3";
+export const APP_VERSION = "1.19.4";
 
 /** Verze, jak se ukazuje uživateli — 1.18.8 jsou opravy z auditu na tabletu: volný hovor jako telefonní hovor, výuková karta místo bezpečnostní brány, migrace modelu. */
-export const APP_VERSION_LABEL = "1.19.3 beta";
+export const APP_VERSION_LABEL = "1.19.4 beta";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.19.4 beta",
+    date: "2026-12-14",
+    changes: [
+      "Volný hovor je dočasně vypnutý pro všechny. Bezpečnostní pojistka Safety Core je posílená o další dětské formulace ubližování, dotýkání a lákání dítěte: rizikové sdělení se zpracuje pevnou odpovědí bez AI a hovor se zamkne. Odborná revize a živý retest stále čekají, proto volný hovor zůstává vypnutý a jeho bezpečnost není prokázaná",
+      "Volný hovor je při startu aplikace zakázaný, dokud server čerstvě nepotvrdí jeho zapnutí; bez ověření přepínače se raději zavře. Scénáře a ostatní trénink dál fungují",
+    ],
+  },
   {
     version: "1.19.3 beta",
     date: "2026-12-14",

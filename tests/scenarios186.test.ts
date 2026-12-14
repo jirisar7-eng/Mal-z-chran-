@@ -82,10 +82,10 @@ test("1.18.6/1.18.8 odznaky: dítěti se štítek revize nezobrazuje", () => {
   assert.ok(call.includes("totalSteps = scenario.steps.length + 1"), "CallScreen: proužek není vytočení + otázky");
 });
 
-test("1.18.6/1.18.24 nápověda: volný hovor jako hlavní režim a větvené scénáře", () => {
+test("1.18.6/1.19.4 nápověda: volný hovor dočasně vypnutý a větvené scénáře", () => {
   const help = read("src/components/help/HelpTraining.tsx");
   assert.ok(help.includes("Volný hovor s AI dispečerem"), "HelpTraining: chybí volný hovor");
-  assert.ok(help.includes("Hlavní režim tréninku"), "HelpTraining: volný hovor není hlavní režim");
+  assert.ok(help.includes("Volný hovor je v této verzi dočasně vypnutý"), "HelpTraining: chybí vypnutí volného hovoru");
   assert.ok(help.includes("větví podle odpovědí dítěte"), "HelpTraining: chybí větvení scénářů");
   assert.ok(help.includes("nehodnotí"), "HelpTraining: chybí, že se volný hovor nehodnotí");
   assert.ok(help.includes("bez AI"), "HelpTraining: chybí, že volný hovor bez AI nejde");
@@ -128,16 +128,16 @@ test("1.18.6 nový obsah: žádné VPS, žádné konkrétní osoby, žádné „
 });
 
 test("1.18.6 verze: 1.18.6 všude, SHA-256 APK prázdné (doplní se po buildu)", () => {
-  assert.equal(APP_VERSION, "1.19.3");
-  assert.equal(APP_VERSION_LABEL, "1.19.3 beta");
+  assert.equal(APP_VERSION, "1.19.4");
+  assert.equal(APP_VERSION_LABEL, "1.19.4 beta");
   assert.ok(CHANGELOG.some((e) => e.version === "1.18.6 beta"), "changelog.ts: chybí záznam 1.18.6 beta");
   const entry = CHANGELOG.find((e) => e.version === "1.18.6 beta");
   assert.equal(entry?.date, "2026-12-11");
   assert.ok(entry && entry.changes.length >= 5, "changelog.ts: záznam 1.18.6 má málo položek");
   const pkg = JSON.parse(read("package.json")) as { version: string };
-  assert.equal(pkg.version, "1.19.3");
+  assert.equal(pkg.version, "1.19.4");
   const versionJson = JSON.parse(read("version.json")) as { version: string; versionCode: number; apkUrl?: string };
-  assert.equal(versionJson.version, "1.19.3");
+  assert.equal(versionJson.version, "1.19.4");
   assert.equal(versionJson.versionCode, 23);
   assert.equal(versionJson.apkUrl, undefined, "version.json: vadná APK se nesmí nabízet");
   const apk = read("src/components/DownloadApkScreen.tsx");

@@ -31,7 +31,9 @@ export interface FeatureFlagAuditEntry {
   createdAt: string;
 }
 
-export const SENSITIVE_FEATURE_KEYS: FeatureFlagKey[] = ["safetyExit", "serverAi", "registration"];
+// Volný hovor je citlivý (P0 14. 12. 2026): bez čerstvého
+// ověření ze serveru/Controlu je vypnutý, stejně jako serverAi.
+export const SENSITIVE_FEATURE_KEYS: FeatureFlagKey[] = ["safetyExit", "freeCall", "serverAi", "registration"];
 
 /**
  * Jednotná hláška vypnuté funkce (1.19.3, Jiří 13. 12. 2026):
@@ -51,8 +53,8 @@ export const FEATURE_FLAGS_STALE_TTL_MS = 5 * 60 * 1000;
 
 export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   safetyExit: false,
-  freeCall: true,
   // Citlivé funkce fail-closed: bez ověření ze serveru vypnuté.
+  freeCall: false,
   serverAi: false,
   sync: true,
   feedback: true,
@@ -84,6 +86,19 @@ export function expireSensitiveFlags(
   const out = { ...flags, safetyExit: false };
   for (const key of SENSITIVE_FEATURE_KEYS) out[key] = false;
   return out;
+}
+
+/**
+ * Počáteční stav před ověřením přepínačů (P0 14. 12. 2026):
+ * volný hovor je zakázaný, dokud čerstvá odpověď backendu
+ * a Controlu nepotvrdí zapnutí — ani čerstvá mezipaměť sama
+ * tlačítko při startu neaktivuje.
+ */
+export function initialFeatureFlags(
+  cached: Record<FeatureFlagKey, boolean>,
+  control: Record<FeatureFlagKey, boolean> | null,
+): Record<FeatureFlagKey, boolean> {
+  return { ...mergeFeatureFlags(cached, control), freeCall: false };
 }
 
 const CACHE_KEY = "mz_feature_flags";

@@ -137,15 +137,15 @@ test("obrazovky vypnutého volného hovoru a podnětů mají jednotnou hlášku"
   assert.ok(flags.includes("safetyExit: false"));
 });
 
-test("verze 1.19.3 a changelog CZ+SK", () => {
+test("verze 1.19.4 a changelog CZ+SK", () => {
   const changelog = read("src/data/changelog.ts");
-  assert.ok(changelog.includes('APP_VERSION = "1.19.3"'));
-  assert.ok(changelog.includes('version: "1.19.3 beta"'));
-  const entry = changelog.match(/version: "1\.19\.3 beta",\s+date: "[^"]+",\s+changes: \[\s+"([^"]+)"/)?.[1] ?? "";
-  assert.ok(entry.includes("zešedne"), "changelog 1.19.3 chybí zmínka o zešednutí");
+  assert.ok(changelog.includes('APP_VERSION = "1.19.4"'));
+  assert.ok(changelog.includes('version: "1.19.4 beta"'));
+  const entry = changelog.match(/version: "1\.19\.4 beta",\s+date: "[^"]+",\s+changes: \[\s+"([^"]+)"/)?.[1] ?? "";
+  assert.ok(entry.includes("dočasně vypnutý"), "changelog 1.19.4 chybí zmínka o vypnutí volného hovoru");
   const sk = translateSk(entry);
-  assert.ok(sk.includes("zošedne"), "slovenský changelog 1.19.3 není přeložený");
-  assert.ok(!sk.includes("zešedne"));
-  assert.ok(read("CHANGELOG.md").includes("## 1.19.3 beta"));
-  assert.ok(read("README.md").includes("Stav platforem (1.19.3)"));
+  assert.ok(sk.includes("dočasne vypnutý"), "slovenský changelog 1.19.4 není přeložený");
+  assert.ok(!sk.includes("dočasně vypnutý"));
+  assert.ok(read("CHANGELOG.md").includes("## 1.19.4 beta"));
+  assert.ok(read("README.md").includes("Stav platforem (1.19.4)"));
 });

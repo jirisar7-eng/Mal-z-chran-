@@ -63,7 +63,7 @@ test("produkce + prázdné CONTROL_BASE_URL: citlivé fail-closed, varování je
     assert.equal(r.flags.registration, false, "citlivá registrace zavřená");
     assert.equal(r.flags.serverAi, false, "citlivá serverová AI zavřená");
     assert.equal(r.flags.safetyExit, false);
-    assert.equal(r.flags.freeCall, true, "necitlivé drží místní přepínače");
+    assert.equal(r.flags.freeCall, false, "volný hovor je citlivý: bez Controlu zavřený (P0)");
     assert.equal(r.flags.sync, true);
     assert.equal(r.flags.feedback, true);
     await resolveFeatureFlags(memDb());
@@ -88,9 +88,9 @@ test("test/dev + prázdné CONTROL_BASE_URL: local-only dál platí", async () =
   }
 });
 
-test("Dockerfile: všechny backend testy (test-*.mjs), hlavička 1.19.3", () => {
+test("Dockerfile: všechny backend testy (test-*.mjs), hlavička 1.19.4", () => {
   const dockerfile = readFileSync(new URL("./Dockerfile", import.meta.url), "utf8");
   assert.match(dockerfile, /COPY server\.mjs test-\*\.mjs \.\//);
-  assert.match(dockerfile, /backend \(1\.19\.3\)/);
+  assert.match(dockerfile, /backend \(1\.19\.4\)/);
   assert.doesNotMatch(dockerfile, /1\.17\.0/);
 });

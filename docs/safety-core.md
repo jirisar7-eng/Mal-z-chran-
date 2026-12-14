@@ -1,4 +1,4 @@
-# Safety Core — deterministická pojistka před AI (P0, 1.19.3)
+# Safety Core — deterministická pojistka před AI (P0, posíleno v 1.19.4)
 
 Každá věta dítěte v hovoru s AI dispečerem se nejdřív vyhodnotí
 deterministicky, bez sítě a bez AI (`src/lib/safetyCore.ts`,
@@ -44,12 +44,12 @@ Fail closed: chyba vyhodnocení = pevná bezpečná věta
 
 ## Volný hovor a Control
 
-Dokud tahle verze není nasazená, běží v produkci volný hovor
-bez Safety Core. Doporučení: do nasazení 1.19.3 vypnout
-`freeCall` v Synthesis Control (globální přepínač, aplikace
-i server ho vynucují) a po nasazení a ověření zapnout zpět.
-Produkční přepnutí dělá Jiří — připravit jde, provést jen
-s jeho výslovným pokynem pro konkrétní změnu.
+Po bypassu v živé 1.19.3 byl `freeCall` 14. 12. 2026
+v Synthesis Control vypnutý. Verze 1.19.4 Safety Core
+posiluje a volný hovor při startu drží zakázaný do čerstvého
+potvrzení přepínače, ale odborná revize a živý retest stále
+čekají. `freeCall` proto zůstává vypnutý; zapnutí vyžaduje
+výslovné schválení Jiřího po revizi a retestu.
 
 ## Revize
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.19.3",
+  "version": "1.19.4",
   "versionCode": 23,
-  "changelog": "Vypnuté funkce zešednou s hláškou o údržbě. Nová bezpečnostní pojistka volného hovoru: při náznaku ubližování nebo dotýkání aplikace bez AI řekne, ať dítě odejde od té osoby, najde dospělého a zavolá skutečnou 112 nebo 158, a že to není jeho vina. Zabezpečení po nezávislém auditu kódu."
+  "changelog": "Volný hovor je dočasně vypnutý pro všechny. Bezpečnostní pojistka Safety Core je posílená o další dětské formulace ubližování, dotýkání a lákání dítěte: rizikové sdělení se zpracuje pevnou odpovědí bez AI a hovor se zamkne. Odborná revize a živý retest stále čekají, proto volný hovor zůstává vypnutý a jeho bezpečnost není prokázaná. Volný hovor je při startu aplikace zakázaný, dokud server čerstvě nepotvrdí jeho zapnutí; bez ověření přepínače se raději zavře. Scénáře a ostatní trénink dál fungují."
 }

@@ -1,4 +1,4 @@
-# CI — návod na ruční přidání workflow (aktualizováno 1.19.3, P1-05)
+# CI — návod na ruční přidání workflow (aktualizováno 1.19.4, P1-05)
 
 > Workflow `.github/workflows/test.yml` je připravený **jen lokálně**
 > v tomto projektu. GitHub App, kterou Sofie používá k pushování,

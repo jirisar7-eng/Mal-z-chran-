@@ -29,11 +29,12 @@ export const INTRO_WORKS: string[] = [
   "Výuka: Najdi nebezpečí, větvené rozhodovací a sociální příběhy, Kdy volat které číslo, Linka bezpečí",
   "15 písniček se Samem, 39 omalovánek s editorem, tahák (krizová karta), kvíz na adresu, hvězdičky, odznaky a Cesta pokroku",
   "Profily dětí a nastavení — data zůstávají v zařízení, synchronizace mezi zařízeními je volitelná se souhlasem rodiče",
-  "AI dispečer a volný hovor s vlastním klíčem rodiče (výchozí Groq a Cloudflare, netrénují) nebo serverovou cestou s účtem a souhlasem; záznamy hovorů pro rodiče jen v zařízení",
+  "AI dispečer ve scénářích s vlastním klíčem rodiče (výchozí Groq a Cloudflare, netrénují) nebo serverovou cestou s účtem a souhlasem; záznamy hovorů pro rodiče jen v zařízení",
 ];
 
 /** Co nefunguje / není hotové / není ověřené — poctivě sem, ne do „funguje". */
 export const INTRO_NOT_WORKING: string[] = [
+  "Volný hovor je v této verzi dočasně vypnutý pro všechny; scénáře a trénink dál fungují. Safety Core je posílené, ale odborná revize a živý retest stále čekají.",
   "Android aplikace (APK 1.18.7) jsme kvůli známým vážným vadám stáhli a ke stažení zatím není — na Androidu používejte webovou verzi nebo PWA",
   "Obsah (zdraví, požární bezpečnost, výuková karta) čeká na odbornou revizi — není odborně schválený",
   "Skutečné volání z aplikace (Je to skutečné) je připravené, ale zatím vůbec neaktivní — dítě ho neuvidí a aplikace žádné skutečné číslo nevytočí",

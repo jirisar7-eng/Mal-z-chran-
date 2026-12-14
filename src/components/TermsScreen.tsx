@@ -530,7 +530,8 @@ function TermsAi() {
         8.5. <strong>Volný hovor s AI dispečerem:</strong> vedle
         scénářového tréninku Aplikace nabízí i volný hovor, ve kterém si
         dítě s AI dispečerem povídá volně, bez scénáře a bez hodnocení
-        hvězdičkami. Volný hovor je dostupný jen když rodič AI dispečera
+        hvězdičkami. Volný hovor je v této verzi dočasně vypnutý
+        pro všechny. Když bude znovu povolený, bude dostupný jen když rodič AI dispečera
         zapne a vloží klíč (nebo zapne serverovou cestu s účtem a souhlasem).
         Platí pro něj totéž co pro AI dispečera
         podle bodů 8.1–8.4: jde jen o trénink, AI může chybovat, její

@@ -1,4 +1,4 @@
-# Reprodukovatelný build — Bezpečně se Samem 1.19.3
+# Reprodukovatelný build — Bezpečně se Samem 1.19.4
 
 Stav po auditu 1.18.20 (nálezy KOD-011, DOC-001/002/003). Tento dokument
 popisuje, co jde postavit z čistého repozitáře, co v repu chybí a jak

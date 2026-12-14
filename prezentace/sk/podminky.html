@@ -43,7 +43,7 @@
       <a class="brand" href="index.html">
         <span class="brand-mark"><img src="../images/sam-mascot.svg" alt="Sam, maskot programu Bezpečne so Samom" width="44" height="42"></span>
         <span class="brand-name">Bezpečne so Samom</span>
-        <span class="brand-ver">web 1.19.3 beta</span>
+        <span class="brand-ver">web 1.19.4 beta</span>
       </a>
       <div class="lang-switch" role="group" aria-label="Jazyk / Jazyk"><a href="../podminky.html" data-lang="cs" hreflang="cs">CZ</a><a href="podminky.html" data-lang="sk" class="active" aria-current="true">SK</a></div>
       <a class="account-btn" href="/app/?ucet=1&lang=sk">Prihlásiť / Registrácia</a>
@@ -76,7 +76,7 @@
       <div class="wrap narrow">
         <h1>Podmienky používania — Bezpečne so Samom</h1>
         <p class="section-lead">Prečítajte si, prosím, celé podmienky, skôr než aplikáciu pustíte dieťaťu. Sú napísané zrozumiteľne, ale podrobne, ako to vyžadujú právne predpisy Českej republiky a Európskej únie. Používaním aplikácie alebo webu s nimi súhlasíte.</p>
-        <p>Posledná aktualizácia: 13. decembra 2026. Verzia aplikácie: 1.19.3 beta.</p>
+        <p>Posledná aktualizácia: 13. decembra 2026. Verzia aplikácie: 1.19.4 beta.</p>
         <p><strong>Stav tohto textu:</strong> tieto Podmienky zatiaľ <strong>neprešli odbornou právnou revíziou a nie sú právne schválené</strong> — čakajú na kontrolu advokátom a na doplnenie korešpondenčnej adresy poskytovateľa (pozri bod 2.2). Slovenské znenie navyše čaká na právnu kontrolu; rozhodujúce je české znenie. Text nenahrádza právne poradenstvo.</p>
         <nav class="toc" aria-label="Obsah">
           <p class="toc-title"><strong>Obsah</strong></p>
@@ -151,7 +151,7 @@
         <p>8.2. Kľúč na prístup k službe (API kľúč) získava a vkladá rodič sám, kľúč zostáva iba v jeho zariadení a poskytovateľovi sa neodosiela. Rodič zodpovedá za to, že kľúč získal a používa v súlade s podmienkami daného poskytovateľa. U Groq ani OpenRouter neexistuje prihlásenie cez účet (OAuth) — len API kľúč. Cloudflare namiesto jedného kľúča potrebuje ID účtu a API token. Pri OVHcloud kľúč nie je potrebný vôbec (anonymný prístup). Vlastný endpoint (ľubovoľný OpenAI-kompatibilný) zadáva rodič sám: adresu, kľúč a model.</p>
         <p>8.3. Pred odoslaním do služby sa z hovoru automaticky odstraňujú osobné údaje dieťaťa (meno, telefón, e-mail) a nahrádzajú sa zástupnými značkami. Tiesňové čísla sa neodstraňujú. <strong>Adresa dieťaťa z krízovej karty môže byť službe odovzdaná</strong>, a to iba ak rodič AI dispečera zapne — aby dispečer mohol tréning viesť vernejšie a kvalitnejšie (napríklad aby dokázal naviesť dieťa, ako adresu správne povedať). Rodič môže AI dispečera kedykoľvek vypnúť alebo adresu z krízovej karty vymazať; bez zapnutého AI dispečera sa adresa nikam neodosiela. Časť hovoru vrátane prípadne odovzdanej adresy môže byť spracovaná poskytovateľom AI služby podľa jeho vlastných podmienok a zásad ochrany súkromia — poskytovateľ za spracovanie poskytovateľom AI služby nezodpovedá.</p>
         <p>8.4. Výstupy AI dispečera sú generované strojovo, môžu byť nepresné alebo neúplné a <strong>nie sú odborným odporúčaním</strong>. Rozhodujúci je vždy protokol Aplikácie a pokyny skutočného dispečera. Pri zlyhaní, chybe alebo limite služby Aplikácia ticho prepne na vopred pripraveného dispečera.</p>
-        <p>8.5. <strong>Voľný hovor s AI dispečerom:</strong> popri scenárovom tréningu Aplikácia ponúka aj voľný hovor, v ktorom sa dieťa s AI dispečerom rozpráva voľne, bez scenára a bez hodnotenia hviezdičkami. Voľný hovor je dostupný len vtedy, keď rodič AI dispečera zapne a vloží kľúč (alebo zapne serverovú cestu s účtom a súhlasom). Platí preň to isté ako pre AI dispečera podľa bodov 8.1–8.4: ide len o tréning, AI môže chybovať, jej výstupy nie sú odborným odporúčaním a nikdy netvrdí, že pomoc je na ceste.</p>
+        <p>8.5. <strong>Voľný hovor s AI dispečerom:</strong> popri scenárovom tréningu Aplikácia môže ponúkať aj voľný hovor, v ktorom sa dieťa s AI dispečerom rozpráva voľne, bez scenára a bez hodnotenia hviezdičkami. V tejto verzii je voľný hovor dočasne vypnutý pre všetkých. Keď bude znovu povolený, bude dostupný len vtedy, keď rodič AI dispečera zapne a vloží kľúč (alebo zapne serverovú cestu s účtom a súhlasom). Platí preň to isté ako pre AI dispečera podľa bodov 8.1–8.4: ide len o tréning, AI môže chybovať, jej výstupy nie sú odborným odporúčaním a nikdy netvrdí, že pomoc je na ceste.</p>
         <p>8.6. <strong>Serverová cesta:</strong> hovor môže ísť cez server poskytovateľa namiesto priamo z telefónu. Server potom volá poskytovateľa (primárne Groq alebo Cloudflare — netrénujú; Gemini, NVIDIA alebo OpenRouter len so súhlasom rodiča a s varovaním, pretože môžu trénovať na údajoch z hovoru, alebo to nie je overené) svojím serverovým kľúčom, Serverová cesta vyžaduje účet rodiča s overeným e-mailom a súhlas zákonného zástupcu; bez nich nebeží. Server hovor znova zrediguje (vrátane adresy z krízovej karty, ktorá sa na serverovej ceste AI neodovzdáva) a skontroluje odpoveď, než ju vráti. Pripojenie ChatGPT účtu zatiaľ nie je dostupné — čaká na sprístupnenie od OpenAI, tlačidlo v Aplikácii je zakázané a žiadny ChatGPT účet sa nepripája. Claude cez účet nejde — len cez API kľúč, ktorý táto verzia nepridáva.</p>
         <p>8.7. <strong>Tabuľka všetkých použitých modelov:</strong> Aplikácia verejne priznáva všetkých poskytovateľov a modely, ktoré AI dispečer môže použiť, a pri každom uvádza, či trénuje na údajoch z hovoru, na čo slúži a aké má limity zadarmo. Údaje platia k 10. decembru 2026; poskytovatelia ich môžu meniť. Rovnaká tabuľka je aj v nastavení AI a v nápovede.</p>
         <div style="overflow-x: auto;">
@@ -235,7 +235,7 @@
 
   <footer class="footer">
     <div class="wrap">
-      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.19.3 beta.</p>
+      <p><img class="footer-sam" src="../images/sam-mascot.svg" alt="" aria-hidden="true" width="36" height="34" loading="lazy"> <strong>Bezpečne so Samom</strong> — práca štúdia Synthesis, súčasť projektu „Táta má právo". Webová verzia 1.19.4 beta.</p>
       <p><a href="/app/?lang=sk">Otvoriť aplikáciu</a> · <a href="stahnout.html">Stiahnuť</a> · <a href="pisnicky.html">Pesničky</a>
         <a href="tisk.html">Tlač</a> · <a href="https://github.com/jirisar7-eng/Mal-z-chran-">GitHub</a> · <a href="podminky.html">Podmienky používania</a> · <a href="kontakt.html">Kontakt</a></p>
       <p>Sponzori: <a href="sponzori.html">ALGOTECH a.s. · VEDOS Internet, a.s. · FORPSI</a> · <a href="https://tatovacesta.cz/">Táta má právo</a></p>

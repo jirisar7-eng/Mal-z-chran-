@@ -106,7 +106,7 @@ import {
   shouldOpenIntroOnLoad,
 } from "./lib/deepLink";
 import { canStartFreeCall } from "./lib/freeCall";
-import { FEATURE_DISABLED_MESSAGE, cachedFeatureFlags, fetchFeatureFlags, mergeFeatureFlags } from "./lib/featureFlags";
+import { FEATURE_DISABLED_MESSAGE, cachedFeatureFlags, fetchFeatureFlags, initialFeatureFlags, mergeFeatureFlags } from "./lib/featureFlags";
 import { activateOrHeartbeat, cachedControlFeatures, fetchControlFeatures } from "./lib/control";
 import { historyEntryFor, resolvePopState } from "./lib/navigationHistory";
 import { stopVoice } from "./lib/voice";
@@ -366,7 +366,7 @@ export default function App() {
      poslední známý stav, bez cache bezpečné výchozí hodnoty),
      obnova při startu, návratu do popředí, připojení k síti a
      každých 15 minut jako automatické aktualizace. */
-  const [featureFlags, setFeatureFlags] = useState(() => mergeFeatureFlags(cachedFeatureFlags(), cachedControlFeatures()));
+  const [featureFlags, setFeatureFlags] = useState(() => initialFeatureFlags(cachedFeatureFlags(), cachedControlFeatures()));
   useEffect(() => {
     let alive = true;
     const apiBase = settings.ai?.apiBase ?? "";

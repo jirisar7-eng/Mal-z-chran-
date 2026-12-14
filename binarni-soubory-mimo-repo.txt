@@ -1,4 +1,4 @@
-# Binární soubory mimo repozitář — Bezpečně se Samem 1.19.3
+# Binární soubory mimo repozitář — Bezpečně se Samem 1.19.4
 # Snapshot push do GitHubu binární soubory neumí, proto v repu nejsou.
 # Počet: 173 (30 mp3 = 15 v public/audio + 15 v prezentace/audio,
 # 64 png vč. 39 omalovánek v public/omalovanky, 55 webp,

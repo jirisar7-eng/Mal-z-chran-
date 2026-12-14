@@ -198,7 +198,7 @@ test("throttling: heartbeat nejvýš 1× za 24 h, změna verze ho uvolní", asyn
   assert.equal(calls[1].url, "https://control.tatovacesta.cz/v1/installations/heartbeat");
   assert.equal(calls[1].headers.Authorization, "Bearer klic-1");
   assert.equal(afterDay?.features?.feedback, false);
-  assert.equal(afterDay?.features?.freeCall, true, "chybějící klíč = bezpečná výchozí hodnota");
+  assert.equal(afterDay?.features?.freeCall, false, "chybějící klíč citlivou funkci nezapne (P0)");
 
   const newVersion = await activateOrHeartbeat(undefined, {
     now: new Date(NOW.getTime() + 25 * 60 * 60 * 1000),
