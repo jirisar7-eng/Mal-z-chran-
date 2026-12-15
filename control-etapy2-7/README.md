@@ -3,11 +3,10 @@
 Balíčky po částech jako base64 tar.gz (konektor neumí binární
 soubory), SHA-256 viz SHA256SUMS.txt, obsah a pořadí viz
 MANIFEST.md. Dokumentace je kvůli limitu velikosti rozdělená
-na dvě části:
+na části part00–part04:
 
 ```bash
-cat dokumentace-screenshoty-etapy2-7.tar.gz.b64.part1 \
-    dokumentace-screenshoty-etapy2-7.tar.gz.b64.part2 \
+cat dokumentace-screenshoty-etapy2-7.tar.gz.b64.part* \
   > dokumentace-screenshoty-etapy2-7.tar.gz.b64
 base64 -d dokumentace-screenshoty-etapy2-7.tar.gz.b64 \
   > dokumentace-screenshoty-etapy2-7.tar.gz
