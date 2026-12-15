@@ -1,0 +1,3 @@
+c985b46d83cabc23f024e573b1d39288d2252e9a50bdffa9155a8d3719f15cf3  bezpecne-se-samem-backend-1.20.8.tar.gz
+31336277f4c35de4cf45f9dc53f212d4742b11822b8ddfc8e7268e7910e76a80  synthesis-control-1.20.9.tar.gz
+ca54f904c2cc96c2388e95b40cb5790dca8816c03d9815f64e9bd960ba5bf511  bezpecne-se-samem-web-1.20.8-delta.tar.gz

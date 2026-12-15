@@ -1,0 +1,27 @@
+Nasazení etap Controlu 1-7 — 15. 12. 2026
+Schválil Jiří 15. 12. 2026 22:16 Europe/Prague.
+
+Verze: aplikace/APK 1.20.4/12008 (beze změny), backend 1.20.8,
+Synthesis Control 1.20.9, web 1.20.8.
+Produkce před nasazením: backend/web 1.20.7, Control 1.20.8.
+Verdikt pro veřejnou betu BLOCKED trvá; freeCall, safetyExit
+ani převod profilů se nezapínají.
+
+Balíčky:
+- bezpecne-se-samem-backend-1.20.8.tar.gz (93 souborů)
+- synthesis-control-1.20.9.tar.gz (35 souborů)
+- bezpecne-se-samem-web-1.20.8-delta.tar.gz (54 HTML CZ+SK)
+
+SHA-256:
+c985b46d83cabc23f024e573b1d39288d2252e9a50bdffa9155a8d3719f15cf3  bezpecne-se-samem-backend-1.20.8.tar.gz
+31336277f4c35de4cf45f9dc53f212d4742b11822b8ddfc8e7268e7910e76a80  synthesis-control-1.20.9.tar.gz
+ca54f904c2cc96c2388e95b40cb5790dca8816c03d9815f64e9bd960ba5bf511  bezpecne-se-samem-web-1.20.8-delta.tar.gz
+
+Testy LOCAL_TESTED 15. 12. 2026 večer:
+Control 103/103, backend 354/354, zrcadlo backendu 354/354,
+PWA 140/140 souborů, plain 140/140 souborů, 0 FAIL.
+Kontrola verzí OK, 8 kopií manifestu bajtově shodných.
+Registr bloků webu 6019 bloků / 78 stránek.
+Sken balíčků: žádná tajemství, údaje o VPS ani telefon;
+jen testovací hesla/tokeny ve fixtures a výchozí admin
+e-mail v kódu odemčení (funkční identifikátor).
